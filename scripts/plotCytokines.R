@@ -16,6 +16,7 @@ data <-
 
 data <- subset(data, !grepl("R", data$Patient_ID))
 
+data$skin_type <- factor(data$skin_type, levels=c("TL","TN"), labels=c("LE", "NL"))
 
 # Plot
 plt_cyto<-
@@ -53,13 +54,14 @@ plt_cyto_IQR<-
   #geom_smooth(method="auto", aes(group=skin_type))+
   theme_classic()+
   labs(y="log2(Protein Concentration(pg/μL))", x="Sample", 
-       caption = "Log2 normalized Cytokine concentrations determined from tape-strips using electrochemoluminescence for 
+       caption = "Cytokine concentrations (log2-transformed) from tape-strips using electrochemoluminescence from 
        <span style='color:#f8766d;'>Lesional</span> and 
-       <span style='color:#00bfc4;'>Non-Lesional</span> skin sampled 10 times over the 12 day sampling period.  \n Local 
+       <span style='color:#00bfc4;'>Non-Lesional</span> 10 patient visits.  \n Local 
        treatment was initiated following sample 05. Points represent the median and error bars represent the inter quartile range."
   )+
-  theme(plot.caption = element_markdown(size = 10),
-        plot.caption.position = "plot")
+  theme(plot.caption = element_markdown(size = 13),
+        plot.caption.position = "plot",
+        text = element_text(size=16))
 
 plt_cyto_IQR
 
