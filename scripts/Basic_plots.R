@@ -104,17 +104,20 @@ plt_pca_ellipse_expanded <-
          # encircle config
          ellipse = T,
          ellipseLevel = 0.9,
-         encircleAlpha = 0.2)+
+         encircleAlpha = 0.2,
+         pointSize = 5)+
+  scale_color_manual(values=c("#d01816", "#13c0be"))+
   labs(caption="PCA plot showing overall gene expression profiles between 
-  <span style='color:#f8766d;'>Lesional</span> and 
-  <span style='color:#00bfc4;'>Non-Lesional</span> skin over the 10 day sampling period.")+
-  theme(plot.caption = element_markdown(size = 10))
+  <span style='color:#d01816;'>Lesional</span> and 
+  <span style='color:#13c0be;'>Non-Lesional</span> skin over the 10 day sampling period.")+
+  theme(plot.caption = element_markdown(size = 14))
 
 plt_pca_ellipse_expanded 
 
 ggsave("./figures/plt_pca.png", plt_pca)
 ggsave("./figures/plt_pca_ellipse.png", plt_pca_ellipse)
-ggsave("./figures/plt_pca_ellipse_expanded.png", plt_pca_ellipse_expanded, scale = 1.1)
+ggsave("./figures/plt_pca_ellipse_expanded.png", plt_pca_ellipse_expanded,
+       height = 23.6, width = 31.5, units = "cm")
 
 
 

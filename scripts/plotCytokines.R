@@ -52,11 +52,12 @@ plt_cyto_IQR<-
     fun.max = function(z) { quantile(z,0.75) },
     fun = median)+
   #geom_smooth(method="auto", aes(group=skin_type))+
+  scale_color_manual(values=c("#d01816", "#13c0be"))+
   theme_classic()+
-  labs(y="log2(Protein Concentration(pg/μL))", x="Sample", 
+  labs(y="log2(Protein Concentration(pg/μL))", x="Visit", 
        caption = "Cytokine concentrations (log2-transformed) from tape-strips using electrochemoluminescence from 
-       <span style='color:#f8766d;'>Lesional</span> and 
-       <span style='color:#00bfc4;'>Non-Lesional</span> 10 patient visits.  \n Local 
+       <span style='color:#d01816;'>Lesional</span> and 
+       <span style='color:#13c0be;'>Non-Lesional</span> skin over 10 patient visits.  \n Local 
        treatment was initiated following sample 05. Points represent the median and error bars represent the inter quartile range."
   )+
   theme(plot.caption = element_markdown(size = 13),
