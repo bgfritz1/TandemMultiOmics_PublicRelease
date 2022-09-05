@@ -129,7 +129,7 @@ save_CCA_components <- function(CCA.out, CCA.K, dirname){
 ## load gene expression and microbiome tables
 genes <- load_gene_expr("./generated_data/rna_counts_Proteincoding_vst_25prcntile.tsv")
 
-microbes <- load_microbiome_abnd("generated_data/OTUtable_summarized_CLR.tsv")
+microbes <- load_microbiome_abnd("./generated_data/OTUtable_summarized_CLR.tsv")
 dim(microbes) 
 
 ## Ensure same sampleIDs in both genes and microbes data before sparse CCA
@@ -207,7 +207,7 @@ colnames(corr_CRC_df)
 dataset <- "CRC/case"
 penaltyX <- seq(0.1,0.4,length=10)
 penaltyY <- seq(0.15,0.4,length=10)
-load(paste0("./data/analysis/",dataset,"/output_sparseCCA_V2/grid_search/corr_CRC_0.1_0.4_V4.RData"))
+load("corr_gridSearch.RData")
 
 # find index with max absolute corr
 bestpenalty <- which(abs(corr_CRC) == max(abs(corr_CRC)), arr.ind = TRUE)

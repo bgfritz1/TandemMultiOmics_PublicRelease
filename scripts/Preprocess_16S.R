@@ -90,9 +90,9 @@ clr_transform <- function(x, constant=0.5, log=2) {
 #=====
 
 #Import the data and metadata 
-data_16S <- import16Sdata("./data/seqTab.nochimeras.RDS")
+data_16S <- import16Sdata("./generated_data/dada2/seqTab.nochimeras.RDS")
 metadata_16S <- import16Smetadata("./metadata/16S_sample_data.tsv")
-taxa_16S <- importTaxa("./data/taxa-sp.RDS")
+taxa_16S <- importTaxa("./generated_data/dada2/taxa-sp.RDS")
 
 # Metadata rownames must match sample names in data 
 

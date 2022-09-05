@@ -89,12 +89,13 @@ plt_cyto_RNA<-
   facet_wrap(~external_gene_name, scales = "free_y") + 
   stat_summary(fun = mean, geom = 'line', aes(group=skin_type))+
   stat_summary(fun.data = mean_se, geom = "errorbar", aes(group=skin_type))+
+  scale_color_manual(values=c("#d01816", "#13c0be"))+
   #geom_smooth(method="auto", aes(group=skin_type))+
   theme_classic()+
   labs(y="Normalized Gene Expression", x = "Sample", 
        main = "Gene Expression of Cytokines of Interest")
 
-ggsave("./figures/plt_cyto_RNA.png", plt_cyto_RNA)
+ggsave("./figures/plt_cyto_RNA.png", plt_cyto_RNA, width = 40, height = 25, units = "cm")
 
 
 #Plot the Correlation! 

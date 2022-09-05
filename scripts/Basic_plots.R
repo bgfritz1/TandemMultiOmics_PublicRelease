@@ -107,9 +107,10 @@ plt_pca_ellipse_expanded <-
          encircleAlpha = 0.2,
          pointSize = 5)+
   scale_color_manual(values=c("#d01816", "#13c0be"))+
+  guides(shape=guide_legend("Visit"))+
   labs(caption="PCA plot showing overall gene expression profiles between 
   <span style='color:#d01816;'>Lesional</span> and 
-  <span style='color:#13c0be;'>Non-Lesional</span> skin over the 10 day sampling period.")+
+  <span style='color:#13c0be;'>Non-Lesional</span> skin over 10 patient visits.")+
   theme(plot.caption = element_markdown(size = 14))
 
 plt_pca_ellipse_expanded 

@@ -58,7 +58,7 @@ plt_cyto_IQR<-
        caption = "Cytokine concentrations (log2-transformed) from tape-strips using electrochemoluminescence from 
        <span style='color:#d01816;'>Lesional</span> and 
        <span style='color:#13c0be;'>Non-Lesional</span> skin over 10 patient visits.  \n Local 
-       treatment was initiated following sample 05. Points represent the median and error bars represent the inter quartile range."
+       treatment was initiated after day 05. Points represent the median and error bars represent the inter quartile range."
   )+
   theme(plot.caption = element_markdown(size = 13),
         plot.caption.position = "plot",
@@ -73,5 +73,5 @@ ggsave("./figures/plt_cyto_IQR.png", plt_cyto_IQR)
 #For poster 
 
 ggsave("./figures/plt_cyto.png", plt_cyto)
-ggsave("./figures/plt_cyto_IQR.png", plt_cyto_IQR, width = 31, height = 24, units = "cm")
+ggsave("./figures/plt_cyto_IQR.png", plt_cyto_IQR, width = 31.5, height = 24, units = "cm")
 
