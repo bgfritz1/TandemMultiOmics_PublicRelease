@@ -44,12 +44,6 @@ counts_rna <- counts_rna[,metadata$sample]
 
 
 #Convert SampleNames in counts RNA to match bacteria 
-
-metadata <- metadata %>% 
-              unite("sample_ID", 
-              c(project, patient, day, skin_type), sep = "")
-
-
 colnames(counts_rna) <- metadata$sample_ID
 
 #=====================
