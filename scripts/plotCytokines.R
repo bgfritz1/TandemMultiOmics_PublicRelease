@@ -10,13 +10,19 @@ data <- read.delim("./generated_data/tidy_cytodata.csv")
 data <- 
   data %>% 
     mutate(sample = gsub("_", "-", sample)) %>%
-    separate(sample, into = c("Project", "Patient_ID", "Sample", "skin_type", "tape_nr"))
+    separate(sample, into = c("Project", "Patient_ID", "Sample", "skin_type", "tape_nr")) %>%
+    mutate(skin_type = replace(skin_type, skin_type=="TL", "LE")) %>% #Fix TL  to NL, "Fix TN to LE"
+    mutate(skin_type = replace(skin_type, skin_type=="TN", "NL")) %>%
+    mutate(sample_xref = paste0(Project, Patient_ID, Sample, skin_type)) #%>%
+
+#Make xref for other data frames
+    
+  
 
 #Remove healthy data for now 
 
 data <- subset(data, !grepl("R", data$Patient_ID))
 
-data$skin_type <- factor(data$skin_type, levels=c("TL","TN"), labels=c("LE", "NL"))
 
 # Plot
 plt_cyto<-
@@ -40,10 +46,29 @@ plt_cyto
 
 # Plot median + IQR 
 
+df_cytoIQR <- data %>% mutate(Sample = factor(Sample))
+
+#Define the location of the dividing line
+myLoc <- 
+  (which(levels(df_cytoIQR$Sample) == "05") +
+     which(levels(df_cytoIQR$Sample) == "06")) / 
+  2
+
+annotations <- data.frame(
+  xpos = c(-Inf,Inf),
+  ypos =  c(Inf,Inf),
+  annotateText = c("Flare", "Treatment"),
+  hjustvar = c(-0.25,1.5) ,
+  vjustvar = c(1.2,1.2)) #<- adjust
+
+
 plt_cyto_IQR<-
-  ggplot(subset(data), 
+  ggplot(df_cytoIQR, 
          aes(x=Sample, y=log(Conc_ProteinCorrected_pg.µg), color = skin_type))+
   #geom_line()+
+  geom_text(data=annotations,aes(x=xpos,y=ypos,hjust=hjustvar,vjust=vjustvar,label=annotateText, color = NULL))+
+  geom_vline(xintercept = myLoc, linetype = "dashed")+
+  scale_x_discrete(drop = FALSE)+
   facet_wrap(~target, scales = "free_y", ncol = 3) + 
   stat_summary(fun = median, geom = 'line', aes(group=skin_type))+
   stat_summary(
@@ -74,4 +99,11 @@ ggsave("./figures/plt_cyto_IQR.png", plt_cyto_IQR)
 
 ggsave("./figures/plt_cyto.png", plt_cyto)
 ggsave("./figures/plt_cyto_IQR.png", plt_cyto_IQR, width = 31.5, height = 24, units = "cm")
+
+
+#Export Cytokine data 
+
+write_csv(data, "generated_data/CytokinesFromTapes.csv")
+
+
 
