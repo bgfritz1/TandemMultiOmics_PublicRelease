@@ -57,6 +57,11 @@ for(dir in file.path(c(out_dir, fig_dir, tab_dir, rds_dir))){
 }
 
 #--------------------------------------------
+# Set seed
+#--------------------------------------------
+project_seed <- 100
+
+#--------------------------------------------
 # Prefiltering Parameters 
 #--------------------------------------------
 
@@ -70,6 +75,7 @@ rna_smallest_group <- 12
 rna_minObservations <- 10
 rna_minCounts <- 20000000
 rna_filterXY <- T
+
 
 #--------------------------------------------
 # Set white theme for all figures
@@ -270,7 +276,6 @@ standardizeCytokineNMFnames <- function(sample_names, analysis) {
   return(key$new)
 }
 
-
 getSampleID <- function(record_id, type, skin_type){
   vals <- c("biops" = "RNA", "swab" = "16S", "tape" = "CYTOKINE")
   out <- paste0(record_id,"-", vals[type],"-", skin_type)
@@ -315,12 +320,10 @@ getMetadata <- function(sample_ids){
   
   meta_out <- 
     data.frame("sample" = sample_ids)  %>%
-    left_join(meta_samples, by = "sample") %>%
+    left_join(meta_samples, by = c("sample")) %>%
     
     return(list("data" = df_data, "metadata" = meta_out[]))
 }
-
-
 
 detect_outliers <- function(pca_obj, threshold = 2) {
   # Get the scores of the first two principal components
@@ -378,7 +381,6 @@ makePCA <- function(data, metadata, shape_var=NULL, col_var=NULL, col_scale=NULL
   
 }
 
-
 makeHeatmap <- function(data, metadata = NULL, name, main, col_km = NULL, annot = "column") {
   mat <- as.matrix(data)
   
@@ -434,7 +436,6 @@ makeHeatmap <- function(data, metadata = NULL, name, main, col_km = NULL, annot 
   return(ht)
 }
 
-
 makePCAvars <- function(data, vars, lab_out=F, out_thresh=2){
   out<-
   lapply(vars, function(x){
@@ -482,8 +483,7 @@ makePCAHeatmaps <- function(pcas, heatmap, name){
   return(p)
 }
 
-getEnsemblGenes <- function(filters = c("transcript_biotype","chromosome_name"), 
-                            values = list("protein_coding",c(1:22))) {
+getEnsemblGenes <- function(filters = c("transcript_biotype","chromosome_name"), values = list("protein_coding",c(1:22))) {
   
   require(biomaRt)
   mart <- useMart(biomart = "ENSEMBL_MART_ENSEMBL", 
@@ -508,7 +508,6 @@ getHighVarFeat <- function(df, margin, n_top=200){
   return(df[select,])
 }
 
-
 calcNorm <- function(data, data_type, remove_low_var=F, var_thresh=NULL){
   #Input should be matrix with samples as columns and features as rows
   if(data_type=="rna"){
@@ -527,7 +526,6 @@ calcNorm <- function(data, data_type, remove_low_var=F, var_thresh=NULL){
   }
   return(df)
 }
-
 
 #Maybe don't need this function????
 calcDistances <- function(data, data_type){
@@ -551,7 +549,7 @@ calcDistances <- function(data, data_type){
 calculate_daily_means <- function(data) {
   # Extract day from sample names
   sample_names <- colnames(data)
-  day <- paste0("Day_", gsub(".*-(\\d+)-.*", "\\1", sample_names))
+  day <- paste0("Day_", gsub(".*_(\\d+)_.*", "\\1", sample_names))
   
   # Create a dataframe to store the results
   result <- data.frame(row.names = rownames(data))
@@ -567,27 +565,6 @@ calculate_daily_means <- function(data) {
   result <- result[,order(colnames(result))]
   
   return(result[,order(colnames(result))])
-}
-
-
-#Plot Clusters by Day
-
-PlotClustersByDay <- function(norm_scaled_data, n_clust){
-  df<-calculate_daily_means(norm_scaled_data)
-  
-  k.res <- kmeans(df, centers=n_clust)
-  
-  k.clusters <- data.frame(gene = k.res$cluster %>% names,
-                           cluster = k.res$cluster %>% as.factor)
-  
-  plt_data<- 
-    left_join(data.frame(df) %>% rownames_to_column("gene"), k.clusters, by = "gene") %>%
-    pivot_longer(starts_with("Day"), names_to = "Day", values_to = "normalized_value")
-
-  ggplot(plt_data, aes(x=Day, y = normalized_value))+
-    geom_boxplot(width = 0.5)+
-    geom_point(alpha = 0.5)+
-    facet_wrap(~cluster, ncol=n_clust)
 }
 
 #Find Complete Cases 
@@ -621,3 +598,176 @@ findCompleteCases <- function(samples, methods, skin_types, time_points){
   return(complete_cases)
 }
 
+fixNames <- function(sample_names, sep="-", replace = "_", remove_condition=F, remove_method=F){
+  names <- gsub(sep, replace, sample_names)
+  
+  if(isTRUE(remove_method)){
+    names <- gsub(paste0("(RNA|CYTO|NMF|16S)", sep), "", names)
+  }
+  
+  if(isTRUE(remove_condition)){
+    names <- gsub(paste0(replace,"(LE|NL|SK).*"), "", names)
+  }
+  return(names)
+}
+
+importData <- function(path, data_type){
+  if(data_type == "rna"){
+    df <- read_delim(path) %>% column_to_rownames("gene")
+  }
+  if(data_type == "microbiome") {
+    df <- read_rds(path)
+    df <- t(phyloseq::otu_table(df))
+  }
+  
+  if(data_type == "nmf"){
+    df <- read_delim(path) %>% 
+      filter(!duplicated(Study_ID)) %>%
+      column_to_rownames("Study_ID") %>% 
+      filter(!if_any(everything(), is.na)) %>%
+      t()
+  }
+  if(data_type == "cyto"){
+    df <- read_delim(path) %>%
+      column_to_rownames("sample") %>%
+      filter(!if_any(everything(), is.na)) %>%
+      t()
+  } 
+  if(data_type == "metadata"){
+    read_delim(path)
+  }
+  return(data.frame(df))
+}
+
+NormalizeAndScale <- function(data, data_type, remove_low_var=F, var_thresh=NULL, scale_rna_microbiome_features=F){
+  #Input should be matrix with samples as columns and features as rows
+  if(data_type=="rna"){
+    df <- DESeq2::varianceStabilizingTransformation(as.matrix(data))
+  }
+  else if (data_type =="microbiome") {
+    df<-clr(data)
+    df<-as.matrix(df)
+  }
+  else if (data_type %in% c("nmf", "cyto")){
+    df <- as.matrix(data)
+    df <- t(scale(t(df)))
+  }
+  if(data_type %in% c("rna", "microbiome") & isTRUE(remove_low_var)){
+    df <-remove_low_variance(df, var_thresh)
+  }
+  if(isTRUE(scale_rna_microbiome_features) & data_type %in% c("rna", "microbiome")){
+    df <- t(df) %>% scale() %>% t()
+  }
+  return(df)
+}
+
+runFeatureKmeans <- function(df, conditions = NULL, n_clust, collapse_day=F, order_by_day=F, seed=1){
+  
+  # Test each condition seperately if multiple conditions
+  if(length(conditions)>0){
+  
+    df_list <-lapply(seq_along(conditions), function(x){
+      df_cond <-df[,grepl(conditions[x], colnames(df))]
+      
+      if(isTRUE(collapse_day)){
+        df_cond <- calculate_daily_means(df_cond)
+      }
+      
+      if(isTRUE(order_by_day)){
+        df_cond <- orderSamplesbyDay(df_cond)
+      }
+      set.seed(seed)
+      k_res <- kmeans(df_cond, centers=n_clust)
+      k_clusters <- data.frame(feature = k_res$cluster %>% names,
+                               cluster = k_res$cluster %>% as.factor, row.names = NULL) %>%
+        left_join(data.frame(df_cond) %>% rownames_to_column("feature"), by = "feature")
+      
+      if(!isTRUE(collapse_day)){
+        colnames(k_clusters) <- fixNames(colnames(k_clusters), sep = "_", remove_condition = T)
+      }
+     
+      return(k_clusters)
+      
+    })
+    
+    names(df_list) <- conditions
+    out <- bind_rows(df_list, .id = "condition")
+    
+  }
+  
+  if(is.null(conditions)){
+    
+    if(isTRUE(collapse_day)){
+      df <- calculate_daily_means(df)
+    }
+    
+    if(isTRUE(order_by_day)){
+      df <- orderSamplesbyDay(df)
+    }
+
+    set.seed(seed)
+    k_res <- kmeans(df, centers=n_clust)
+    k_clusters <- data.frame(feature = k_res$cluster %>% names,
+                             cluster = k_res$cluster %>% as.factor, row.names = NULL) %>%
+      left_join(data.frame(df) %>% rownames_to_column("feature"), by = "feature")
+   
+    if(!isTRUE(collapse_day)){
+      colnames(k_clusters) <- fixNames(colnames(k_clusters), sep = "_", remove_condition = T)
+    }
+    
+    out <- k_clusters
+
+  }
+  return(out)
+}
+
+combineAllData <- function(list, n_clust, remove_NS=T, complete_cases=F){
+  
+  #Fix column names and order
+  df_list = lapply(data_list, function(x){
+    colnames(x) <- fixNames(colnames(x), "_", "_", remove_condition = F, remove_method = T) #dont need to fix delimiters, just remove analysis type
+    df_formatted <- data.frame(x[,order(colnames(x))]) %>% rownames_to_column("feature")
+    return(df_formatted)
+    
+  })
+  
+  df_combined = bind_rows(df_list)
+  
+  if(isTRUE(remove_NS)){
+    df_combined = df_combined[,!grepl("NS", colnames(df_combined))]
+  }
+  
+  if(isTRUE(complete_cases)){
+    na_columns = which(colSums(is.na(df_combined)) > 0)
+    df_combined = df_combined[,-na_columns]
+  }
+  
+  return(data.frame(df_combined) %>% column_to_rownames("feature"))
+}
+
+orderSamplesbyDay <- function(df){
+  #Note: Doesn't account for sample type (LE/NL/NS)
+  samples <- colnames(df)
+  sample_day <- sub("([^_]+_){2}([^_]+)_.*", "\\2", samples)
+  
+  return(df[,samples[order(sample_day)]])
+}
+
+plotKmeansDay <- function(df){
+  plt_data <- df %>% pivot_longer(starts_with("Day"),
+                                  names_to = "Day",
+                                  values_to = "norm_expression")
+  
+  ggplot(plt_data, aes(x=Day, y = norm_expression))+
+    geom_line(alpha = 0.01, linewidth = 0.1, aes(group=feature))+
+    geom_boxplot(width = 0.2, outlier.shape=NA, alpha = 0.9)
+}
+
+plotKmeansChrono <- function(df){
+  plt_data <- df %>% pivot_longer(starts_with("TM"),
+                                  names_to = "Sample",
+                                  values_to = "norm_expression")
+  
+  ggplot(plt_data, aes(x=Sample, y = norm_expression))+
+    geom_boxplot(width = 0.2, outlier.shape=NA, alpha = 0.9)
+}

@@ -78,8 +78,7 @@ genes <- read_delim("./data/20240215_AllGenes_NoSexChromo.csv")
 
 
 # All sample names should have the format: 
-# TM-PATIENT_ID-SAMPLEDAY-TYPE(RNA/16S/NMF/CYTOKINE)-SKINTYPE(LE/NL/SK/NS)
-# NOTE: SEE BOTTOM OF SCRIPT - MAYBE I WILL REMOVE THE TYPE FROM NAMES
+# TM-PATIENTID-SAMPLEDAY-TYPE(RNA/16S/NMF/CYTOKINE)-SKINTYPE(LE/NL/SK/NS)
 
 # RNA - Standardize sample names
 colnames(rna_raw)[2:ncol(rna_raw)] <- standardizeRNAnames(colnames(rna_raw)[2:ncol(rna_raw)], rna_key)
@@ -166,9 +165,7 @@ meta_samples <-
   meta_samples %>%
   left_join(meta_tlss, by = c("record_id", "skin_type")) %>%
   left_join(meta_easi, by = c("record_id", "skin_type", "area"))  %>%
-  mutate(across(where(is.character), toupper)) %>% 
-  mutate("sample_noMethod" = gsub(paste0("(", paste(c("RNA","16S", "CYTO", "NMF"), collapse = "|"), ")-"),
-                                  "", sample), .after = record_id)
+  mutate(across(where(is.character), toupper))
 
 # This is giving a warning because there are samples with duplicate IDs
 # Need to figure this our at some point 
@@ -261,29 +258,20 @@ rna_filter <- filterRNA(rna_raw, thresh = rna_minObservations, min_group = rna_s
                         filter_sex = rna_filterXY)
 
 
+##------------------------------------------------------------------------------
+# For sample names in the data sets, I'll change any hypens to underscores to 
+# make them valid variable names
+##------------------------------------------------------------------------------
 
-#===============================================================================
-# I'm gonna try to make the sample names all the same and also
-# remove "-" as the delimiter, since the data frames don't really like that 
-# in the future
-
-fixNames <- function(sample_names){
-  names <- gsub("(RNA|CYTO|NMF|16S)-", "", sample_names)
-  names <- gsub("-", "_", names)
-  return(names)
-}
-
-colnames(rna_filter) <- fixNames(colnames(rna_filter))
-cytokine_clean$sample <- fixNames(cytokine_clean$sample)
-sample_names(ps_microbiome) <- fixNames(sample_names(ps_microbiome))
-sample_names(ps_filter) <- fixNames(sample_names(ps_filter))
-nmf_clean$Study_ID <- fixNames(nmf_clean$Study_ID)
-meta_samples$sample_noMethod <- fixNames(meta_samples$sample_noMethod)
-
-#===============================================================================
+colnames(rna_filter) <- gsub("-", "_", colnames(rna_filter))
+sample_names(ps_microbiome) <- gsub("-", "_",sample_names(ps_microbiome))
+sample_names(ps_filter) <- gsub("-", "_", sample_names(ps_filter))
+cytokine_clean$sample <- gsub("-", "_", cytokine_clean$sample)
+nmf_clean$Study_ID <- gsub("-", "_", nmf_clean$Study_ID)
+meta_samples$sample <- gsub("-", "_", meta_samples$sample)
 
 
-## Export Cleaned Data ----------------------------------------------------------
+## Export Cleaned Data ---------------------------------------------------------
 
 
 write_csv(meta, paste0(tab_dir, "01_meta_clean.csv"))

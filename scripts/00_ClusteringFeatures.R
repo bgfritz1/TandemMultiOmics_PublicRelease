@@ -34,108 +34,142 @@ checkOutputDir()
 ## Import the Data -------------------------------------------------------------
 ## -----------------------------------------------------------------------------
 
-# NOTE: Format with features as rows and samples as columns (except metadata)
 
-rna <- read_delim(paste0(tab_dir, "01_rna_filter.csv")) %>%
-  column_to_rownames("gene")
+rna <- importData(paste0(tab_dir, "01_rna_filter.csv"), data_type = "rna")
+cyto <- importData(paste0(tab_dir, "01_cytokine_clean.csv"), data_type = "cyto")
+microbiome <- importData(paste0(rds_dir, "01_microbiome_filter_ps.rds"), data_type = "microbiome")
+nmf <- importData(paste0(tab_dir, "01_nmf_clean.csv"), data_type = "nmf")
+meta_samples <- importData(paste0(tab_dir, "01_meta_samples.csv"), data_type = "metadata")
 
-cyto <- read_delim(paste0(tab_dir, "01_cytokine_clean.csv")) %>%
-  column_to_rownames("sample") %>%
-  filter(!if_any(everything(), is.na)) %>%
-  t()
-
-microbiome <- read_rds(paste0(rds_dir, "01_microbiome_filter_ps.rds"))
-microbiome <- otu_table(microbiome) %>% t()
-
-nmf <- read_delim(paste0(tab_dir, "01_nmf_clean.csv")) %>%
-  filter(!duplicated(Study_ID)) %>%
-  column_to_rownames("Study_ID") %>% 
-  filter(!if_any(everything(), is.na)) %>%
-  t()
-
-meta_samples <- read_delim(paste0(tab_dir, "01_meta_samples.csv"))
+#Import the coding genes
 
 df_codinggenes <- read_delim(paste0(here::here(),"/data/20240214_CodingGenes.csv"))
 
+
 #-------------------------------------------------------------------------------
-# Create Sample Lists for subsetting 
+# Normalize and Scale the Data
 #-------------------------------------------------------------------------------
 
-le_samples <- 
-  lapply(list(colnames(rna),
-              colnames(cyto),
-              colnames(microbiome),
-              colnames(nmf)),
-        function(x){
-          meta <-getMetadata(x)
-          return(meta$sample[meta$skin_type=="LE"])}) %>% 
-  unlist()
+rna_norm <- NormalizeAndScale(rna, data_type = "rna", remove_low_var = T, 
+                              var_thresh = 0.2, scale_rna_microbiome_features = T)
 
-nl_samples <- 
-  lapply(list(colnames(rna),
-              colnames(cyto),
-              colnames(microbiome),
-              colnames(nmf)),
-         function(x){
-           meta <-getMetadata(x)
-           return(meta$sample[meta$skin_type=="NL"])}) %>% 
-  unlist()
+microbiome_norm <- NormalizeAndScale(microbiome, data_type = "microbiome") #Do we need to scale this?
+cyto_norm <-  NormalizeAndScale(cyto, data_type = "cyto")
+nmf_norm <-  NormalizeAndScale(nmf, data_type = "nmf")
 
 
 #-------------------------------------------------------------------------------
-
-
-
-#-------------------------------------------------------------------------------
-# Normalize data 
+# Cluster Features across all data types  
 #-------------------------------------------------------------------------------
 
-# Normalize Data 
 
-rna_norm <- calcNorm(rna, data_type = "rna", remove_low_var=T, var_thresh = 0.2)
-microbiome_norm <- calcNorm(microbiome, data_type = "16S")
-#calcNorm scales features for NMF and CYTO
-cyto_norm <- calcNorm(cyto, data_type = "cyto") 
-nmf_norm <- calcNorm(nmf, data_type = "nmf")
+#Make a list with all the data types 
 
-#Normalize Features
+data_list <- list(
+  "rna" = rna_norm,
+  "micro" = microbiome_norm,
+  "nmf" = nmf_norm, 
+  "cyto" = cyto_norm)
 
-rna_norm_scale <- 
-  t(rna_norm) %>%
-  scale() %>%
-  t()
+#Combine them all - only including samples examined with all methods
+
+df_combined <- combineAllData(data_list, complete_cases=T)
+
+#Run K-means
+
+kmeans_combined <- runFeatureKmeans(df_combined, n_clust = 3, conditions = c("LE", "NL"), collapse_day=T) #doesn't include SK for now 
 
 
-microbiome_norm_scale <- 
-  t(microbiome_norm) %>%
-  scale() %>%
-  t()
+#Plot 
+
+plt_combinedKmeans <- kmeans_combined %>%
+  pivot_longer(starts_with("Day"), 
+               names_to = "Day", 
+               values_to = "normalized_value") %>%
+  ggplot(aes(x=Day, y = normalized_value))+
+  geom_line(alpha = 0.01, linewidth = 0.1, aes(group=feature))+
+  geom_boxplot(width = 0.2, outlier.shape=NA, alpha = 0.9)+
+  facet_wrap(~condition+cluster, ncol = 3)+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
+  labs(title="K-Means Clustering of All data",
+       x = "Normalized and Scaled Value"
+  )
+
+ggsave("./scratch/00_KmeansAllFeatures.png", plt_combinedKmeans, bg = "white")
+
+# Summarize how many features from each group are in each cluster
+
+
+df_kmeans_summary <-
+  kmeans_combined %>%
+  mutate("method" = 
+           case_when(feature %in% rownames(rna) ~ "RNA",
+                     feature %in% rownames(microbiome) ~ "16S",
+                     feature %in% rownames(nmf) ~ "NMF",
+                     feature %in% rownames(cyto) ~ "CYTO")) %>% 
+  select(condition, feature, method, cluster) %>%
+  distinct() %>%
+  group_by(condition, cluster, method) %>%
+  tally()
+
+write_rds(df_kmeans_summary, "./scratch/df_kmeans_summary.rds")
+
+
+#===========================================================
+# I spent a lot of time on the below, but might not need it
+#===========================================================
 
 #-------------------------------------------------------------------------------
-# For each feature - calculate mean across day, cluster, and plot  
+# Run K-means Clustering on the Mean Normalized Value of each Feature
 #-------------------------------------------------------------------------------
 
-RNAclust_day <- 
-  lapply(list(
-    rna_norm_scale[,colnames(rna_norm_scale) %in% le_samples],
-    rna_norm_scale[,colnames(rna_norm_scale) %in% nl_samples],
-    microbiome_norm_scale[,colnames(microbiome_norm_scale) %in% le_samples],
-    microbiome_norm_scale[,colnames(microbiome_norm_scale) %in% nl_samples]
-  ), function(x){
-    set.seed(498)
-    PlotClustersByDay(x, n_clust = 3)
-  })
+kmeans_day <- list(
+  "rna" = runFeatureKmeans(rna_norm, n_clust = 3, conditions = c("LE", "NL"), collapse_day=T, seed = project_seed),
+  "cyto" = runFeatureKmeans(cyto_norm, n_clust = 3, conditions = c("LE", "NL"), collapse_day=T, seed = project_seed),
+  "nmf" = runFeatureKmeans(nmf_norm, n_clust = 3, conditions = c("LE", "NL"), collapse_day=T, seed = project_seed),
+  "micro" = runFeatureKmeans(microbiome_norm, n_clust = 3, conditions = c("LE", "NL"), collapse_day=T, seed = project_seed)
+)
 
 
+plt_rna <- plotKmeansDay(kmeans_day[["rna"]])+
+  facet_wrap(~condition+cluster)+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
+  labs(title="K-Means Clustering of RNA data",
+       y = "Normalized and Scaled Mean RNA Expression",
+       x = "Study Day"
+  )
 
-ggsave("./scratch/test_PostscaleClusters_RNA_LE.png",RNAclust_day[[1]]+ylim(-2,2), height = 5, width = 10, units = "in", bg = "white")
-ggsave("./scratch/test_PostscaleClusters_RNA_NL.png",RNAclust_day[[2]]+ylim(-2,2), height = 5, width = 10, units = "in", bg = "white")
-ggsave("./scratch/test_PostscaleClusters_MICRO_LE.png",RNAclust_day[[3]]+ylim(-2,2), height = 5, width = 10, units = "in", bg = "white")
-ggsave("./scratch/test_PostscaleClusters_MICRO_NL.png",RNAclust_day[[4]]+ylim(-2,2), height = 5, width = 10, units = "in", bg = "white")
+plt_microbiome <- plotKmeansDay(kmeans_day[["micro"]])+
+  facet_wrap(~condition+cluster)+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
+  labs(title="K-Means Clustering of Microbiome data",
+       y = "Normalized and Scaled Mean RNA Expression",
+       x = "Study Day"
+  )
 
-# Not sure why I can't reproduce these results, which appeared to have larger effects 
-# and the weird high expressions on day 10 ....maybe something with the 
-# relationship between the scaling and the subsetting?
+plt_nmf <- plotKmeansDay(kmeans_day[["nmf"]])+
+  facet_wrap(~condition+cluster)+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
+  labs(title="K-Means Clustering of NMF data",
+       y = "Scaled Mean NMF Level",
+       x = "Study Day"
+  )
+
+plt_cyto <- plotKmeansDay(kmeans_day[["cyto"]])+
+  facet_wrap(~condition+cluster)+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
+  labs(title="K-Means Clustering of Cytokine data",
+       y = "Scaled Mean Cytokine Protein Level",
+       x = "Study Day"
+  )
+
+
+ggsave("./scratch/00_kmeans_DailyMean_RNA.png", plt_rna, height = 8, width = 8, units = "in", bg = "white")
+ggsave("./scratch/00_kmeans_DailyMean_MICRO.png", plt_microbiome, height = 8, width = 8, units = "in", bg = "white")
+ggsave("./scratch/00_kmeans_DailyMean_NMF.png", plt_nmf, height = 8, width = 8, units = "in", bg = "white")
+ggsave("./scratch/00_kmeans_DailyMean_CYTO.png", plt_cyto, height = 6, width = 8, units = "in", bg = "white")
+
+
 
 #-------------------------------------------------------------------------------
 # For each feature - Cluster and plot normalize values by sample  
@@ -144,102 +178,22 @@ ggsave("./scratch/test_PostscaleClusters_MICRO_NL.png",RNAclust_day[[4]]+ylim(-2
 
 # Plot all features by day - Going to try to do this in a smarter way 
 
-plotAllFeaturesByDay <- function(norm_scaled_data, n_clust){
-  #Order all samples by day
-  samples <- colnames(norm_scaled_data)
-  sample_day <- paste0("Day_", gsub(".*-(\\d+)-.*", "\\1", samples))
- 
-  df <- norm_scaled_data[,samples[order(sample_day)]]
+
+kmeans_chronological <- list(
+  "rna" = runFeatureKmeans(rna_norm, n_clust = 3, conditions = c("LE", "NL"), collapse_day=F, order_by_day = T, seed = project_seed),
+  "cyto" = runFeatureKmeans(cyto_norm, n_clust = 3, conditions = c("LE", "NL"), collapse_day=F, order_by_day = T, seed = project_seed),
+  "nmf" = runFeatureKmeans(nmf_norm, n_clust = 3, conditions = c("LE", "NL"), collapse_day=F, order_by_day = T, seed = project_seed),
+  "micro" = runFeatureKmeans(microbiome_norm, n_clust = 3, conditions = c("LE", "NL"), collapse_day=F, order_by_day = T, seed = project_seed)
+)
+
+lapply(c("rna", "cyto", "nmf", "micro"), function(x){
+  plt<-
+  plotKmeansChrono(kmeans_chronological[[x]])+
+    facet_wrap(~condition+cluster, nrow = 6)+
+    theme(axis.text.x = element_blank())
   
-  k.res <- kmeans(df, centers=n_clust)
-  k.clusters <- data.frame(gene = k.res$cluster %>% names,
-                           cluster = k.res$cluster %>% as.factor)
+  ggsave(paste0("./scratch/test_AllFeaturesvTime_", x, ".png"), plt,
+         height = 10, width = 10, units = "in", bg = "white")
   
-  print(head(k.clusters))
-  
-  plt_data<-
-    left_join(data.frame(df) %>% rownames_to_column("gene"), k.clusters, by = "gene") %>%
-    pivot_longer(starts_with("TM"), names_to = "Sample", values_to = "normalized_value")
-
-  ggplot(plt_data, aes(x=Sample, y = normalized_value))+
-    geom_boxplot(width = 0.5, outlier.shape = NA)+
-    #geom_point(alpha = 0.5)+
-    facet_wrap(~cluster, nrow=n_clust)
-
-}
-
-plt_kmeans_features <- 
-plotAllFeaturesByDay(rna_norm_scale[,colnames(rna_norm_scale) %in% le_samples], n_clust = 3)+
-  theme(axis.text.x = element_blank())
-  
-
-
-ggsave("./scratch/00_plt_allFeatClust.png", plt_kmeans_features, width = 15, height = 6, units = "in", bg = "white")
-
-
-
-
-
-#===============================================================================
-#
-# Working below 
-#
-#===============================================================================
-
-#Combine all data and normalize again 
-
-CombineAllData <- function(data_list, n_complete_thresh){
-
-  #Get samples where each patient has 48 samples (complete)
-  complete_cases <- 
-      lapply(data_list, function(x){getMetadata(colnames(x))}) %>%
-      bind_rows() %>%
-      filter(visit %in% c("01","03","05","06","08","10") & skin_type %in% c("LE")) %>%
-      group_by(study_id) %>%
-      mutate(n = n_distinct(sample)) %>%
-      filter(n == n_complete_thresh) %>%
-      pull(sample)
-
-  
-  #Filter only complete cases in each data set 
-  df <- lapply(data_list, function(x){
-    out = x[,colnames(x) %in% complete_cases]
-    names <- gsub("(RNA|16S|CYTO|NMF)-", "", colnames(out))
-    colnames(out) <- names
-    
-    #Filter low var features
-    out <- remove_low_variance(out, threshold = 0.2)
-    
-    #Only include variable features
-    
-    data.frame(out, check.names = F)
-  })
-  
-  
-  return(df)
- 
-}
-  
-df_combined <- 
-  CombineAllData(list(rna_norm, microbiome_norm, cyto_norm, nmf_norm), n_complete_thresh = 18) %>% 
-  bind_rows()
-
-
-#Scale the data so all features are on a similar scale 
-
-df_combined_varFilt_scaled <- t(scale(t(df_combined)))
-
-# ADD::Prune out highly correlated features within each omics source?
-
-
-#-------------------------------------------------------------------------------
-# Cluster Data 
-#-------------------------------------------------------------------------------
-
-test <- makeHeatmap(df_combined_varFilt_scaled, main = "test", name = "test")
-
-png(paste0(fig_dir, "00_heatmap_CombinedFeaturesSamples.png"), height = 10, width = 10, units = "in", res = 300)
-draw(test)
-dev.off()
-
+})
 
