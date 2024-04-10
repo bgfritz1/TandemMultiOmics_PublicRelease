@@ -19,17 +19,6 @@
 ## REMOVAL OF DUPLICATED SAMPLES:
 ## The following samples are duplicated and being removed from the analysis 
 ## until I can figure out why they're duplicated. 
-## "TM-12-03-RNA-NL" 
-## "TM-30-06-RNA-NL" 
-## "TM-32-10-RNA-LE" 
-## "TM-33-10-RNA-LE" 
-## "TM-40-03-RNA-LE" 
-## "TM-36-03-RNA-NL" 
-## "TM-01-04-NMF-NL" 
-## "TM-01-05-NMF-LE" 
-## "TM-13-05-NMF-NL" 
-## "TM-17-05-NMF-NL" 
-## "TM-41-05-NMF-NL"
 ##
 ##  ----------------------------------------------------------------------------
 
@@ -46,243 +35,92 @@ source(paste0(here::here(), "/scripts/00_config.R"))
 
 checkOutputDir()
 
-## Import the Data -------------------------------------------------------------
 
+## REMOVAL OF DUPLICATED SAMPLES:
+## The following samples are duplicated and being removed from the analysis 
+## until I can figure out why they're duplicated. 
 
+exclude_samples<-c("TM_12_03_RNA_NL",
+                   "TM_30_06_RNA_NL",
+                   "TM_32_10_RNA_LE",
+                   "TM_33_10_RNA_LE",
+                   "TM_40_03_RNA_LE",
+                   "TM_36_03_RNA_NL",
+                   "TM_01_04_NMF_NL", 
+                   "TM_01_05_NMF_LE",
+                   "TM_13_05_NMF_NL",
+                   "TM_17_05_NMF_NL",
+                   "TM_41_05_NMF_NL")
 
-# Metadata 
+## Input Data ------------------------------------------------------------------
+
 
 meta <- importMetadata(path_ad = "./metadata/TANDEMMikrobiom_DATA_2024-02-27_1329.csv",
                        path_ctl = "./metadata/TANDEMMikrobiomRASKK_DATA_2024-02-06_1657.csv")
 
-# RNA-seq 
-rna_raw <- read_delim("./data/count_matrix.tsv")
-rna_key<- read_delim("./metadata/rna_sample_key.tsv")
+rna <- importRNA(count_path = "./data/count_matrix.tsv",
+                 key_path = "./metadata/rna_sample_key.tsv")
 
-# Microbiome 
-microbiome_taxa <- read_rds("./generated_data/dada2/taxa-sp.RDS")
-microbiome_seqtab <- read_rds("./generated_data/dada2/seqTab.nochimeras.RDS")
+micro <- import16S(taxa = "./generated_data/dada2/taxa-sp.RDS",
+                   seqtab = "./generated_data/dada2/seqTab.nochimeras.RDS") #returns phylo object
 
+cyto <- importCytokine(path = "./data/cytokines/Kopi af Result file MSD_Cytokiner.xlsx", 
+                           sheet_name = "Results")
 
-# Cytokine
-cytokine_raw <- importCytokine(path = "./data/cytokines/Kopi af Result file MSD_Cytokiner.xlsx", 
-                                   excel_sheet_name = "Results")
+nmf <- importNMF(path = "./data/NMF/NMF_Rformatted.tsv")
 
-#NMF 
-nmf_raw <- read_delim("./data/NMF/NMF_Rformatted.tsv")
+genes <- read_delim("./data/20240215_AllGenes_NoSexChromo.csv") #Excludes genes on sex chromosomes
 
-#Genes 
-genes <- read_delim("./data/20240215_AllGenes_NoSexChromo.csv")
+#Store a list of samples
+samples <- c("rna" = colnames(rna)[2:ncol(rna)],
+             "microbiome" = phyloseq::sample_names(micro),
+             "cyotokine" = cyto$sample,
+             "nmf" = nmf$Study_ID)
 
-## Format Data Sets ------------------------------------------------------------
+# Format the metadata for easier use
+meta_sample <- preprocessMetadata(meta, samples)
 
+## Preprocess and Filter  ------------------------------------------------------
 
-# All sample names should have the format: 
-# TM-PATIENTID-SAMPLEDAY-TYPE(RNA/16S/NMF/CYTOKINE)-SKINTYPE(LE/NL/SK/NS)
-
-# RNA - Standardize sample names
-colnames(rna_raw)[2:ncol(rna_raw)] <- standardizeRNAnames(colnames(rna_raw)[2:ncol(rna_raw)], rna_key)
-
-# 16S
-
-# count data 
-microbiome_counts <- microbiome_seqtab
-row.names(microbiome_counts) <- standardize16SNames(row.names(microbiome_counts))
-
-# Store 16S as phyloseq object 
-
-ps_microbiome <- phyloseq::phyloseq(otu_table(microbiome_counts, taxa_are_rows = F),
-                    tax_table(microbiome_taxa))
-
-#Change DNA seqs to ASV number 
-
-phyloseq::taxa_names(ps_microbiome) <- paste0("ASV", seq(ntaxa(ps_microbiome)))
+rna_preproc <- preprocessRNAseq(rna = rna, 
+                                excl_samples = exclude_samples,
+                                include_genes = genes$ensembl_gene_id,
+                                thresh = rna_minObservations,
+                                min_group = rna_smallest_group,
+                                min_counts = rna_minCounts)
 
 
-# Cytokine 
+micro_preproc_genus <- preprocess16S(ps = micro,
+                            thresh = microbiome_minObservations, 
+                            min_group = microbiome_smallest_group, 
+                            glom_lvl = "Genus")
 
-cytokine_clean <- 
-  cytokine_raw %>% 
-    mutate(sample = standardizeCytokineNMFnames(sample, "CYTO")) %>%
-    dplyr::select("target", "sample", "Conc_ProteinCorrected_pg/µg") %>%
-    pivot_wider(names_from = target, values_from = "Conc_ProteinCorrected_pg/µg")
+micro_preproc_species <- preprocess16S(ps = micro,
+                                     thresh = microbiome_minObservations, 
+                                     min_group = microbiome_smallest_group, 
+                                     glom_lvl = "Species")
 
+nmf_preproc <- subset(nmf, !(Study_ID %in% exclude_samples)) #Remove Duplicated Samples
 
-# NMF 
+# No preprocessing of the cytokine data for now
 
-nmf_clean <- nmf_raw %>%
-  mutate(Study_ID = standardizeCytokineNMFnames(Study_ID, "NMF")) %>%
-  dplyr::select(Study_ID, ends_with("_corrected")) %>% 
-  mutate(across(where(is.character), ~na_if(., "**"))) # Convert ** (missing samples) to NA
-  
-
-# Metadata
-
-
-all_samples <- c(
-  "rna" = colnames(rna_raw)[2:ncol(rna_raw)],
-  "microbiome" = rownames(microbiome_counts),
-  "cyotokine" = cytokine_clean$sample,
-  "nmf" = nmf_clean$Study_ID)
-
-
-meta_samples <- 
-  tibble("sample" = all_samples) %>% 
-  separate_wider_delim("sample", 
-                       delim = "-", 
-                       names = c(NA, "study_id", "visit", "analysis", "skin_type"),
-                       cols_remove =F) %>%
-  mutate("record_id" = str_extract(sample, "TM-[0-9]+R?-[0-9]+"),
-         "study_id" = str_pad(study_id, width = 2, pad = 0, side = "left"), 
-          "type" = case_when(
-            analysis == "RNA" ~ "biops",
-            analysis == "16S" ~ "swab",
-            analysis == "CYTO" ~ "tape",
-            analysis == "NMF" ~ "tape"
-          ))
-
-
-
-meta_tlss <- meta_samples %>% 
-  filter(skin_type == "LE") %>%
-  dplyr::select("record_id", "skin_type") %>%
-  left_join(meta %>% dplyr::select(record_id, area, contains("tlss"), total_tlss),
-            by = "record_id") %>%
-  distinct() %>%
-  dplyr::select(!easitlssnrs_complete)
-
-meta_easi <- meta_samples %>% 
-  filter(skin_type == "LE") %>%
-  dplyr::select("record_id", "skin_type") %>%
-  left_join(meta %>% dplyr::select(record_id, area, contains("easi"), paste0("score_", c("ue", "le", "trunk", "head"))),
-            by = "record_id") %>%
-  distinct() %>%
-  dplyr::select(!easitlssnrs_complete)
-
-# Join TLSS with Meta samples 
-
-meta_samples <- 
-  meta_samples %>%
-  left_join(meta_tlss, by = c("record_id", "skin_type")) %>%
-  left_join(meta_easi, by = c("record_id", "skin_type", "area"))  %>%
-  mutate(across(where(is.character), toupper))
-
-# This is giving a warning because there are samples with duplicate IDs
-# Need to figure this our at some point 
-
-
-# Get Locations
-
-meta_location <- 
-  meta %>%
-    dplyr::select(record_id,
-           #Swabs=======
-           swab_loc, #L/R lesional skin swab
-           lokalisation_biopsi, # Lesional SWAB!!! location 1-11
-           swab_loc_2, #L/R non-lesional skin swab
-           lokalisation_biopsi_4, # Non-lesional SWAB!! sampling area 1-11
-           #Tapes========
-           tape_ve_ho_lesional, # L/R lesional tape-strip 
-           tape_lok, # Lesional tape-strip sampling area 1-11
-           tape_ve_ho_lesional_2, # L/R non-lesional tape-strip 
-           tape_lok_2, # Non-lesional tape-strip sampling area 1-11
-           #Biopsy========
-           h_ve_2, # L/R lesional biopsy
-           lokalisation_biopsi_3, # Lesional biopsy sampling area 1-11
-           h_ve,# L/R non-lesional biopsy
-           lokalisation_biopsi_2) %>% # Non-lesional biopsy sampling area 1-11
-  rename(swab_LE_side = swab_loc,
-         swab_LE_location = lokalisation_biopsi,
-         swab_NL_side = swab_loc_2,
-         swab_NL_location = lokalisation_biopsi_4,
-         tape_LE_side = tape_ve_ho_lesional,
-         tape_LE_location = tape_lok,
-         tape_NL_side = tape_ve_ho_lesional_2,
-         tape_NL_location = tape_lok_2,
-         biops_LE_side = h_ve_2,
-         biops_LE_location = lokalisation_biopsi_3,
-         biops_NL_side = h_ve,
-         biops_NL_location = lokalisation_biopsi_2) %>% 
-  pivot_longer(!record_id, names_sep = "_", names_to = c("type", "skin_type", "variable")) %>%
-  pivot_wider(names_from = "variable") %>%
-  filter(!(is.na(side)&is.na(location)))
-
-
-## Pre-filtering Data Sets if necessary ----------------------------------------
-
-#16S
-
-filterMicrobiome <- function(ps, thresh, min_group, glom_lvl=NULL, excl_samples=NULL){
-  
-  # Remove low abundance taxa  
-  print(paste0("Removing Low-Abundance Taxa")) 
-
-  keep <- colSums(as.matrix(otu_table(ps)) >= thresh) >= min_group
-
-  ps_abundfilt <- prune_taxa(keep, ps)
-  
-  print(paste0("Taxa Removed: ", ntaxa(ps) - ntaxa(ps_abundfilt)))
-  print(paste0("Taxa Remaining: ", ntaxa(ps_abundfilt)))
-  
-  if(!is.null(glom_lvl)){
-    print(paste0("Agglomerating Taxa at the ", glom_lvl, " level."))
-    ps_glom <- tax_glom(ps_abundfilt, taxrank = glom_lvl)
-  }
-}
-
-filterRNA <- function(rna, thresh, min_group, min_counts, excl_samples = NULL, filter_sex=F){
-  # Expression Filter
-  keep <- rowSums(rna >= thresh) >= min_group
-  out <- rna[keep,]
-  
-  #Depth filter - counts less than
-  keep <- colSums(out[,2:ncol(out)]) > min_counts
-  keep_samples <- colnames(out[,2:ncol(out)])[keep]
-  out <- out[, c("gene", keep_samples)]
-  
-  #Filter genes on sex chromosomes?
-  if(filter_sex){
-    out <- out[out$gene %in% genes$ensembl_gene_id,]
-  }
-  
-  return(out)
-}
-
-
-ps_filter <- filterMicrobiome(ps = ps_microbiome, thresh = microbiome_minObservations, 
-                              min_group = microbiome_smallest_group, 
-                              glom_lvl = micobiome_summarylevel)
-
-rna_filter <- filterRNA(rna_raw, thresh = rna_minObservations, min_group = rna_smallest_group,
-                        min_counts = rna_minCounts,
-                        filter_sex = rna_filterXY)
-
-
-##------------------------------------------------------------------------------
-# For sample names in the data sets, I'll change any hypens to underscores to 
-# make them valid variable names
-##------------------------------------------------------------------------------
-
-colnames(rna_filter) <- gsub("-", "_", colnames(rna_filter))
-sample_names(ps_microbiome) <- gsub("-", "_",sample_names(ps_microbiome))
-sample_names(ps_filter) <- gsub("-", "_", sample_names(ps_filter))
-cytokine_clean$sample <- gsub("-", "_", cytokine_clean$sample)
-nmf_clean$Study_ID <- gsub("-", "_", nmf_clean$Study_ID)
-meta_samples$sample <- gsub("-", "_", meta_samples$sample)
+## Clean up for export, when necessary ----------------------------------------- 
 
 
 ## Export Cleaned Data ---------------------------------------------------------
 
-
-write_csv(meta, paste0(tab_dir, "01_meta_clean.csv"))
-write_csv(rna_filter, paste0(tab_dir, "01_rna_filter.csv"))
-write_rds(ps_microbiome, paste0(rds_dir, "01_microbiome_ps.rds"))
-write_rds(ps_filter, paste0(rds_dir, "01_microbiome_filter_ps.rds"))
-write_csv(cytokine_clean, paste0(tab_dir, "01_cytokine_clean.csv"))
-write_csv(nmf_clean, paste0(tab_dir, "01_nmf_clean.csv"))
-write_csv(meta, paste0(tab_dir, "01_meta_patients.csv"))
-write_csv(meta_samples, paste0(tab_dir, "01_meta_samples.csv"))
-write_csv(meta_location, paste0(tab_dir, "01_meta_location.csv"))
+write_csv(meta_sample, paste0(tab_dir, "01_metadata_samples.csv"))
+write_csv(rna, paste0(tab_dir, "01_rna_counts.csv"))
+write_csv(rna_preproc, paste0(tab_dir, "01_rna_preprocessed.csv"))
+write_rds(micro_preproc_genus, paste0(tab_dir, "01_microbiome_preprocessed_genus.rds"))
+write_rds(micro_preproc_species, paste0(tab_dir, "01_microbiome_preprocessed_species.rds"))
+write_csv(rownames_to_column(data.frame(otu_table(micro_preproc_genus)), "sample"), 
+          paste0(tab_dir, "01_microbiome_preprocessed_otu_Genus.csv"))
+write_csv(rownames_to_column(data.frame(otu_table(micro_preproc_species)), "sample"), 
+          paste0(tab_dir, "01_microbiome_preprocessed_otu_Species.csv"))
+write_csv(data.frame(tax_table(micro)), paste0(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
+write_csv(cyto, paste0(tab_dir, "01_cyto.csv"))
+write_csv(nmf_preproc, paste0(tab_dir, "01_nmf_preprocessed.csv"))
 
 
 

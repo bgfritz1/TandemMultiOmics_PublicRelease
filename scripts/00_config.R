@@ -42,7 +42,7 @@ library(cowplot)
 out_dir = paste0(here::here(), "/results/")
 
 fig_dir = paste0(out_dir, "generated_figures/")
-tab_dir = paste0(out_dir, "generated_tables/")
+tab_dir = paste0(out_dir, "generated_data/")
 rds_dir = paste0(out_dir, "generated_rds/")
 
 meta_sample_path = paste0(tab_dir, "01_meta_samples.csv")
@@ -126,8 +126,23 @@ colors <- list("skin_type" = c(SkinTypeCols),
 
 ## Load Required Functions 
 
-importCytokine <- function(path, excel_sheet_name){
-  require(readxl)
+importRNA <- function(count_path, key_path) {
+  rna <- read_delim(count_path)
+  key <- read_delim(key_path)
+  colnames(rna)[2:ncol(rna)] <- standardizeNames(colnames(rna)[2:ncol(rna)], type = "rna", rna_key = key)
+  return(rna)
+}
+
+import16S <- function(taxa, seqtab) {
+  taxa <- read_rds(taxa)
+  otu <- read_rds(seqtab)
+  row.names(otu) <- standardizeNames(row.names(otu), type = "16S")
+  ps <- phyloseq::phyloseq(otu_table(otu, taxa_are_rows = FALSE), tax_table(taxa))
+  phyloseq::taxa_names(ps) <- paste0("ASV", seq(ntaxa(ps)))
+  return(ps)
+}
+
+importCytokine <- function(path, sheet_name) {
   
   targets <- c("IL-18",
                "IL-22" ,
@@ -142,7 +157,8 @@ importCytokine <- function(path, excel_sheet_name){
                "IL-1α" ,
                "IL-1RA")
   
-  ugly_data <- read_excel(path, sheet = excel_sheet_name)
+  ugly_data <- readxl::read_excel(path, sheet = sheet_name)
+  
   #Extract protein concentration data 
   protein_data <- ugly_data[-1,c(1,2,3,5)]
   colnames(protein_data) <- c("sample", "Plates", "Protein_Plate_#", 
@@ -158,11 +174,81 @@ importCytokine <- function(path, excel_sheet_name){
       data <- bind_cols(protein_data, data)
       return(data)
     })
+  
   #Set names for the list 
   names(data_split) <- targets
   #Bind rows into single data frame
   data_tidy <- bind_rows(data_split, .id = "target")
-  return(data_tidy)
+  
+  cyto <- data_tidy %>%
+    dplyr::select("target", "sample", "Conc_ProteinCorrected_pg/µg") %>%
+    pivot_wider(names_from = target, values_from = "Conc_ProteinCorrected_pg/µg") %>%
+    mutate(sample = standardizeNames(sample, "cyto")) %>%
+    mutate_at(vars(-sample), as.numeric)
+  
+  return(cyto)
+}
+
+importNMF <- function(path) {
+  nmf <- read_delim(path)
+  nmf <- nmf %>%
+    mutate(Study_ID = standardizeNames(Study_ID, "nmf")) %>%
+    dplyr::select(Study_ID, ends_with("_corrected")) %>% 
+    mutate(across(where(is.character), ~na_if(., "**"))) # Convert ** (missing samples) to NA
+  return(nmf)
+}
+
+standardizeNames <- function(names, type, rna_key=NULL) {
+  type <- tolower(type)
+  names <- toupper(names)
+  
+  if (type == "rna") {
+    if (is.null(rna_key)) {
+      stop("RNA key is required for RNA standardization.")
+    }
+    key <- 
+      rna_key %>%
+      separate_wider_delim(sample_id, 
+                           names = c("study_ID", "patient_id", "visit", "sample_type", "skin_type"),
+                           delim = "-") %>%
+      mutate(clean_id = paste("TM", patient_id, visit, type, skin_type, sep = "_"))
+  } else if (type == "16s") {
+    key <- 
+      data.frame("old" = names) %>%
+      separate_wider_regex(old, 
+                           patterns = c(study_id = "TM", patient_id = "[0-9]{2}R?", 
+                                        visit = "[0-9]{2}", sample_type = "S", skin_type = ".*")) %>%
+      mutate(skin_type = case_when(skin_type == "NA" ~ "NS",
+                                   TRUE ~ skin_type)) %>%
+      mutate(clean_id = paste(study_id, patient_id, visit, type, skin_type, sep = "_"))
+  } else if (type %in% c("cyto", "nmf")) {
+    key <- 
+      data.frame("old" = names) %>%
+      separate_wider_regex(old, 
+                           pattern = c(study_id = "TM", "_|-", patient_id = "[0-9]+R?", "_|-", 
+                                       visit = "[0-9]+", "_|-", skin_type = "T+L?N?", "_|-", 
+                                       tape_nr = ".*")) %>%
+      mutate(skin_type = case_when(skin_type == "TL" ~ "LE", 
+                                   skin_type == "TN" ~ "NL", 
+                                   skin_type == "T" ~ "SK",
+                                   TRUE ~ skin_type)) %>%
+      mutate(clean_id = paste(study_id, patient_id, visit, {{type}}, skin_type, sep = "_"))
+  } else {
+    stop("Invalid type specified.")
+  }
+  
+  
+  lookup <- toupper(key$clean_id)
+  names(lookup) <- names
+  
+  if (any(duplicated(key$clean_id))) {
+    dups <- key$clean_id[duplicated(key$clean_id)]
+    warning("WARNING: Names contain duplicates, when they should probably be unique:\n", toupper(paste0(dups, "\n")))
+  }
+  
+  return(lookup[names])
+  
+  
 }
 
 importMetadata <- function(path_ad, path_ctl) {
@@ -192,58 +278,70 @@ importMetadata <- function(path_ad, path_ctl) {
   return(meta_clean)
 }
 
-standardizeRNAnames <- function(rna_names, rna_key) {
+preprocessMetadata <- function(metadata, sample_list){
+  df_sample<-
+    tibble("sample" = sample_list) %>% 
+    separate_wider_delim("sample", 
+                         delim = "_", 
+                         names = c(NA, "study_id", "visit", "analysis", "skin_type"),
+                         cols_remove =F) %>%
+    mutate("record_id" = str_extract(sample, "TM_[0-9]+R?_[0-9]+"),
+           "study_id" = str_pad(study_id, width = 2, pad = 0, side = "left"), 
+           "type" = case_when(
+             analysis == "RNA" ~ "biops",
+             analysis == "16S" ~ "swab",
+             analysis == "CYTO" ~ "tape",
+             analysis == "NMF" ~ "tape"
+           ))
   
-  key <- 
-    rna_key %>% 
-    separate_wider_delim(sample_id, 
-                         names = c("study_ID", "patient_id", "visit","sample_type",
-                                   "skin_type"),
-                         delim = "-") %>%
-    mutate(clean_id = c(paste("TM",
-                              patient_id,
-                              visit,
-                              "RNA", 
-                              skin_type, sep = "-")))
+  df_location <- 
+    meta %>%
+    dplyr::select(record_id,
+                  #Swabs=======
+                  swab_loc, #L/R lesional skin swab
+                  lokalisation_biopsi, # Lesional SWAB!!! location 1-11
+                  swab_loc_2, #L/R non-lesional skin swab
+                  lokalisation_biopsi_4, # Non-lesional SWAB!! sampling area 1-11
+                  #Tapes========
+                  tape_ve_ho_lesional, # L/R lesional tape-strip 
+                  tape_lok, # Lesional tape-strip sampling area 1-11
+                  tape_ve_ho_lesional_2, # L/R non-lesional tape-strip 
+                  tape_lok_2, # Non-lesional tape-strip sampling area 1-11
+                  #Biopsy========
+                  h_ve_2, # L/R lesional biopsy
+                  lokalisation_biopsi_3, # Lesional biopsy sampling area 1-11
+                  h_ve,# L/R non-lesional biopsy
+                  lokalisation_biopsi_2) %>% # Non-lesional biopsy sampling area 1-11
+    rename(swab_LE_side = swab_loc,
+           swab_LE_location = lokalisation_biopsi,
+           swab_NL_side = swab_loc_2,
+           swab_NL_location = lokalisation_biopsi_4,
+           tape_LE_side = tape_ve_ho_lesional,
+           tape_LE_location = tape_lok,
+           tape_NL_side = tape_ve_ho_lesional_2,
+           tape_NL_location = tape_lok_2,
+           biops_LE_side = h_ve_2,
+           biops_LE_location = lokalisation_biopsi_3,
+           biops_NL_side = h_ve,
+           biops_NL_location = lokalisation_biopsi_2) %>% 
+    pivot_longer(!record_id, names_sep = "_", names_to = c("type", "skin_type", "variable")) %>%
+    pivot_wider(names_from = "variable") %>%
+    filter(!(is.na(side)&is.na(location))) %>%
+    mutate(record_id = gsub("-", "_", record_id))
   
-  lookup <- toupper(key$clean_id)
-  names(lookup) <- key$rna_seq_id
+  df_severity <- 
+    metadata %>% 
+      select(record_id, area, contains("tlss"),contains("easi"), -easitlssnrs_complete)%>%
+      mutate(skin_type = "LE") %>% 
+      mutate(record_id = gsub("-", "_", record_id))
   
-  if(any(duplicated(lookup))){
-    dups <- lookup[duplicated(lookup)]
-    warning("WARNING: Names contain duplicates, when they should
-                   probably be unique:\n", paste0(dups, "\n"))
-  }
+  out <- 
+    df_sample %>%
+    left_join(df_location, by = c("record_id", "type", "skin_type")) %>%
+    left_join(df_severity, 
+              by = c("record_id", "skin_type"))
   
-  return(unname(lookup[rna_names]))
   
-}
-
-standardize16SNames <- function(names){
-  key <- 
-    data.frame("old" = toupper(names)) %>%
-    separate_wider_regex(old, 
-                         patterns = c(study_id = "TM", 
-                                      patient_id = "[0-9]{2}R?",
-                                      visit = "[0-9]{2}",
-                                      sample_type = "S",
-                                      skin_type = ".*")) %>%
-    #Change Nasal Swab from NA to NS to avoid confusion with missing values (NA)
-    mutate(skin_type = case_when(skin_type == "NA" ~ "NS", .default = skin_type)) %>%
-    mutate(new = toupper(paste(study_id, 
-                               patient_id, 
-                               visit, 
-                               "16S", 
-                               skin_type, 
-                               sep = "-")))
-  
-  if(any(duplicated(key$new))){
-    dups <- key$new[duplicated(key$new)]
-    warning("WARNING: Names contain duplicates, when they should
-                   probably be unique:\n", paste0(dups, "\n"))
-  }
-  
-  return(key$new)
 }
 
 remove_low_variance <- function(data, threshold, scale = FALSE) {
@@ -257,23 +355,6 @@ remove_low_variance <- function(data, threshold, scale = FALSE) {
   filtered_data <- data[-low_variance_rows, ]
   
   return(filtered_data)
-}
-
-standardizeCytokineNMFnames <- function(sample_names, analysis) {
-  key <- 
-    data.frame("old" = toupper(sample_names)) %>%
-    separate_wider_regex(old, pattern = c(study_id = "TM", "_|-",
-                                          patient_id = "[0-9]+R?","_|-",
-                                          visit = "[0-9]+", "_|-",
-                                          type = "T+L?N?" , "_|-",
-                                          tape_nr = ".*")) %>%
-    mutate(skin_type = case_when(type == "TL" ~ "LE",
-                                 type == "TN" ~ "NL",
-                                 type == "T" ~ "SK",
-                                 .default = type)) %>%
-    mutate(new = paste(study_id, patient_id, visit, analysis, skin_type, sep = "-"))
-  
-  return(key$new)
 }
 
 getSampleID <- function(record_id, type, skin_type){
@@ -611,34 +692,6 @@ fixNames <- function(sample_names, sep="-", replace = "_", remove_condition=F, r
   return(names)
 }
 
-importData <- function(path, data_type){
-  if(data_type == "rna"){
-    df <- read_delim(path) %>% column_to_rownames("gene")
-  }
-  if(data_type == "microbiome") {
-    df <- read_rds(path)
-    df <- t(phyloseq::otu_table(df))
-  }
-  
-  if(data_type == "nmf"){
-    df <- read_delim(path) %>% 
-      filter(!duplicated(Study_ID)) %>%
-      column_to_rownames("Study_ID") %>% 
-      filter(!if_any(everything(), is.na)) %>%
-      t()
-  }
-  if(data_type == "cyto"){
-    df <- read_delim(path) %>%
-      column_to_rownames("sample") %>%
-      filter(!if_any(everything(), is.na)) %>%
-      t()
-  } 
-  if(data_type == "metadata"){
-    read_delim(path)
-  }
-  return(data.frame(df))
-}
-
 NormalizeAndScale <- function(data, data_type, remove_low_var=F, var_thresh=NULL, scale_rna_microbiome_features=F){
   #Input should be matrix with samples as columns and features as rows
   if(data_type=="rna"){
@@ -770,4 +823,90 @@ plotKmeansChrono <- function(df){
   
   ggplot(plt_data, aes(x=Sample, y = norm_expression))+
     geom_boxplot(width = 0.2, outlier.shape=NA, alpha = 0.9)
+}
+
+
+
+#' Preprocess the RNA-sequencing Data
+#' 
+#' This function fixes the sample names and (optionally) applies 
+#' filters for gene_id's, count depth, and gene count thresholds. 
+#' 
+#' 
+#' @param rna A data frame of raw rna counts. The first column 
+#' should be called "gene" and contain the gene id's  
+#' @param sample_key A data frame of containing the rna_seq_id(the name of the samples
+#' from the rna seq pipeline, eg TandemRNA1) and 
+#' the corresponding sample_id (e.g. TM-01-08-B-LE)
+#'
+#' @param include_genes A vector of ensembl gene_ids to include
+#' @param thresh include genes with at least *thresh* counts. Used together with 
+#' *min_group* argument
+#' @param min_group Minimum number of samples a gene should be in above *thresh*
+#' @param min_conts Minumum number of counts per sample
+#' @return A tibble with the filtered rna-seq data
+
+preprocessRNAseq <- function(rna, include_genes=NULL, thresh=0, 
+                             min_group=0, min_counts=0, 
+                             excl_samples = NULL, gene_colname = "gene"){
+
+  if(!is.null(excl_samples)){
+    out <- rna[,!(colnames(rna) %in% excl_samples)]
+  } else {out <- rna}
+  
+  if(!is.null(include_genes)){
+    out <- out %>% dplyr::filter(!!as.symbol(gene_colname) %in% include_genes) 
+  } 
+  
+  # Expression Filter
+  keep <- rowSums(out >= thresh) >= min_group
+  out <- out[keep,]
+  
+  
+  #Depth filter - counts less than
+  keep <- colSums(out[,2:ncol(out)]) > min_counts
+  keep_samples <- colnames(out[,2:ncol(out)])[keep]
+  out <- out[, c("gene", keep_samples)]
+  
+  return(out)
+  
+}
+
+#' Preprocess 16S data
+#' 
+#' This function standardizes the 16S sample names, 
+#' converts the taxa id's from DNA sequences to ASV numbers,
+#' performs threshold filtering of OTU counts, and agglomerates
+#' taxa to a specific taxonomic level. 
+#'
+#' @param otu An otu-table type matrix 
+#' @param taxa A tax table object
+#' @param thresh Minimum number of counts a taxa should have in a sample. 
+#' Used together with min_group
+#' @param min_group If a taxa has less than *thresh* counts in at least *min_group* samples, 
+#' it is excluded
+#' @param glom_level Taxonomic level to agglomerate by
+#' @excl_samples Vector of sample names to exclude from analysis 
+#'
+#' @return
+
+preprocess16S <- function(ps, taxa, thresh=0, min_group=0, 
+                          glom_lvl=NULL, excl_samples=NULL){
+
+  #Subset samples
+  ps <- phyloseq::prune_samples(!(sample_names(ps) %in% excl_samples), ps)
+  
+  # remove taxa if it doesnt have counts above thresh in a 
+  # minimal number of samples 
+  
+  keep <- colSums(as.matrix(otu_table(ps)) >= thresh) >= min_group
+  ps <- prune_taxa(keep, ps)
+  
+  # Collapse to higer taxonimic level
+  if(!is.null(glom_lvl)){
+    print(paste0("Agglomerating Taxa at the ", glom_lvl, " level."))
+    ps <- tax_glom(ps, taxrank = glom_lvl)
+  }
+  
+  return(ps)
 }
