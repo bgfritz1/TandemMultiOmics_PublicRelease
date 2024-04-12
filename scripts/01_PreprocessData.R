@@ -16,9 +16,6 @@
 ##
 ## Notes:
 ##   
-## REMOVAL OF DUPLICATED SAMPLES:
-## The following samples are duplicated and being removed from the analysis 
-## until I can figure out why they're duplicated. 
 ##
 ##  ----------------------------------------------------------------------------
 
@@ -35,23 +32,6 @@ source(paste0(here::here(), "/scripts/00_config.R"))
 
 checkOutputDir()
 
-
-## REMOVAL OF DUPLICATED SAMPLES:
-## The following samples are duplicated and being removed from the analysis 
-## until I can figure out why they're duplicated. 
-
-exclude_samples<-c("TM_12_03_RNA_NL",
-                   "TM_30_06_RNA_NL",
-                   "TM_32_10_RNA_LE",
-                   "TM_33_10_RNA_LE",
-                   "TM_40_03_RNA_LE",
-                   "TM_36_03_RNA_NL",
-                   "TM_01_04_NMF_NL", 
-                   "TM_01_05_NMF_LE",
-                   "TM_13_05_NMF_NL",
-                   "TM_17_05_NMF_NL",
-                   "TM_41_05_NMF_NL")
-
 ## Input Data ------------------------------------------------------------------
 
 
@@ -67,7 +47,7 @@ micro <- import16S(taxa = "./generated_data/dada2/taxa-sp.RDS",
 cyto <- importCytokine(path = "./data/cytokines/Kopi af Result file MSD_Cytokiner.xlsx", 
                            sheet_name = "Results")
 
-nmf <- importNMF(path = "./data/NMF/NMF_Rformatted.tsv")
+nmf <- importNMF(path = "./data/NMF/NMF_Rformatted_CORRECTED.tsv")
 
 genes <- read_delim("./data/20240215_AllGenes_NoSexChromo.csv") #Excludes genes on sex chromosomes
 
@@ -83,7 +63,6 @@ meta_sample <- preprocessMetadata(meta, samples)
 ## Preprocess and Filter  ------------------------------------------------------
 
 rna_preproc <- preprocessRNAseq(rna = rna, 
-                                excl_samples = exclude_samples,
                                 include_genes = genes$ensembl_gene_id,
                                 thresh = rna_minObservations,
                                 min_group = rna_smallest_group,
@@ -100,9 +79,7 @@ micro_preproc_species <- preprocess16S(ps = micro,
                                      min_group = microbiome_smallest_group, 
                                      glom_lvl = "Species")
 
-nmf_preproc <- subset(nmf, !(Study_ID %in% exclude_samples)) #Remove Duplicated Samples
-
-# No preprocessing of the cytokine data for now
+# No Preprocessing of the NMF and Cytokine data for now
 
 ## Clean up for export, when necessary ----------------------------------------- 
 
