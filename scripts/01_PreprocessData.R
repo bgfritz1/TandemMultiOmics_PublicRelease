@@ -36,7 +36,7 @@ checkOutputDir()
 
 
 meta <- importMetadata(path_ad = "./metadata/TANDEMMikrobiom_DATA_2024-02-27_1329.csv",
-                       path_ctl = "./metadata/TANDEMMikrobiomRASKK_DATA_2024-02-06_1657.csv")
+                       path_ctl = "./metadata/TANDEMMikrobiomRASKK-ClinicalDataControls_DATA_2024-04-17_1335.csv")
 
 rna <- importRNA(count_path = "./data/count_matrix.tsv",
                  key_path = "./metadata/rna_sample_key.tsv")
@@ -58,7 +58,9 @@ samples <- c("rna" = colnames(rna)[2:ncol(rna)],
              "nmf" = nmf$Study_ID)
 
 # Format the metadata for easier use
-meta_sample <- preprocessMetadata(meta, samples)
+meta_sample <- preprocessMetadata(meta, samples, type = "samples") #get sample metadata (requires sample list)
+meta_inclusion <- preprocessMetadata(meta, type = "inclusion") #get patient metadata on inclusion
+
 
 ## Preprocess and Filter  ------------------------------------------------------
 
@@ -86,6 +88,7 @@ micro_preproc_species <- preprocess16S(ps = micro,
 
 ## Export Cleaned Data ---------------------------------------------------------
 
+write_csv(meta_inclusion, paste0(tab_dir, "01_meta_inclusion.csv"))
 write_csv(meta_sample, paste0(tab_dir, "01_metadata_samples.csv"))
 write_csv(rna, paste0(tab_dir, "01_rna_counts.csv"))
 write_csv(rna_preproc, paste0(tab_dir, "01_rna_preprocessed.csv"))
@@ -97,7 +100,7 @@ write_csv(rownames_to_column(data.frame(otu_table(micro_preproc_species)), "samp
           paste0(tab_dir, "01_microbiome_preprocessed_otu_Species.csv"))
 write_csv(data.frame(tax_table(micro)), paste0(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
 write_csv(cyto, paste0(tab_dir, "01_cyto.csv"))
-write_csv(nmf_preproc, paste0(tab_dir, "01_nmf_preprocessed.csv"))
+write_csv(nmf, paste0(tab_dir, "01_nmf_preprocessed.csv"))
 
 
 

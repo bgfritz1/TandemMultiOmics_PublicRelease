@@ -278,69 +278,79 @@ importMetadata <- function(path_ad, path_ctl) {
   return(meta_clean)
 }
 
-preprocessMetadata <- function(metadata, sample_list){
-  df_sample<-
-    tibble("sample" = sample_list) %>% 
-    separate_wider_delim("sample", 
-                         delim = "_", 
-                         names = c(NA, "study_id", "visit", "analysis", "skin_type"),
-                         cols_remove =F) %>%
-    mutate("record_id" = str_extract(sample, "TM_[0-9]+R?_[0-9]+"),
-           "study_id" = str_pad(study_id, width = 2, pad = 0, side = "left"), 
-           "type" = case_when(
-             analysis == "RNA" ~ "biops",
-             analysis == "16S" ~ "swab",
-             analysis == "CYTO" ~ "tape",
-             analysis == "NMF" ~ "tape"
-           ))
-  
-  df_location <- 
-    meta %>%
-    dplyr::select(record_id,
-                  #Swabs=======
-                  swab_loc, #L/R lesional skin swab
-                  lokalisation_biopsi, # Lesional SWAB!!! location 1-11
-                  swab_loc_2, #L/R non-lesional skin swab
-                  lokalisation_biopsi_4, # Non-lesional SWAB!! sampling area 1-11
-                  #Tapes========
-                  tape_ve_ho_lesional, # L/R lesional tape-strip 
-                  tape_lok, # Lesional tape-strip sampling area 1-11
-                  tape_ve_ho_lesional_2, # L/R non-lesional tape-strip 
-                  tape_lok_2, # Non-lesional tape-strip sampling area 1-11
-                  #Biopsy========
-                  h_ve_2, # L/R lesional biopsy
-                  lokalisation_biopsi_3, # Lesional biopsy sampling area 1-11
-                  h_ve,# L/R non-lesional biopsy
-                  lokalisation_biopsi_2) %>% # Non-lesional biopsy sampling area 1-11
-    rename(swab_LE_side = swab_loc,
-           swab_LE_location = lokalisation_biopsi,
-           swab_NL_side = swab_loc_2,
-           swab_NL_location = lokalisation_biopsi_4,
-           tape_LE_side = tape_ve_ho_lesional,
-           tape_LE_location = tape_lok,
-           tape_NL_side = tape_ve_ho_lesional_2,
-           tape_NL_location = tape_lok_2,
-           biops_LE_side = h_ve_2,
-           biops_LE_location = lokalisation_biopsi_3,
-           biops_NL_side = h_ve,
-           biops_NL_location = lokalisation_biopsi_2) %>% 
-    pivot_longer(!record_id, names_sep = "_", names_to = c("type", "skin_type", "variable")) %>%
-    pivot_wider(names_from = "variable") %>%
-    filter(!(is.na(side)&is.na(location))) %>%
-    mutate(record_id = gsub("-", "_", record_id))
-  
-  df_severity <- 
-    metadata %>% 
+preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "inclusion")){
+  if(type=="samples"){
+    df_sample<-
+      tibble("sample" = sample_list) %>% 
+      separate_wider_delim("sample", 
+                           delim = "_", 
+                           names = c(NA, "study_id", "visit", "analysis", "skin_type"),
+                           cols_remove =F) %>%
+      mutate("record_id" = str_extract(sample, "TM_[0-9]+R?_[0-9]+"),
+             "study_id" = str_pad(study_id, width = 2, pad = 0, side = "left"), 
+             "type" = case_when(
+               analysis == "RNA" ~ "biops",
+               analysis == "16S" ~ "swab",
+               analysis == "CYTO" ~ "tape",
+               analysis == "NMF" ~ "tape"
+             ))
+    
+    df_location <- 
+      meta %>%
+      dplyr::select(record_id,
+                    #Swabs=======
+                    swab_loc, #L/R lesional skin swab
+                    lokalisation_biopsi, # Lesional SWAB!!! location 1-11
+                    swab_loc_2, #L/R non-lesional skin swab
+                    lokalisation_biopsi_4, # Non-lesional SWAB!! sampling area 1-11
+                    #Tapes========
+                    tape_ve_ho_lesional, # L/R lesional tape-strip 
+                    tape_lok, # Lesional tape-strip sampling area 1-11
+                    tape_ve_ho_lesional_2, # L/R non-lesional tape-strip 
+                    tape_lok_2, # Non-lesional tape-strip sampling area 1-11
+                    #Biopsy========
+                    h_ve_2, # L/R lesional biopsy
+                    lokalisation_biopsi_3, # Lesional biopsy sampling area 1-11
+                    h_ve,# L/R non-lesional biopsy
+                    lokalisation_biopsi_2) %>% # Non-lesional biopsy sampling area 1-11
+      rename(swab_LE_side = swab_loc,
+             swab_LE_location = lokalisation_biopsi,
+             swab_NL_side = swab_loc_2,
+             swab_NL_location = lokalisation_biopsi_4,
+             tape_LE_side = tape_ve_ho_lesional,
+             tape_LE_location = tape_lok,
+             tape_NL_side = tape_ve_ho_lesional_2,
+             tape_NL_location = tape_lok_2,
+             biops_LE_side = h_ve_2,
+             biops_LE_location = lokalisation_biopsi_3,
+             biops_NL_side = h_ve,
+             biops_NL_location = lokalisation_biopsi_2) %>% 
+      pivot_longer(!record_id, names_sep = "_", names_to = c("type", "skin_type", "variable")) %>%
+      pivot_wider(names_from = "variable") %>%
+      filter(!(is.na(side)&is.na(location))) %>%
+      mutate(record_id = gsub("-", "_", record_id))
+    
+    df_severity <- 
+      metadata %>% 
       select(record_id, area, contains("tlss"),contains("easi"), -easitlssnrs_complete)%>%
       mutate(skin_type = "LE") %>% 
       mutate(record_id = gsub("-", "_", record_id))
-  
-  out <- 
-    df_sample %>%
-    left_join(df_location, by = c("record_id", "type", "skin_type")) %>%
-    left_join(df_severity, 
-              by = c("record_id", "skin_type"))
-  
+    
+    out <- 
+      df_sample %>%
+      left_join(df_location, by = c("record_id", "type", "skin_type")) %>%
+      left_join(df_severity, 
+                by = c("record_id", "skin_type"))
+  } else if (type == "inclusion"){
+    out <- 
+      meta %>%
+        filter(grepl("TM-[0-9]+R*-01", record_id))  %>% #inclusion data collected on D1
+      mutate("participant_type" = ifelse(grepl("R", record_id), 
+                                         "control", "ad"),
+             .before = "age18")
+  }
+
+  return(out)
   
 }
 
