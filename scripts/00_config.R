@@ -359,7 +359,7 @@ remove_low_variance <- function(data, threshold, scale = FALSE) {
   row_var <- apply(data, 1, var)
   
   # Find rows with variance below threshold
-  low_variance_rows <- which(row_var < threshold)
+  low_variance_rows <- which(row_var <= threshold)
   
   # Remove rows with low variance
   filtered_data <- data[-low_variance_rows, ]
@@ -702,87 +702,38 @@ fixNames <- function(sample_names, sep="-", replace = "_", remove_condition=F, r
   return(names)
 }
 
-NormalizeAndScale <- function(data, data_type, remove_low_var=F, var_thresh=NULL, scale_rna_microbiome_features=F){
+NormalizeData <- function(data, data_type, remove_low_var=F, var_thresh=NULL){
   #Input should be matrix with samples as columns and features as rows
   if(data_type=="rna"){
-    df <- DESeq2::varianceStabilizingTransformation(as.matrix(data))
+    df <- data %>% column_to_rownames("gene") 
+    df <- DESeq2::varianceStabilizingTransformation(as.matrix(df))
   }
+  
   else if (data_type =="microbiome") {
-    df<-clr(data)
+    #CLR assumes rows should be samples and columns taxa
+    df<- t(data) %>% clr() %>% t()
     df<-as.matrix(df)
   }
-  else if (data_type %in% c("nmf", "cyto")){
-    df <- as.matrix(data)
-    df <- t(scale(t(df)))
-  }
+  
   if(data_type %in% c("rna", "microbiome") & isTRUE(remove_low_var)){
     df <-remove_low_variance(df, var_thresh)
-  }
-  if(isTRUE(scale_rna_microbiome_features) & data_type %in% c("rna", "microbiome")){
-    df <- t(df) %>% scale() %>% t()
   }
   return(df)
 }
 
-runFeatureKmeans <- function(df, conditions = NULL, n_clust, collapse_day=F, order_by_day=F, seed=1){
+runFeatureKmeans <- function(df, n_clust, seed=1){
   
   # Test each condition seperately if multiple conditions
-  if(length(conditions)>0){
-  
-    df_list <-lapply(seq_along(conditions), function(x){
-      df_cond <-df[,grepl(conditions[x], colnames(df))]
-      
-      if(isTRUE(collapse_day)){
-        df_cond <- calculate_daily_means(df_cond)
-      }
-      
-      if(isTRUE(order_by_day)){
-        df_cond <- orderSamplesbyDay(df_cond)
-      }
       set.seed(seed)
-      k_res <- kmeans(df_cond, centers=n_clust)
+      k_res <- kmeans(df, centers=n_clust)
       k_clusters <- data.frame(feature = k_res$cluster %>% names,
                                cluster = k_res$cluster %>% as.factor, row.names = NULL) %>%
-        left_join(data.frame(df_cond) %>% rownames_to_column("feature"), by = "feature")
-      
-      if(!isTRUE(collapse_day)){
-        colnames(k_clusters) <- fixNames(colnames(k_clusters), sep = "_", remove_condition = T)
-      }
-     
+        left_join(data.frame(df) %>% rownames_to_column("feature"), by = "feature")
+
       return(k_clusters)
       
-    })
-    
-    names(df_list) <- conditions
-    out <- bind_rows(df_list, .id = "condition")
-    
-  }
-  
-  if(is.null(conditions)){
-    
-    if(isTRUE(collapse_day)){
-      df <- calculate_daily_means(df)
-    }
-    
-    if(isTRUE(order_by_day)){
-      df <- orderSamplesbyDay(df)
     }
 
-    set.seed(seed)
-    k_res <- kmeans(df, centers=n_clust)
-    k_clusters <- data.frame(feature = k_res$cluster %>% names,
-                             cluster = k_res$cluster %>% as.factor, row.names = NULL) %>%
-      left_join(data.frame(df) %>% rownames_to_column("feature"), by = "feature")
-   
-    if(!isTRUE(collapse_day)){
-      colnames(k_clusters) <- fixNames(colnames(k_clusters), sep = "_", remove_condition = T)
-    }
-    
-    out <- k_clusters
-
-  }
-  return(out)
-}
 
 combineAllData <- function(list, n_clust, remove_NS=T, complete_cases=F){
   
@@ -919,4 +870,12 @@ preprocess16S <- function(ps, taxa, thresh=0, min_group=0,
   }
   
   return(ps)
+}
+
+FilterByCondition <- function(data_list, condition){
+  out <- lapply(data_list, function(x){
+    df <- x[,grepl(condition, colnames(x))]
+  })
+  names(out) <- names(data_list)
+  return(out)
 }

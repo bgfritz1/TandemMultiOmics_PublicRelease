@@ -35,11 +35,27 @@ checkOutputDir()
 ## -----------------------------------------------------------------------------
 
 
-rna <- importData(paste0(tab_dir, "01_rna_filter.csv"), data_type = "rna")
-cyto <- importData(paste0(tab_dir, "01_cytokine_clean.csv"), data_type = "cyto")
-microbiome <- importData(paste0(rds_dir, "01_microbiome_filter_ps.rds"), data_type = "microbiome")
-nmf <- importData(paste0(tab_dir, "01_nmf_clean.csv"), data_type = "nmf")
-meta_samples <- importData(paste0(tab_dir, "01_meta_samples.csv"), data_type = "metadata")
+rna <- read_delim(paste0(tab_dir, "01_rna_preprocessed.csv"))
+
+microbiome_genus <- 
+  read_delim(paste0(tab_dir, "01_microbiome_preprocessed_otu_Genus.csv")) %>%
+  column_to_rownames("sample") %>%
+  t() #for clustering, columns should be samples
+
+microbiome_species <- 
+  read_delim(paste0(tab_dir, "01_microbiome_preprocessed_otu_Species.csv")) %>%
+  column_to_rownames("sample") %>%
+  t() #for clustering, columns should be samples
+
+nmf <- 
+  read_delim(paste0(tab_dir, "01_nmf_preprocessed.csv")) %>%
+  column_to_rownames("Study_ID") %>%
+  t() #for clustering, columns should be samples
+
+cyto <- read_delim(paste0(tab_dir, "01_cyto.csv")) %>%
+  column_to_rownames("sample") %>%
+  t() #for clustering, columns should be samples
+
 
 #Import the coding genes
 
@@ -47,15 +63,54 @@ df_codinggenes <- read_delim(paste0(here::here(),"/data/20240214_CodingGenes.csv
 
 
 #-------------------------------------------------------------------------------
-# Normalize and Scale the Data
+# Normalize the RNA-seq and Microbiome data sets 
+# (NMF and cyto don't need normalization)
 #-------------------------------------------------------------------------------
 
-rna_norm <- NormalizeAndScale(rna, data_type = "rna", remove_low_var = T, 
-                              var_thresh = 0.2, scale_rna_microbiome_features = T)
+rna_norm <- NormalizeData(rna, data_type = "rna", remove_low_var = T, 
+                              var_thresh = 0.2)
 
-microbiome_norm <- NormalizeAndScale(microbiome, data_type = "microbiome") #Do we need to scale this?
-cyto_norm <-  NormalizeAndScale(cyto, data_type = "cyto")
-nmf_norm <-  NormalizeAndScale(nmf, data_type = "nmf")
+microbiome_norm_genus <- NormalizeData(microbiome_genus, data_type = "microbiome") 
+microbiome_norm_species <- NormalizeData(microbiome_species, data_type = "microbiome") 
+
+#-------------------------------------------------------------------------------
+# Combine all data sets together and scale
+#-------------------------------------------------------------------------------
+
+# Make a list with all the data types 
+
+data_list <- list(
+  "rna" = rna_norm,
+  "micro" = microbiome_norm_genus,
+  "nmf" = nmf, 
+  "cyto" = cyto)
+
+
+
+# Combine all of the data for k-means
+
+data_list_le <- FilterByCondition(data_list, condition="LE")
+data_list_nl <- FilterByCondition(data_list, condition="NL")
+data_list_sk <- FilterByCondition(data_list, condition="SK")
+
+
+# Collapse By Day 
+
+data_list_le_day <- lapply(data_list_le, calculate_daily_means)
+data_list_nl_day <- lapply(data_list_nl, calculate_daily_means)
+
+#Combine and Scale
+shared_days <- c("Day_01", "Day_03", "Day_05", "Day_06", "Day_08", "Day_10")
+  
+df_le_day <- 
+  lapply(data_list_le_day, function(x) { x[,shared_days]}) %>%
+  bind_rows() %>%
+  t() %>% scale() %>% t()
+
+df_nl_day <- 
+  lapply(data_list_nl_day, function(x) { x[,shared_days]}) %>%
+  bind_rows() %>%
+  t() %>% scale() %>% t()
 
 
 #-------------------------------------------------------------------------------
@@ -63,33 +118,26 @@ nmf_norm <-  NormalizeAndScale(nmf, data_type = "nmf")
 #-------------------------------------------------------------------------------
 
 
-#Make a list with all the data types 
+le_day_kmeans <- runFeatureKmeans(df_le_day, n_clust=6)
 
-data_list <- list(
-  "rna" = rna_norm,
-  "micro" = microbiome_norm,
-  "nmf" = nmf_norm, 
-  "cyto" = cyto_norm)
-
-#Combine them all - only including samples examined with all methods
-
-df_combined <- combineAllData(data_list, complete_cases=T)
 
 #Run K-means
 
-kmeans_combined <- runFeatureKmeans(df_combined, n_clust = 3, conditions = c("LE", "NL"), collapse_day=T) #doesn't include SK for now 
-
+# kmeans_combined <- runFeatureKmeans(
+#   df_combined[,grepl("TM_[0-9]+_",colnames(df_combined))], #Don't include patient ID's with "R" (controls)
+#   n_clust = 3, conditions = c("LE", "NL"), collapse_day=T) 
+# 
 
 #Plot 
 
-plt_combinedKmeans <- kmeans_combined %>%
+plt_combinedKmeans <- le_day_kmeans %>%
   pivot_longer(starts_with("Day"), 
                names_to = "Day", 
                values_to = "normalized_value") %>%
   ggplot(aes(x=Day, y = normalized_value))+
   geom_line(alpha = 0.01, linewidth = 0.1, aes(group=feature))+
   geom_boxplot(width = 0.2, outlier.shape=NA, alpha = 0.9)+
-  facet_wrap(~condition+cluster, ncol = 3)+
+  facet_wrap(~cluster, nrow = 3)+
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
   labs(title="K-Means Clustering of All data",
        x = "Normalized and Scaled Value"
@@ -101,7 +149,7 @@ ggsave("./scratch/00_KmeansAllFeatures.png", plt_combinedKmeans, bg = "white")
 
 
 df_kmeans_summary <-
-  kmeans_combined %>%
+  le_day_kmeans %>%
   mutate("method" = 
            case_when(feature %in% rownames(rna) ~ "RNA",
                      feature %in% rownames(microbiome) ~ "16S",
@@ -112,12 +160,22 @@ df_kmeans_summary <-
   group_by(condition, cluster, method) %>%
   tally()
 
+
 write_rds(df_kmeans_summary, "./scratch/df_kmeans_summary.rds")
 
 
 #===========================================================
 # I spent a lot of time on the below, but might not need it
 #===========================================================
+
+
+
+
+
+
+
+
+
 
 #-------------------------------------------------------------------------------
 # Run K-means Clustering on the Mean Normalized Value of each Feature

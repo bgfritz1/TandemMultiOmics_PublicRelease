@@ -76,12 +76,19 @@ micro_preproc_genus <- preprocess16S(ps = micro,
                             min_group = microbiome_smallest_group, 
                             glom_lvl = "Genus")
 
+
 micro_preproc_species <- preprocess16S(ps = micro,
                                      thresh = microbiome_minObservations, 
                                      min_group = microbiome_smallest_group, 
                                      glom_lvl = "Species")
 
+
+
+
+
 # No Preprocessing of the NMF and Cytokine data for now
+
+
 
 ## Clean up for export, when necessary ----------------------------------------- 
 
@@ -94,10 +101,12 @@ write_csv(rna, paste0(tab_dir, "01_rna_counts.csv"))
 write_csv(rna_preproc, paste0(tab_dir, "01_rna_preprocessed.csv"))
 write_rds(micro_preproc_genus, paste0(tab_dir, "01_microbiome_preprocessed_genus.rds"))
 write_rds(micro_preproc_species, paste0(tab_dir, "01_microbiome_preprocessed_species.rds"))
+
 write_csv(rownames_to_column(data.frame(otu_table(micro_preproc_genus)), "sample"), 
           paste0(tab_dir, "01_microbiome_preprocessed_otu_Genus.csv"))
 write_csv(rownames_to_column(data.frame(otu_table(micro_preproc_species)), "sample"), 
           paste0(tab_dir, "01_microbiome_preprocessed_otu_Species.csv"))
+
 write_csv(data.frame(tax_table(micro)), paste0(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
 write_csv(cyto, paste0(tab_dir, "01_cyto.csv"))
 write_csv(nmf, paste0(tab_dir, "01_nmf_preprocessed.csv"))
