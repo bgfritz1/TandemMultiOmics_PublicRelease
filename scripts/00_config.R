@@ -200,7 +200,7 @@ importNMF <- function(path) {
 
 standardizeNames <- function(names, type, rna_key=NULL) {
   type <- tolower(type)
-  names <- toupper(names)
+  data_names <- toupper(names) #Sample names from data
   
   if (type == "rna") {
     if (is.null(rna_key)) {
@@ -212,18 +212,26 @@ standardizeNames <- function(names, type, rna_key=NULL) {
                            names = c("study_ID", "patient_id", "visit", "sample_type", "skin_type"),
                            delim = "-") %>%
       mutate(clean_id = paste("TM", patient_id, visit, type, skin_type, sep = "_"))
+    
+    lookup <- toupper(key$clean_id)
+    names(lookup) <- key$rna_seq_id
+    
   } else if (type == "16s") {
     key <- 
-      data.frame("old" = names) %>%
+      data.frame("old" = data_names) %>%
       separate_wider_regex(old, 
                            patterns = c(study_id = "TM", patient_id = "[0-9]{2}R?", 
                                         visit = "[0-9]{2}", sample_type = "S", skin_type = ".*")) %>%
       mutate(skin_type = case_when(skin_type == "NA" ~ "NS",
                                    TRUE ~ skin_type)) %>%
       mutate(clean_id = paste(study_id, patient_id, visit, type, skin_type, sep = "_"))
+    
+    lookup <- toupper(key$clean_id)
+    names(lookup) <- names
+    
   } else if (type %in% c("cyto", "nmf")) {
     key <- 
-      data.frame("old" = names) %>%
+      data.frame("old" = data_names) %>%
       separate_wider_regex(old, 
                            pattern = c(study_id = "TM", "_|-", patient_id = "[0-9]+R?", "_|-", 
                                        visit = "[0-9]+", "_|-", skin_type = "T+L?N?", "_|-", 
@@ -233,13 +241,12 @@ standardizeNames <- function(names, type, rna_key=NULL) {
                                    skin_type == "T" ~ "SK",
                                    TRUE ~ skin_type)) %>%
       mutate(clean_id = paste(study_id, patient_id, visit, {{type}}, skin_type, sep = "_"))
+    
+    lookup <- toupper(key$clean_id)
+    names(lookup) <- names
   } else {
     stop("Invalid type specified.")
   }
-  
-  
-  lookup <- toupper(key$clean_id)
-  names(lookup) <- names
   
   if (any(duplicated(key$clean_id))) {
     dups <- key$clean_id[duplicated(key$clean_id)]
@@ -247,7 +254,6 @@ standardizeNames <- function(names, type, rna_key=NULL) {
   }
   
   return(lookup[names])
-  
   
 }
 

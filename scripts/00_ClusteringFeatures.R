@@ -114,19 +114,12 @@ df_nl_day <-
 
 
 #-------------------------------------------------------------------------------
-# Cluster Features across all data types  
+# Cluster Features across all data types - Lesional
 #-------------------------------------------------------------------------------
 
 
-le_day_kmeans <- runFeatureKmeans(df_le_day, n_clust=6)
+le_day_kmeans <- runFeatureKmeans(df_le_day, n_clust=3)
 
-
-#Run K-means
-
-# kmeans_combined <- runFeatureKmeans(
-#   df_combined[,grepl("TM_[0-9]+_",colnames(df_combined))], #Don't include patient ID's with "R" (controls)
-#   n_clust = 3, conditions = c("LE", "NL"), collapse_day=T) 
-# 
 
 #Plot 
 
@@ -143,7 +136,7 @@ plt_combinedKmeans <- le_day_kmeans %>%
        x = "Normalized and Scaled Value"
   )
 
-ggsave("./scratch/00_KmeansAllFeatures.png", plt_combinedKmeans, bg = "white")
+ggsave("./scratch/00_KmeansAllFeatures.png", plt_combinedKmeans, bg = "white", width = 5, height = 10)
 
 # Summarize how many features from each group are in each cluster
 
@@ -151,13 +144,13 @@ ggsave("./scratch/00_KmeansAllFeatures.png", plt_combinedKmeans, bg = "white")
 df_kmeans_summary <-
   le_day_kmeans %>%
   mutate("method" = 
-           case_when(feature %in% rownames(rna) ~ "RNA",
-                     feature %in% rownames(microbiome) ~ "16S",
+           case_when(feature %in% rna$gene ~ "RNA",
+                     feature %in% rownames(microbiome_genus) ~ "16S",
                      feature %in% rownames(nmf) ~ "NMF",
                      feature %in% rownames(cyto) ~ "CYTO")) %>% 
-  select(condition, feature, method, cluster) %>%
+  select(feature, method, cluster) %>%
   distinct() %>%
-  group_by(condition, cluster, method) %>%
+  group_by(cluster, method) %>%
   tally()
 
 
