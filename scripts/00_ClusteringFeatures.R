@@ -4,6 +4,8 @@
 ##
 ## Purpose of script: 
 ## Cluster the different data sets by features 
+## 
+## 
 ##
 ## Author: Blaine Fritz
 ##
@@ -48,11 +50,11 @@ microbiome_species <-
   t() #for clustering, columns should be samples
 
 nmf <- 
-  read_delim(paste0(tab_dir, "01_nmf_preprocessed.csv")) %>%
+  read_delim(paste0(tab_dir, "01_nmf_preproc.csv")) %>%
   column_to_rownames("Study_ID") %>%
   t() #for clustering, columns should be samples
 
-cyto <- read_delim(paste0(tab_dir, "01_cyto.csv")) %>%
+cyto <- read_delim(paste0(tab_dir, "01_cyto_preproc.csv")) %>%
   column_to_rownames("sample") %>%
   t() #for clustering, columns should be samples
 
@@ -86,7 +88,6 @@ data_list <- list(
   "cyto" = cyto)
 
 
-
 # Combine all of the data for k-means
 
 data_list_le <- FilterByCondition(data_list, condition="LE")
@@ -99,152 +100,201 @@ data_list_sk <- FilterByCondition(data_list, condition="SK")
 data_list_le_day <- lapply(data_list_le, calculate_daily_means)
 data_list_nl_day <- lapply(data_list_nl, calculate_daily_means)
 
-#Combine and Scale
-shared_days <- c("Day_01", "Day_03", "Day_05", "Day_06", "Day_08", "Day_10")
-  
-df_le_day <- 
-  lapply(data_list_le_day, function(x) { x[,shared_days]}) %>%
-  bind_rows() %>%
-  t() %>% scale() %>% t()
+# Different study periods 
+all_days <- c("Day_01","Day_03","Day_05","Day_06","Day_08","Day_10")
+flare_days <- c("Day_01","Day_03","Day_05")
+treat_days <- c("Day_06","Day_08","Day_10")
 
-df_nl_day <- 
-  lapply(data_list_nl_day, function(x) { x[,shared_days]}) %>%
-  bind_rows() %>%
-  t() %>% scale() %>% t()
 
+# Filter Days and Scale
+
+#Lesional 
+df_le_fulldays <- FilterandScale(data_list_le_day, days = all_days)
+df_le_flaredays <- FilterandScale(data_list_le_day, days = flare_days)
+df_le_treatdays <- FilterandScale(data_list_le_day, days = treat_days)
+
+#Non-lesional 
+
+df_nl_fulldays <- FilterandScale(data_list_nl_day, days = all_days)
+df_nl_flaredays <- FilterandScale(data_list_nl_day, days = flare_days)
+df_nl_treatdays <- FilterandScale(data_list_nl_day, days = treat_days)
 
 #-------------------------------------------------------------------------------
-# Cluster Features across all data types - Lesional
+# Cluster longitudinal features 
 #-------------------------------------------------------------------------------
 
 
-le_day_kmeans <- runFeatureKmeans(df_le_day, n_clust=3)
-
-
-#Plot 
-
-plt_combinedKmeans <- le_day_kmeans %>%
-  pivot_longer(starts_with("Day"), 
-               names_to = "Day", 
-               values_to = "normalized_value") %>%
-  ggplot(aes(x=Day, y = normalized_value))+
-  geom_line(alpha = 0.01, linewidth = 0.1, aes(group=feature))+
-  geom_boxplot(width = 0.2, outlier.shape=NA, alpha = 0.9)+
-  facet_wrap(~cluster, nrow = 3)+
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(title="K-Means Clustering of All data",
-       x = "Normalized and Scaled Value"
-  )
-
-ggsave("./scratch/00_KmeansAllFeatures.png", plt_combinedKmeans, bg = "white", width = 5, height = 10)
+res_kmeans <- list(
+  "le_fulldays" = runFeatureKmeans(df_le_fulldays, n_clust=2, seed = project_seed),
+  "le_flaredays"= runFeatureKmeans(df_le_flaredays, n_clust=2, seed = project_seed),
+  "nl_fulldays" =  runFeatureKmeans(df_nl_fulldays, n_clust=2, seed = project_seed),
+  "nl_flaredays" =  runFeatureKmeans(df_nl_flaredays, n_clust=2, seed = project_seed)
+) %>% bind_rows(.id = "group") 
 
 # Summarize how many features from each group are in each cluster
 
-
 df_kmeans_summary <-
-  le_day_kmeans %>%
+  res_kmeans %>%
+  pivot_longer(starts_with("Day"),
+               names_to = "Day",
+               values_to = "normalized_value") %>%
   mutate("method" = 
            case_when(feature %in% rna$gene ~ "RNA",
                      feature %in% rownames(microbiome_genus) ~ "16S",
                      feature %in% rownames(nmf) ~ "NMF",
                      feature %in% rownames(cyto) ~ "CYTO")) %>% 
-  select(feature, method, cluster) %>%
+  select(group, method, cluster, feature) %>%
+  group_by(group, method, cluster) %>%
   distinct() %>%
-  group_by(cluster, method) %>%
   tally()
 
+write_rds(df_kmeans_summary, paste0(tab_dir, "df_kmeans_summary.rds"))
 
-write_rds(df_kmeans_summary, "./scratch/df_kmeans_summary.rds")
+plotKmeans <- function(res_kmeans, summary_df=NULL, y_lim=c(-3,4.2), ncol, feature_table=F){
+  library(ggpmisc)
+  library(dplyr)
+  library(tibble)
+  
+  res <- 
+    res_kmeans %>%
+      mutate("idx" = paste0(group, "_", cluster))
+  
+  gg <-
+    res %>%
+    pivot_longer(starts_with("Day"),
+                 names_to = "Day",
+                 values_to = "normalized_value") %>%
+    ggplot(aes(x=Day, y = normalized_value))+
+    geom_line(alpha = 0.01, linewidth = 0.1, aes(group=feature))+
+    geom_boxplot(width = 0.2, outlier.shape=NA, alpha = 0.9)+
+    facet_wrap(~idx, ncol = ncol, scales = "free_x")+
+    theme(axis.text.x = element_text(angle=55, hjust = 1, vjust = 1))+
+    ylim(y_lim)+
+    geom_vline(xintercept = 3.5, linetype = "dashed")
+  
+  
+  if(!is.null(summary_df)&isTRUE(feature_table)){
+    tb <- 
+      summary_df %>%
+      ungroup() %>%
+      mutate("idx" = paste0(group, "_", cluster)) %>%
+      filter(idx %in% res$idx) %>%
+      select(-group, -cluster)
+    
+    
+    tbs <- lapply(split(tb, tb$idx), "[", -3)
+    
+    df <- tibble(x = rep(-Inf, length(tbs)),
+                 y = rep(Inf, length(tbs)),
+                 idx = levels(as.factor(tb$idx)),
+                 tbl = tbs)
+    
+    #Table theme 
+    myt <- ttheme_minimal(base_size = 10,
+                          core = list(
+                            padding = unit(c(2,2), "mm"),
+                            bg_params=list(fill=c("white"))
+                          ))
+    # myt <- ttheme_default(base_size = 6,
+    #   # Use hjust and x to left justify the text
+    #   # Alternate the row fill colours
+    #   core = list(fg_params=list(hjust = 1, x=1),
+    #               bg_params=list(fill=c("yellow", "pink")),
+    #               padding=unit(c(2,2),"mm")
+    #               ),
+    #   
+    #   # Change column header to white text and red background
+    #   colhead = list(fg_params=list(col="white"),
+    #                  bg_params=list(fill="red"))
+    # )
+   out <- 
+    gg + 
+      geom_table(data = df, aes(x = 1, y = 4.2, label = tbl),
+                 hjust = 0, vjust = 1, table.theme = myt)
+   return(out)
+  } else if(isTRUE(feature_table) & is.null(summary_df)){
+    error("Missing summary df")
+    } else
+  
+  return(gg)
 
+}
 
-#===========================================================
-# I spent a lot of time on the below, but might not need it
-#===========================================================
+plt_kmeans_full<- 
+plotKmeans(res_kmeans %>% filter(grepl("full", group)), 
+           df_kmeans_summary, ncol = 2, feature_table = T)+
+  labs(title = "K-means clustering")
 
+plt_kmeans_flare<- 
+  plotKmeans(res_kmeans %>% filter(grepl("flare", group)) %>% select(-Day_06, -Day_08, -Day_10), 
+             df_kmeans_summary, ncol = 2, feature_table = T)+
+  labs(title = "K-means clustering")
 
-
-
-
-
-
+ggsave(paste0(fig_dir, "00_kmeans_full.png"), plt_kmeans_full, width = 10, height = 10, bg = "white")
+ggsave(paste0(fig_dir, "00_kmeans_flare.png"), plt_kmeans_flare, width = 10, height = 10, bg = "white")
 
 
 
 #-------------------------------------------------------------------------------
-# Run K-means Clustering on the Mean Normalized Value of each Feature
+# Plot Centered and Scaled Expression over time for all samples 
 #-------------------------------------------------------------------------------
 
-kmeans_day <- list(
-  "rna" = runFeatureKmeans(rna_norm, n_clust = 3, conditions = c("LE", "NL"), collapse_day=T, seed = project_seed),
-  "cyto" = runFeatureKmeans(cyto_norm, n_clust = 3, conditions = c("LE", "NL"), collapse_day=T, seed = project_seed),
-  "nmf" = runFeatureKmeans(nmf_norm, n_clust = 3, conditions = c("LE", "NL"), collapse_day=T, seed = project_seed),
-  "micro" = runFeatureKmeans(microbiome_norm, n_clust = 3, conditions = c("LE", "NL"), collapse_day=T, seed = project_seed)
-)
-
-
-plt_rna <- plotKmeansDay(kmeans_day[["rna"]])+
-  facet_wrap(~condition+cluster)+
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(title="K-Means Clustering of RNA data",
-       y = "Normalized and Scaled Mean RNA Expression",
-       x = "Study Day"
-  )
-
-plt_microbiome <- plotKmeansDay(kmeans_day[["micro"]])+
-  facet_wrap(~condition+cluster)+
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(title="K-Means Clustering of Microbiome data",
-       y = "Normalized and Scaled Mean RNA Expression",
-       x = "Study Day"
-  )
-
-plt_nmf <- plotKmeansDay(kmeans_day[["nmf"]])+
-  facet_wrap(~condition+cluster)+
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(title="K-Means Clustering of NMF data",
-       y = "Scaled Mean NMF Level",
-       x = "Study Day"
-  )
-
-plt_cyto <- plotKmeansDay(kmeans_day[["cyto"]])+
-  facet_wrap(~condition+cluster)+
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  labs(title="K-Means Clustering of Cytokine data",
-       y = "Scaled Mean Cytokine Protein Level",
-       x = "Study Day"
-  )
-
-
-ggsave("./scratch/00_kmeans_DailyMean_RNA.png", plt_rna, height = 8, width = 8, units = "in", bg = "white")
-ggsave("./scratch/00_kmeans_DailyMean_MICRO.png", plt_microbiome, height = 8, width = 8, units = "in", bg = "white")
-ggsave("./scratch/00_kmeans_DailyMean_NMF.png", plt_nmf, height = 8, width = 8, units = "in", bg = "white")
-ggsave("./scratch/00_kmeans_DailyMean_CYTO.png", plt_cyto, height = 6, width = 8, units = "in", bg = "white")
+df_le_longit_scaled <- 
+  lapply(data_list_le, function(x) {
+    feats <- row.names(x)
+    
+    df <- orderSamplesbyDay(x) %>% t() %>% 
+      scale() %>% t()
+    
+    return(data.frame(df, row.names = feats))
+  })
 
 
 
-#-------------------------------------------------------------------------------
-# For each feature - Cluster and plot normalize values by sample  
-#-------------------------------------------------------------------------------
-
-
-# Plot all features by day - Going to try to do this in a smarter way 
-
-
-kmeans_chronological <- list(
-  "rna" = runFeatureKmeans(rna_norm, n_clust = 3, conditions = c("LE", "NL"), collapse_day=F, order_by_day = T, seed = project_seed),
-  "cyto" = runFeatureKmeans(cyto_norm, n_clust = 3, conditions = c("LE", "NL"), collapse_day=F, order_by_day = T, seed = project_seed),
-  "nmf" = runFeatureKmeans(nmf_norm, n_clust = 3, conditions = c("LE", "NL"), collapse_day=F, order_by_day = T, seed = project_seed),
-  "micro" = runFeatureKmeans(microbiome_norm, n_clust = 3, conditions = c("LE", "NL"), collapse_day=F, order_by_day = T, seed = project_seed)
-)
-
-lapply(c("rna", "cyto", "nmf", "micro"), function(x){
-  plt<-
-  plotKmeansChrono(kmeans_chronological[[x]])+
-    facet_wrap(~condition+cluster, nrow = 6)+
+plt_le_longit <- lapply(df_le_longit_scaled, function(x){
+  df <- x %>% 
+    pivot_longer(everything(), 
+                 names_to = "sample", 
+                 values_to = "scaled_centered")
+  
+  ggplot(df, aes(x=sample, y = scaled_centered))+
+    geom_boxplot(width = 0.3, outlier.shape=NA)+
     theme(axis.text.x = element_blank())
-  
-  ggsave(paste0("./scratch/test_AllFeaturesvTime_", x, ".png"), plt,
-         height = 10, width = 10, units = "in", bg = "white")
-  
 })
+
+
+#-------------------------------------------------------------------------------
+# Identify Samples with high median scaled expression (for RNA)
+#-------------------------------------------------------------------------------
+
+df_median_zscore <- lapply(df_le_longit_scaled, function(x){
+  
+  df <- x %>% 
+    pivot_longer(everything(), 
+                 names_to = "sample", 
+                 values_to = "scaled_centered") %>%
+    group_by(sample) %>%
+    summarize("median_scaled_centered" = median(scaled_centered))
+  
+  median_data <- df %>%
+    mutate(z_score_median = (median_scaled_centered - mean(median_scaled_centered)) / sd(median_scaled_centered)) %>%
+    filter(abs(z_score_median)>3) %>% pull(sample)
+
+}) %>% unlist()
+
+df_median_zscore
+
+
+#-----------------------------------------------------------------------------------
+# Can we do a kruskal wallace test to test for differences in mean between groups?
+#-----------------------------------------------------------------------------------
+
+head(res_kmeans)
+
+# Export Data 
+
+write_csv(data.frame(df_le_fulldays, "gene" = row.names(df_le_fulldays)),
+          paste0(tab_dir, "00_AllFeatures_NormScaled_full.csv"))
+
+write_csv(res_kmeans, paste0(tab_dir, "00_AllFeatures_KmeansRes_full.csv"))
 

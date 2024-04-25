@@ -66,10 +66,15 @@ meta_inclusion <- preprocessMetadata(meta, type = "inclusion") #get patient meta
 
 rna_preproc <- preprocessRNAseq(rna = rna, 
                                 include_genes = genes$ensembl_gene_id,
+                                excl_samples = exclude_samples,
                                 thresh = rna_minObservations,
                                 min_group = rna_smallest_group,
                                 min_counts = rna_minCounts)
 
+micro_preproc <- preprocess16S(ps = micro,
+                               thresh = microbiome_minObservations, 
+                               min_group = microbiome_smallest_group, 
+                               glom_lvl = NULL)
 
 micro_preproc_genus <- preprocess16S(ps = micro,
                             thresh = microbiome_minObservations, 
@@ -83,33 +88,37 @@ micro_preproc_species <- preprocess16S(ps = micro,
                                      glom_lvl = "Species")
 
 
+nmf_preproc <- nmf[,!(colnames(nmf) %in% exclude_samples)]
 
+cyto_preproc <- cyto[,!(colnames(cyto) %in% exclude_samples)]
 
-
-# No Preprocessing of the NMF and Cytokine data for now
-
-
-
-## Clean up for export, when necessary ----------------------------------------- 
 
 
 ## Export Cleaned Data ---------------------------------------------------------
 
 write_csv(meta_inclusion, paste0(tab_dir, "01_meta_inclusion.csv"))
 write_csv(meta_sample, paste0(tab_dir, "01_metadata_samples.csv"))
+
 write_csv(rna, paste0(tab_dir, "01_rna_counts.csv"))
 write_csv(rna_preproc, paste0(tab_dir, "01_rna_preprocessed.csv"))
+
+write_rds(micro_preproc, paste0(tab_dir, "01_microbiome_preprocessed.rds"))
 write_rds(micro_preproc_genus, paste0(tab_dir, "01_microbiome_preprocessed_genus.rds"))
 write_rds(micro_preproc_species, paste0(tab_dir, "01_microbiome_preprocessed_species.rds"))
 
+write_csv(rownames_to_column(data.frame(otu_table(micro_preproc)), "sample"), 
+          paste0(tab_dir, "01_microbiome_preprocessed_otu.csv"))
 write_csv(rownames_to_column(data.frame(otu_table(micro_preproc_genus)), "sample"), 
           paste0(tab_dir, "01_microbiome_preprocessed_otu_Genus.csv"))
 write_csv(rownames_to_column(data.frame(otu_table(micro_preproc_species)), "sample"), 
           paste0(tab_dir, "01_microbiome_preprocessed_otu_Species.csv"))
 
 write_csv(data.frame(tax_table(micro)), paste0(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
-write_csv(cyto, paste0(tab_dir, "01_cyto.csv"))
-write_csv(nmf, paste0(tab_dir, "01_nmf_preprocessed.csv"))
 
+write_csv(cyto, paste0(tab_dir, "01_cyto.csv"))
+write_csv(cyto_preproc, paste0(tab_dir, "01_cyto_preproc.csv"))
+
+write_csv(nmf, paste0(tab_dir, "01_nmf.csv"))
+write_csv(nmf_preproc, paste0(tab_dir, "01_nmf_preprocessed.csv"))
 
 

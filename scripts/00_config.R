@@ -48,6 +48,7 @@ rds_dir = paste0(out_dir, "generated_rds/")
 meta_sample_path = paste0(tab_dir, "01_meta_samples.csv")
 
 
+
 #------------------------------------------------
 # Check that output dirs exist and create if not
 #------------------------------------------------
@@ -76,6 +77,23 @@ rna_minObservations <- 10
 rna_minCounts <- 20000000
 rna_filterXY <- T
 
+#--------------------------------------------
+# Potential Outliers
+#--------------------------------------------
+exclude_samples<-c(
+"TM_31_06_RNA_LE",
+"TM_36_08_RNA_LE",
+"TM_36_10_RNA_LE",
+"TM_41_10_RNA_LE",
+"TM_19_10_NMF_LE",
+"TM_30_02_NMF_LE",
+"TM_30_08_NMF_LE",
+"TM_24_06_CYTO_LE",
+"TM_28_06_CYTO_LE",
+"TM_29_04_CYTO_LE",
+"TM_32_06_CYTO_LE",
+"TM_33_02_CYTO_LE"
+)
 
 #--------------------------------------------
 # Set white theme for all figures
@@ -656,6 +674,7 @@ calculate_daily_means <- function(data) {
     current_day <- unique(day)[i]
     current_samples <- sample_names[day == current_day]
     result[, as.character(current_day)] <- rowMeans(data[, current_samples, drop = FALSE])
+    #result[, as.character(current_day)] <- matrixStats::rowMedians(data[, current_samples, drop = FALSE])
   }
   
   #order colnames
@@ -807,6 +826,7 @@ plotKmeansChrono <- function(df){
 #' the corresponding sample_id (e.g. TM-01-08-B-LE)
 #'
 #' @param include_genes A vector of ensembl gene_ids to include
+#' @param excl_samples A vector of samples to exclude 
 #' @param thresh include genes with at least *thresh* counts. Used together with 
 #' *min_group* argument
 #' @param min_group Minimum number of samples a gene should be in above *thresh*
@@ -884,4 +904,12 @@ FilterByCondition <- function(data_list, condition){
   })
   names(out) <- names(data_list)
   return(out)
+}
+
+FilterandScale <- function(data_list, days){
+  df<- 
+  lapply(data_list, function(x) { x[,days]}) %>%
+    bind_rows() %>% t() %>% scale() %>% t()
+
+  return(df)
 }
