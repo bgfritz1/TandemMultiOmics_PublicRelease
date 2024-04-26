@@ -93,6 +93,18 @@ nmf_preproc <- nmf[,!(colnames(nmf) %in% exclude_samples)]
 cyto_preproc <- cyto[,!(colnames(cyto) %in% exclude_samples)]
 
 
+# Make OTU Tables for 16S data 
+
+
+micro_preproc_otu <- rownames_to_column(data.frame(otu_table(micro_preproc)), "sample")
+micro_preproc_otu_genus <- rownames_to_column(data.frame(otu_table(micro_preproc_genus)), "sample")
+micro_preproc_otu__species <- rownames_to_column(data.frame(otu_table(micro_preproc_species)), "sample")
+
+
+# Get Preprocessing Stats 
+
+
+preproc_stats <- getPreprocStats()
 
 ## Export Cleaned Data ---------------------------------------------------------
 
@@ -106,12 +118,9 @@ write_rds(micro_preproc, paste0(tab_dir, "01_microbiome_preprocessed.rds"))
 write_rds(micro_preproc_genus, paste0(tab_dir, "01_microbiome_preprocessed_genus.rds"))
 write_rds(micro_preproc_species, paste0(tab_dir, "01_microbiome_preprocessed_species.rds"))
 
-write_csv(rownames_to_column(data.frame(otu_table(micro_preproc)), "sample"), 
-          paste0(tab_dir, "01_microbiome_preprocessed_otu.csv"))
-write_csv(rownames_to_column(data.frame(otu_table(micro_preproc_genus)), "sample"), 
-          paste0(tab_dir, "01_microbiome_preprocessed_otu_Genus.csv"))
-write_csv(rownames_to_column(data.frame(otu_table(micro_preproc_species)), "sample"), 
-          paste0(tab_dir, "01_microbiome_preprocessed_otu_Species.csv"))
+write_csv(micro_preproc_otu, paste0(tab_dir, "01_microbiome_preprocessed_otu.csv"))
+write_csv(micro_preproc_otu_genus, paste0(tab_dir, "01_microbiome_preprocessed_otu_Genus.csv"))
+write_csv(micro_preproc_otu__species, paste0(tab_dir, "01_microbiome_preprocessed_otu_Species.csv"))
 
 write_csv(data.frame(tax_table(micro)), paste0(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
 
@@ -121,4 +130,4 @@ write_csv(cyto_preproc, paste0(tab_dir, "01_cyto_preproc.csv"))
 write_csv(nmf, paste0(tab_dir, "01_nmf.csv"))
 write_csv(nmf_preproc, paste0(tab_dir, "01_nmf_preprocessed.csv"))
 
-
+write_rds(preproc_stats, paste0(rds_dir, "01_preprocess_stats.rds")) 

@@ -913,3 +913,60 @@ FilterandScale <- function(data_list, days){
 
   return(df)
 }
+
+getPreprocStats <- function(){
+  out <- list()
+  
+  #RNA
+  
+  out["rna_pre"] <- list(summaryStats(rna, type = "rna"))
+  out["rna_post"] <- list(summaryStats(rna_preproc, type = "rna"))
+  
+  #  16S
+  
+  out["micro_pre"] <- list(summaryStats(micro, type = "micro"))
+  out["micro_post"] <- list(summaryStats(micro_preproc, type = "micro"))
+  out["microGenus_post"] <- list(summaryStats(micro_preproc_genus, type = "micro"))
+  out["microSpecies_post"] <- list(summaryStats(micro_preproc_species, type = "micro"))
+
+  # NMF 
+  out["nmf_pre"] <- list(summaryStats(nmf, type = "nmf"))
+  out["nmf_post"] <- list(summaryStats(nmf, type = "nmf"))
+  
+  # Cyto
+  
+  out["cyto_pre"] <- list(summaryStats(cyto, type = "cyto"))
+  out["cyto_post"] <- list(summaryStats(cyto, type = "cyto"))
+
+  return(out)
+
+}
+
+summaryStats <- function(df, excl_samples, type = c("rna", "micro", "nmf", "cyto"), id_col=NULL){
+  
+  out <- list()
+  
+  if(type=="rna"){
+    df <- df[ , purrr::map_lgl(df, is.numeric)] #ignore ID cols
+    out["n_feat"] <- nrow(df)
+    out["n_samples"] <- ncol(df)
+    out["mean_depth"] <- mean(colSums(df))
+    out["sd_depth"] <- sd(colSums(df))
+    
+  } else if(type=="micro"){
+    
+    
+    out["n_feat"] <- phyloseq::ntaxa(df)
+    out["n_samples"]  <- phyloseq::nsamples(df)
+    out["mean_depth"] <- mean(colSums(otu_table(df, taxa_are_rows = T)))
+    out["sd_depth"] <- sd(colSums(otu_table(df, taxa_are_rows = T)))
+    
+  } else if(type %in% c("nmf", "cyto")){
+    
+    out["n_feat"] <- ncol(df)
+    out["n_samples"] <- nrow(df)
+  }
+  return(out)
+}
+
+

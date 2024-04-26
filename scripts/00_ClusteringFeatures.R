@@ -249,17 +249,25 @@ df_le_longit_scaled <-
     return(data.frame(df, row.names = feats))
   })
 
+names(df_le_longit_scaled) <- names(data_list_le)
 
 
-plt_le_longit <- lapply(df_le_longit_scaled, function(x){
-  df <- x %>% 
+plt_le_longit <- lapply(seq_along(df_le_longit_scaled), function(x){
+  df <- df_le_longit_scaled[[x]]
+  
+  df <- df %>% 
     pivot_longer(everything(), 
                  names_to = "sample", 
                  values_to = "scaled_centered")
   
+  plt<-
   ggplot(df, aes(x=sample, y = scaled_centered))+
     geom_boxplot(width = 0.3, outlier.shape=NA)+
-    theme(axis.text.x = element_blank())
+    theme(axis.text.x = element_blank())+
+    labs(title = names(df_le_longit_scaled)[x])
+  
+  ggsave(paste0(fig_dir, "00_plt_", names(df_le_longit_scaled)[x], 
+                "_Scaled.png"), plt, width = 14, height = 5, bg = "white")
 })
 
 
