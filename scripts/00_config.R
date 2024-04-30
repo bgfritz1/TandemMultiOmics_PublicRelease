@@ -107,8 +107,8 @@ theme_set(theme_minimal()+
               legend.key = element_rect(fill = "transparent", color = NA),
               legend.text=element_markdown(size=14),
               legend.title = element_text(size = 14),
-              axis.text = element_text(size = 14),
-              axis.title = element_text(size = 14),
+              axis.text = element_markdown(size = 14),
+              axis.title = element_markdown(size = 14),
               strip.text = element_text(size = 14)))
 
 fig_padding = 15
@@ -127,10 +127,14 @@ VisitCol_fun <- circlize::colorRamp2(c(1, 5, 10), scico::scico(3,palette="managu
 VisitCols <- VisitCol_fun(seq(1,10))
 names(VisitCols) <- VisitLabels
 
+#Study_Period Colors 
+
+StudyPeriodCols <- c("control" = "#5fc000", "treatment" = "#13c0be", "flare" = "#d01816")
+
 #TLSS scale 
 TLSSCol_fun <- circlize::colorRamp2(c(0, 12), scico::scico(2,palette="buda"))
-TLSS_cols <- TLSSCol_fun(seq(1,12))
-names(TLSS_cols) <- paste0(seq(1,12))
+TLSS_cols <- TLSSCol_fun(seq(0,12))
+names(TLSS_cols) <- paste0(seq(0,12))
 
 
 #Store these in a vector c("var_name" = Color Palette)

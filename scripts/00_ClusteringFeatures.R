@@ -50,7 +50,7 @@ microbiome_species <-
   t() #for clustering, columns should be samples
 
 nmf <- 
-  read_delim(paste0(tab_dir, "01_nmf_preproc.csv")) %>%
+  read_delim(paste0(tab_dir, "01_nmf_preprocessed.csv")) %>%
   column_to_rownames("Study_ID") %>%
   t() #for clustering, columns should be samples
 
