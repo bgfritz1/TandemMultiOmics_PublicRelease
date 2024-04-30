@@ -321,7 +321,15 @@ preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "in
                analysis == "16S" ~ "swab",
                analysis == "CYTO" ~ "tape",
                analysis == "NMF" ~ "tape"
-             ))
+             ),
+             "study_period" = case_when(
+               (skin_type %in% c("LE", "NL") & 
+                  (visit %in% c("01", "02", "03", "04", "05"))) ~ "flare",
+               (skin_type %in% c("LE", "NL")) & 
+                 (visit %in% c("06", "07", "08", "09", ("10"))) ~ "treatment",
+               skin_type %in% c("NS", "SK") ~ "control"
+             ))  %>%
+      relocate(study_period, .before = type)
     
     df_location <- 
       meta %>%
@@ -366,9 +374,10 @@ preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "in
     
     out <- 
       df_sample %>%
-      left_join(df_location, by = c("record_id", "type", "skin_type")) %>%
+      left_join(df_location, by = c("record_id", "type","skin_type")) %>%
       left_join(df_severity, 
                 by = c("record_id", "skin_type"))
+    
   } else if (type == "inclusion"){
     out <- 
       meta %>%
