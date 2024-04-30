@@ -58,7 +58,7 @@ samples <- c("rna" = colnames(rna)[2:ncol(rna)],
              "nmf" = nmf$Study_ID)
 
 # Format the metadata for easier use
-meta_sample <- preprocessMetadata(meta, samples, type = "samples") #get sample metadata (requires sample list)
+meta_sample <- preprocessMetadata(meta, samples, type = "samples", excl_samples = exclude_samples) #get sample metadata (requires sample list)
 meta_inclusion <- preprocessMetadata(meta, type = "inclusion") #get patient metadata on inclusion
 
 

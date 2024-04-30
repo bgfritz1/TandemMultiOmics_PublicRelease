@@ -306,7 +306,7 @@ importMetadata <- function(path_ad, path_ctl) {
   return(meta_clean)
 }
 
-preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "inclusion")){
+preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "inclusion"), excl_samples=NULL){
   if(type=="samples"){
     df_sample<-
       tibble("sample" = sample_list) %>% 
@@ -376,7 +376,8 @@ preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "in
       df_sample %>%
       left_join(df_location, by = c("record_id", "type","skin_type")) %>%
       left_join(df_severity, 
-                by = c("record_id", "skin_type"))
+                by = c("record_id", "skin_type")) %>%
+      filter(!sample %in% excl_samples)
     
   } else if (type == "inclusion"){
     out <- 
