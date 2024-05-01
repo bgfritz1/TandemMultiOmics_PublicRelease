@@ -39,7 +39,7 @@ meta <- importMetadata(path_ad = "./metadata/TANDEMMikrobiom_DATA_2024-02-27_132
                        path_ctl = "./metadata/TANDEMMikrobiomRASKK-ClinicalDataControls_DATA_2024-04-17_1335.csv")
 
 rna <- importRNA(count_path = "./data/count_matrix.tsv",
-                 key_path = "./metadata/rna_sample_key.tsv")
+                 key_path = "./metadata/rna_sample_key.tsv") %>% column_to_rownames("gene")
 
 micro <- import16S(taxa = "./generated_data/dada2/taxa-sp.RDS",
                    seqtab = "./generated_data/dada2/seqTab.nochimeras.RDS") #returns phylo object
@@ -69,7 +69,8 @@ rna_preproc <- preprocessRNAseq(rna = rna,
                                 excl_samples = exclude_samples,
                                 thresh = rna_minObservations,
                                 min_group = rna_smallest_group,
-                                min_counts = rna_minCounts)
+                                min_counts = rna_minCounts,
+                                remove_outliers = T, outlier_sd_thresh = 6)
 
 micro_preproc <- preprocess16S(ps = micro,
                                thresh = microbiome_minObservations, 
@@ -111,8 +112,8 @@ preproc_stats <- getPreprocStats()
 write_csv(meta_inclusion, paste0(tab_dir, "01_meta_inclusion.csv"))
 write_csv(meta_sample, paste0(tab_dir, "01_metadata_samples.csv"))
 
-write_csv(rna, paste0(tab_dir, "01_rna_counts.csv"))
-write_csv(rna_preproc, paste0(tab_dir, "01_rna_preprocessed.csv"))
+write_csv(rna %>% rownames_to_column("gene"), paste0(tab_dir, "01_rna_counts.csv"))
+write_csv(rna_preproc %>% rownames_to_column("gene"), paste0(tab_dir, "01_rna_preprocessed.csv"))
 
 write_rds(micro_preproc, paste0(tab_dir, "01_microbiome_preprocessed.rds"))
 write_rds(micro_preproc_genus, paste0(tab_dir, "01_microbiome_preprocessed_genus.rds"))

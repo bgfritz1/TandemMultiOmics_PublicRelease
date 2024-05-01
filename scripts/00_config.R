@@ -81,18 +81,29 @@ rna_filterXY <- T
 # Potential Outliers
 #--------------------------------------------
 exclude_samples<-c(
-"TM_31_06_RNA_LE",
-"TM_36_08_RNA_LE",
-"TM_36_10_RNA_LE",
-"TM_41_10_RNA_LE",
-"TM_19_10_NMF_LE",
-"TM_30_02_NMF_LE",
-"TM_30_08_NMF_LE",
-"TM_24_06_CYTO_LE",
-"TM_28_06_CYTO_LE",
-"TM_29_04_CYTO_LE",
-"TM_32_06_CYTO_LE",
-"TM_33_02_CYTO_LE"
+#"TM_36_08_RNA_LE", #ID'd as outliers by z-score norm during clustering
+#"TM_41_10_RNA_LE", #ID'd as outliers by z-score norm during clustering 
+#"TM_11_01_RNA_NL", #ID'd as outliers (PCA1,2)
+#"TM_37R_01_RNA_SK",#ID'd as outiers (PCA1)
+#"TM_36_10_RNA_NL", #ID'd as outiers (PCA1)
+#"TM_10_06_RNA_NL", #low counts
+#"TM_12_01_RNA_LE", #low counts
+#"TM_17_05_RNA_NL", #low counts
+#"TM_31_06_RNA_LE", #low counts
+#"TM_36_08_RNA_LE", #low counts
+#"TM_05_05_RNA_NL", #low counts
+#"TM_36_10_RNA_LE", #low counts
+#"TM_41_10_RNA_LE", #low counts
+#"TM_34R_01_RNA_SK",#low counts
+#"TM_01R_01_RNA_SK",#low counts
+"TM_19_10_NMF_LE", #ID'd as outliers by z-score norm during clustering 
+"TM_30_02_NMF_LE", #ID'd as outliers by z-score norm during clustering 
+"TM_30_08_NMF_LE", #ID'd as outliers by z-score norm during clustering 
+"TM_24_06_CYTO_LE", #ID'd as outliers by z-score norm during clustering 
+"TM_28_06_CYTO_LE", #ID'd as outliers by z-score norm during clustering 
+"TM_29_04_CYTO_LE", #ID'd as outliers by z-score norm during clustering 
+"TM_32_06_CYTO_LE", #ID'd as outliers by z-score norm during clustering 
+"TM_33_02_CYTO_LE" #ID'd as outliers by z-score norm during clustering 
 )
 
 #--------------------------------------------
@@ -333,38 +344,27 @@ preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "in
     
     df_location <- 
       meta %>%
-      dplyr::select(record_id,
-                    #Swabs=======
-                    swab_loc, #L/R lesional skin swab
-                    lokalisation_biopsi, # Lesional SWAB!!! location 1-11
-                    swab_loc_2, #L/R non-lesional skin swab
-                    lokalisation_biopsi_4, # Non-lesional SWAB!! sampling area 1-11
-                    #Tapes========
-                    tape_ve_ho_lesional, # L/R lesional tape-strip 
-                    tape_lok, # Lesional tape-strip sampling area 1-11
-                    tape_ve_ho_lesional_2, # L/R non-lesional tape-strip 
-                    tape_lok_2, # Non-lesional tape-strip sampling area 1-11
-                    #Biopsy========
-                    h_ve_2, # L/R lesional biopsy
-                    lokalisation_biopsi_3, # Lesional biopsy sampling area 1-11
-                    h_ve,# L/R non-lesional biopsy
-                    lokalisation_biopsi_2) %>% # Non-lesional biopsy sampling area 1-11
-      rename(swab_LE_side = swab_loc,
-             swab_LE_location = lokalisation_biopsi,
-             swab_NL_side = swab_loc_2,
-             swab_NL_location = lokalisation_biopsi_4,
-             tape_LE_side = tape_ve_ho_lesional,
-             tape_LE_location = tape_lok,
-             tape_NL_side = tape_ve_ho_lesional_2,
-             tape_NL_location = tape_lok_2,
-             biops_LE_side = h_ve_2,
-             biops_LE_location = lokalisation_biopsi_3,
-             biops_NL_side = h_ve,
-             biops_NL_location = lokalisation_biopsi_2) %>% 
+      select(record_id, 
+             #Swabs=======
+             swab_LE_side = swab_loc,#L/R lesional skin swab
+             swab_LE_location = lokalisation_biopsi, # Lesional SWAB!!! location 1-11
+             swab_NL_side = swab_loc_2,#L/R non-lesional skin swab
+             swab_NL_location = lokalisation_biopsi_4,# Non-lesional SWAB!! sampling area 1-11
+             #Tapes========
+             tape_LE_side = tape_ve_ho_lesional,# L/R lesional tape-strip 
+             tape_LE_location = tape_lok, # Lesional tape-strip sampling area 1-11
+             tape_NL_side = tape_ve_ho_lesional_2, # L/R non-lesional tape-strip 
+             tape_NL_location = tape_lok_2, # Non-lesional tape-strip sampling area 1-11
+             #Biopsy========
+             biops_LE_side = h_ve_2, # L/R lesional biopsy
+             biops_LE_location = lokalisation_biopsi_3, # Lesional biopsy sampling area 1-11
+             biops_NL_side = h_ve,# L/R non-lesional biopsy
+             biops_NL_location = lokalisation_biopsi_2) %>% # Non-lesional biopsy sampling area 1-11
       pivot_longer(!record_id, names_sep = "_", names_to = c("type", "skin_type", "variable")) %>%
       pivot_wider(names_from = "variable") %>%
       filter(!(is.na(side)&is.na(location))) %>%
       mutate(record_id = gsub("-", "_", record_id))
+    
     
     df_severity <- 
       metadata %>% 
@@ -825,6 +825,21 @@ plotKmeansChrono <- function(df){
     geom_boxplot(width = 0.2, outlier.shape=NA, alpha = 0.9)
 }
 
+identifyOutliers <- function(df, pcs, sd_thresh=6){
+      #Make a pca 
+      mat <- as.matrix(df)
+      pca <- prcomp(t(mat))
+      res <- pca$x
+      
+      outliers <- apply(res, 2, function(x) which( abs(x - mean(x)) > (sd_thresh * sd(x)) ))
+      
+      out <- unlist(outliers[pcs], use.names=T)
+      
+      print(paste0("identifyOutliers identified: ", out, " as outliers."))
+      print(paste0("This corresponds to ", colnames(df)[out], " in the input data"))
+      
+      return(out)
+    }
 
 
 #' Preprocess the RNA-sequencing Data
@@ -845,33 +860,59 @@ plotKmeansChrono <- function(df){
 #' *min_group* argument
 #' @param min_group Minimum number of samples a gene should be in above *thresh*
 #' @param min_conts Minumum number of counts per sample
+#' @param remove_outliers Uses PCA on the vst-transformed data to identify outliers
+#' @param outlier_sd_thresh Outliers more than this number of SDs from the mean 
+#' on PC1 or PC2 are excluded
 #' @return A tibble with the filtered rna-seq data
 
 preprocessRNAseq <- function(rna, include_genes=NULL, thresh=0, 
                              min_group=0, min_counts=0, 
-                             excl_samples = NULL, gene_colname = "gene"){
-
+                             excl_samples = NULL, gene_colname = "gene",
+                             remove_outliers = F, outlier_sd_thresh=6){
+  
+  #Remove samples if in exclusion list 
   if(!is.null(excl_samples)){
     out <- rna[,!(colnames(rna) %in% excl_samples)]
+    warning(paste0("Samples removed (In Exclusion List): ", 
+                   colnames(rna)[colnames(rna) %in% excl_samples],"\n")
+    )
   } else {out <- rna}
   
+  #Filter to only include genes present in the included_genes list
+  #(though some in the list may not be in the data)
   if(!is.null(include_genes)){
-    out <- out %>% dplyr::filter(!!as.symbol(gene_colname) %in% include_genes) 
+    out <- out[row.names(out) %in% include_genes,]
   } 
   
-  # Expression Filter
+  # Remove low-abundance/expressed genes 
   keep <- rowSums(out >= thresh) >= min_group
   out <- out[keep,]
   
   
-  #Depth filter - counts less than
-  keep <- colSums(out[,2:ncol(out)]) > min_counts
-  keep_samples <- colnames(out[,2:ncol(out)])[keep]
-  out <- out[, c("gene", keep_samples)]
+  #Depth filter - counts less than threshold
   
+  keep <- colSums(out) > min_counts #logical for columns passing filter
+  out <- out[,keep]
+  
+  warning(paste0("Samples removed (LowDepth): ", 
+                 names(keep)[!keep], "\n")
+  )
+  
+  #Remove outliers
+  if(isTRUE(remove_outliers)){
+    
+    tmp_vst <- DESeq2::vst(as.matrix(out))
+    outliers <- identifyOutliers(df = tmp_vst, pcs = c(1:5), 
+                                 sd_thresh = outlier_sd_thresh)
+    out <- out[,-outliers]
+    
+    warning(paste0("Samples removed (Identified As outliers on PCA): ", 
+                   names(outliers), "\n"))
+  }
   return(out)
-  
 }
+
+  
 
 #' Preprocess 16S data
 #' 
