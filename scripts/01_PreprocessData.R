@@ -66,18 +66,21 @@ rna_preproc <- preprocessRNAseq(rna = rna,
 micro_preproc <- preprocess16S(ps = micro,
                                thresh = microbiome_minObservations, 
                                min_group = microbiome_smallest_group, 
-                               glom_lvl = NULL)
+                               glom_lvl = NULL,
+                               remove_outliers = T)
 
 micro_preproc_genus <- preprocess16S(ps = micro,
                             thresh = microbiome_minObservations, 
                             min_group = microbiome_smallest_group, 
-                            glom_lvl = "Genus")
+                            glom_lvl = "Genus",
+                            remove_outliers = T)
 
 
 micro_preproc_species <- preprocess16S(ps = micro,
                                      thresh = microbiome_minObservations, 
                                      min_group = microbiome_smallest_group, 
-                                     glom_lvl = "Species")
+                                     glom_lvl = "Species",
+                                     remove_outliers = T)
 
 
 nmf_preproc <- nmf[,!(colnames(nmf) %in% exclude_samples)]

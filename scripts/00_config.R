@@ -820,9 +820,6 @@ identifyOutliers <- function(df, pcs, sd_thresh=6){
       
       out <- unlist(outliers[pcs], use.names=T)
       
-      print(paste0("identifyOutliers identified: ", out, " as outliers."))
-      print(paste0("This corresponds to ", colnames(df)[out], " in the input data"))
-      
       return(out)
     }
 
@@ -906,7 +903,7 @@ preprocessRNAseq <- function(rna, include_genes=NULL, thresh=0,
 #' performs threshold filtering of OTU counts, and agglomerates
 #' taxa to a specific taxonomic level. 
 #'
-#' @param otu An otu-table type matrix 
+#' @param ps a phyloseq object 
 #' @param taxa A tax table object
 #' @param thresh Minimum number of counts a taxa should have in a sample. 
 #' Used together with min_group
@@ -918,12 +915,13 @@ preprocessRNAseq <- function(rna, include_genes=NULL, thresh=0,
 #' @return
 
 preprocess16S <- function(ps, taxa, thresh=0, min_group=0, 
-                          glom_lvl=NULL, excl_samples=NULL){
+                          glom_lvl=NULL, excl_samples=NULL,
+                          remove_outliers=F, outlier_sd_thresh=6){
 
   #Subset samples
   ps <- phyloseq::prune_samples(!(sample_names(ps) %in% excl_samples), ps)
   
-  # remove taxa if it doesnt have counts above thresh in a 
+  # remove taxa if it doesn't have counts above thresh in a 
   # minimal number of samples 
   
   keep <- colSums(as.matrix(otu_table(ps)) >= thresh) >= min_group
@@ -933,6 +931,20 @@ preprocess16S <- function(ps, taxa, thresh=0, min_group=0,
   if(!is.null(glom_lvl)){
     print(paste0("Agglomerating Taxa at the ", glom_lvl, " level."))
     ps <- tax_glom(ps, taxrank = glom_lvl)
+  }
+  
+  if(isTRUE(remove_outliers)){
+    
+    tmp <- t(as.matrix(otu_table(ps))) %>% clr()  #transpose and CLR transform (taxa are now rows)
+    outliers <- identifyOutliers(df = tmp, pcs = c(1:5), 
+                                 sd_thresh = outlier_sd_thresh)
+    if(length(outliers)>0){
+      tmp <- tmp[,-outliers]
+      otu_table(ps) <- t(tmp) #transpoe back so taxa are columns
+      
+      warning(paste0("Samples removed (Identified As outliers on PCA): ", 
+                     names(outliers), "\n"))
+    } 
   }
   
   return(ps)
