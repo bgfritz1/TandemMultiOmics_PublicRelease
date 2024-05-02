@@ -87,9 +87,9 @@ cyto_preproc <- cyto[,!(colnames(cyto) %in% exclude_samples)]
 
 #Store a list of samples
 samples <- c("rna" = colnames(rna_preproc),
-             "microbiome" = sample_names(mciro_preproc),
-             "cyotokine" = cyto$sample,
-             "nmf" = nmf$Study_ID)
+             "microbiome" = sample_names(micro_preproc),
+             "cyotokine" = cyto_preproc$sample,
+             "nmf" = nmf_preproc$Study_ID)
 
 
 # Format the metadata for easier use
