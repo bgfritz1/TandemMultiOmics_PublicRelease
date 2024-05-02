@@ -51,15 +51,6 @@ nmf <- importNMF(path = "./data/NMF/NMF_Rformatted_CORRECTED.tsv")
 
 genes <- read_delim("./data/20240215_AllGenes_NoSexChromo.csv") #Excludes genes on sex chromosomes
 
-#Store a list of samples
-samples <- c("rna" = colnames(rna)[2:ncol(rna)],
-             "microbiome" = phyloseq::sample_names(micro),
-             "cyotokine" = cyto$sample,
-             "nmf" = nmf$Study_ID)
-
-# Format the metadata for easier use
-meta_sample <- preprocessMetadata(meta, samples, type = "samples", excl_samples = exclude_samples) #get sample metadata (requires sample list)
-meta_inclusion <- preprocessMetadata(meta, type = "inclusion") #get patient metadata on inclusion
 
 
 ## Preprocess and Filter  ------------------------------------------------------
@@ -70,7 +61,7 @@ rna_preproc <- preprocessRNAseq(rna = rna,
                                 thresh = rna_minObservations,
                                 min_group = rna_smallest_group,
                                 min_counts = rna_minCounts,
-                                remove_outliers = T, outlier_sd_thresh = 6)
+                                remove_outliers = T, outlier_sd_thresh = 5)
 
 micro_preproc <- preprocess16S(ps = micro,
                                thresh = microbiome_minObservations, 
@@ -92,6 +83,18 @@ micro_preproc_species <- preprocess16S(ps = micro,
 nmf_preproc <- nmf[,!(colnames(nmf) %in% exclude_samples)]
 
 cyto_preproc <- cyto[,!(colnames(cyto) %in% exclude_samples)]
+
+
+#Store a list of samples
+samples <- c("rna" = colnames(rna_preproc),
+             "microbiome" = sample_names(mciro_preproc),
+             "cyotokine" = cyto$sample,
+             "nmf" = nmf$Study_ID)
+
+
+# Format the metadata for easier use
+meta_sample <- preprocessMetadata(meta, samples, type = "samples", excl_samples = exclude_samples) #get sample metadata (requires sample list)
+meta_inclusion <- preprocessMetadata(meta, type = "inclusion") #get patient metadata on inclusion
 
 
 # Make OTU Tables for 16S data 

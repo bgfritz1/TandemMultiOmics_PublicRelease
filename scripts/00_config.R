@@ -81,21 +81,6 @@ rna_filterXY <- T
 # Potential Outliers
 #--------------------------------------------
 exclude_samples<-c(
-#"TM_36_08_RNA_LE", #ID'd as outliers by z-score norm during clustering
-#"TM_41_10_RNA_LE", #ID'd as outliers by z-score norm during clustering 
-#"TM_11_01_RNA_NL", #ID'd as outliers (PCA1,2)
-#"TM_37R_01_RNA_SK",#ID'd as outiers (PCA1)
-#"TM_36_10_RNA_NL", #ID'd as outiers (PCA1)
-#"TM_10_06_RNA_NL", #low counts
-#"TM_12_01_RNA_LE", #low counts
-#"TM_17_05_RNA_NL", #low counts
-#"TM_31_06_RNA_LE", #low counts
-#"TM_36_08_RNA_LE", #low counts
-#"TM_05_05_RNA_NL", #low counts
-#"TM_36_10_RNA_LE", #low counts
-#"TM_41_10_RNA_LE", #low counts
-#"TM_34R_01_RNA_SK",#low counts
-#"TM_01R_01_RNA_SK",#low counts
 "TM_19_10_NMF_LE", #ID'd as outliers by z-score norm during clustering 
 "TM_30_02_NMF_LE", #ID'd as outliers by z-score norm during clustering 
 "TM_30_08_NMF_LE", #ID'd as outliers by z-score norm during clustering 
