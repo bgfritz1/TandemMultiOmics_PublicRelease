@@ -52,6 +52,40 @@ data.
 3. Perform K-means clustering to identify features which behave similarly over time 
 for the flare and treatment period. 
 
+# Methods
+
+## Data pre-processing and identification of outliers 
+
+Raw RNA-sequencing data (a gene-count matrix) was preprocessed by first filtering 
+genes located on the X or Y chromosomes. Genes with less than 10 counts in at least 
+12 samples were then filtered and samples with less than 20M reads were then excluded.
+Raw 16S data (an OTU matrix) was filtered by removing any ASVs with less than 5
+observations in at least 20 samples. No pre-filtering was applied to the NMF or 
+cytokine data sets. 
+
+Outliers were identified by first normalizing the preprocessed data. RNA-seq data 
+was normalized with DEseq2s `variancestabilisingtransformation()`function. 
+16S data was normalized with the centered log-ratio transformation. NMF and cytokine 
+data were normalized by centering (subtracting the feature mean from each value) and 
+scaled by by dividing each (centered) value by the standard deviation. Each individual 
+was analyzed with PCA using R's `prcomp` function. Any features with a value greater 
+than 6 standard deviations from the mean for the PCs 1-5 were classified as outliers and
+removed during pre-processing.  
+
+## Identification of features associated with flare and treatment  
+
+Significant features were identified using DEseq2 (RNA-seq, 16S) and 
+linear regression (NMF, cytokine). For RNA-seq and 16S data, the raw matrix 
+of gene or ASV counts was used as input to DESeq2 using the formula `~ visit`, corresponding
+to the study day - flare (1-5) or treatment (6-10). Differentially expressed genes and ASVs
+were extracted using `DESeq2::results()`using the `name = "visit"`argument to extract
+features changing significantly over time. For cytokine and NMF data, linear regressions 
+were fitted to each feature using the centered and scaled data with the same formula as above.
+Features with a p-value < 0.05 were considered significant. This analysis was performed 
+separately for flare:lesional, flare:non-lesional, treatment:lesional, 
+and treatment:non-lesional samples. 
+
+
 
 # Results {#sec2}
 
