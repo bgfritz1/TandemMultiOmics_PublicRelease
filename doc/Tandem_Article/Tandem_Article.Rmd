@@ -1,0 +1,265 @@
+---
+title: "Preliminary Clustering Analysis"
+author: 
+  "Blaine Fritz, PhD$^1$"
+  
+csl: citation_style.csl
+output:
+  bookdown::word_document2:
+    number_sections: false
+
+--- 
+
+
+```{r setup, include=FALSE, message=FALSE}
+
+library(tidyverse)
+library(bookdown)
+library(scales)
+
+knitr::opts_chunk$set(echo = FALSE,
+                      out.extra = "")  # This forces knitr to label all figures.
+
+
+source(paste0(here::here(), "/scripts/00_config.R"))
+
+
+```
+
+^1^ Department of Immunology and Microbiology, University of Copenhagen, Copenhagen N, Denmark
+
+
+# Description {#sec1} 
+
+This project followed a number of patients with atopic dermatitis. These patients 
+stopped using treatment (2-week washout), which led to the development of a flare. 
+The "flare" period was defined as a period of 5 consecutive days, starting 
+from the first clinic visit (Day 1) through Day 5. The patients then began the 
+"treatment" period and were instructed to apply a local treatment to the lesional area. 
+The first clinic visit after the start of treatment is Day 6 and continued through Day 10. 
+Microbiome swabs, cytokine-tape strips, natural moisturizing factor (NMF) measurements,
+and clinical observations were collected each day (Day 1-10). RNA-sequencing biopsies 
+were collected on Days 1,3,5,6,8,10. 
+
+The goal of this analysis is to: 
+
+1. Perform statistical testing to identify features that change significantly 
+during the flare and treatment period. 
+
+2. Perform hierarchical clustering of these features to examine the structure of the
+data. 
+
+3. Perform K-means clustering to identify features which behave similarly over time 
+for the flare and treatment period. 
+
+
+# Results {#sec2}
+
+## Patient Demographics and Data {#subsec2}
+
+```{r, message=F}
+# Not sure if I should implement this in a separate script and then just 
+# import the data set?
+
+metadata_incl <- read_delim(paste0(tab_dir, "/01_meta_inclusion.csv"))
+
+n_ADpatients <- filter(metadata_incl, participant_type=="ad") %>% tally()
+n_controls <- filter(metadata_incl, participant_type=="control") %>% tally()
+
+# Summarize Data for AD and LE
+summarize_meta <- lapply(c("ad", "control"), function(x){
+  df <- filter(metadata_incl, participant_type == x)
+  
+  out <- c(
+      "mean_age" = round(mean(df$age), 0),
+      "sd_age" = round(sd(df$age) ,0),
+      "n_female" = filter(df, gender==1) %>% tally(),
+      "n_male" = filter(df, gender==2) %>% tally(),
+      "mean_tlss" = round(mean(df$total_tlss), 0),
+      "sd_tlss" = round(sd(df$total_tlss), 0)
+  )
+  
+  return(out)
+})
+
+names(summarize_meta) <- c("AD", "control")
+
+
+
+```
+
+This study included a total of 
+`r n_ADpatients` (Female: `r summarize_meta[["AD"]]$n_female`, Male: `r summarize_meta[["AD"]]$n_male`) participants with AD 
+and `r n_controls` (Female: `r summarize_meta[["control"]]$n_female`, Male: `r summarize_meta[["control"]]$n_male`)
+control participants. The mean ($\pm$ SD) age of participants was 
+`r summarize_meta[["AD"]]$mean_age` ($\pm$ `r summarize_meta[["AD"]]$sd_age`) and 
+`r summarize_meta[["control"]]$mean_age` ($\pm$ `r summarize_meta[["control"]]$sd_age`) 
+for AD and control participants, respectively. The mean ($\pm$ SD) TLSS score for 
+AD participants at baseline was 
+`r summarize_meta[["AD"]]$mean_tlss` ($\pm$ `r summarize_meta[["AD"]]$sd_tlss`). 
+
+Data sets for RNA-seq, 16S amplicon sequencing, cytokine measurements,
+natural-moisturising factor levels, and lipid-omics(not shown) were sucessfully 
+generated. Only few samples failed or were filtered (TO BE SPECIFIED). Summary
+statistics for pre- and post-filtered data are presented in the table below. 
+
+```{r tab1, tab.cap="TestTest", message=F}
+
+# Make stats summary table 
+stats_rds <- read_rds(paste0(rds_dir, "01_preprocess_stats.rds"))
+
+df <- 
+  bind_rows(stats_rds, .id = "data_type") %>%
+  separate_wider_delim(data_type, delim = "_", names = c("data_type", "filtering")) %>%
+  pivot_wider(id_cols = data_type, names_from = filtering, values_from = c(n_feat, n_samples))
+  
+library(gt)
+
+stats_table <- 
+df %>% 
+  gt() %>%
+    tab_spanner(
+    label = "# of Samples",
+    columns = c(n_samples_pre, n_samples_post)
+  )  %>%
+  tab_spanner(
+    label = "# of Features",
+    columns = c(n_feat_pre, n_feat_post),
+  )  %>%
+  cols_label(
+    data_type = "Data Type",
+    n_feat_pre = "pre-filter",
+    n_feat_post = "post-filter",
+    n_samples_pre = "pre-filter",
+    n_samples_post = "post-filer",
+  ) %>% 
+  sub_missing(missing_text = "-") %>%
+  tab_header(title="Summary of pre-filtering for RNA-seq, 16S, NMF, and Cytokine Data")
+
+```
+
+
+## Clustering of combined data: treatment-dependent patterns
+
+To identify physiological changes associated with flare development and treatment in AD, 
+we used k-means clustering to identify features (genes, taxa, cytokines, and 
+NMF proteins), which demonstrate similar longitudinal patterns. This was accomplished 
+by first calculating the mean value for each feature type at each time point for a given condition. 
+For example, the mean expression for GeneX at Day1 for lesional skin. The RNA-seq (21,464 genes), 
+microbiome (408 ASVs), cytokine (12 cytokines), and NMF (6 proteins) data-sets were then 
+concatenated into a single matrix. This data was then scaled and centered using R's `scale()` function.
+This resulted in a matrix of shape (21,681 features x 10 days). 
+
+`K-means` was then applied separately to the lesional and non-lesional data. This identified two clusters of samples 
+demonstrating similar longitudinal patterns (Figure \@ref(fig:figure1)). For example, 
+features in the cluster `le_fulldays_1` showed stable,low levels during flare development, but 
+increased once treatment was started. Contrarily, `le_fulldays_2` contained features which 
+demonstrated high and consistent levels during flare development, but decreased 
+once treatment began. It should be kept in mind that the silhouette score 
+(a marker of clustering quality) was only moderate ~0.4. 
+
+```{r figure1, fig.cap = "Results of longitudinal k-means clustering (n = 3 clusters) of scaled, normalized feature values for lesional (le\\_fulldays) lefullday and nonlesional (nl\\_fulldays) samples. Inset tables show how many features were assigned to a given cluster for each data type. The dashed line seperates the flare development phase (Days 01-05) from the treatment phase (Days 06-10).", echo=FALSE, warning=FALSE}
+
+knitr::include_graphics(paste0(here::here(), "/scratch/00_kmeans_full.png"))
+                        
+```
+
+## Clustering of combined data: Flare Development
+
+To identify features which change during the course of a flare (i.e. between Days 01 and 05), 
+we applied k-means clustering to the scaled, normalized feature data set for this period (Figure \@ref(fig:figure2).
+Silhouette analysis suggested an optimal cluster number of 2, but silhouette score was only moderate. 
+
+```{r figure2, fig.cap = "Results of longitudinal k-means clustering (n = 3 clusters) of scaled, normalized feature values for lesional (le\\_fulldays) and nonlesional (nl\\_fulldays) samples. Inset tables show how many features were assigned to a given cluster for each data type. The dashed line seperates the flare development phase (Days 01-05) from the treatment phase (Days 06-10).", echo=FALSE, warning=FALSE}
+
+knitr::include_graphics(paste0(here::here(), "/scratch/00_kmeans_flare.png"))
+                        
+```
+
+
+\newpage 
+
+
+# Methods 
+
+## RNA-sequencing 
+
+RNA was extracted using chloroform/phenol extraction with Trizol. First, biopsies 
+were homogenized in bead-beating tubes containing 800 µL Trizol with a Roche Magnalyzer 
+(3 x 30 s, 7000 power). Tubes were placed on ice between each homogenization. One-hundred
+sixty microliters chloroform was added and tubes were shaken by hand, incubated 
+at RT for 5 mins and spun down at 13,000 x g for 5 minutes. The upper
+aqueous phase (~450 µL) was then removed. RNA was precipitated by adding 500 µL 
+ice-cold ethanol (80%) and 2 µL linear acrylamide was added and incubated at 
+-20°C for ~2 hours. The tubes were spun down (13,000 x g, 5 mins) and supernatant was removed.
+RNA was washed 2x with ice-cold ethanol, resuspended in nuclease-free water, and stored 
+at -80°C. Ribosomal RNA was removed using the siTOOLs riboPOOL rRNA depletion kit.
+Illumina sequencing libraries were generated using the NEB Ultra II RNA library 
+prep kit. Samples were sequenced on an Illumina Novaseq6000 S4 flow cell 
+(150 x PE) to a target depth of 100M read-pairs per sample. 
+
+Generated reads were trimmed using `Trimmomatic`, aligned with `bwa-mem` using 
+the Ensembl Homo sapiens reference genome primary assembly (release 107). Read-pairs
+were quantified at gene-level '(CDS) using `featureCounts` and exported as a 
+count matrix. Additionally, trimmed reads were also classified with `Kraken`. 
+Abundances of bacterial species were estimated with `Braken`.
+
+
+## DNA extraction and 16S rDNA anmplicon sequencing. 
+
+TO BE UPDATED. 16S rDNA amplicon sequencing was performed by Novogene. Taxonomic (ASVs)
+assignments were performed with the DADA2 pipeline using the `silva 138 SSU Ref NR 99` rRNA 
+database and DADA2 Silva v138 training database (10.5281/zenodo.4587946) 
+for species-level assignments. 
+
+
+# Preprocessing, normalization, and clustering 
+
+Preprocessing was applied to the RNA-seq and 16S microbiome data. For RNA-seq data, 
+samples with less then 20 million reads were excluded. Genes which were not present 
+with at least 10 counts in a minimum of 12 samples were also excluded. Genes located 
+on sex chromosomes were also excluded. For microbiome data, any ASVs with less than 5 
+observations in at least 20 samples were excluded.
+
+The pre-processed RNA-sequencing data was then normalized with DESeq2's 
+`varianceStabilizingTransformation` function. The preprocessed microbiome data was 
+normalized with the centered-log ratio (CLR) transformation implemented in the 
+`compositions`R package with the `clr()` function. No normalization was performed for the 
+NMF or cytokine data. 
+
+For k-means clustering, the RNA-seq, microbiome, cytokine, and NMF data sets were
+concatenated into a single matrix of features (rows) and sampling day (Day 1,3,5,6,8,10).
+Only days with all sample types (RNA-seq, microbiome, cytokine, NMF) were used. 
+Matrices were generated for the lesional and non-lesional samples separately.
+Features were scaled and centered using the `scale()` function in R such that each feature
+had a mean of 0 and standard deviation of 1 across columns ("Day"). K-means clustering was 
+then applied with the `kmeans` function in R. The optimal number of clusters was 
+selected with the silhouette method. 
+
+# Identification of Outliers 
+
+Outliers in the data set were identified in the combined data set. These outliers
+were idenfied by first plotting a boxplots of the centered and scaled values for all features
+for each data type for each sample. Outliers were apparent visually. To systematically remove these 
+outliers, any samples with a median feature level greater than 3 SD's away from the median feature level for that 
+data type across all samples were removed. 
+
+# Supplementary Information 
+
+# Identification of Outliers
+
+The following plot shows boxplots of the scaled and centered values for each feature
+in a given data set (y) for each lesional sample (x). 
+
+```{r}
+
+
+knitr::include_graphics(c(
+paste0(fig_dir, "00_plt_rna_Scaled.png"),
+paste0(fig_dir, "00_plt_micro_Scaled.png"),
+paste0(fig_dir, "00_plt_nmf_Scaled.png"),
+paste0(fig_dir, "00_plt_cyto_Scaled.png")))
+
+
+
+```
