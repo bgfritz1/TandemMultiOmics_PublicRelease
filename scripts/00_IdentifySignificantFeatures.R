@@ -58,14 +58,14 @@ meta <-
 # Subset Data - LE 
 #-------------------------------------------------------------------------------
 
-rna_flare <- rna[,rownames(meta)[meta$analysis == "RNA" & meta$study_period == "flare"]]
-rna_treat <- rna[,rownames(meta)[meta$analysis == "RNA" & meta$study_period == "treatment"]]
-micro_flare <-  micro[,rownames(meta)[meta$analysis == "16S" & meta$study_period == "flare"]]
-micro_treat <-  micro[,rownames(meta)[meta$analysis == "16S" & meta$study_period == "treatment"]]
-cyto_flare <- cyto[,rownames(meta)[meta$analysis == "CYTO" & meta$study_period == "flare"]]
-cyto_treat <- cyto[,rownames(meta)[meta$analysis == "CYTO" & meta$study_period == "treatment"]]
-nmf_flare <- nmf[,rownames(meta)[meta$analysis == "NMF" & meta$study_period == "flare"]]
-nmf_treat <- nmf[,rownames(meta)[meta$analysis == "NMF" & meta$study_period == "treatment"]]
+rna_flare <- rna[,rownames(meta)[meta$analysis == "RNA" & meta$study_period == "flare" & meta$skin_type == "LE"]]
+rna_treat <- rna[,rownames(meta)[meta$analysis == "RNA" & meta$study_period == "treatment" & meta$skin_type == "LE"]]
+micro_flare <-  micro[,rownames(meta)[meta$analysis == "16S" & meta$study_period == "flare" & meta$skin_type == "LE"]]
+micro_treat <-  micro[,rownames(meta)[meta$analysis == "16S" & meta$study_period == "treatment" & meta$skin_type == "LE"]]
+cyto_flare <- cyto[,rownames(meta)[meta$analysis == "CYTO" & meta$study_period == "flare" & meta$skin_type == "LE"]]
+cyto_treat <- cyto[,rownames(meta)[meta$analysis == "CYTO" & meta$study_period == "treatment" & meta$skin_type == "LE"]]
+nmf_flare <- nmf[,rownames(meta)[meta$analysis == "NMF" & meta$study_period == "flare" & meta$skin_type == "LE"]]
+nmf_treat <- nmf[,rownames(meta)[meta$analysis == "NMF" & meta$study_period == "treatment" & meta$skin_type == "LE"]]
 
 #-------------------------------------------------------------------------------
 # Get significant features RNA
@@ -127,7 +127,7 @@ getSignificantRNA16Sfeatures<-function(rna, metadata, form, contrast, p_thresh=0
 rna_flare_deseq <-
 getSignificantRNA16Sfeatures(rna_flare,
                           meta[colnames(rna_flare),],
-                          form = "~ visit + skin_type",
+                          form = "~ visit",
                           contrast = "visit") 
 
 write_rds(rna_flare_deseq, "./scratch/rna_flare_deseq.rds")
@@ -137,7 +137,7 @@ rna_flare_deseq  <- read_rds("./scratch/rna_flare_deseq.rds") #Store to save tim
 rna_treat_deseq <-
   getSignificantRNA16Sfeatures(rna_treat,
                             meta[colnames(rna_treat),],
-                            form = "~ visit + skin_type",
+                            form = "~ visit",
                             contrast = "visit")
 
 write_rds(rna_treat_deseq, "./scratch/rna_treat_deseq.rds")
@@ -166,13 +166,13 @@ rna_sig_features_treat  <- row.names(rna_treat_deseq)
 micro_flare_deseq <- 
  getSignificantRNA16Sfeatures(micro_flare, 
                            meta[colnames(micro_flare),], 
-                           form = "~ visit + skin_type",
+                           form = "~ visit",
                            contrast = c("visit"))
                            
 micro_treat_deseq <- 
   getSignificantRNA16Sfeatures(micro_treat, 
                                meta[colnames(micro_treat),], 
-                               form = "~ visit + skin_type",
+                               form = "~ visit",
                                contrast = "visit")
 
 micro_sig_features_flare  <- row.names(micro_flare_deseq) 
@@ -195,7 +195,7 @@ getSignificantFeatures <- function(df, meta, type = c("cyto", "nmf")){
     df_long_mixedmod <- 
       df_long %>% 
       nest_by(name) %>%
-      mutate(mod = list(lm(log2(value) ~ visit + skin_type, data = data))) %>% 
+      mutate(mod = list(lm(value ~ visit, data = data))) %>% 
       reframe(broom::tidy(mod, conf.int=TRUE)) %>%
       filter(grepl("visit", term))
     
@@ -203,7 +203,7 @@ getSignificantFeatures <- function(df, meta, type = c("cyto", "nmf")){
     df_long_mixedmod <- 
       df_long %>% 
       nest_by(name) %>%
-      mutate(mod = list(lm(value ~ visit + skin_type, data = data))) %>% 
+      mutate(mod = list(lm(value ~ visit, data = data))) %>% 
       reframe(broom::tidy(mod, conf.int=TRUE)) %>%
       filter(grepl("visit", term))
   }
@@ -211,9 +211,9 @@ getSignificantFeatures <- function(df, meta, type = c("cyto", "nmf")){
 
 }
 
-cyto_lmer_flare <- getSignificantFeatures(cyto_flare, meta[colnames(cyto_flare),], type = "cyto") 
+cyto_lmer_flare <- getSignificantFeatures(scale(cyto_flare), meta[colnames(cyto_flare),], type = "cyto") 
 
-cyto_lmer_treat <- getSignificantFeatures(cyto_treat, meta[colnames(cyto_treat),], type = "cyto")
+cyto_lmer_treat <- getSignificantFeatures(scale(cyto_treat), meta[colnames(cyto_treat),], type = "cyto")
   
 cyto_sig_features_flare <- 
   cyto_lmer_flare %>%
@@ -230,8 +230,8 @@ cyto_sig_features_treat <-
 # Get significant features - NMF
 #-------------------------------------------------------------------------------
 
-nmf_lmer_flare <- getSignificantFeatures(nmf_flare, meta[colnames(nmf_flare),], type = "nmf") 
-nmf_lmer_treat <- getSignificantFeatures(nmf_treat, meta[colnames(nmf_treat),], type = "nmf") 
+nmf_lmer_flare <- getSignificantFeatures(scale(nmf_flare), meta[colnames(nmf_flare),], type = "nmf") 
+nmf_lmer_treat <- getSignificantFeatures(scale(nmf_treat), meta[colnames(nmf_treat),], type = "nmf") 
 
 
 #Nothing significant for nmf, but makes sense from plot 
@@ -288,6 +288,6 @@ makeFeatureDf <- function(feature_list){
 
 out <- makeFeatureDf(sig_features) %>% separate_wider_delim(cols = group, delim = "_",
                                                             names = c("group", "study_period"))
-out %>% group_by(group) %>% tally()
+out %>% group_by(study_period, group) %>% tally()
 
 write_csv(out, paste0(tab_dir, "00_significant_features.csv"))
