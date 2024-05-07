@@ -120,8 +120,6 @@ getSignificantRNA16Sfeatures<-function(rna, metadata, form, contrast, p_thresh=0
   return(resSig)
 }
 
-
-
 # Run RNA-seq on the flare and treatment data 
 
 rna_flare_deseq <-
