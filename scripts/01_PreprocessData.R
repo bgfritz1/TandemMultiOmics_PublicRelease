@@ -64,7 +64,7 @@ rna_preproc <- preprocessRNAseq(df = rna,
                                 thresh = rna_minObservations,
                                 min_group = rna_smallest_group,
                                 min_counts = rna_minCounts, 
-                                outlier_sd_thresh = 6)
+                                outlier_sd_thresh = 5)
 
 micro_preproc <- preprocess16S(ps = micro,
                                thresh = microbiome_minObservations, 
@@ -86,9 +86,12 @@ micro_preproc_species <- preprocess16S(ps = micro,
                                      remove_outliers = T)
 
 
-nmf_preproc <- preprocessNMF(nmf, excl_samples = exclude_samples, outlier_sd_thresh = 6 )
+nmf_preproc <- preprocessNMFCyto(nmf, excl_samples = exclude_samples, 
+                             outlier_sd_thresh = 5, id_colname = "Study_ID")
 
-cyto_preproc <- cyto[,!(colnames(cyto) %in% exclude_samples)]
+cyto_preproc <- preprocessNMFCyto(cyto, excl_samples = exclude_samples, 
+                                  outlier_sd_thresh = 5, id_colname = "sample")
+
 
 
 #Store a list of samples
@@ -110,11 +113,6 @@ micro_preproc_otu <- rownames_to_column(data.frame(otu_table(micro_preproc)), "s
 micro_preproc_otu_genus <- rownames_to_column(data.frame(otu_table(micro_preproc_genus)), "sample")
 micro_preproc_otu_species <- rownames_to_column(data.frame(otu_table(micro_preproc_species)), "sample")
 
-
-# Get Preprocessing Stats 
-
-
-preproc_stats <- getPreprocStats()
 
 ## Export Cleaned Data ---------------------------------------------------------
 

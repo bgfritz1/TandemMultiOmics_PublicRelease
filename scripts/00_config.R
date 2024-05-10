@@ -964,13 +964,13 @@ preprocess16S <- function(ps, taxa, thresh=0, min_group=0,
 }
 
 
-preprocessNMF <- function(df, excl_samples=NULL, outlier_sd_thresh=6) {
+preprocessNMFCyto <- function(df, excl_samples=NULL, outlier_sd_thresh=6, id_colname) {
   # Step 1: Remove samples matching the vector of sample names
-  removed_excl <- df[df$Study_ID %in% excl_samples, "Study_ID"]
-  df <- df[!(df$Study_ID %in% excl_samples), ]
+  removed_excl <- df[df[[id_colname]] %in% excl_samples, id_colname]
+  df <- df[!(df[[id_colname]] %in% excl_samples), ]
   
   if(length(removed_excl) > 0 ){
-    writeLines(paste0("Removing NMF samples (in exclude list): ", removed_excl))
+    writeLines(paste0("Removing samples (in exclude list): ", removed_excl))
   }
   # Step 2: Remove samples with missing values
   
@@ -983,7 +983,7 @@ preprocessNMF <- function(df, excl_samples=NULL, outlier_sd_thresh=6) {
   # Step 3: Scale the df
   scaled_df <- 
     #transpose so cols = samples and rows = nmf proteins
-    t(df %>% column_to_rownames("Study_ID")) %>% 
+    t(df %>% column_to_rownames(id_colname)) %>% 
     scale() %>% t() #scale and transpose back 
   
   # Step 4: Run PCA on samples
@@ -999,7 +999,7 @@ preprocessNMF <- function(df, excl_samples=NULL, outlier_sd_thresh=6) {
   outliers <- gsub("PC[0-9]+\\.", "", outliers)
   
   # Filter df based on identified outliers
-  df <- df[!df[["Study_ID"]] %in% outliers,]
+  df <- df[!df[[id_colname]] %in% outliers,]
   
   # Return the filtered df set
   return(df)
@@ -1022,60 +1022,3 @@ FilterandScale <- function(data_list, days){
 
   return(df)
 }
-
-getPreprocStats <- function(){
-  out <- list()
-  
-  #RNA
-  
-  out["rna_pre"] <- list(summaryStats(rna, type = "rna"))
-  out["rna_post"] <- list(summaryStats(rna_preproc, type = "rna"))
-  
-  #  16S
-  
-  out["micro_pre"] <- list(summaryStats(micro, type = "micro"))
-  out["micro_post"] <- list(summaryStats(micro_preproc, type = "micro"))
-  out["microGenus_post"] <- list(summaryStats(micro_preproc_genus, type = "micro"))
-  out["microSpecies_post"] <- list(summaryStats(micro_preproc_species, type = "micro"))
-
-  # NMF 
-  out["nmf_pre"] <- list(summaryStats(nmf, type = "nmf"))
-  out["nmf_post"] <- list(summaryStats(nmf, type = "nmf"))
-  
-  # Cyto
-  
-  out["cyto_pre"] <- list(summaryStats(cyto, type = "cyto"))
-  out["cyto_post"] <- list(summaryStats(cyto, type = "cyto"))
-
-  return(out)
-
-}
-
-summaryStats <- function(df, excl_samples, type = c("rna", "micro", "nmf", "cyto"), id_col=NULL){
-  
-  out <- list()
-  
-  if(type=="rna"){
-    df <- df[ , purrr::map_lgl(df, is.numeric)] #ignore ID cols
-    out["n_feat"] <- nrow(df)
-    out["n_samples"] <- ncol(df)
-    out["mean_depth"] <- mean(colSums(df))
-    out["sd_depth"] <- sd(colSums(df))
-    
-  } else if(type=="micro"){
-    
-    
-    out["n_feat"] <- phyloseq::ntaxa(df)
-    out["n_samples"]  <- phyloseq::nsamples(df)
-    out["mean_depth"] <- mean(colSums(otu_table(df, taxa_are_rows = T)))
-    out["sd_depth"] <- sd(colSums(otu_table(df, taxa_are_rows = T)))
-    
-  } else if(type %in% c("nmf", "cyto")){
-    
-    out["n_feat"] <- ncol(df)
-    out["n_samples"] <- nrow(df)
-  }
-  return(out)
-}
-
-
