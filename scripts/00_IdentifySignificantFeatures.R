@@ -44,7 +44,7 @@ nmf <-
   column_to_rownames("Study_ID") %>%
   t() #for clustering, columns should be samples
 
-cyto <- read_delim(paste0(tab_dir, "01_cyto_preproc.csv")) %>%
+cyto <- read_delim(paste0(tab_dir, "01_cyto_preprocessed.csv")) %>%
   column_to_rownames("sample") %>%
   t() #for clustering, columns should be samples
 
