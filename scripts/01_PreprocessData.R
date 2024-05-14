@@ -50,7 +50,8 @@ cyto <- importCytokine(path = "./data/cytokines/Kopi af Result file MSD_Cytokine
 nmf <- 
   importNMF(path = "./data/NMF/NMF_Rformatted_CORRECTED.tsv") %>% 
     mutate(across(!Study_ID, as.numeric))
-          
+
+lipid <- importLipid("./data/lipid/A1_Data_Q-VP231011_861-1.xlsx")
 
 genes <- read_delim("./data/20240215_AllGenes_NoSexChromo.csv") #Excludes genes on sex chromosomes
 
@@ -138,5 +139,3 @@ write_csv(cyto_preproc, paste0(tab_dir, "01_cyto_preprocessed.csv"))
 
 write_csv(nmf, paste0(tab_dir, "01_nmf.csv"))
 write_csv(nmf_preproc, paste0(tab_dir, "01_nmf_preprocessed.csv"))
-
-write_rds(preproc_stats, paste0(rds_dir, "01_preprocess_stats.rds")) 

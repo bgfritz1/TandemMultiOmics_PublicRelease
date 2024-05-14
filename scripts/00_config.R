@@ -219,6 +219,47 @@ importNMF <- function(path) {
   return(nmf)
 }
 
+importLipid <- function(lipid_excel_path){
+  df <- readxl::read_excel(lipid_excel_path,
+                           sheet = "pmol data")
+  
+  header <- readxl::read_excel(lipid_excel_path, 
+                               sheet="header") 
+  #Format names
+  
+  #Named vector(tibble) where names are id's in lipid data and 
+  #values are "tandem-like" ID's
+  ids <- readxl::read_excel(lipid_excel_path, 
+                            sheet="header") %>% 
+    pivot_longer(!shortname, 
+                 names_to = "short_id", 
+                 values_to = "tandem_id") %>% 
+    filter(shortname=="fullname") %>%
+    select(!shortname) %>% 
+    separate_wider_delim(tandem_id, delim = "-", 
+                         names = c("project", "patient", "day", "type", "tape_nr")) %>%
+    mutate(type = case_when(
+      type == "TL" ~ "LE",
+      type == "TN" ~ "NL",
+      type == "T" ~ "SK"
+    )) %>% 
+    mutate(tandem_id = paste(project, patient, day, "LIPID", type, sep = "_")) %>%
+    select(short_id, tandem_id)
+  
+  ids_lookup <- c(ids$tandem_id) 
+  names(ids_lookup) <- ids$short_id
+  
+  new_colnames <- unlist(lapply(colnames(df)[3:ncol(df)], function(x) ids_lookup[[x]]))
+  
+  # Add names to data 
+  colnames(df)[3:ncol(df)] <- new_colnames
+  
+  out <- df %>% select(-class)
+  
+  return(out)
+  
+}
+
 standardizeNames <- function(names, type, rna_key=NULL) {
   type <- tolower(type)
   data_names <- toupper(names) #Sample names from data
