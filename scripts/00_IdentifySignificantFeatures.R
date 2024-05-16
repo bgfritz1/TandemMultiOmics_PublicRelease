@@ -71,9 +71,15 @@ nmf_treat <- nmf[,rownames(meta)[meta$analysis == "NMF" & meta$study_period == "
 # Get significant features RNA
 #-------------------------------------------------------------------------------
 
-getSignificantRNA16Sfeatures<-function(rna, metadata, form, contrast, p_thresh=0.05){
+getSignificantRNA16Sfeatures<-function(rna, metadata, form, contrast=NULL, p_thresh=0.05, block=NULL, method = c("limma")){
 
+  if(any(colnames(rna)!=rownames(metadata))){
+    stop("ERROR! - colnames need to match rownames of metadata")
+  }
+  if(method == "dream"){
+    
   
+  # Option 1
   # Maybe DREAM/LIMMA approach can be useful, becase it allows for
   # random effects, but seems like it takes a long
   # time to run on 40k genes - need to filter (maybe protein coding)
@@ -99,6 +105,32 @@ getSignificantRNA16Sfeatures<-function(rna, metadata, form, contrast, p_thresh=0
   # fitmm <- dream(vobjDream, form, metadata)
   # fitmm <- eBayes(fitmm)
   
+  } else if (method == "limma"){
+    
+  
+  
+  # Option2 LIMM/VOOM/EdgeR
+  
+  # dge <- edgeR::DGEList(rna)
+  # dge <- edgeR::calcNormFactors(dge)
+  # 
+   design.matrix <- model.matrix(formula(form), data = metadata)
+
+  fit <- edgeR::voomLmFit(rna, design.matrix, block = block, plot = T)
+  fit2 <- limma::eBayes(fit)
+  
+  results <- 
+    limma::topTable(fit2, coef = 2, number = Inf) %>% 
+    mutate("de" = adj.P.Val<0.05)%>%
+    rownames_to_column("feature")
+  
+  
+  
+  return(results)
+  } else if (method == "deseq"){
+    
+  # Option 3 - DESeq2
+  
   require(DESeq2)
 
   dds <- DESeqDataSetFromMatrix(countData = rna,
@@ -115,72 +147,139 @@ getSignificantRNA16Sfeatures<-function(rna, metadata, form, contrast, p_thresh=0
     }
 
   resOrdered <- res[order(res$pvalue),] #order by p-value
-  resSig <- subset(resOrdered, padj < p_thresh) #subset to padj thresh
+  #resSig <- subset(resOrdered, padj < p_thresh) #subset to padj thresh
 
-  return(resSig)
+  out <- 
+  data.frame(resOrdered) %>% 
+    mutate("de" = padj<0.05) %>%
+    rownames_to_column("feature")
+  
+  return(out)
+  }
 }
 
-# Run RNA-seq on the flare and treatment data 
 
-rna_flare_deseq <-
-getSignificantRNA16Sfeatures(rna_flare,
-                          meta[colnames(rna_flare),],
-                          form = "~ visit",
-                          contrast = "visit") 
+summarizeDiffExp <- function(list, type){
+  data_sets <- names(list)
+  
+  if(type %in% c("rna/micro")){
+    
+  
+  lapply(data_sets, function(x){
+    n_features <- nrow(list[[x]])
+    n_sig <- 
+      list[[x]] %>% 
+      select(matches("adj.P.Val|padj")) %>%
+      drop_na() %>% pull()
+    n_sig <- sum(n_sig<0.05)
+    
+    df <-  data.frame("data_set"=x, 
+                      "n_features" = n_features, 
+                      "n_sig" = n_sig)
+  }) %>% bind_rows()
+    
+  } else if (type %in% c("nmf/cyto")){
+    
+    lapply(data_sets, function(x){
+      n_features <- nrow(list[[x]])
+      n_sig <- sum(list[[x]]$de)
+      
+      data.frame("data_set"=x, 
+                 "n_features" = n_features, 
+                 "n_sig" = n_sig)
+    }) %>% bind_rows()
+  }
 
-write_rds(rna_flare_deseq, "./scratch/rna_flare_deseq.rds")
-
-rna_flare_deseq  <- read_rds("./scratch/rna_flare_deseq.rds") #Store to save time 
-
-rna_treat_deseq <-
-  getSignificantRNA16Sfeatures(rna_treat,
-                            meta[colnames(rna_treat),],
-                            form = "~ visit",
-                            contrast = "visit")
-
-write_rds(rna_treat_deseq, "./scratch/rna_treat_deseq.rds")
-
-rna_treat_deseq  <- read_rds("./scratch/rna_treat_deseq.rds") #Store to save time 
-
-#Full model dds
-# rna_full_deseq<-
-# getSignificantRNAfeatures(rna[,colnames(rna)[!grepl("SK", colnames(rna))]], meta[colnames(rna)[!grepl("SK", colnames(rna))],], 
-#                           form = ~visit*study_period*skin_type,
-#                           contrast = NULL)
-# 
-# write_rds(rna_full_deseq, "./scratch/rna_full_deseq.rds")
-
-rna_full_deseq  <- read_rds("./scratch/rna_full_deseq.rds") #Store to save time 
-
-
-rna_sig_features_flare  <- row.names(rna_flare_deseq) 
-rna_sig_features_treat  <- row.names(rna_treat_deseq) 
+}
 
 
-#-------------------------------------------------------------------------------
-# Get significant features 16S
-#-------------------------------------------------------------------------------
 
-micro_flare_deseq <- 
- getSignificantRNA16Sfeatures(micro_flare, 
-                           meta[colnames(micro_flare),], 
-                           form = "~ visit",
-                           contrast = c("visit"))
-                           
-micro_treat_deseq <- 
-  getSignificantRNA16Sfeatures(micro_treat, 
-                               meta[colnames(micro_treat),], 
-                               form = "~ visit",
-                               contrast = "visit")
+# Run RNA-seq on the flare and treatment data ----------------------------------
 
-micro_sig_features_flare  <- row.names(micro_flare_deseq) 
-micro_sig_features_treat  <- row.names(micro_treat_deseq) 
+diff_features_res <- list(
+  
+
+rna_flare_limma = getSignificantRNA16Sfeatures(rna_flare,
+                                          meta[colnames(rna_flare),],
+                                          form = "~ visit",
+                                          method = "limma"),
+
+rna_flare_limma_block = getSignificantRNA16Sfeatures(rna_flare,
+                                                meta[colnames(rna_flare),],
+                                                form = "~ visit",
+                                                method = "limma",
+                                                block = meta[colnames(rna_flare),]$study_id),
+
+rna_flare_deseq = getSignificantRNA16Sfeatures(rna_flare,
+                                                meta[colnames(rna_flare),],
+                                                form = "~ visit",
+                                                contrast = "visit",
+                                                method = "deseq"),
+
+rna_treat_limma = getSignificantRNA16Sfeatures(rna_treat,
+                                                meta[colnames(rna_treat),],
+                                                form = "~ visit",
+                                                method = "limma"),
+
+rna_treat_limma_block = getSignificantRNA16Sfeatures(rna_treat,
+                                                      meta[colnames(rna_treat),],
+                                                      form = "~ visit",
+                                                      method = "limma",
+                                                      block = meta[colnames(rna_treat),]$study_id),
+
+rna_treat_deseq = getSignificantRNA16Sfeatures(rna_treat,
+                                                meta[colnames(rna_treat),],
+                                                form = "~ visit",
+                                                contrast = "visit",
+                                                method = "deseq"),
+
+micro_flare_limma = getSignificantRNA16Sfeatures(micro_flare,
+                                                meta[colnames(micro_flare),],
+                                                form = "~ visit",
+                                                method = "limma"),
+
+micro_flare_limma_block = getSignificantRNA16Sfeatures(micro_flare,
+                                                      meta[colnames(micro_flare),],
+                                                      form = "~ visit",
+                                                      method = "limma",
+                                                      block = meta[colnames(micro_flare),]$study_id),
+
+micro_flare_deseq = getSignificantRNA16Sfeatures(micro_flare,
+                                                meta[colnames(micro_flare),],
+                                                form = "~ visit",
+                                                contrast = "visit",
+                                                method = "deseq"),
+
+micro_treat_limma = getSignificantRNA16Sfeatures(micro_treat,
+                                                meta[colnames(micro_treat),],
+                                                form = "~ visit",
+                                                method = "limma"),
+
+micro_treat_limma_block = getSignificantRNA16Sfeatures(micro_treat,
+                                                      meta[colnames(micro_treat),],
+                                                      form = "~ visit",
+                                                      method = "limma",
+                                                      block = meta[colnames(micro_treat),]$study_id),
+
+micro_treat_deseq = getSignificantRNA16Sfeatures(micro_treat,
+                                                meta[colnames(micro_treat),],
+                                                form = "~ visit",
+                                                contrast = "visit",
+                                                method = "deseq")
+
+)
+
+
+diff_features_res_summary <- summarizeDiffExp(diff_features_res, type = "rna/micro")
+
+
+
 
 #-------------------------------------------------------------------------------
 # Get significant features - Cytokines
 #-------------------------------------------------------------------------------
 
-getSignificantFeatures <- function(df, meta, type = c("cyto", "nmf")){
+getSignificantFeaturesCytoNMF <- function(df, meta, type = c("cyto", "nmf"), method = c("lm")){
   
   df_long <- 
     data.frame(df) %>% 
@@ -189,103 +288,71 @@ getSignificantFeatures <- function(df, meta, type = c("cyto", "nmf")){
                  values_to = "value") %>%
     left_join(meta %>% rownames_to_column("sample"), by = "sample")
   
-  if(type=="cyto"){
-    df_long_mixedmod <- 
+  if(method == "lm"){
+  
+    df_long_lm <- 
       df_long %>% 
       nest_by(name) %>%
-      mutate(mod = list(lm(value ~ visit, data = data))) %>% 
+      mutate(mod = list(lm(log2(value+0.5) ~ visit, data = data))) %>% 
       reframe(broom::tidy(mod, conf.int=TRUE)) %>%
-      filter(grepl("visit", term))
+      filter(grepl("visit", term)) %>% 
+      mutate("de" = conf.low * conf.high > 0)
+  } else if (method == "lmer"){
+    require(lme4)
     
-  } else if(type=="nmf"){
-    df_long_mixedmod <- 
+    df_long_lmer <- 
       df_long %>% 
       nest_by(name) %>%
-      mutate(mod = list(lm(value ~ visit, data = data))) %>% 
-      reframe(broom::tidy(mod, conf.int=TRUE)) %>%
-      filter(grepl("visit", term))
+      mutate(mod = list(lme4::lmer(log2(value+0.5) ~ visit + (1|study_id), data = data))) %>% 
+      reframe(broom.mixed::tidy(mod, conf.int=TRUE)) %>%
+      filter(grepl("visit", term)) %>%
+      mutate("de" = conf.low * conf.high > 0)
   }
-
-
+  
 }
 
-cyto_lmer_flare <- getSignificantFeatures(scale(cyto_flare), meta[colnames(cyto_flare),], type = "cyto") 
-
-cyto_lmer_treat <- getSignificantFeatures(scale(cyto_treat), meta[colnames(cyto_treat),], type = "cyto")
-  
-cyto_sig_features_flare <- 
-  cyto_lmer_flare %>%
-  filter(p.value < 0.05) %>% 
-  pull(name)
-
-cyto_sig_features_treat <- 
-  cyto_lmer_treat %>%
-  filter(p.value < 0.05) %>% 
-  pull(name)
-
-
-#-------------------------------------------------------------------------------
-# Get significant features - NMF
-#-------------------------------------------------------------------------------
-
-nmf_lmer_flare <- getSignificantFeatures(scale(nmf_flare), meta[colnames(nmf_flare),], type = "nmf") 
-nmf_lmer_treat <- getSignificantFeatures(scale(nmf_treat), meta[colnames(nmf_treat),], type = "nmf") 
-
-
-#Nothing significant for nmf, but makes sense from plot 
-
-nmf_plt <- 
-data.frame(nmf) %>% 
-  rownames_to_column("name") %>%
-  pivot_longer(cols = -name, values_to = "conc", names_to = "sample") %>%
-  left_join(meta %>% rownames_to_column("sample"), by = "sample") %>% 
-  filter(study_period == "flare" & skin_type  == "LE") %>%
-  ggplot(aes(x=visit, y = conc, group = visit))+
-  geom_boxplot(width = 0.5, outlier.shape = NA)+
-  geom_jitter(width=0.1, height = 0)+
-  facet_wrap(~name, scales = "free_y")
-
-nmf_plt
-
-#
-
-nmf_sig_features_flare <- 
-  nmf_lmer_flare %>%
-  filter(p.value < 0.05) %>% 
-  pull(name)
-
-nmf_sig_features_treat <- 
-  nmf_lmer_treat %>%
-  filter(p.value < 0.05) %>% 
-  pull(name)
-
-#-------------------------------------------------------------------------------
-# Write out significant features
-#-------------------------------------------------------------------------------
-
-sig_features <- list(
-  "rna_flare" = rna_sig_features_flare,
-  "micro_flare" = micro_sig_features_flare,
-  "nmf_fare" = nmf_sig_features_flare,
-  "cyto_flare" = cyto_sig_features_flare,
-  "rna_treat" = rna_sig_features_treat,
-  "micro_treat" = micro_sig_features_treat,
-  "nmf_fare" = nmf_sig_features_treat,
-  "cyto_treat" = cyto_sig_features_treat
+cytoNMF_diff <-list(
+cyto_lm_flare = getSignificantFeaturesCytoNMF(cyto_flare, meta[colnames(cyto_flare),], method = "lm"), 
+cyto_lmer_flare = getSignificantFeaturesCytoNMF(cyto_flare, meta[colnames(cyto_flare),], method = "lmer"),
+cyto_lm_treat = getSignificantFeaturesCytoNMF(cyto_treat, meta[colnames(cyto_treat),], method = "lm"), 
+cyto_lmer_treat = getSignificantFeaturesCytoNMF(cyto_treat, meta[colnames(cyto_treat),], method = "lmer"),
+nmf_lm_flare = getSignificantFeaturesCytoNMF(nmf_flare, meta[colnames(nmf_flare),],  method = "lm"), 
+nmf_lmer_flare = getSignificantFeaturesCytoNMF(nmf_flare, meta[colnames(nmf_flare),], method = "lmer"), 
+nmf_lm_treat = getSignificantFeaturesCytoNMF(nmf_treat, meta[colnames(nmf_treat),],  method = "lm"), 
+nmf_lmer_treat = getSignificantFeaturesCytoNMF(nmf_treat, meta[colnames(nmf_treat),], method = "lmer")
 ) 
 
-makeFeatureDf <- function(feature_list){
-  group_ids <- unlist(lapply(names(feature_list), function(x) rep(x, length(feature_list[[x]]))))
-  feature_ids <- unlist(feature_list)
-  df <-tibble(group = group_ids, feature = feature_ids)
-  
-  return(df)
-  
-}
+
+cytoNMF_diff_res_summary <- summarizeDiffExp(cytoNMF_diff, type = "nmf/cyto")
+
+write_csv(cytoNMF_diff_res_summary, paste0(tab_dir, "00_significant_features_summary.csv"))
+
+#-------------------------------------------------------------------------------
+# Write out significant features 
+#-------------------------------------------------------------------------------
+
+sig_features_summary <-bind_rows(cytoNMF_diff_res_summary, diff_features_res_summary)
+
+sig_features <- list(
+  "rna_flare" = diff_features_res[["rna_flare_deseq"]] %>% filter(de == T) %>% pull(feature),
+  "micro_flare" =diff_features_res[["micro_flare_limma_block"]] %>% filter(de == T) %>% pull(feature),
+  "nmf_flare" = cytoNMF_diff[["nmf_lmer_flare"]] %>% filter(de == T) %>% pull(name),
+  "cyto_flare" = cytoNMF_diff[["cyto_lmer_flare"]] %>% filter(de == T) %>% pull(name),
+  "rna_treat" = diff_features_res[["rna_treat_limma_block"]] %>% filter(de == T) %>% pull(feature),
+  "micro_treat" = diff_features_res[["micro_treat_limma_block"]] %>% filter(de == T) %>% pull(feature),
+  "nmf_treat" = cytoNMF_diff[["nmf_lmer_treat"]] %>% filter(de == T) %>% pull(name),
+  "cyto_treat" =cytoNMF_diff[["cyto_lmer_flare"]] %>% filter(de == T) %>% pull(name)
+) 
+
+#Convert into a tibble
+
+df_sig_features <- 
+  tibble(
+    group = rep(names(sig_features), times = lengths(sig_features)),
+    feature = unlist(sig_features)
+    ) %>% 
+  separate_wider_delim(cols = group, delim = "_",
+                            names = c("group", "study_period"))
 
 
-out <- makeFeatureDf(sig_features) %>% separate_wider_delim(cols = group, delim = "_",
-                                                            names = c("group", "study_period"))
-out %>% group_by(study_period, group) %>% tally()
-
-write_csv(out, paste0(tab_dir, "00_significant_features.csv"))
+write_csv(df_sig_features, paste0(tab_dir, "00_significant_features.csv"))
