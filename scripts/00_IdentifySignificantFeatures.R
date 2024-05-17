@@ -204,7 +204,7 @@ rna_flare_limma = getSignificantRNA16Sfeatures(rna_flare,
                                           form = "~ visit",
                                           method = "limma"),
 
-rna_flare_limma_block = getSignificantRNA16Sfeatures(rna_flare,
+rna_flare_limmablock = getSignificantRNA16Sfeatures(rna_flare,
                                                 meta[colnames(rna_flare),],
                                                 form = "~ visit",
                                                 method = "limma",
@@ -221,7 +221,7 @@ rna_treat_limma = getSignificantRNA16Sfeatures(rna_treat,
                                                 form = "~ visit",
                                                 method = "limma"),
 
-rna_treat_limma_block = getSignificantRNA16Sfeatures(rna_treat,
+rna_treat_limmaBlock = getSignificantRNA16Sfeatures(rna_treat,
                                                       meta[colnames(rna_treat),],
                                                       form = "~ visit",
                                                       method = "limma",
@@ -238,7 +238,7 @@ micro_flare_limma = getSignificantRNA16Sfeatures(micro_flare,
                                                 form = "~ visit",
                                                 method = "limma"),
 
-micro_flare_limma_block = getSignificantRNA16Sfeatures(micro_flare,
+micro_flare_limmaBlock = getSignificantRNA16Sfeatures(micro_flare,
                                                       meta[colnames(micro_flare),],
                                                       form = "~ visit",
                                                       method = "limma",
@@ -255,7 +255,7 @@ micro_treat_limma = getSignificantRNA16Sfeatures(micro_treat,
                                                 form = "~ visit",
                                                 method = "limma"),
 
-micro_treat_limma_block = getSignificantRNA16Sfeatures(micro_treat,
+micro_treat_limmaBlock = getSignificantRNA16Sfeatures(micro_treat,
                                                       meta[colnames(micro_treat),],
                                                       form = "~ visit",
                                                       method = "limma",
@@ -312,14 +312,14 @@ getSignificantFeaturesCytoNMF <- function(df, meta, type = c("cyto", "nmf"), met
 }
 
 cytoNMF_diff <-list(
-cyto_lm_flare = getSignificantFeaturesCytoNMF(cyto_flare, meta[colnames(cyto_flare),], method = "lm"), 
-cyto_lmer_flare = getSignificantFeaturesCytoNMF(cyto_flare, meta[colnames(cyto_flare),], method = "lmer"),
-cyto_lm_treat = getSignificantFeaturesCytoNMF(cyto_treat, meta[colnames(cyto_treat),], method = "lm"), 
-cyto_lmer_treat = getSignificantFeaturesCytoNMF(cyto_treat, meta[colnames(cyto_treat),], method = "lmer"),
-nmf_lm_flare = getSignificantFeaturesCytoNMF(nmf_flare, meta[colnames(nmf_flare),],  method = "lm"), 
-nmf_lmer_flare = getSignificantFeaturesCytoNMF(nmf_flare, meta[colnames(nmf_flare),], method = "lmer"), 
-nmf_lm_treat = getSignificantFeaturesCytoNMF(nmf_treat, meta[colnames(nmf_treat),],  method = "lm"), 
-nmf_lmer_treat = getSignificantFeaturesCytoNMF(nmf_treat, meta[colnames(nmf_treat),], method = "lmer")
+cyto_flare_lm = getSignificantFeaturesCytoNMF(cyto_flare, meta[colnames(cyto_flare),], method = "lm"), 
+cyto_flare_lmer = getSignificantFeaturesCytoNMF(cyto_flare, meta[colnames(cyto_flare),], method = "lmer"),
+cyto_treat_lm = getSignificantFeaturesCytoNMF(cyto_treat, meta[colnames(cyto_treat),], method = "lm"), 
+cyto_treat_lmer = getSignificantFeaturesCytoNMF(cyto_treat, meta[colnames(cyto_treat),], method = "lmer"),
+nmf_flare_lme = getSignificantFeaturesCytoNMF(nmf_flare, meta[colnames(nmf_flare),],  method = "lm"), 
+nmf_flare_lmer = getSignificantFeaturesCytoNMF(nmf_flare, meta[colnames(nmf_flare),], method = "lmer"), 
+nmf_treat_lm = getSignificantFeaturesCytoNMF(nmf_treat, meta[colnames(nmf_treat),],  method = "lm"), 
+nmf_treat_lmer = getSignificantFeaturesCytoNMF(nmf_treat, meta[colnames(nmf_treat),], method = "lmer")
 ) 
 
 
@@ -331,18 +331,20 @@ write_csv(cytoNMF_diff_res_summary, paste0(tab_dir, "00_significant_features_sum
 # Write out significant features 
 #-------------------------------------------------------------------------------
 
-sig_features_summary <-bind_rows(cytoNMF_diff_res_summary, diff_features_res_summary)
+sig_features_summary <-
+  bind_rows(cytoNMF_diff_res_summary, diff_features_res_summary) %>%
+  separate_wider_delim(data_set, names = c("type", "period", "model"), delim = "_")
 
 sig_features <- list(
-  "rna_flare" = diff_features_res[["rna_flare_deseq"]] %>% filter(de == T) %>% pull(feature),
-  "micro_flare" =diff_features_res[["micro_flare_limma_block"]] %>% filter(de == T) %>% pull(feature),
-  "nmf_flare" = cytoNMF_diff[["nmf_lmer_flare"]] %>% filter(de == T) %>% pull(name),
-  "cyto_flare" = cytoNMF_diff[["cyto_lmer_flare"]] %>% filter(de == T) %>% pull(name),
-  "rna_treat" = diff_features_res[["rna_treat_limma_block"]] %>% filter(de == T) %>% pull(feature),
-  "micro_treat" = diff_features_res[["micro_treat_limma_block"]] %>% filter(de == T) %>% pull(feature),
-  "nmf_treat" = cytoNMF_diff[["nmf_lmer_treat"]] %>% filter(de == T) %>% pull(name),
-  "cyto_treat" =cytoNMF_diff[["cyto_lmer_flare"]] %>% filter(de == T) %>% pull(name)
-) 
+   "rna_flare" = diff_features_res[["rna_flare_deseq"]] %>% filter(de == T) %>% pull(feature),
+   "micro_flare" = diff_features_res[["micro_flare_limmaBlock"]] %>% filter(de == T) %>% pull(feature),
+   "nmf_flare" = cytoNMF_diff[["nmf_flare_lmer"]] %>% filter(de == T) %>% pull(name),
+   "cyto_flare" = cytoNMF_diff[["cyto_flare_lmer"]] %>% filter(de == T) %>% pull(name),
+   "rna_treat" = diff_features_res[["rna_treat_limmaBlock"]] %>% filter(de == T) %>% pull(feature),
+   "micro_treat" = diff_features_res[["micro_treat_limmaBlock"]] %>% filter(de == T) %>% pull(feature),
+   "nmf_treat" = cytoNMF_diff[["nmf_treat_lmer"]] %>% filter(de == T) %>% pull(name),
+   "cyto_treat" =cytoNMF_diff[["cyto_flare_lmer"]] %>% filter(de == T) %>% pull(name)
+ ) 
 
 #Convert into a tibble
 
@@ -351,8 +353,8 @@ df_sig_features <-
     group = rep(names(sig_features), times = lengths(sig_features)),
     feature = unlist(sig_features)
     ) %>% 
-  separate_wider_delim(cols = group, delim = "_",
-                            names = c("group", "study_period"))
+  separate_wider_delim(cols = group, delim = "_", names = c("group", "study_period")) 
 
 
 write_csv(df_sig_features, paste0(tab_dir, "00_significant_features.csv"))
+write_csv(sig_features_summary, paste0(tab_dir, "00_significant_features_summary.csv"))
