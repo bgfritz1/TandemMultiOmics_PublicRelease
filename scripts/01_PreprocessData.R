@@ -53,7 +53,9 @@ nmf <-
 
 lipid <- importLipid("./data/lipid/A1_Data_Q-VP231011_861-1.xlsx")
 
-genes <- read_delim("./data/20240215_AllGenes_NoSexChromo.csv") #Excludes genes on sex chromosomes
+genes <- read_delim("data/20240522_AllGenes.csv")
+#genes <- getEnsemblGenes(values = rna$gene) #If you want to generate the genes again
+
 
 
 

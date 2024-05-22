@@ -20,22 +20,21 @@
 rm(list=ls())
 
 #libraries
-library(tidyverse)
 library(ggtext)
 library(ggbeeswarm)
-library(phyloseq)
 library(gridExtra)
 library(ggpubr)
-library(cowplot)
 library(PCAtools)
+library(phyloseq)
 library(ComplexHeatmap)
 library(compositions)
 library(vegan)
 library(circlize)
 library(scico)
 library(cowplot)
-library(phyloseq)
 library(ggfortify)
+library(ggdendro)
+library(tidyverse)
 
 #--------------------------------------------
 # Specify Directories
@@ -74,8 +73,8 @@ microbiome_minObservations <- 5
 micobiome_summarylevel <- "Genus"
 
 #RNA
-rna_smallest_group <- 12 
-rna_minObservations <- 10
+rna_smallest_group <- 40 
+rna_minObservations <- 20
 rna_minCounts <- 20000000
 rna_filterXY <- T
 
@@ -244,7 +243,7 @@ importLipid <- function(lipid_excel_path){
       type == "T" ~ "SK"
     )) %>% 
     mutate(tandem_id = paste(project, patient, day, "LIPID", type, sep = "_")) %>%
-    select(short_id, tandem_id)
+    select(short_id, tandem_id )
   
   ids_lookup <- c(ids$tandem_id) 
   names(ids_lookup) <- ids$short_id
@@ -254,8 +253,10 @@ importLipid <- function(lipid_excel_path){
   # Add names to data 
   colnames(df)[3:ncol(df)] <- new_colnames
   
-  out <- df %>% select(-class)
+
+  df[is.na(df)] <- 0 #Replace NA values with zero 
   
+  out <- df %>% select(-class) #class already in feature name
   return(out)
   
 }
@@ -641,7 +642,7 @@ makePCAHeatmaps <- function(pcas, heatmap, name){
   return(p)
 }
 
-getEnsemblGenes <- function(filters = c("transcript_biotype","chromosome_name"), values = list("protein_coding",c(1:22))) {
+getEnsemblGenes <- function(filters = "ensembl_gene_id", values) {
   
   require(biomaRt)
   mart <- useMart(biomart = "ENSEMBL_MART_ENSEMBL", 
@@ -650,7 +651,7 @@ getEnsemblGenes <- function(filters = c("transcript_biotype","chromosome_name"),
   genes <- biomaRt::getBM(attributes = c("ensembl_gene_id",
                                          "external_gene_name",
                                          "chromosome_name",
-                                         "transcript_biotype"),
+                                         "gene_biotype"),
                           filters = filters,
                           values = values,
                           mart = mart)
@@ -1062,4 +1063,62 @@ FilterandScale <- function(data_list, days){
     bind_rows() %>% t() %>% scale() %>% t()
 
   return(df)
+}
+
+
+run_hclust <- function(data_list, features, n_clust, scale = F){
+  
+  # Collapse the values by day
+  df_daily <- lapply(data_list, calculate_daily_means)
+ 
+  # Concatenate different data types
+  df_daily_cat <- 
+    df_daily %>% 
+    bind_rows() %>% 
+    drop_na() 
+  
+  print(dim(df_daily_cat))
+  
+  if(isTRUE(scale)){
+    #Scale the features
+    df_daily_cat <- t(df_daily_cat) %>% scale() %>% t()
+    print(dim(df_daily_cat))
+  }
+  
+  df_daily_cat <- df_daily_cat[features,]
+  print(dim(df_daily_cat))
+
+
+  # Calc pearson and cluster
+  dist_pearson <- (1-cor(t(df_daily_cat)))/2 #transpose bc pearson is on columns
+  clust <- hclust(as.dist(dist_pearson), method = "complete")
+  
+  return(clust)
+  
+}
+
+PlotDendogram <- function(dend){
+  dend_data <- dendro_data(dend)
+  #Labels 
+  #labs <- label(dend_data)
+  #labs <- labs %>% left_join(df_clusters, by = c("label" = "feature"))
+  
+  #Plot the Dendogram
+  plt_dend <- ggplot(segment(dend_data)) +
+    geom_segment(aes(x=x, y=y, xend=xend, yend=yend))+
+    # geom_text(data=label(dend_data),
+    #           aes(label=label, x=x, y=-0.3, colour=factor(labs$cluster)),
+    #           hjust = 0, size = 4, angle = 90)+
+    #coord_flip() + 
+    #scale_y_reverse(expand=c(0.2, 0)) + 
+    theme(axis.line.y=element_blank(),
+          axis.ticks.y=element_blank(),
+          axis.text.y=element_blank(),
+          axis.title.y=element_blank(),
+          panel.background=element_rect(fill="white"),
+          panel.grid=element_blank(),
+          legend.position="none")
+
+  
+  return(plt_dend)
 }
