@@ -66,34 +66,43 @@ rna_preproc <- preprocessRNAseq(df = rna,
                                 excl_samples = exclude_samples,
                                 thresh = rna_minObservations,
                                 min_group = rna_smallest_group,
-                                min_counts = rna_minCounts, 
+                                min_counts = rna_minCounts,
+                                outlier_pcs = 2,
                                 outlier_sd_thresh = 5)
 
 micro_preproc <- preprocess16S(ps = micro,
                                thresh = microbiome_minObservations, 
                                min_group = microbiome_smallest_group, 
                                glom_lvl = NULL,
-                               remove_outliers = T)
+                               remove_outliers = T,
+                               outlier_pcs = 2,
+                               outlier_sd_thresh = 5)
 
 micro_preproc_genus <- preprocess16S(ps = micro,
                             thresh = microbiome_minObservations, 
                             min_group = microbiome_smallest_group, 
                             glom_lvl = "Genus",
-                            remove_outliers = T)
+                            remove_outliers = T,
+                            outlier_pcs = 2,
+                            outlier_sd_thresh = 5)
 
 
 micro_preproc_species <- preprocess16S(ps = micro,
                                      thresh = microbiome_minObservations, 
                                      min_group = microbiome_smallest_group, 
                                      glom_lvl = "Species",
-                                     remove_outliers = T)
+                                     remove_outliers = T,
+                                     outlier_pcs = 2,
+                                     outlier_sd_thresh = 5)
 
 
-nmf_preproc <- preprocessNMFCyto(nmf, excl_samples = exclude_samples, 
-                             outlier_sd_thresh = 5, id_colname = "Study_ID")
+nmf_preproc <- preprocessNMFCyto(nmf, excl_samples = exclude_samples,
+                                 outlier_pcs = 2,
+                                 outlier_sd_thresh = 5,id_colname = "Study_ID")
 
-cyto_preproc <- preprocessNMFCyto(cyto, excl_samples = exclude_samples, 
-                                  outlier_sd_thresh = 5, id_colname = "sample")
+cyto_preproc <- preprocessNMFCyto(cyto, excl_samples = exclude_samples,
+                                  outlier_pcs = 2,
+                                  outlier_sd_thresh = 5,id_colname = "sample")
 
 
 

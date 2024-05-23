@@ -67,6 +67,10 @@ project_seed <- 100
 # Prefiltering Parameters 
 #--------------------------------------------
 
+# Outlier detection threshold
+n_pcs <- 2 #how many Principal Components to check for outliers
+outlier_sd_thresh <- 5 #How many SDs from the mean on the PC to be an outlier?
+
 #16S:
 microbiome_smallest_group <- 20 
 microbiome_minObservations <- 5
@@ -896,6 +900,7 @@ identifyOutliers <- function(df, pcs, sd_thresh=6){
 preprocessRNAseq <- function(df, include_genes=NULL, thresh=0, 
                              min_group=0, min_counts=0, 
                              excl_samples = NULL, gene_colname = "gene",
+                             outlier_pcs=2,
                              outlier_sd_thresh=6){
   
   #Ensure gene identifier is the first column
@@ -936,8 +941,8 @@ preprocessRNAseq <- function(df, include_genes=NULL, thresh=0,
   tmp_vst <- DESeq2::vst(as.matrix(df[,-1])) #VST transform
   pca <- prcomp(t(tmp_vst)) #transpose so rows=samples and run PCA
   
-  #Get samples where mean >  outlier_sd_thresh SD's away (only first 5 PCs)
-  outliers <- apply(pca$x[,1:5], 2, function(x) which( abs(x - mean(x)) > (outlier_sd_thresh * sd(x)) ))
+  #Get samples where mean >  outlier_sd_thresh SD's away 
+  outliers <- apply(pca$x[,1:outlier_pcs], 2, function(x) which( abs(x - mean(x)) > (outlier_sd_thresh * sd(x)) ))
   
   writeLines(paste0("Identified Outliers with PCA: ", names(unlist(outliers))))
   outliers <- gsub("PC[0-9]+\\.", "", names(unlist(outliers)))
@@ -971,7 +976,9 @@ preprocessRNAseq <- function(df, include_genes=NULL, thresh=0,
 
 preprocess16S <- function(ps, taxa, thresh=0, min_group=0, 
                           glom_lvl=NULL, excl_samples=NULL,
-                          remove_outliers=F, outlier_sd_thresh=6){
+                          remove_outliers=F, 
+                          outlier_pcs = 2,
+                          outlier_sd_thresh=6){
 
   #Subset samples
   ps <- phyloseq::prune_samples(!(sample_names(ps) %in% excl_samples), ps)
@@ -991,7 +998,7 @@ preprocess16S <- function(ps, taxa, thresh=0, min_group=0,
   if(isTRUE(remove_outliers)){
     
     tmp <- t(as.matrix(otu_table(ps))) %>% clr()  #transpose and CLR transform (taxa are now rows)
-    outliers <- identifyOutliers(df = tmp, pcs = c(1:5), 
+    outliers <- identifyOutliers(df = tmp, pcs = c(1:outlier_pcs), 
                                  sd_thresh = outlier_sd_thresh)
     if(length(outliers)>0){
       tmp <- tmp[,-outliers]
@@ -1006,7 +1013,8 @@ preprocess16S <- function(ps, taxa, thresh=0, min_group=0,
 }
 
 
-preprocessNMFCyto <- function(df, excl_samples=NULL, outlier_sd_thresh=6, id_colname) {
+preprocessNMFCyto <- function(df, excl_samples=NULL, 
+                              outlier_pcs= 2, outlier_sd_thresh=6, id_colname) {
   # Step 1: Remove samples matching the vector of sample names
   removed_excl <- df[df[[id_colname]] %in% excl_samples, id_colname]
   df <- df[!(df[[id_colname]] %in% excl_samples), ]
@@ -1032,7 +1040,7 @@ preprocessNMFCyto <- function(df, excl_samples=NULL, outlier_sd_thresh=6, id_col
   pca_res <- prcomp(scaled_df)
   
   # Step 5: Identify samples more than 6 SDs away from the mean on any given principal component column
-  outliers <- apply(pca_res$x[,1:5], 2, function(x) which( abs(x - mean(x)) > (outlier_sd_thresh * sd(x)) ))
+  outliers <- apply(pca_res$x[,1:outlier_pcs], 2, function(x) which( abs(x - mean(x)) > (outlier_sd_thresh * sd(x)) ))
   
   outliers <- names(unlist(outliers))
   
