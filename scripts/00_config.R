@@ -1132,17 +1132,20 @@ PlotDendogram <- function(dend){
 }
 
 plotGeneBiotypes <- function(ensembl_ids, gene_data){
+  n_genes <- length(ensembl_ids)
+ 
   df <- 
     gene_data %>% 
     filter(ensembl_gene_id %in% ensembl_ids) %>%
     group_by(gene_biotype) %>%
     tally() %>%
-    filter(n>0) %>%
     mutate(gene_biotype=reorder(gene_biotype, -n))
   
    ggplot(df, aes(x=gene_biotype, y = n))+
     geom_bar(stat="identity")+
-     labs(x="Gene Biotype", y = "# of Genes", 
+     labs(x="Gene Biotype", 
+          y = paste0("# of Genes (n = ", 
+                     format(n_genes, big.mark = ","), ")"), 
           title = "Distribution of Genes by Ensembl Biotype")+
      theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
