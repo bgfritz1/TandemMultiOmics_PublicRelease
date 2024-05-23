@@ -24,6 +24,7 @@ library(ggtext)
 library(ggbeeswarm)
 library(gridExtra)
 library(ggpubr)
+library(DESeq2)
 library(PCAtools)
 library(phyloseq)
 library(ComplexHeatmap)
@@ -1114,40 +1115,42 @@ PlotDendogram <- function(dend){
   #Plot the Dendogram
   plt_dend <- ggplot(segment(dend_data)) +
     geom_segment(aes(x=x, y=y, xend=xend, yend=yend))+
-    # geom_text(data=label(dend_data),
-    #           aes(label=label, x=x, y=-0.3, colour=factor(labs$cluster)),
-    #           hjust = 0, size = 4, angle = 90)+
-    #coord_flip() + 
-    #scale_y_reverse(expand=c(0.2, 0)) + 
     theme(axis.line.y=element_blank(),
           axis.ticks.y=element_blank(),
           axis.text.y=element_blank(),
           axis.title.y=element_blank(),
           panel.background=element_rect(fill="white"),
           panel.grid=element_blank(),
-          legend.position="none")
+          legend.position="none")+
+    labs(x="Features")
 
   
   return(plt_dend)
 }
 
-plotGeneBiotypes <- function(ensembl_ids, gene_data){
+plotGeneBiotypes <- function(ensembl_ids, gene_data, cutoff=5){
+
   n_genes <- length(ensembl_ids)
- 
+
   df <- 
     gene_data %>% 
     filter(ensembl_gene_id %in% ensembl_ids) %>%
     group_by(gene_biotype) %>%
     tally() %>%
-    mutate(gene_biotype=reorder(gene_biotype, -n))
+    filter(n>cutoff)%>%
+    mutate(gene_biotype=reorder(gene_biotype, n))
   
    ggplot(df, aes(x=gene_biotype, y = n))+
     geom_bar(stat="identity")+
-     labs(x="Gene Biotype", 
-          y = paste0("# of Genes (n = ", 
-                     format(n_genes, big.mark = ","), ")"), 
-          title = "Distribution of Genes by Ensembl Biotype")+
-     theme(axis.text.x = element_text(angle = 45, hjust = 1))
+     labs(x="Gene Biotype",
+          y = paste0("\\# of Genes (n = ", 
+                     format(n_genes, big.mark=","),")"),
+          title = "Distribution of Genes by Ensembl Biotype",
+          caption = paste0("*Biotypes with less than ", cutoff, " genes
+                           in the data are not shown"))+
+    scale_y_continuous(labels=scales::comma)+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+
+    coord_flip()
 
 }
 

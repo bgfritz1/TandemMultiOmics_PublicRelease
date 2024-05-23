@@ -131,8 +131,6 @@ getSignificantRNA16Sfeatures<-function(rna, metadata, form, contrast=NULL, p_thr
     
   # Option 3 - DESeq2
   
-  require(DESeq2)
-
   dds <- DESeqDataSetFromMatrix(countData = rna,
                                 colData = metadata,
                                 design = formula(form))
@@ -296,17 +294,17 @@ getSignificantFeaturesCytoNMF <- function(df, meta, type = c("cyto", "nmf"), met
       mutate(mod = list(lm(log2(value+0.5) ~ visit, data = data))) %>% 
       reframe(broom::tidy(mod, conf.int=TRUE)) %>%
       filter(grepl("visit", term)) %>% 
-      mutate("de" = conf.low * conf.high > 0)
+      mutate("de" = p.value < 0.05)
   } else if (method == "lmer"){
     require(lme4)
     
     df_long_lmer <- 
       df_long %>% 
       nest_by(name) %>%
-      mutate(mod = list(lme4::lmer(log2(value+0.5) ~ visit + (1|study_id), data = data))) %>% 
+      mutate(mod = list(lmerTest::lmer(log2(value+0.5) ~ visit + (1|study_id), data = data))) %>% 
       reframe(broom.mixed::tidy(mod, conf.int=TRUE)) %>%
       filter(grepl("visit", term)) %>%
-      mutate("de" = conf.low * conf.high > 0)
+      mutate("de" = p.value < 0.05)
   }
   
 }
@@ -325,7 +323,53 @@ nmf_treat_lmer = getSignificantFeaturesCytoNMF(nmf_treat, meta[colnames(nmf_trea
 
 cytoNMF_diff_res_summary <- summarizeDiffExp(cytoNMF_diff, type = "nmf/cyto")
 
-write_csv(cytoNMF_diff_res_summary, paste0(tab_dir, "00_significant_features_summary.csv"))
+#-------------------------------------------------------------------------------
+# Combine P-values 
+#-------------------------------------------------------------------------------
+
+combine_FlareTreat_pvals <- function(de_flare, de_treat, type){
+  if(type=="deseq"){
+    names <- c("feature", "pvalue") 
+  } else if(type == "lmer"){
+    names <- c("name", "p.value")
+  } else if(type=="limma"){
+    names <- c("feature", "P.Value")
+  }
+  
+  combined_pvals <- lapply(list("flare" = de_flare, 
+                                "treat" = de_treat), 
+                           function(x){
+                             df <- x[c(names)]
+                           }) %>% 
+    bind_rows(, .id = "study_period") %>% 
+    rename("feature" = names[1]) %>%
+    pivot_wider(values_from = names[2],
+                names_from = study_period,
+                names_prefix = "p_",
+                id_cols = feature) %>% 
+    drop_na() %>%
+    rowwise() %>%
+    mutate(combined_pval = poolr::fisher(c_across(c(p_flare, p_treat)))$p)
+  
+  combined_pvals$combined_padj <- p.adjust(combined_pvals$combined_pval)
+  
+  return(combined_pvals)
+  
+}
+
+
+pvals_combined <- list(
+  cyto = combine_FlareTreat_pvals(cytoNMF_diff[["cyto_flare_lmer"]], 
+                                   cytoNMF_diff[["cyto_treat_lmer"]], type="lmer"),
+  nmf = combine_FlareTreat_pvals(cytoNMF_diff[["nmf_flare_lmer"]], 
+                                  cytoNMF_diff[["nmf_treat_lmer"]], type="lmer"),
+  rna = combine_FlareTreat_pvals(diff_features_res[["rna_flare_deseq"]], 
+                                  diff_features_res[["rna_treat_deseq"]], type="deseq"),
+  micro = combine_FlareTreat_pvals(diff_features_res[["micro_flare_limmaBlock"]], 
+                                   diff_features_res[["micro_treat_limmaBlock"]], type="limma")
+) %>% bind_rows(.id = "type")
+
+write_csv(pvals_combined, paste0(tab_dir, "00_df_pvals.csv"))
 
 #-------------------------------------------------------------------------------
 # Write out significant features 
