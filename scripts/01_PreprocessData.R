@@ -143,7 +143,7 @@ write_csv(micro_preproc_otu, paste0(tab_dir, "01_microbiome_preprocessed_otu.csv
 write_csv(micro_preproc_otu_genus, paste0(tab_dir, "01_microbiome_preprocessed_otu_Genus.csv"))
 write_csv(micro_preproc_otu_species, paste0(tab_dir, "01_microbiome_preprocessed_otu_Species.csv"))
 
-write_csv(data.frame(tax_table(micro)), paste0(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
+write_csv(data.frame(tax_table(micro)) %>% rownames_to_column("ASV"), paste0(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
 
 write_csv(cyto, paste0(tab_dir, "01_cyto.csv"))
 write_csv(cyto_preproc, paste0(tab_dir, "01_cyto_preprocessed.csv"))
