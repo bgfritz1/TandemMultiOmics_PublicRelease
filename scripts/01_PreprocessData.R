@@ -62,7 +62,7 @@ genes <- read_delim("data/20240522_AllGenes.csv")
 ## Preprocess and Filter  ------------------------------------------------------
 
 rna_preproc <- preprocessRNAseq(df = rna, 
-                                include_genes = genes$ensembl_gene_id,
+                                include_genes = genes$ensembl_gene_id[genes$gene_biotype=="protein_coding"],
                                 excl_samples = exclude_samples,
                                 thresh = rna_minObservations,
                                 min_group = rna_smallest_group,
