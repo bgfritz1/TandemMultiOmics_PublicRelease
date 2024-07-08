@@ -1154,4 +1154,41 @@ plotGeneBiotypes <- function(ensembl_ids, gene_data, cutoff=5){
 
 }
 
+preprocessLipids <- function(df, thresh=0, min_group=20, remove_outliers=F,
+                            outlier_pcs=c(1,2), outlier_sd_thresh=3, excl_samples=NULL,
+                            id_colname="feature"){
+  
+  # 1. Remove samples if in excl_list
+  remove_excl <- colnames(df)[colnames(df) %in% excl_samples]
+  df <- df[,!colnames(df) %in% remove_excl]
+  
+  if(length(remove_excl) > 0 ){
+    writeLines(paste0("Removing RNA samples (in exclude list): ", remove_excl))
+  }
+  
+  #3. Remove lipids with many missing values
+  keep <- rowSums(df > thresh) > min_group
+  if(!sum(keep)==nrow(df)){
+    writeLines(paste0("Removed ", nrow(df)-sum(keep), " low abundance lipid species."))
+  }
+  df <- df[keep,]
+  
+  #5. Remove outliers
+  if(isTRUE(remove_outliers)){
+    df_mat <- df %>% select(!all_of(id_colname)) %>% as.matrix(.)
+    
+    pca <- prcomp(t(df_mat+0.5), center = T, scale = T) #transpose so rows=samples and run PCA
+    
+    #Get samples where mean >  outlier_sd_thresh SD's away 
+    outliers <- apply(pca$x[,outlier_pcs], 2, function(x) which( abs(x - mean(x)) > (outlier_sd_thresh * sd(x)) ))
+    
+    writeLines(paste0("Identified Outliers with PCA: ", names(unlist(outliers))))
+    outliers <- gsub("PC[0-9]+\\.", "", names(unlist(outliers)))
+    
+    df <- df[,!colnames(df) %in% outliers] 
+  }
+  
+  return(df)
+}
+
 

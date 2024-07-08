@@ -104,13 +104,17 @@ cyto_preproc <- preprocessNMFCyto(cyto, excl_samples = exclude_samples,
                                   outlier_pcs = 2,
                                   outlier_sd_thresh = 5,id_colname = "sample")
 
+lipid_preproc <- preprocessLipids(lipid, remove_outliers=T,
+                                  thresh=0, min_group=20, outlier_sd_thresh=5)
+
 
 
 #Store a list of samples
 samples <- c("rna" = colnames(rna_preproc)[!colnames(rna_preproc)=="gene"],
              "microbiome" = sample_names(micro_preproc),
              "cyotokine" = cyto_preproc$sample,
-             "nmf" = nmf_preproc$Study_ID)
+             "nmf" = nmf_preproc$Study_ID,
+             "lipid" = colnames(lipid_preproc[!colnames(lipid_preproc)=="feature"]))
 
 
 # Format the metadata for easier use
