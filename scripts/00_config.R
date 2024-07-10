@@ -403,8 +403,13 @@ preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "in
     
     df_severity <- 
       metadata %>% 
-      select(record_id, area, contains("tlss"),contains("easi"), -easitlssnrs_complete)%>%
+      select(record_id, area, 
+             contains("tlss"),
+             contains("easi"),
+             matches("score_(head|trunk|ue|le)"),
+             -easitlssnrs_complete, pos_itch)%>%
       mutate(skin_type = "LE") %>% 
+      mutate(across(matches("score_(head|trunk|ue|le)"), as.numeric)) %>%
       mutate(record_id = gsub("-", "_", record_id))
     
     out <- 
@@ -1189,6 +1194,105 @@ preprocessLipids <- function(df, thresh=0, min_group=20, remove_outliers=F,
   }
   
   return(df)
+}
+
+
+get_EASI_TLSS_data <- function(metadata_samples, type, visits){
+  tlss_cats <- c("erythem", "induration", "lichen", "scaling", "skorpe")
+  easi_cats <- c("area","eryth", "edema", "excor", "lich")
+  easi_regions <- c("head", "trunk", "ue", "le")
+  
+  idx <-c(tlss = "tlss_.*", 
+          tlss_total = "total_tlss", 
+          easi = "easi_.*", 
+          easi_region = "score_(head|trunk|ue|le)",
+          easi_total = "^easi$")
+  
+  #Extract and format data 
+  
+  df <- 
+    meta_sample %>% 
+    filter(skin_type == "LE") %>%
+    select(study_id, visit, matches(idx[type])) %>%
+    #select(!total_tlss) %>%
+    distinct() %>%
+    mutate(across(contains(type), as.numeric)) %>%
+    mutate(visit = as.numeric(visit))
+  
+  # Subset visits
+  
+  df_filt <- df %>% filter(visit %in% visits) 
+  
+  # Pivot type wider (add prefix if necessary)
+  if(type %in% c("tlss_total", "easi_total")){
+    df_filt <- 
+      df_filt %>% 
+      pivot_wider(id_cols = study_id, 
+                  names_from = visit, 
+                  values_from = matches(idx[type]),
+                  names_prefix = paste0(type, "_"))
+  } else{
+    df_filt <- 
+      df_filt %>% 
+      pivot_wider(id_cols = study_id, 
+                  names_from = visit, 
+                  values_from = matches(idx[type]))
+  }
+  
+  df_filt <- df_filt %>% column_to_rownames("study_id")
+  
+  
+  # Convert to matrix
+  
+  mat <- as.matrix(df_filt)
+  
+  #Order columns 
+  
+  if(type == "tlss"){
+    col_ord <- c(paste0(type, "_erythem_", visits),
+                 paste0(type, "_induration_", visits),
+                 paste0(type, "_lichen_", visits),
+                 paste0(type, "_scaling_", visits),
+                 paste0(type, "_skorpe_", visits))
+    
+  } else if(type == "tlss_total"){
+    col_ord <- c(paste0(type, "_", visits),
+                 paste0(type, "_", visits),
+                 paste0(type, "_", visits),
+                 paste0(type, "_", visits),
+                 paste0(type, "_", visits))
+    
+  } else if(type == "easi"){
+    
+    col_ord <-
+      lapply(easi_regions, function(reg){
+        col_ord <- c(paste0(type, "_area_", reg, "_" ,visits),
+                     paste0(type, "_eryth_", reg, "_" ,visits),
+                     paste0(type, "_edema_", reg, "_" ,visits),
+                     paste0(type, "_excor_", reg, "_" ,visits),
+                     paste0(type, "_lich_", reg, "_" ,visits))
+      })
+    
+    col_ord <- unlist(col_ord)
+    
+    
+  } else if(type == "easi_region"){
+    
+    col_ord <- c(paste0("score_head_", visits),
+                 paste0("score_trunk_", visits),
+                 paste0("score_ue_", visits),
+                 paste0("score_le_", visits))
+    
+  } else if(type == "easi_total"){
+    col_ord <- c(paste0("easi_total_", visits))
+    
+  }
+  
+  out <- mat[, col_ord]
+  
+  
+  return(out)
+  
 }
 
 
