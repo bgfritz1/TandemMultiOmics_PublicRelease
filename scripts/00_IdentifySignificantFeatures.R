@@ -34,10 +34,14 @@ source(paste0(here::here(), "/scripts/00_config.R"))
 rna <- read_delim(paste0(tab_dir, "01_rna_preprocessed.csv")) %>% 
   column_to_rownames("gene")
 
-micro <- microbiome <- 
+micro <-  
   read_delim(paste0(tab_dir, "01_microbiome_preprocessed_otu.csv")) %>%
   column_to_rownames("sample") %>%
   t() #for clustering, columns should be samples
+
+lipid <- 
+  read_delim(paste0(tab_dir, "01_lipid_preprocessed.csv")) %>%
+  column_to_rownames("feature") #Columns already samples
 
 nmf <- 
   read_delim(paste0(tab_dir, "01_nmf_preprocessed.csv")) %>%
@@ -60,12 +64,18 @@ meta <-
 
 rna_flare <- rna[,rownames(meta)[meta$analysis == "RNA" & meta$study_period == "flare" & meta$skin_type == "LE"]]
 rna_treat <- rna[,rownames(meta)[meta$analysis == "RNA" & meta$study_period == "treatment" & meta$skin_type == "LE"]]
+
 micro_flare <-  micro[,rownames(meta)[meta$analysis == "16S" & meta$study_period == "flare" & meta$skin_type == "LE"]]
 micro_treat <-  micro[,rownames(meta)[meta$analysis == "16S" & meta$study_period == "treatment" & meta$skin_type == "LE"]]
+
 cyto_flare <- cyto[,rownames(meta)[meta$analysis == "CYTO" & meta$study_period == "flare" & meta$skin_type == "LE"]]
 cyto_treat <- cyto[,rownames(meta)[meta$analysis == "CYTO" & meta$study_period == "treatment" & meta$skin_type == "LE"]]
+
 nmf_flare <- nmf[,rownames(meta)[meta$analysis == "NMF" & meta$study_period == "flare" & meta$skin_type == "LE"]]
 nmf_treat <- nmf[,rownames(meta)[meta$analysis == "NMF" & meta$study_period == "treatment" & meta$skin_type == "LE"]]
+
+lipid_flare <- lipid[,rownames(meta)[meta$analysis == "LIPID" & meta$study_period == "flare" & meta$skin_type == "LE"]]
+lipid_treat <- lipid[,rownames(meta)[meta$analysis == "LIPID" & meta$study_period == "treatment" & meta$skin_type == "LE"]]
 
 #-------------------------------------------------------------------------------
 # Get significant features RNA
@@ -263,7 +273,19 @@ micro_treat_deseq = getSignificantRNA16Sfeatures(micro_treat,
                                                 meta[colnames(micro_treat),],
                                                 form = "~ visit",
                                                 contrast = "visit",
-                                                method = "deseq")
+                                                method = "deseq"),
+
+lipid_flare_limmaBlock = getSignificantRNA16Sfeatures(lipid_flare,
+                                                      meta[colnames(lipid_flare),],
+                                                      form = "~ visit",
+                                                      method = "limma",
+                                                      block = meta[colnames(lipid_flare),]$study_id),
+
+lipid_treat_limmaBlock = getSignificantRNA16Sfeatures(lipid_treat,
+                                                      meta[colnames(lipid_treat),],
+                                                      form = "~ visit",
+                                                      method = "limma",
+                                                      block = meta[colnames(lipid_treat),]$study_id)
 
 )
 
@@ -273,11 +295,12 @@ diff_features_res_summary <- summarizeDiffExp(diff_features_res, type = "rna/mic
 
 
 
+
 #-------------------------------------------------------------------------------
-# Get significant features - Cytokines
+# Get significant features - Cytokines and NMF 
 #-------------------------------------------------------------------------------
 
-getSignificantFeaturesCytoNMF <- function(df, meta, type = c("cyto", "nmf"), method = c("lm")){
+getSignificantFeaturesCytoNMF <- function(df, meta, type = c("cyto", "nmf", "lipid"), method = c("lm")){
   
   df_long <- 
     data.frame(df) %>% 
@@ -366,7 +389,9 @@ pvals_combined <- list(
   rna = combine_FlareTreat_pvals(diff_features_res[["rna_flare_deseq"]], 
                                   diff_features_res[["rna_treat_deseq"]], type="deseq"),
   micro = combine_FlareTreat_pvals(diff_features_res[["micro_flare_limmaBlock"]], 
-                                   diff_features_res[["micro_treat_limmaBlock"]], type="limma")
+                                   diff_features_res[["micro_treat_limmaBlock"]], type="limma"),
+  lipid = combine_FlareTreat_pvals(diff_features_res[["lipid_flare_limmaBlock"]], 
+                                   diff_features_res[["lipid_treat_limmaBlock"]], type="limma")
 ) %>% bind_rows(.id = "type")
 
 write_csv(pvals_combined, paste0(tab_dir, "00_df_pvals.csv"))
@@ -382,10 +407,12 @@ sig_features_summary <-
 sig_features <- list(
    "rna_flare" = diff_features_res[["rna_flare_deseq"]] %>% filter(de == T) %>% pull(feature),
    "micro_flare" = diff_features_res[["micro_flare_limmaBlock"]] %>% filter(de == T) %>% pull(feature),
+   "lipid_flare" = diff_features_res[["lipid_flare_limmaBlock"]] %>% filter(de == T) %>% pull(feature),
    "nmf_flare" = cytoNMF_diff[["nmf_flare_lmer"]] %>% filter(de == T) %>% pull(name),
    "cyto_flare" = cytoNMF_diff[["cyto_flare_lmer"]] %>% filter(de == T) %>% pull(name),
    "rna_treat" = diff_features_res[["rna_treat_limmaBlock"]] %>% filter(de == T) %>% pull(feature),
    "micro_treat" = diff_features_res[["micro_treat_limmaBlock"]] %>% filter(de == T) %>% pull(feature),
+   "lipid_treat" = diff_features_res[["lipid_treat_limmaBlock"]] %>% filter(de == T) %>% pull(feature),
    "nmf_treat" = cytoNMF_diff[["nmf_treat_lmer"]] %>% filter(de == T) %>% pull(name),
    "cyto_treat" =cytoNMF_diff[["cyto_flare_lmer"]] %>% filter(de == T) %>% pull(name)
  ) 
