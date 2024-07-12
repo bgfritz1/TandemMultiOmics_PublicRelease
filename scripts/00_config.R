@@ -407,25 +407,74 @@ preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "in
              contains("tlss"),
              contains("easi"),
              matches("score_(head|trunk|ue|le)"),
-             -easitlssnrs_complete, pos_itch)%>%
+             -easitlssnrs_complete, pos_itch, contains("poem"), -poem_complete,
+             contains("dlqi"), -dlqi_complete)%>%
       mutate(skin_type = "LE") %>% 
       mutate(across(matches("score_(head|trunk|ue|le)"), as.numeric)) %>%
       mutate(record_id = gsub("-", "_", record_id))
-    
+      
     out <- 
       df_sample %>%
       left_join(df_location, by = c("record_id", "type","skin_type")) %>%
       left_join(df_severity, 
                 by = c("record_id", "skin_type")) %>%
-      filter(!sample %in% excl_samples)
+      filter(!sample %in% excl_samples) 
     
   } else if (type == "inclusion"){
     out <- 
       meta %>%
-        filter(grepl("TM-[0-9]+R*-01", record_id))  %>% #inclusion data collected on D1
-      mutate("participant_type" = ifelse(grepl("R", record_id), 
-                                         "control", "ad"),
-             .before = "age18")
+        filter(grepl("TM-[0-9]+R*-(01|0[6-9]+|10)", record_id))  %>% #inclusion data collected on D1
+        mutate("participant_type" = ifelse(grepl("R", record_id), 
+                                           "control", "ad"),
+               .before = "age18") %>%
+        select(study_id, visit, participant_type, caucasian, age, height, weight, gender, 
+               contains("ecz_treat_2"), contains("ecz_steroid"),
+               treat_topicallasttime, contains("treat_systype"),
+               bath, bath_last, contains("bath_prod"), moist, moist_time, 
+               allergy, astma, astma_2, rhinit, other_diseases, flg) %>% 
+        mutate(BMI = as.numeric(weight)/(as.numeric(height)**2)) %>% 
+        filter(visit == "01") %>% 
+        #Rename some cols for clarity 
+        select(study_id,
+               treat_topicallasttime,
+               treat_None = ecz_treat_2___0,
+               treat_BinyrebarkSalve = ecz_treat_2___1,
+               treat_ElidelorProtopic = ecz_treat_2___2,
+               treat_BinyrebarkTablet = ecz_treat_2___3,
+               treat_OtherTablet = ecz_treat_2___4,
+               treat_DupixentDupilumab = ecz_treat_2___5,
+               treat_LightTherapy = ecz_treat_2___6,
+               treat_AntibioticTablet = ecz_treat_2___7,
+               treat_AntibioticTopical = ecz_treat_2___8,
+               treat_DontKnow = ecz_treat_2___99,
+               steroid_Group1 = ecz_steroid___1,
+               steroid_Group2 = ecz_steroid___2,
+               steroid_Group3 = ecz_steroid___3,
+               steroid_Group4 = ecz_steroid___4,
+               steroid_Protopic = ecz_steroid___5,
+               steroid_Elidel = ecz_steroid___6,
+               steroid_DontKnow = ecz_steroid___99,
+               systemic_Prednisolon = treat_systype___0,
+               systemic_Methotrexate = treat_systype___1,
+               systemic_Imurel = treat_systype___2,
+               systemic_Cellcept = treat_systype___3,
+               systemic_Sandimmun = treat_systype___4,
+               systemic_Dupilumab = treat_systype___5,
+               systemic_Other = treat_systype___6,
+               how_often_bath = bath,
+               last_bath = bath_last,
+               bath.products_None = bath_prod___0,
+               bath.products_Soap = bath_prod___1,
+               bath.products_Showergel = bath_prod___2,
+               bath.products_Oil = bath_prod___3,
+               bath.products_Other = bath_prod___4,
+               diag.allergy = allergy,
+               diag.astma = astma, 
+               diag.allergiceyeinfect = astma_2,
+               diag.hayfever = rhinit,
+               diag.other = other_diseases,
+               diag.flg = flg 
+      )
   }
 
   return(out)
@@ -1245,7 +1294,7 @@ get_EASI_TLSS_data <- function(metadata_samples, type, visits){
   # Convert to matrix
   
   mat <- as.matrix(df_filt)
-  
+  print(colnames(mat))
   #Order columns 
   
   if(type == "tlss"){
@@ -1256,11 +1305,7 @@ get_EASI_TLSS_data <- function(metadata_samples, type, visits){
                  paste0(type, "_skorpe_", visits))
     
   } else if(type == "tlss_total"){
-    col_ord <- c(paste0(type, "_", visits),
-                 paste0(type, "_", visits),
-                 paste0(type, "_", visits),
-                 paste0(type, "_", visits),
-                 paste0(type, "_", visits))
+    col_ord <- c(paste0("tlss_total_", visits))
     
   } else if(type == "easi"){
     

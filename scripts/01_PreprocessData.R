@@ -105,7 +105,7 @@ cyto_preproc <- preprocessNMFCyto(cyto, excl_samples = exclude_samples,
                                   outlier_sd_thresh = 5,id_colname = "sample")
 
 lipid_preproc <- preprocessLipids(lipid, remove_outliers=T,
-                                  thresh=0, min_group=20, outlier_sd_thresh=5)
+                                  thresh=0, min_group=500, outlier_sd_thresh=5)
 
 
 
@@ -137,6 +137,9 @@ write_csv(meta_sample, paste0(tab_dir, "01_metadata_samples.csv"))
 
 write_csv(rna, paste0(tab_dir, "01_rna_counts.csv"))
 write_csv(rna_preproc, paste0(tab_dir, "01_rna_preprocessed.csv"))
+
+write_csv(lipid, paste0(tab_dir, "01_lipid_pmol.csv"))
+write_csv(lipid_preproc, paste0(tab_dir, "01_lipid_preprocessed.csv"))
 
 write_rds(micro_preproc, paste0(tab_dir, "01_microbiome_preprocessed.rds"))
 write_rds(micro_preproc_genus, paste0(tab_dir, "01_microbiome_preprocessed_genus.rds"))
