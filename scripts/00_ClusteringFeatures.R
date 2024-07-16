@@ -260,9 +260,12 @@ tbl_cluster_features_top5 <-
     
     
   
+# Export Cluster Data 
 
+clust_features_out <- tibble(feature = names(le_clust_flarefeats),
+                             cluster = le_clust_flarefeats)
 
-
+write_csv(clust_features_out, paste0(tab_dir, "clust_features.csv"))
 
 #-------------------------------------------------------------------------------
 
