@@ -158,6 +158,19 @@ importRNA <- function(count_path, key_path) {
   return(rna)
 }
 
+importBracken <- function(count_path, key_path) {
+  brack <- read_delim(count_path)
+  key <- read_delim(key_path)
+  colnames(brack)[2:ncol(brack)] <- standardizeNames(colnames(brack)[2:ncol(brack)], 
+                                                     type = "rna", rna_key = key) #rna works for bracken data too 
+  
+  colnames(brack) <- gsub("RNA", "BRACKEN", colnames(brack))
+  
+  
+  return(brack)
+}
+
+
 import16S <- function(taxa, seqtab) {
   taxa <- read_rds(taxa)
   otu <- read_rds(seqtab)
@@ -427,15 +440,40 @@ preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "in
         mutate("participant_type" = ifelse(grepl("R", record_id), 
                                            "control", "ad"),
                .before = "age18") %>%
-        select(study_id, visit, participant_type, caucasian, age, height, weight, gender, 
-               contains("ecz_treat_2"), contains("ecz_steroid"),
-               treat_topicallasttime, contains("treat_systype"),
-               bath, bath_last, contains("bath_prod"), moist, moist_time, 
-               allergy, astma, astma_2, rhinit, other_diseases, flg) %>% 
-        mutate(BMI = as.numeric(weight)/(as.numeric(height)**2)) %>% 
-        filter(visit == "01") %>% 
-        #Rename some cols for clarity 
-        select(study_id,
+        select(study_id, record_id, visit, participant_type, caucasian, age, height, weight, gender, 
+               moist, moist_time, 
+               diag.firstAD = ecz_docage,
+               ecz.current.loc_hovedbund = eczema_loc_18m___1,
+               ecz.current.loc_kinderne = eczema_loc_18m___2,
+               ecz.current.loc_panden = eczema_loc_18m___3,
+               ecz.current.loc_hagen = eczema_loc_18m___4,
+               ecz.current.loc_halsen = eczema_loc_18m___5,
+               ecz.current.loc_hænderne = eczema_loc_18m___6,
+               ecz.current.loc_fødderne = eczema_loc_18m___7,
+               ecz.current.loc_albuebøjninger = eczema_loc_18m___8,
+               ecz.current.loc_knæbøjninger = eczema_loc_18m___9,
+               ecz.current.loc_skulderregioner = eczema_loc_18m___10,
+               ecz.current.loc_brystkassen = eczema_loc_18m___11,
+               ecz.current.loc_maven = eczema_loc_18m___12,
+               ecz.current.loc_ryggen = eczema_loc_18m___13,
+               ecz.current.loc_balleområdet = eczema_loc_18m___14,
+               ecz.current.loc_andet = eczema_loc_18m___15,
+               ecz.current.loc_øjnene = eczema_loc_18m___16,
+               ecz.current.loc_munden = eczema_loc_18m___17,
+               ecz.current.loc_underarme = eczema_loc_18m___18,
+               ecz.current.loc_overarme = eczema_loc_18m___19,
+               ecz.worstperiod_0to2 = ecz_79w___1,
+               ecz.worstperiod_3to5 = ecz_79w___2,
+               ecz.worstperiod_6to10 = ecz_79w___3,
+               ecz.worstperiod_11to18 = ecz_79w___4,
+               ecz.worstperiod_19to29 = ecz_79w___5,
+               ecz.worstperiod_30to39 = ecz_79w___6,
+               ecz.worstperiod_40to49 = ecz_79w___7,
+               ecz.worstperiod_50to59 = ecz_79w___8,
+               ecz.worstperiod_60to69 = ecz_79w___9,
+               ecz.worstperiod_70to79 = ecz_79w___10,
+               ecz.worstperiod_NoDiff = ecz_79w___0,
+               ecz.worstperiod_DontKnow = ecz_79w___99,
                treat_topicallasttime,
                treat_None = ecz_treat_2___0,
                treat_BinyrebarkSalve = ecz_treat_2___1,
@@ -474,7 +512,9 @@ preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "in
                diag.hayfever = rhinit,
                diag.other = other_diseases,
                diag.flg = flg 
-      )
+      ) %>%
+    mutate(BMI = as.numeric(weight)/((as.numeric(height)*0.01)**2)) %>% 
+      filter(visit == "01" | grepl("R", record_id)) #also gets controls 
   }
 
   return(out)
@@ -1110,7 +1150,55 @@ preprocessNMFCyto <- function(df, excl_samples=NULL,
   return(df)
 }
 
-
+preprocessBracken <- function(df, thresh=0, 
+                             min_group=0, min_counts=0, 
+                             excl_samples = NULL, id_colname = "name",
+                             remove_outliers = F,
+                             outlier_pcs=2,
+                             outlier_sd_thresh=6){
+  
+  #Ensure gene identifier is the first column
+  df <- df %>% relocate(id_colname, 1)
+  
+  
+  #1. Remove samples if in excl_list
+  remove_excl <- colnames(df)[colnames(df) %in% excl_samples]
+  df <- df[,!colnames(df) %in% remove_excl]
+  
+  if(length(remove_excl) > 0 ){
+    writeLines(paste0("Removing Bracken samples (in exclude list): ", remove_excl))
+  }
+  
+  #2. Remove low abundance or low expressed taxa
+  keep <- rowSums(df >= thresh) >= min_group
+  if(!sum(keep)==nrow(df)){
+    writeLines(paste0("Removed ", nrow(df)-sum(keep), " low abundance taxa."))
+  }
+  df <- df[keep,]
+  
+  #3. Remove Samples if depth < threshold
+  
+  remove_depth <- colnames(df[,-1])[colSums(df[,-1]) < min_counts]
+  writeLines(paste0("Removing Bracken samples (low depth): ", remove_depth))
+  df <- df[,!colnames(df) %in% remove_depth]
+  
+  #4. Remove outliers
+  
+  if(isTRUE(remove_outliers)){
+    
+    tmp <- df %>% clr()  #transpose and CLR transform (taxa are now rows)
+    outliers <- identifyOutliers(df = tmp, pcs = c(1:outlier_pcs), 
+                                 sd_thresh = outlier_sd_thresh)
+    if(length(outliers)>0){
+      df <- df[,-outliers]
+      warning(paste0("Samples removed (Identified As outliers on PCA): ", 
+                     names(outliers), "\n"))
+    } 
+  }
+  
+  return(df)  
+  
+}
 
 FilterByCondition <- function(data_list, condition){
   out <- lapply(data_list, function(x){

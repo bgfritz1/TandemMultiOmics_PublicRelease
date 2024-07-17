@@ -53,6 +53,9 @@ nmf <-
 
 lipid <- importLipid("./data/lipid/A1_Data_Q-VP231011_861-1.xlsx")
 
+bracken <- importBracken("./data/bracken/bac_count_table.csv",
+                         "./metadata/rna_sample_key.tsv")
+
 genes <- read_delim("data/20240522_AllGenes.csv")
 #genes <- getEnsemblGenes(values = rna$gene) #If you want to generate the genes again
 
@@ -95,6 +98,14 @@ micro_preproc_species <- preprocess16S(ps = micro,
                                      outlier_pcs = 2,
                                      outlier_sd_thresh = 5)
 
+bracken_preproc <- preprocessBracken(df = bracken,
+                                     id_colname = "name",
+                                     thresh = 1000,
+                                     min_group = 10,
+                                     min_counts = 0,
+                                     outlier_pcs = 2,
+                                     outlier_sd_thresh = 5,
+                                     remove_outliers = T)
 
 nmf_preproc <- preprocessNMFCyto(nmf, excl_samples = exclude_samples,
                                  outlier_pcs = 2,
@@ -114,7 +125,8 @@ samples <- c("rna" = colnames(rna_preproc)[!colnames(rna_preproc)=="gene"],
              "microbiome" = sample_names(micro_preproc),
              "cyotokine" = cyto_preproc$sample,
              "nmf" = nmf_preproc$Study_ID,
-             "lipid" = colnames(lipid_preproc[!colnames(lipid_preproc)=="feature"]))
+             "lipid" = colnames(lipid_preproc[!colnames(lipid_preproc)=="feature"]),
+             "bracken" = colnames(bracken)[!colnames(bracken) == "name"])
 
 
 # Format the metadata for easier use
@@ -149,6 +161,9 @@ write_rds(micro_preproc_species, paste0(tab_dir, "01_microbiome_preprocessed_spe
 write_csv(micro_preproc_otu, paste0(tab_dir, "01_microbiome_preprocessed_otu.csv"))
 write_csv(micro_preproc_otu_genus, paste0(tab_dir, "01_microbiome_preprocessed_otu_Genus.csv"))
 write_csv(micro_preproc_otu_species, paste0(tab_dir, "01_microbiome_preprocessed_otu_Species.csv"))
+
+write_csv(bracken,  paste0(tab_dir, "01_bracken.csv"))
+write_csv(bracken_preproc,  paste0(tab_dir, "01_bracken_preprocessed.csv"))
 
 write_csv(data.frame(tax_table(micro)) %>% rownames_to_column("ASV"), paste0(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
 
