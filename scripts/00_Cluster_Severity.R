@@ -86,33 +86,13 @@ clust_itch <- hclust(dist(itch, method = "euclidean"), method = "ward.D2")
 clusters_itch <- dendextend::cutree(clust_itch, k=3)
 
 # Plot Some Heatmaps 
-plt_Heatmap_tlss_all<-
-ComplexHeatmap::Heatmap(tlss_all, column_title = "TLSS Subcategories", 
-                        name = "TLSS Score",
-                        split = clusters_tlss_all,
-                        cluster_columns = F,
-                        clustering_method_rows = "ward.D2",
-                        row_names_gp = gpar(fontsize = 10),
-                        column_names_gp = gpar(fontsize = 10),
-                        col = circlize::colorRamp2(c(0,3),
-                                                   c("#440154", "#FDE725")))
-
-plt_Heatmap_tlss_total<-
-  ComplexHeatmap::Heatmap(tlss_total, column_title = "TLSS Total",
-                          name = "Total TLSS Score",
-                          cluster_rows = T,
-                          cluster_columns = F,
-                          clustering_method_rows = "ward.D2",
-                          row_names_gp = gpar(fontsize = 10),
-                          column_names_gp = gpar(fontsize = 10),
-                          split = 3,
-                          col = circlize::colorRamp2(c(0,15),
-                                                     c("#440154", "#FDE725")))
 
 plt_Heatmap_easi_region<-
   ComplexHeatmap::Heatmap(easi_regions, column_title = "EASI Regions",
                           name = "EASI (region)",
                           cluster_columns = F,
+                          row_names_gp = gpar(fontsize = 8),
+                          column_names_gp = gpar(fontsize = 8),
                           split = clusters_easi_region,
                           col = circlize::colorRamp2(c(0,max(easi_regions, na.rm=T)),
                                                      c("#440154", "#FDE725")))
@@ -123,38 +103,19 @@ plt_Heatmap_easi_total<-
                           cluster_rows = T,
                           cluster_columns = F,
                           clustering_method_rows = "ward.D2",
+                          row_names_gp = gpar(fontsize = 8),
+                          column_names_gp = gpar(fontsize = 8),
                           split = 3,
                           col = circlize::colorRamp2(c(0,max(easi_total, na.rm=T)),
-                                                     c("#440154", "#FDE725")))
-
-plt_Heatmap_itch <- 
-  ComplexHeatmap::Heatmap(as.matrix(itch), column_title = "Itch",
-                          name="Itch Severity",
-                          cluster_rows = T,
-                          cluster_columns = F,
-                          row_names_gp = gpar(fontsize = 10),
-                          column_names_gp = gpar(fontsize = 10),
-                          split = clusters_itch,
-                          col = circlize::colorRamp2(c(0,max(itch, na.rm=T)),
-                                                     c("#440154", "#FDE725")))
-
-plt_Heatmap_poem <- 
-  ComplexHeatmap::Heatmap(as.matrix(poem_dlqi %>% select(contains("poem"))), column_title = "POEM",
-                          name = "POEM Score",
-                          cluster_rows = T,
-                          cluster_columns = F,
-                          clustering_method_rows = "ward.D2",
-                          split = 3,
-                          col = circlize::colorRamp2(c(0,28),
                                                      c("#440154", "#FDE725")))
 
 plt_Heatmap_dlqi <- 
   ComplexHeatmap::Heatmap(as.matrix(poem_dlqi %>% select(contains("dlqi"))), column_title = "DLQI",
                           name = "DLQI Score",
-                          cluster_rows = T,
+                          cluster_rows = F,
                           cluster_columns = F,
                           clustering_method_rows = "ward.D2",
-                          split = 3,
+                          #split = 3,
                           col = circlize::colorRamp2(c(0,30),
                                                      c("#440154", "#FDE725")))
 
@@ -164,7 +125,8 @@ plt_Heatmap_dlqi <-
 # Format metadata for annotation 
 
 df_annot <- 
-  meta_inclusion %>% filter(study_id %in% row.names(tlss_all)) %>% 
+  meta_inclusion %>% 
+  filter(study_id %in% row.names(tlss_all) & participant_type == "ad") %>% 
     column_to_rownames("study_id") 
 
 heat_anno <-
@@ -172,24 +134,14 @@ HeatmapAnnotation(df = df_annot[row.names(tlss_all),], which = "row",
                   simple_anno_size = unit(2, "mm"), show_legend = F,
                   annotation_name_gp = gpar(fontsize = 10))
                   
-
-
 # Save the plots
-
-png(paste0(fig_dir, "Heatmap_TLSS.png"), width = 12, height = 6, units = "in", res = 600)
-draw(plt_Heatmap_tlss_all + plt_Heatmap_tlss_total + heat_anno)
-dev.off()
 
 png(paste0(fig_dir, "Heatmap_EASI.png"), width = 8, height = 7, units = "in", res = 600)
 draw(plt_Heatmap_easi_region + plt_Heatmap_easi_total)
 dev.off()
 
-png(paste0(fig_dir, "Heatmap_Itch.png"), width = 6, height = 7, units = "in", res = 600)
-draw(plt_Heatmap_itch)
-dev.off()
-
 png(paste0(fig_dir, "Heatmap_POEM_DLQI.png"), width = 6, height = 7, units = "in", res = 600)
-draw(plt_Heatmap_poem + plt_Heatmap_dlqi)
+draw(plt_Heatmap_poem)
 dev.off()
 
 # Export clustering data 
@@ -204,6 +156,8 @@ clust_out <-
   select(study_id, data_set, cluster)
 
 write_csv(clust_out, paste0(tab_dir,"00_cluster_SeverityData.csv"))
+
+
 
 
 
