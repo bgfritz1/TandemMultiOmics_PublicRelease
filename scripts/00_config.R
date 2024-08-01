@@ -24,6 +24,7 @@ library(ggtext)
 library(ggbeeswarm)
 library(gridExtra)
 library(ggpubr)
+library(ggVennDiagram)
 library(DESeq2)
 library(PCAtools)
 library(phyloseq)
@@ -65,7 +66,7 @@ for(dir in file.path(c(out_dir, fig_dir, tab_dir, rds_dir))){
 project_seed <- 100
 
 #--------------------------------------------
-# Prefiltering Parameters 
+# Prefiltering Parameters and DESeq cutoffs
 #--------------------------------------------
 
 # Outlier detection threshold
@@ -83,11 +84,28 @@ rna_minObservations <- 20
 rna_minCounts <- 20000000
 rna_filterXY <- T
 
+rna_DEseq_pval_cutoff <- 0.05
+rna_DEseq_absL2FC <- 1.5
+
+#lipid 
+
+lipid_pval_cutoff <- 0.05
+lipid_absL2FC <- 1.5
+
 #--------------------------------------------
 # Potential Outliers
 #--------------------------------------------
 exclude_samples<-c(
-"TM_41R_01_NMF_SK" #All values are NA
+"TM_41R_01_NMF_SK", #All values are NA
+#"TM_01_03_RNA_LE",
+#"TM_01_05_RNA_LE", 
+"TM_03_05_RNA_LE",
+#"TM_02_05_RNA_LE",
+"TM_02_01_RNA_LE",
+"TM_03_05_RNA_LE",
+#"TM_04_05_RNA_LE",
+#"TM_04_03_RNA_LE",
+"TM_12_03_RNA_NL" # Not sure which pool this belonged with
 # "TM_19_10_NMF_LE", #ID'd as outliers by z-score norm during clustering 
 # "TM_30_02_NMF_LE", #ID'd as outliers by z-score norm during clustering 
 # "TM_30_08_NMF_LE", #ID'd as outliers by z-score norm during clustering 
@@ -108,11 +126,11 @@ theme_set(theme_minimal()+
               plot.background = element_rect(fill = "transparent", colour = NA), # get rid of legend bg
               legend.background = element_rect(fill = "transparent", colour = NA), 
               legend.key = element_rect(fill = "transparent", color = NA),
-              legend.text=element_markdown(size=14),
-              legend.title = element_text(size = 14),
-              axis.text = element_markdown(size = 14),
-              axis.title = element_markdown(size = 14),
-              strip.text = element_text(size = 14)))
+              legend.text=element_markdown(size=8),
+              legend.title = element_text(size = 8),
+              axis.text = element_markdown(size = 8),
+              axis.title = element_markdown(size = 8),
+              strip.text = element_text(size = 8)))
 
 fig_padding = 15
 
@@ -139,6 +157,8 @@ TLSSCol_fun <- circlize::colorRamp2(c(0, 12), scico::scico(2,palette="buda"))
 TLSS_cols <- TLSSCol_fun(seq(0,12))
 names(TLSS_cols) <- paste0(seq(0,12))
 
+#TLSS_cluster_cols 
+TLSS_clust_cols <- c("1" = "#ea494b", "2" = "#295070", "3" = "#4dae4a")
 
 #Store these in a vector c("var_name" = Color Palette)
 colors <- list("skin_type" = c(SkinTypeCols), 
@@ -1186,7 +1206,7 @@ preprocessBracken <- function(df, thresh=0,
   
   if(isTRUE(remove_outliers)){
     
-    tmp <- df %>% clr()  #transpose and CLR transform (taxa are now rows)
+    tmp <- df %>% clr()  #Taxa should be rows
     outliers <- identifyOutliers(df = tmp, pcs = c(1:outlier_pcs), 
                                  sd_thresh = outlier_sd_thresh)
     if(length(outliers)>0){
@@ -1427,5 +1447,117 @@ get_EASI_TLSS_data <- function(metadata_samples, type, visits){
   return(out)
   
 }
+
+
+getSignificantFeatures <- function(df, metadata, type, p_thresh=0.05, lfc_thresh=1, return_all_features = F){
+  
+  #Filter metadata for the input dataset
+  meta <- metadata[colnames(df),]
+  
+  #Make merged var for testing 
+  meta <- meta %>% mutate("type_visit" = paste0(skin_type, "_", visit))
+  
+  if(type %in% c("rna", "micro", "bracken")){
+    dds <- DESeqDataSetFromMatrix(countData = df,
+                                  colData = meta[colnames(df),],
+                                  design = formula("~ type_visit"))
+    dds <- DESeq(dds)
+    
+    #Compare LE to NL for each visit 
+    res <- lapply(unique(meta$visit), function(x){
+      
+      dds_res <- results(dds, contrast = c("type_visit", paste0("LE_", x), paste0("NL_", x)))
+      
+      dds_res <- dds_res[order(dds_res$padj),]
+      
+      out <- data.frame(dds_res) %>% 
+        rownames_to_column("feature") %>% 
+        mutate(dir = case_when(log2FoldChange > 0 ~ "UP", 
+                               log2FoldChange < 0 ~ "DOWN",
+                               log2FoldChange == 0 ~ "NC"))
+      
+      if(isTRUE(return_all_features)){
+        return(out)
+        
+      } else{
+        out <- out %>% filter(padj<p_thresh & abs(log2FoldChange)>lfc_thresh)
+        return(out)
+      }
+    })
+    
+  }
+  
+  if(type %in% c("lipid", "cyto", "nmf")){
+    
+    df_long <- df %>% 
+      rownames_to_column("feature") %>%
+      pivot_longer(!feature, names_to = "sample", values_to = "conc") %>% 
+      left_join(metadata %>% rownames_to_column("sample"), by = "sample") %>%
+      select(feature, sample, study_id, visit, skin_type, conc)
+    
+    res <- lapply(unique(df_long$visit), function(x){
+      
+      #check for incomplete patients
+      incomplete_patients <- df_long %>% 
+        filter(visit == x & skin_type %in% c("LE", "NL")) %>%
+        group_by(feature, study_id) %>%
+        tally() %>% 
+        filter(n<2) %>%
+        pull(study_id) %>% unique()
+      
+      if(length(incomplete_patients)>0){
+        warning("WARNING!!! Skipping patients: ", 
+                paste0(incomplete_patients," "), 
+                " due to incomplete data")
+      }
+      
+      wilcox_tests <-
+        df_long %>%
+        filter(!study_id %in% incomplete_patients & visit == x) %>%
+        group_by(feature, study_id) %>%
+        mutate(conc = conc + 1) %>% #pseudocount
+        #Calculate the diff in lipid between LE and NL for each patient on each day
+        reframe("diff_LE_minus_NL" = log2(conc[skin_type=="LE"]) - log2(conc[skin_type=="NL"])) %>% 
+        group_by(feature) %>%  #one way t.test to test whether the true diff = 0 
+        reframe("t_test" = list(t.test(diff_LE_minus_NL, mu = 0))) %>% 
+        mutate(tidy_results = map(t_test, broom::tidy)) %>% 
+        unnest(tidy_results) %>% 
+        select(-t_test) %>%
+        mutate(padj = p.adjust(p.value, method = "BH")) %>%
+        arrange(padj) %>% 
+        mutate(dir = case_when(estimate > 0 ~ "UP", 
+                               estimate < 0 ~ "DOWN",
+                               estimate == 0 ~ "NC"))
+      
+      if(isFALSE(return_all_features)){
+        wilcox_tests <- wilcox_tests %>% filter(padj < p_thresh)
+      } 
+     return(wilcox_tests)
+    })
+    
+  }
+
+  
+  names(res) <- paste0("Visit_", unique(meta$visit), "_LEvsNL")
+  
+  return(res)
+}
+
+getVennData <- function(gene_list){
+  venn_data <- process_data(Venn(gene_list))
+  
+  df <- venn_data$regionLabel 
+  
+  gene_groups <- 
+    lapply(df$name, function(x){
+      df %>% 
+        filter(name%in% x) %>%
+        pull(item) %>% unlist()
+    })
+  
+  names(gene_groups) <- df$name
+  return(gene_groups)
+}
+
 
 

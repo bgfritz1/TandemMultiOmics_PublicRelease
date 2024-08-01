@@ -59,7 +59,7 @@ bracken <- importBracken("./data/bracken/bac_count_table.csv",
 genes <- read_delim("data/20240522_AllGenes.csv")
 #genes <- getEnsemblGenes(values = rna$gene) #If you want to generate the genes again
 
-
+rna_pools <- read_delim("./metadata/rna_index_pools.csv")
 
 
 ## Preprocess and Filter  ------------------------------------------------------
@@ -133,6 +133,10 @@ samples <- c("rna" = colnames(rna_preproc)[!colnames(rna_preproc)=="gene"],
 meta_sample <- preprocessMetadata(meta, samples, type = "samples", excl_samples = exclude_samples) #get sample metadata (requires sample list)
 meta_inclusion <- preprocessMetadata(meta, type = "inclusion") #get patient metadata on inclusion
 
+# Add RNA pool metadata 
+meta_sample <- 
+  meta_sample %>% 
+    left_join(rna_pools %>% select(!rna_seq_id), by = c("sample" = "sample_id"), unmatched = "drop")
 
 # Make OTU Tables for 16S data 
 

@@ -35,7 +35,7 @@ rna <- read_delim(paste0(tab_dir, "01_rna_preprocessed.csv")) %>%
   column_to_rownames("gene")
 
 micro <-  
-  read_delim(paste0(tab_dir, "01_microbiome_preprocessed_otu.csv")) %>%
+  read_delim(paste0(tab_dir, "01_microbiome_preprocessed_otu_Genus.csv")) %>%
   column_to_rownames("sample") %>%
   t() #for clustering, columns should be samples
 
@@ -51,6 +51,9 @@ nmf <-
 cyto <- read_delim(paste0(tab_dir, "01_cyto_preprocessed.csv")) %>%
   column_to_rownames("sample") %>%
   t() #for clustering, columns should be samples
+
+bracken <- read_delim(paste0(tab_dir, "01_bracken_preprocessed.csv")) %>%
+  column_to_rownames("name")
 
 meta <- 
   read_delim(paste0(tab_dir, "01_metadata_samples.csv")) %>%
@@ -76,6 +79,9 @@ nmf_treat <- nmf[,rownames(meta)[meta$analysis == "NMF" & meta$study_period == "
 
 lipid_flare <- lipid[,rownames(meta)[meta$analysis == "LIPID" & meta$study_period == "flare" & meta$skin_type == "LE"]]
 lipid_treat <- lipid[,rownames(meta)[meta$analysis == "LIPID" & meta$study_period == "treatment" & meta$skin_type == "LE"]]
+
+bracken_flare <- bracken[,rownames(meta)[meta$analysis == "BRACKEN" & meta$study_period == "flare" & meta$skin_type == "LE"]]
+bracken_treat <- bracken[,rownames(meta)[meta$analysis == "BRACKEN" & meta$study_period == "treatment" & meta$skin_type == "LE"]]
 
 #-------------------------------------------------------------------------------
 # Get significant features RNA
@@ -220,7 +226,7 @@ rna_flare_limmablock = getSignificantRNA16Sfeatures(rna_flare,
 
 rna_flare_deseq = getSignificantRNA16Sfeatures(rna_flare,
                                                 meta[colnames(rna_flare),],
-                                                form = "~ visit",
+                                                form = "~ visit + pool",
                                                 contrast = "visit",
                                                 method = "deseq"),
 
@@ -285,9 +291,44 @@ lipid_treat_limmaBlock = getSignificantRNA16Sfeatures(lipid_treat,
                                                       meta[colnames(lipid_treat),],
                                                       form = "~ visit",
                                                       method = "limma",
-                                                      block = meta[colnames(lipid_treat),]$study_id)
+                                                      block = meta[colnames(lipid_treat),]$study_id),
+bracken_flare_limma = getSignificantRNA16Sfeatures(bracken_flare,
+                                               meta[colnames(bracken_flare),],
+                                               form = "~ visit",
+                                               method = "limma"),
+
+bracken_flare_limmablock = getSignificantRNA16Sfeatures(bracken_flare,
+                                                    meta[colnames(bracken_flare),],
+                                                    form = "~ visit",
+                                                    method = "limma",
+                                                    block = meta[colnames(bracken_flare),]$study_id),
+
+bracken_flare_deseq = getSignificantRNA16Sfeatures(bracken_flare,
+                                               meta[colnames(bracken_flare),],
+                                               form = "~ visit",
+                                               contrast = "visit",
+                                               method = "deseq"),
+
+bracken_treat_limma = getSignificantRNA16Sfeatures(bracken_treat,
+                                               meta[colnames(bracken_treat),],
+                                               form = "~ visit",
+                                               method = "limma"),
+
+bracken_treat_limmaBlock = getSignificantRNA16Sfeatures(bracken_treat,
+                                                    meta[colnames(bracken_treat),],
+                                                    form = "~ visit",
+                                                    method = "limma",
+                                                    block = meta[colnames(bracken_treat),]$study_id),
+
+bracken_treat_deseq = getSignificantRNA16Sfeatures(bracken_treat,
+                                               meta[colnames(bracken_treat),],
+                                               form = "~ visit",
+                                               contrast = "visit",
+                                               method = "deseq")
 
 )
+
+
 
 
 diff_features_res_summary <- summarizeDiffExp(diff_features_res, type = "rna/micro")
@@ -414,7 +455,9 @@ sig_features <- list(
    "micro_treat" = diff_features_res[["micro_treat_limmaBlock"]] %>% filter(de == T) %>% pull(feature),
    "lipid_treat" = diff_features_res[["lipid_treat_limmaBlock"]] %>% filter(de == T) %>% pull(feature),
    "nmf_treat" = cytoNMF_diff[["nmf_treat_lmer"]] %>% filter(de == T) %>% pull(name),
-   "cyto_treat" =cytoNMF_diff[["cyto_flare_lmer"]] %>% filter(de == T) %>% pull(name)
+   "cyto_treat" =cytoNMF_diff[["cyto_flare_lmer"]] %>% filter(de == T) %>% pull(name),
+   "bracken_flare" = diff_features_res[["bracken_flare_deseq"]] %>% filter(de == T) %>% pull(feature),
+   "bracken_treat" = diff_features_res[["bracken_treat_deseq"]] %>% filter(de == T) %>% pull(feature)
  ) 
 
 #Convert into a tibble
