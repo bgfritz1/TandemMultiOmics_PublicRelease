@@ -446,22 +446,12 @@ preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "in
       mutate(across(matches("score_(head|trunk|ue|le)"), as.numeric)) %>%
       mutate(record_id = gsub("-", "_", record_id))
       
-    df_treatments <- 
-      metadata %>%
-      select(record_id,
-             contains("ecz_steroid_week2"),
-             treatment_other) %>% 
-      mutate(skin_type = "LE")
-  
-
-  out <- 
-    df_sample %>%
-    left_join(df_location, by = c("record_id", "type","skin_type")) %>%
-    left_join(df_severity, 
-              by = c("record_id", "skin_type")) %>%
-    left_join(df_treatments, 
-              by = c("record_id", "skin_type")) %>% 
-    filter(!sample %in% excl_samples) 
+    out <- 
+      df_sample %>%
+      left_join(df_location, by = c("record_id", "type","skin_type")) %>%
+      left_join(df_severity, 
+                by = c("record_id", "skin_type")) %>%
+      filter(!sample %in% excl_samples) 
     
   } else if (type == "inclusion"){
     out <- 
