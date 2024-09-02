@@ -105,7 +105,7 @@ plt_Heatmap_easi_total<-
                           clustering_method_rows = "ward.D2",
                           row_names_gp = gpar(fontsize = 8),
                           column_names_gp = gpar(fontsize = 8),
-                          split = 3,
+                          #split = 3,
                           col = circlize::colorRamp2(c(0,max(easi_total, na.rm=T)),
                                                      c("#440154", "#FDE725")))
 
@@ -119,6 +119,15 @@ plt_Heatmap_dlqi <-
                           col = circlize::colorRamp2(c(0,30),
                                                      c("#440154", "#FDE725")))
 
+plt_Heatmap_poem <- 
+  ComplexHeatmap::Heatmap(as.matrix(poem_dlqi %>% select(contains("poem"))), column_title = "POEM",
+                          name = "POEM Score",
+                          cluster_rows = F,
+                          cluster_columns = F,
+                          clustering_method_rows = "ward.D2",
+                          #split = 3,
+                          col = circlize::colorRamp2(c(0,30),
+                                                     c("#440154", "#FDE725")))
 
 # Annotation 
 
@@ -141,7 +150,7 @@ draw(plt_Heatmap_easi_region + plt_Heatmap_easi_total)
 dev.off()
 
 png(paste0(fig_dir, "Heatmap_POEM_DLQI.png"), width = 6, height = 7, units = "in", res = 600)
-draw(plt_Heatmap_poem)
+draw(plt_Heatmap_poem + plt_Heatmap_dlqi)
 dev.off()
 
 # Export clustering data 
