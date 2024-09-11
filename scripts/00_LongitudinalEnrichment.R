@@ -42,7 +42,7 @@ getMsigDB <- function(category, subcategories, species = "Homo sapiens"){
 }
 
 msigdb_enrichment <- function(pathway_DB, pathways, background_genes, genes_of_interest,
-                              min_genes=25, max_genes=85, overlap_genes=5){
+                              min_genes=25, max_genes=500, overlap_genes=5){
   
   enrichment_list <- list()
 
@@ -129,29 +129,126 @@ msigdb_enrichment <- function(pathway_DB, pathways, background_genes, genes_of_i
   
 }
 
-process_features <- function(list_feats, direction) {
-  list_feats_filtered <- lapply(list_feats, function(x) {
-    x %>% filter(dir == direction)
-  })
+process_features <- function(list_feats, direction, period) {
+  if(period == "flare"){
+    list_feats_filtered <- lapply(list_feats, function(x) {
+      x %>% filter(dir == direction & visit %in% c("01","03","05")) 
+    })
+    
+    df <- lapply(list_feats_filtered, function(x) {
+      x %>% select(visit, feature)
+    }) %>% 
+      bind_rows(.id = "type") %>% 
+      mutate(value = 1) %>%  # Add a column to mark presence
+      pivot_wider(names_from = visit, values_from = value, names_prefix = "V_", values_fill = 0) %>%  # Pivot to wide format
+      column_to_rownames("feature")
+    
+    feature_list_group <- list(
+      "early_persistent" = df %>% filter(V_01 == 1 & V_03 == 1 & V_05 == 1),
+      "middle_persistent" = df %>% filter(V_01 == 0 & V_03 == 1 & V_05 == 1),
+      "late_persistent" = df %>% filter(V_01 == 0 & V_03 == 0 & V_05 == 1),
+      "late_transient" = df %>% filter(V_01 == 1 & V_03 == 1 & V_05 == 0),
+      "early_transient" = df %>% filter(V_01 == 1 & V_03 == 0 & V_05 == 0),
+      "middle_transient" = df %>% filter(V_01 == 0 & V_03 == 1 & V_05 == 0)
+    )
+  } else if(period == "treat"){
+    list_feats_filtered <- lapply(list_feats, function(x) {
+      x %>% filter(dir == direction & visit %in% c("06","08","10")) 
+    })
+    
+    df <- lapply(list_feats_filtered, function(x) {
+      x %>% select(visit, feature)
+    }) %>% 
+      bind_rows(.id = "type") %>% 
+      mutate(value = 1) %>%  # Add a column to mark presence
+      pivot_wider(names_from = visit, values_from = value, names_prefix = "V_", values_fill = 0) %>%  # Pivot to wide format
+      column_to_rownames("feature")
+    
+    feature_list_group <- list(
+      "early_persistent" = df %>% filter(V_06 == 1 & V_08 == 1 & V_10 == 1),
+      "middle_persistent" = df %>% filter(V_06 == 0 & V_08 == 1 & V_10 == 1),
+      "late_persistent" = df %>% filter(V_06 == 0 & V_08 == 0 & V_10 == 1),
+      "late_transient" = df %>% filter(V_06 == 1 & V_08 == 1 & V_10 == 0),
+      "early_transient" = df %>% filter(V_06 == 1 & V_08 == 0 & V_10 == 0),
+      "middle_transient" = df %>% filter(V_06 == 0 & V_08 == 1 & V_10 == 0)
+    ) 
+  }
   
-  df <- lapply(list_feats_filtered, function(x) {
-    x %>% select(visit, feature)
-  }) %>% 
-    bind_rows(.id = "type") %>% 
-    mutate(value = 1) %>%  # Add a column to mark presence
-    pivot_wider(names_from = visit, values_from = value, names_prefix = "V_", values_fill = 0) %>%  # Pivot to wide format
-    column_to_rownames("feature")
-  
-  feature_list_group <- list(
-    "early_persistent" = df %>% filter(V_01 == 1 & V_03 == 1 & V_05 == 1),
-    "middle_persistent" = df %>% filter(V_01 == 0 & V_03 == 1 & V_05 == 1),
-    "late_persistent" = df %>% filter(V_01 == 0 & V_03 == 0 & V_05 == 1),
-    "late_transient" = df %>% filter(V_01 == 1 & V_03 == 1 & V_05 == 0),
-    "early_transient" = df %>% filter(V_01 == 1 & V_03 == 0 & V_05 == 0),
-    "middle_transient" = df %>% filter(V_01 == 0 & V_03 == 1 & V_05 == 0)
-  )
+
   
   return(feature_list_group)
+}
+
+get_feature_groups <- function(period){
+  
+  #Combine to a binary matrix
+  
+  feature_list_group_up <- process_features(list_feats, "UP", period = period) #visits 1,3,5
+  feature_list_group_down <- process_features(list_feats, "DOWN", period = period) #visits 1,3,5
+  
+  #Get background genes 
+  background_genes <- read_delim(paste0(tab_dir, "01_rna_preprocessed.csv")) %>% pull("gene")
+  
+  
+  # Feature Groups 
+  df_feature_groups <- 
+    lapply(list("UP" = feature_list_group_up,
+                "DOWN" = feature_list_group_down), 
+           function(x){
+             df <- bind_rows(x, .id = "group")
+             df %>% 
+               as.data.frame() %>% 
+               rownames_to_column("feature") %>% 
+               select(group, feature, type)
+           }) %>% bind_rows(.id = "dir")
+  
+ return(df_feature_groups)
+}
+
+run_enrichment <- function(feature_list, bg_genes){
+  
+  # Get databases for enrichment and background genes
+  db_go <- getMsigDB(category = "C5", subcategories = "GO:BP") # GO Biological Processes
+  
+  # Get RNA features
+  df <- feature_list %>% filter(type == "rna")
+  
+  # Helper function to run enrichment safely - thanks chatGPT
+  run_enrichment_for_group <- function(group_name, direction){
+    print(paste("Running Analysis on", direction, "regulated RNA features for group:", group_name))
+    
+    genes_of_interest <- df %>% filter(group == group_name & dir == direction) %>% pull("feature")
+    
+    if (length(genes_of_interest) == 0) {
+      return(NULL)  # If no genes of interest, return NULL
+    }
+    
+    pathways <- unique(db_go$gs_name)
+    enrich <- msigdb_enrichment(db_go, pathways, bg_genes, genes_of_interest)
+    
+    if (length(enrich) == 0) {
+      return(NULL)  # If no enriched pathways, return NULL
+    }
+    
+    enrich <- do.call(rbind.data.frame, enrich)
+    enrich$group <- group_name
+    enrich$direction <- direction
+    
+    return(enrich)
+  }
+  
+  # Run enrichment on upregulated genes
+  go_enrichment_up <- lapply(unique(df$group), function(x) run_enrichment_for_group(x, "UP")) %>%
+    bind_rows()  # Will safely handle NULLs
+  
+  # Run enrichment on downregulated genes
+  go_enrichment_down <- lapply(unique(df$group), function(x) run_enrichment_for_group(x, "DOWN")) %>%
+    bind_rows()  # Will safely handle NULLs
+  
+  # Combine results into a list and return
+  out <- list("go_up" = go_enrichment_up, "go_down" = go_enrichment_down)
+  
+  return(out)
 }
 
 ## -----------------------------------------------------------------------------
@@ -162,131 +259,171 @@ list_feats <- list(
 "rna" = read_delim(paste0(tab_dir, "00_SigFeatures_rna.csv")),
 "micro"  = read_delim(paste0(tab_dir, "00_SigFeatures_micro.csv")),
 "lipid" = read_delim(paste0(tab_dir, "00_SigFeatures_lipid.csv")),
+"lipidSpecies" = read_delim(paste0(tab_dir, "00_SigFeatures_lipidSpecies.csv")) %>%
+  mutate(feature = paste0(feature, "_lipidtype")), #Chol is same in lipid and lipidspecies, so cant combi
 "cytokine"  = read_delim(paste0(tab_dir, "00_SigFeatures_cyto.csv")),
 "nmf" = read_delim(paste0(tab_dir, "00_SigFeatures_nmf.csv")),
 "bracken" = read_delim(paste0(tab_dir, "00_SigFeatures_bracken.csv"))
 )
 
 
-#Combine to a binary matrix
+df_feature_groups_flare <- get_feature_groups("flare")
+df_feature_groups_treat <- get_feature_groups("treat")
 
-feature_list_group_up <- process_features(list_feats, "UP")
-feature_list_group_down <- process_features(list_feats, "DOWN")
+write_csv(df_feature_groups_flare, paste0(tab_dir, "00_LongitudinalFeatureGroups_flare.csv"))
+write_csv(df_feature_groups_treat, paste0(tab_dir, "00_LongitudinalFeatureGroups_treat.csv"))
 
-#Get databases for enrichment
-
-db_go <- getMsigDB(category = "C5", subcategories = "GO:BP") # GO Biological Processes
-db_immune <- getMsigDB(category = "C7", subcategories = "IMMUNESIGDB")
-
-#Get backgroud genes 
-background_genes <- read_delim(paste0(tab_dir, "01_rna_preprocessed.csv")) %>% pull("gene")
-
-
-# Feature Groups 
-df_feature_groups <- 
-  lapply(list("UP" = feature_list_group_up,
-              "DOWN" = feature_list_group_down), 
-         function(x){
-           df <- bind_rows(x, .id = "group")
-           df %>% 
-             as.data.frame() %>% 
-             rownames_to_column("feature") %>% 
-             select(group, feature, type)
-         }) %>% bind_rows(.id = "dir")
-
-write_csv(df_feature_groups, paste0(tab_dir, "00_LongitudinalFeatureGroups.csv"))
 
 #-------------------------------------------------------------------------------
 # RNA --------------------------------------------------------------------------
 #-------------------------------------------------------------------------------
 
-go_enrichment_up <- lapply(feature_list_group_up, function(x){
-  print("Running Analysis")
+background_genes <-  read_delim(paste0(tab_dir, "01_rna_preprocessed.csv")) %>% pull("gene")
 
-  genes_of_interest <- rownames(x)[x$type == "rna"]
-  pathways <- unique(db_go$gs_name)
-  
-  enrich <- msigdb_enrichment(db_go, pathways, background_genes, genes_of_interest)  
-  enrich <- do.call(rbind.data.frame, enrich)
-  enrich$padj <- p.adjust(enrich$p_val, method = "BH")
-  return(enrich)
-})
+go_enrichment_flare <- 
+  run_enrichment(df_feature_groups_flare, bg_genes = background_genes) %>%
+    bind_rows()
 
-go_enrichment_down <- lapply(feature_list_group_down, function(x){
-  print("Running Analysis")
-  
-  genes_of_interest <- rownames(x)[x$type == "rna"]
-  pathways <- unique(db_go$gs_name)
-  
-  enrich <- msigdb_enrichment(db_go, pathways, background_genes, genes_of_interest)  
-  enrich <- do.call(rbind.data.frame, enrich)
-  enrich$padj <- p.adjust(enrich$p_val, method = "BH")
-  return(enrich)
-})
+go_enrichment_treat <- 
+  run_enrichment(df_feature_groups_treat, bg_genes = background_genes) %>%
+    bind_rows()
+
+# Enrichment plots - Flare 
+
+enrich_plots_flare <- go_enrichment_flare %>% 
+  select(group, direction, pathway, genes_of_interest_in_pathway, p_val) %>% 
+  group_by(group, direction) %>% 
+  arrange(p_val) %>% 
+  slice_min(p_val, n = 5) %>% 
+  mutate(pathway_ordered = fct_reorder(pathway, -log10(p_val)))
+
+enrich_plt_flare <- enrich_plots_flare %>% 
+  mutate(group = gsub("_", "\n", group)) %>%
+  ggplot(aes(x = -log10(p_val), y = pathway_ordered, fill = direction))+
+    geom_bar(stat = "identity")+
+    facet_grid(group ~ . , scales = "free", space = "free")
+
+enrich_plt_treat <- enrich_plots_treat %>% 
+  mutate(group = gsub("_", "\n", group)) %>%
+  ggplot(aes(x = -log10(p_val), y = pathway_ordered, fill = direction))+
+  geom_bar(stat = "identity")+
+  scale_y_discrete(labels = function(x) str_wrap(x, width = 10)) +
+  facet_grid(group ~ . , scales = "free", space = "free")
+
+
+
+pdf(paste0(fig_dir, "Figure3A_GOTreat.pdf"), width = 15, height = 10)
+enrich_plt_treat
+dev.off()
+
+pdf(paste0(fig_dir, "Figure3A_GOFlare.pdf"),width = 15, height = 10)
+enrich_plt_flare
+dev.off()
 
 
 #-------------------------------------------------------------------------------
-# Plot Group Time Trajectories
+# Microbiome
+#-------------------------------------------------------------------------------
+micro_taxa <- read_delim(paste0(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
+
+
+df_micro_groups <- list_feats[["micro"]] %>% 
+  filter(visit %in% c("01","03","05", "06", "08", "10")) %>%
+  left_join(df_feature_groups, by = c("dir", "feature")) %>%
+  left_join(micro_taxa %>% select("ASV", "Genus", "Species"), by = c("feature" = "ASV")) %>% 
+  filter(baseMean>100)%>%
+  arrange(desc(baseMean))%>%
+  select(group, visit , dir, Genus,log2FoldChange, lfcSE, padj) 
+
+
+table_plot <- tableGrob(df_micro_groups[1:3,], 
+                        theme = ttheme_minimal(
+                          base_size = 6,
+                          core = list(bg_params = list(fill = c("white", "lightgrey"))),
+                          colhead = list(bg_params = list(fill = "grey")),
+                          rowhead = list(bg_params = list(fill = "lightgrey"))
+                        ))
+test <- grid.arrange(table_plot)
+#MAKE AN MA PLOT HIGHLIGHTING S AUREUS???
+
+pdf("scratch/test.pdf", width = 7, height = 5)
+grid.arrange(table_plot)
+dev.off()
+
+#-------------------------------------------------------------------------------
+# Cytokine and NMF 
 #-------------------------------------------------------------------------------
 
-meta <- 
-  read_delim(paste0(tab_dir, "01_metadata_samples.csv")) %>%
-  column_to_rownames("sample")
+plt_cyto_groups <- list_feats[["cytokine"]] %>% 
+  left_join(df_feature_groups, by = c("dir", "feature")) %>%
+  filter(visit %in% c("01","02","03","04","05"))%>%
+ggplot(aes(x=feature, y = estimate, shape = visit))+
+  geom_point(size = 1)+
+  geom_hline(yintercept = 0)+
+  geom_hline(yintercept = c(-1,1), linetype = "dashed")+
+  scale_y_continuous(limits = c(-5,5), breaks = scales::pretty_breaks(n=8))+
+  labs(y = "Log2FoldChange: LE-NL", x = "Cytokine",
+       title = "Persistent Cytokine Effects")+
+  theme(axis.text = element_markdown(size = 8),
+        axis.title = element_markdown(size = 8),
+        title = element_markdown(size = 8)) 
 
 
-data_sets <- list(
-rna = read_delim(paste0(tab_dir, "01_rna_preprocessed.csv")) %>% 
-  column_to_rownames("gene"),
+pdf(paste0(fig_dir, "Figure3_sig_cyto_Flare.pdf"), width = 4, height = 2)
+plt_cyto_groups
+dev.off()
 
-micro =  
-  read_delim(paste0(tab_dir, "01_microbiome_preprocessed_otu_Genus.csv")) %>%
-  column_to_rownames("sample") %>%
-  t(), #for clustering, columns should be samples
-
-lipid = 
-  read_delim(paste0(tab_dir, "01_lipid_preprocessed.csv")) %>%
-  column_to_rownames("feature"), #Columns already samples
-
-nmf = 
-  read_delim(paste0(tab_dir, "01_nmf_preprocessed.csv")) %>%
-  column_to_rownames("Study_ID") %>%
-  t() %>% data.frame(),#for clustering, columns should be samples
-
-cyto = read_delim(paste0(tab_dir, "01_cyto_preprocessed.csv")) %>%
-  column_to_rownames("sample") %>%
-  t() %>% data.frame()
-)
+plt_cyto_groups <- list_feats[["cytokine"]] %>% 
+  left_join(df_feature_groups, by = c("dir", "feature")) %>%
+  filter(visit %in% c("06","07","08","09","10"))%>%
+  ggplot(aes(x=feature, y = estimate, shape = visit))+
+  geom_point(size = 1)+
+  geom_hline(yintercept = 0)+
+  geom_hline(yintercept = c(-1,1), linetype = "dashed")+
+  scale_y_continuous(limits = c(-5,5), breaks = scales::pretty_breaks(n=8))+
+  labs(y = "Log2FoldChange: LE-NL", x = "Cytokine",
+       title = "Persistent Cytokine Effects")+
+  theme(axis.text = element_markdown(size = 8),
+        axis.title = element_markdown(size = 8),
+        title = element_markdown(size = 8)) 
 
 
-#Get feature info and group 
+pdf(paste0(fig_dir, "Figure3_sig_cyto_Treat.pdf"), width = 4, height = 2)
+plt_cyto_groups
+dev.off()
 
-feature_groups <- bind_rows(list("DOWN" = bind_rows(feature_list_group_down, .id = "type"),
-                                 "UP" = bind_rows(feature_list_group_up, .id = "type")),
-                            .id = "dir") %>% rownames_to_column("feature") %>% 
-  select(feature, dir, type) 
-
-#Add feature groups to main data 
-
-#Get all L2FC values 
-
-sig_rna <- getSignificantFeatures(data_sets[["rna"]], meta, type = "rna", p_thresh = rna_DEseq_pval_cutoff,
-                                  lfc_thresh = rna_DEseq_absL2FC, return_all_features = T)
+#-------------------------------------------------------------------------------
+# Lipids 
+#-------------------------------------------------------------------------------
 
 
-test <- sig_rna %>%
-  bind_rows(.id = "visit") %>% 
-  select(visit, feature, log2FoldChange) %>% 
-  left_join(feature_groups, by = "feature") %>% 
-  filter(feature %in% feature_groups$feature) %>% 
-  filter(visit %in% c("Visit_01_LEvsNL", "Visit_03_LEvsNL", "Visit_05_LEvsNL")) %>%
-  filter(dir == "UP") %>%
-  ggplot(aes(x=visit, y = log2FoldChange))+
-  geom_boxplot(outlier.shape = NA)+
-  geom_smooth(method = "loess", se = FALSE, span = 0.5)+
-  facet_wrap(~type, ncol = 2, scales = "free_y")
+# For easier interpretation - look at lipid types 
+
+plt_LipidSpecies_groups <- list_feats[["lipidSpecies"]] %>% 
+  left_join(df_feature_groups, by = c("dir", "feature")) %>%
+  filter(visit %in% c("01","02","03","04","05")) %>% 
+  mutate(feature = gsub("_lipidtype", "", feature)) %>%
+  ggplot(aes(x=fct_reorder(feature, estimate), y = estimate, shape = visit))+
+  geom_point()+
+  geom_hline(yintercept = 0)+
+  geom_hline(yintercept = c(-1,1), linetype = "dashed")+
+  labs(y = "Mean log2FoldChange: LE-NL", x = "Lipid Type")
+  
+
+ggsave(paste0(fig_dir, "Figure3_sig_LipidSpecies_Flare.pdf"), width = 6, height = 2)
+
+plt_LipidSpecies_groups <- list_feats[["lipidSpecies"]] %>% 
+  left_join(df_feature_groups, by = c("dir", "feature")) %>%
+  filter(visit %in% c("06","07","08","09","10")) %>% 
+  mutate(feature = gsub("_lipidtype", "", feature)) %>%
+  ggplot(aes(x=fct_reorder(feature, estimate), y = estimate, shape = visit))+
+  geom_point()+
+  geom_hline(yintercept = 0)+
+  geom_hline(yintercept = c(-1,1), linetype = "dashed")+
+  labs(y = "Mean log2FoldChange: LE-NL", x = "Lipid Type")
 
 
-ggsave("scratch/test.png", height = 10, width = 10, units = "in")
+ggsave(paste0(fig_dir, "Figure3_sig_LipidSpecies_Treat.pdf"), width = 6, height = 2)
 
 
 

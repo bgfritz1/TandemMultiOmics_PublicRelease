@@ -157,7 +157,7 @@ ggsave("scratch/plt_hist.png", plt_hist, height = 8, width = 10)
 le_clust <- cutree(hclust_le, k = 4)
 le_flare_clust <- cutree(hclust_le_flare, k = 4)
 le_treat_clust <- cutree(hclust_le_treat, k = 4)
-le_clust_flarefeats <- cutree(hclust_le_full_flarefeats, k = 6)
+le_clust_flarefeats <- cutree(hclust_le_full_flarefeats, k = 3)
 
 
 
@@ -265,244 +265,51 @@ tbl_cluster_features_top5 <-
 clust_features_out <- tibble(feature = names(le_clust_flarefeats),
                              cluster = le_clust_flarefeats)
 
-write_csv(clust_features_out, paste0(tab_dir, "clust_features.csv"))
+write_csv(clust_features_out, paste0(tab_dir, "00_clust_features.csv"))
 
 #-------------------------------------------------------------------------------
+# Diagnostic plots
+#-------------------------------------------------------------------------------
 
-#Summary Plot 
-
-# plt_feature_clusters<-
-#  data.frame(data_comb_le_de) %>% 
-#   rownames_to_column("feature") %>%
-#   left_join(df_clusters, by = "feature") %>%
-#   pivot_longer(c(-cluster, -feature), names_to = "Day", values_to = "norm_val") %>% 
-#   ggplot(aes(x=Day, y = norm_val, group = feature, color = factor(cluster))) +
-#   geom_line(alpha = 0.3)+
-#   facet_grid(~cluster)+
-#   theme(axis.text.x = element_text(angle = 90))
+# data_list <- list(
+#   "rna" = rna,
+#   "micro" = microbiome,
+#   "lipid" = lipid,
+#   "nmf" = nmf,
+#   "cyto" = cyto
+# )
 # 
-# plt_feature_clusters
-
-
-
-# Plot features per cluster
-
-# data_comb_le_de %>% 
-# rownames_to_column("feature") %>%
-#   left_join(df_clusters, by = "feature") %>%
-#   left_join(sig_features, by = "feature") %>% 
-#   pivot_longer(starts_with("Day"), names_to = "Day", values_to = "norm_val") %>% 
-#   group_by(cluster) %>% 
-#   mutate("total_features" = length(unique(feature))) %>%
-#   group_by(cluster, group) %>%
-#   mutate(n = length(unique(feature))) %>% 
-#   select(cluster, group, n, total_features) %>% 
-#   distinct() %>%
-#   mutate("rel_abund" = n/total_features*100) %>%
-#   ggplot(aes(x=cluster, y = rel_abund, fill = group),
-#          axis.text.x = element_text(angle = 45, hjust = 1))
-#   geom_bar(stat="identity")+
-#   theme(axis.text.x = element_text(angle = 90))
-#   labs(y = "Normalized Value",
-#        x = "Study Day")
-# 
-# 
-# 
-# 
-# ggsave(paste0(fig_dir, "00_plt_dendo.png"), p2, height = 8, width = 15, bg = "white")
-# ggsave(paste0(fig_dir, "00_plt_dendexpr.png"),plt_feature_clusters, height = 8, width = 12, bg = "white")
-# 
-
-#===============================================================================
-# OLD below - May not keep!
-#===============================================================================
-
-# Commenting out for now
-
-# #-------------------------------------------------------------------------------
-# # Cluster longitudinal features 
-# #-------------------------------------------------------------------------------
-# 
-# 
-# res_kmeans <- list(
-#   "le_fulldays" = runFeatureKmeans(df_le_fulldays, n_clust=2, seed = project_seed),
-#   "le_flaredays"= runFeatureKmeans(df_le_flaredays, n_clust=2, seed = project_seed),
-#   "nl_fulldays" =  runFeatureKmeans(df_nl_fulldays, n_clust=2, seed = project_seed),
-#   "nl_flaredays" =  runFeatureKmeans(df_nl_flaredays, n_clust=2, seed = project_seed)
-# ) %>% bind_rows(.id = "group") 
-# 
-# # Summarize how many features from each group are in each cluster
-# 
-# df_kmeans_summary <-
-#   res_kmeans %>%
-#   pivot_longer(starts_with("Day"),
-#                names_to = "Day",
-#                values_to = "normalized_value") %>%
-#   mutate("method" = 
-#            case_when(feature %in% rna$gene ~ "RNA",
-#                      feature %in% rownames(microbiome_genus) ~ "16S",
-#                      feature %in% rownames(nmf) ~ "NMF",
-#                      feature %in% rownames(cyto) ~ "CYTO")) %>% 
-#   select(group, method, cluster, feature) %>%
-#   group_by(group, method, cluster) %>%
-#   distinct() %>%
-#   tally()
-# 
-# write_rds(df_kmeans_summary, paste0(tab_dir, "df_kmeans_summary.rds"))
-# 
-# plotKmeans <- function(res_kmeans, summary_df=NULL, y_lim=c(-3,4.2), ncol, feature_table=F){
-#   library(ggpmisc)
-#   library(dplyr)
-#   library(tibble)
-#   
-#   res <- 
-#     res_kmeans %>%
-#       mutate("idx" = paste0(group, "_", cluster))
-#   
-#   gg <-
-#     res %>%
-#     pivot_longer(starts_with("Day"),
-#                  names_to = "Day",
-#                  values_to = "normalized_value") %>%
-#     ggplot(aes(x=Day, y = normalized_value))+
-#     geom_line(alpha = 0.01, linewidth = 0.1, aes(group=feature))+
-#     geom_boxplot(width = 0.2, outlier.shape=NA, alpha = 0.9)+
-#     facet_wrap(~idx, ncol = ncol, scales = "free_x")+
-#     theme(axis.text.x = element_text(angle=55, hjust = 1, vjust = 1))+
-#     ylim(y_lim)+
-#     geom_vline(xintercept = 3.5, linetype = "dashed")
-#   
-#   
-#   if(!is.null(summary_df)&isTRUE(feature_table)){
-#     tb <- 
-#       summary_df %>%
-#       ungroup() %>%
-#       mutate("idx" = paste0(group, "_", cluster)) %>%
-#       filter(idx %in% res$idx) %>%
-#       select(-group, -cluster)
-#     
-#     
-#     tbs <- lapply(split(tb, tb$idx), "[", -3)
-#     
-#     df <- tibble(x = rep(-Inf, length(tbs)),
-#                  y = rep(Inf, length(tbs)),
-#                  idx = levels(as.factor(tb$idx)),
-#                  tbl = tbs)
-#     
-#     #Table theme 
-#     myt <- ttheme_minimal(base_size = 10,
-#                           core = list(
-#                             padding = unit(c(2,2), "mm"),
-#                             bg_params=list(fill=c("white"))
-#                           ))
-#     # myt <- ttheme_default(base_size = 6,
-#     #   # Use hjust and x to left justify the text
-#     #   # Alternate the row fill colours
-#     #   core = list(fg_params=list(hjust = 1, x=1),
-#     #               bg_params=list(fill=c("yellow", "pink")),
-#     #               padding=unit(c(2,2),"mm")
-#     #               ),
-#     #   
-#     #   # Change column header to white text and red background
-#     #   colhead = list(fg_params=list(col="white"),
-#     #                  bg_params=list(fill="red"))
-#     # )
-#    out <- 
-#     gg + 
-#       geom_table(data = df, aes(x = 1, y = 4.2, label = tbl),
-#                  hjust = 0, vjust = 1, table.theme = myt)
-#    return(out)
-#   } else if(isTRUE(feature_table) & is.null(summary_df)){
-#     error("Missing summary df")
-#     } else
-#   
-#   return(gg)
-# 
-# }
-# 
-# plt_kmeans_full<- 
-# plotKmeans(res_kmeans %>% filter(grepl("full", group)), 
-#            df_kmeans_summary, ncol = 2, feature_table = T)+
-#   labs(title = "K-means clustering")
-# 
-# plt_kmeans_flare<- 
-#   plotKmeans(res_kmeans %>% filter(grepl("flare", group)) %>% select(-Day_06, -Day_08, -Day_10), 
-#              df_kmeans_summary, ncol = 2, feature_table = T)+
-#   labs(title = "K-means clustering")
-# 
-# ggsave(paste0(fig_dir, "00_kmeans_full.png"), plt_kmeans_full, width = 10, height = 10, bg = "white")
-# ggsave(paste0(fig_dir, "00_kmeans_flare.png"), plt_kmeans_flare, width = 10, height = 10, bg = "white")
-# 
-# 
-# 
-# #-------------------------------------------------------------------------------
-# # Plot Centered and Scaled Expression over time for all samples 
-# #-------------------------------------------------------------------------------
-# 
-# df_le_longit_scaled <- 
-#   lapply(data_list_le, function(x) {
-#     feats <- row.names(x)
-#     
-#     df <- orderSamplesbyDay(x) %>% t() %>% 
-#       scale() %>% t()
-#     
-#     return(data.frame(df, row.names = feats))
-#   })
-# 
-# names(df_le_longit_scaled) <- names(data_list_le)
-# 
-# 
-# plt_le_longit <- lapply(seq_along(df_le_longit_scaled), function(x){
-#   df <- df_le_longit_scaled[[x]]
-#   
-#   df <- df %>% 
-#     pivot_longer(everything(), 
-#                  names_to = "sample", 
-#                  values_to = "scaled_centered")
-#   
-#   plt<-
-#   ggplot(df, aes(x=sample, y = scaled_centered))+
-#     geom_boxplot(width = 0.3, outlier.shape=NA)+
-#     theme(axis.text.x = element_blank())+
-#     labs(title = names(df_le_longit_scaled)[x])
-#   
-#   ggsave(paste0(fig_dir, "00_plt_", names(df_le_longit_scaled)[x], 
-#                 "_Scaled.png"), plt, width = 14, height = 5, bg = "white")
+# data_list_fixedIDs<-
+# lapply(data_list, function(x){
+#   df <- data.frame(x) 
+#   colnames(df) <- gsub("_(NMF|RNA|LIPID|NMF|16S|CYTO)", "", colnames(df))
+#   return(df)
 # })
 # 
 # 
-# #-------------------------------------------------------------------------------
-# # Identify Samples with high median scaled expression (for RNA)
-# #-------------------------------------------------------------------------------
-# 
-# df_median_zscore <- lapply(df_le_longit_scaled, function(x){
-#   
-#   df <- x %>% 
-#     pivot_longer(everything(), 
-#                  names_to = "sample", 
-#                  values_to = "scaled_centered") %>%
-#     group_by(sample) %>%
-#     summarize("median_scaled_centered" = median(scaled_centered))
-#   
-#   median_data <- df %>%
-#     mutate(z_score_median = (median_scaled_centered - mean(median_scaled_centered)) / sd(median_scaled_centered)) %>%
-#     filter(abs(z_score_median)>3) %>% pull(sample)
-# 
-# }) %>% unlist()
-# 
-# df_median_zscore
+# #Count the observations 
+# shared_cols1 <- lapply(data_list_fixedIDs, colnames) %>% unlist() #Get all sample names
+# shared_cols2 <- table(shared_cols1) #Count how many times each one is found  
+# new_colnames <- names(shared_cols2)[shared_cols2==5] #Select only those found 5 times (i.e. in every data set)
 # 
 # 
-# #-----------------------------------------------------------------------------------
-# # Can we do a kruskal wallace test to test for differences in mean between groups?
-# #-----------------------------------------------------------------------------------
+# concat_alldata_shared <- lapply(data_list_fixedIDs, function(x){
+#   df_shared <- x[,c(new_colnames)]
+#   return(df_shared)
+# }) %>% bind_rows()
 # 
-# head(res_kmeans)
 # 
-# # Export Data 
 # 
-# write_csv(data.frame(df_le_fulldays, "gene" = row.names(df_le_fulldays)),
-#           paste0(tab_dir, "00_AllFeatures_NormScaled_full.csv"))
+# #Plot a PCA 
+# test <- 
+# as.matrix(concat_alldata_shared)
 # 
-# write_csv(res_kmeans, paste0(tab_dir, "00_AllFeatures_KmeansRes_full.csv"))
+# #How many not finite?
+# sum(rowSums(!is.finite(test))>0)
 # 
+# test2 <- test[!rowSums(!is.finite(test))>0,]
+# 
+# test3<-
+# PCAtools::pca(t(test2),center = F, scale=F)
+# 
+# biplot(test3)

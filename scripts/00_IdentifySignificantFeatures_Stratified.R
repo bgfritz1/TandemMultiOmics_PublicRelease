@@ -3,7 +3,7 @@
 ## Script name: 00_IdentifySignificantFeatures_Stratified.R
 ##
 ## Purpose of script:
-## This will identify differential features by compariong
+## This will identify differential features by comparing
 ## LE vs NL at each period and then looking for shared
 ## DE features. This is rather than trying to do linear models
 ## for features over LE 1-5. 
@@ -133,9 +133,12 @@ df_sig_micro_all <-
   sig_micro_all %>% 
   bind_rows(.id = "comparison") %>% 
   separate_wider_delim(comparison, "_", names = c(NA, "visit", "comparison"))
+
 #===============
 # Lipid
 #===============
+
+#All features 
 
 sig_lipid_all <- getSignificantFeatures(lipid, meta, type = "lipid", p_thresh = 0.05,
                                       lfc_thresh = 1.5, return_all_features = T)
@@ -160,6 +163,53 @@ df_sig_lipid <-
 
 df_sig_lipid_all <- 
   sig_lipid_all %>% 
+  bind_rows(.id = "comparison") %>% 
+  separate_wider_delim(comparison, "_", names = c(NA, "visit", "comparison"))
+
+# Lipid Species 
+
+lipid_species <- 
+  lipid %>% 
+  rownames_to_column("feature") %>%
+  pivot_longer(!feature, names_to = "sample", values_to = "pgul") %>%
+  separate_wider_delim(sample, delim = "_", 
+                       names = c(NA, "study_id", "visit", NA, "skin_type"), 
+                       cols_remove = F) %>% 
+  separate_wider_delim(feature, delim = " ", names = c("lipid_type", "subspecies"), too_few = "align_start") %>%
+  group_by(sample) %>%
+  summarize(
+    sum_by_lipid_type = list(setNames(lapply(unique(lipid_type), function(lt) 
+      sum(pgul[which(lipid_type == lt)])), unique(lipid_type)))
+  ) %>%
+  unnest_wider(sum_by_lipid_type) %>%
+  filter(grepl("LE|NL", sample)) %>% 
+  column_to_rownames("sample") %>% t() %>% data.frame()
+
+
+
+sig_lipidSpecies_all <- getSignificantFeatures(lipid_species, meta, type = "lipid", p_thresh = 0.05,
+                                        lfc_thresh = 0.5, return_all_features = T)
+
+sig_lipidSpecies <- lapply(sig_lipidSpecies_all, function(x){x %>% filter(padj < 0.05 & abs(estimate)>0.5)})
+
+sig_lipidSpecies_feats <-  lapply(sig_lipidSpecies, function(x) x %>% pull(feature))
+
+# Get Flare and Treat Taxa
+sig_lipidSpecies_flare_feats <- sig_lipidSpecies_feats[grepl("0[1,3,5]",names(sig_lipidSpecies_feats))]
+sig_lipidSpecies_treat_feats <- sig_lipidSpecies_feats[grepl("(06)|(08)|(10)",names(sig_lipidSpecies_feats))]
+
+plt_venn_lipidSpecies <- plot_grid( #####POSSIBLE UPSET PLOTS WOULD BE BETTER FOR THIS!
+  ggplotify::as.ggplot(ggVennDiagram(sig_lipidSpecies_flare_feats, force_upset = F)),
+  ggplotify::as.ggplot(ggVennDiagram(sig_lipidSpecies_treat_feats, force_upset = F))
+)
+
+
+df_sig_lipidSpecies <- 
+  bind_rows(sig_lipidSpecies, .id = "comparison") %>% 
+  separate_wider_delim(comparison, "_", names = c(NA, "visit", "comparison"))
+
+df_sig_lipidSpecies_all <- 
+  sig_lipidSpecies_all %>% 
   bind_rows(.id = "comparison") %>% 
   separate_wider_delim(comparison, "_", names = c(NA, "visit", "comparison"))
 
@@ -202,7 +252,7 @@ sig_nmf_all <- getSignificantFeatures(nmf, meta, type = "nmf", p_thresh = 0.05,
                                       lfc_thresh = 1.5, return_all_features = T)
 
 ################################################################################
-#### IMPORTANT!!!!!!!!!!!!!!
+#### IMPORTANT!!!!!!!!!!!!!! ###################################################
 ### ALL ESTIMATES ARE < 1. NEED TO DISCUSS THIS OR ACCOUNT SOMEHOW##############
 ################################################################################
 
@@ -274,6 +324,7 @@ write_csv(df_sig_micro, paste0(tab_dir, "00_SigFeatures_micro.csv"))
 write_csv(df_sig_cyto, paste0(tab_dir, "00_SigFeatures_cyto.csv"))
 write_csv(df_sig_nmf, paste0(tab_dir, "00_SigFeatures_nmf.csv"))
 write_csv(df_sig_lipid, paste0(tab_dir, "00_SigFeatures_lipid.csv"))
+write_csv(df_sig_lipidSpecies, paste0(tab_dir, "00_SigFeatures_lipidSpecies.csv"))
 write_csv(df_sig_bracken, paste0(tab_dir, "00_SigFeatures_bracken.csv"))
 
 write_csv(df_sig_rna_all, paste0(tab_dir, "00_SigFeatures_rna_all.csv"))
@@ -281,6 +332,7 @@ write_csv(df_sig_micro_all, paste0(tab_dir, "00_SigFeatures_micro_all.csv"))
 write_csv(df_sig_cyto_all, paste0(tab_dir, "00_SigFeatures_cyto_all.csv"))
 write_csv(df_sig_nmf_all, paste0(tab_dir, "00_SigFeatures_nmf_all.csv"))
 write_csv(df_sig_lipid_all, paste0(tab_dir, "00_SigFeatures_lipid_all.csv"))
+write_csv(df_sig_lipidSpecies, paste0(tab_dir, "00_SigFeatures_lipidSpecies_all.csv"))
 write_csv(df_sig_bracken_all, paste0(tab_dir, "00_SigFeatures_bracken_all.csv"))
 
 #TEMP FIGURES 
