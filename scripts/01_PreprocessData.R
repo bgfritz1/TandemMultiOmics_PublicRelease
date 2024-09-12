@@ -127,7 +127,9 @@ samples <- c("rna" = colnames(rna_preproc)[!colnames(rna_preproc)=="gene"],
 
 
 # Format the metadata for easier use
-meta_sample <- preprocessMetadata(meta, samples, type = "samples", excl_samples = exclude_samples) #get sample metadata (requires sample list)
+meta_sample <- preprocessMetadata(meta, samples, type = "samples", 
+                                  excl_samples = preprocessing_params[["metadata"]]$excl_samples) 
+
 meta_inclusion <- preprocessMetadata(meta, type = "inclusion") #get patient metadata on inclusion
 
 # Add RNA pool metadata 

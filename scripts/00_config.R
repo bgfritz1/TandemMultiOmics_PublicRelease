@@ -47,7 +47,7 @@ project_seed <- 100
 # Set Directories
 #--------------------------------------------
 
-out_dir = paste0(here::here(), "/results/")
+out_dir = paste0(here::here(), "/results_TEST/")
 
 fig_dir = paste0(out_dir, "generated_figures/")
 tab_dir = paste0(out_dir, "generated_data/")
@@ -92,10 +92,10 @@ preprocessing_params <- list(
     min_counts = 20000000, #Remove samples with less reads
     min_thresh = 20, #Genes must have > thresh counts in at least min_group samples
     min_group = 40, #Genes must be present in at least 40 samples
-    excl_samples = NULL,
-    #excl_samples = c("TM_03_05_RNA_LE",
-    #                 "TM_02_01_RNA_LE",
-    #                 "TM_12_03_RNA_NL"),
+    excl_samples = c("TM_12_03_RNA_NL"
+                     #"TM_03_05_RNA_LE" #Seqd in Pool3 and Pool7...Not sure which was used. Will need to remove one of the from pool info.
+                     #"TM_02_01_RNA_LE",
+    ),
     gene_biotypes = c("protein_coding"),
     remove_outliers = T,
     outlier_pcs = 2,
@@ -138,7 +138,10 @@ preprocessing_params <- list(
     remove_outliers = T,
     outlier_pcs = 2,
     outlier_sd_thresh =5
-  ) 
+  ),
+  "metadata" = list(
+    excl_samples = c("TM_12_03_RNA_NL") # This listed in both pool3 and 7. Need to figure out before including
+  )
 )
 
 
@@ -434,7 +437,7 @@ importMetadata <- function(path_ad, path_ctl) {
   return(meta_clean)
 }
 
-preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "inclusion"), excl_samples=NULL){
+preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "inclusion"), excl_samples){
   if(type=="samples"){
     df_sample<-
       tibble("sample" = sample_list) %>% 
