@@ -1,299 +1,553 @@
 ---
-title: "Preliminary Clustering Analysis"
-author: 
-  "Blaine Fritz, PhD$^1$"
+# Supported options: 
+#   sn-nature:       Style for submissions to Nature Portfolio journals
+#   sn-basic:        Basic Springer Nature Reference Style/Chemistry Reference Style
+#   sn-mathphys:     Math and Physical Sciences Reference Style
+#   sn-aps:          American Physical Society (APS) Reference Style
+#   sn-vancouver:    Vancouver Reference Style
+#   sn-apa:          APA Reference Style 
+#   sn-chicago:      Chicago-based Humanities Reference Style
+#   default:         Default
+
+classoptions: 
+  - sn-nature      
+  # - Numbered      # Optional: Use numbered references instead of namedate references (only for sn-nature, sn-basic, sn-vancouver, sn-chicago, sn-mathphys or sn-nature)
+  # - referee       # Optional: Use double line spacing 
+  # - lineno        # Optional: Add line numbers
+  # - iicol         # Optional: Double column layour
+
+title: Multi-omic analysis reveals longitudinal patterns in atopic dermatitis flare and treatment
+titlerunning: Longitudinal AD multi-omics
+
+authors: 
+  - prefix: Dr.
+    firstname: Blaine
+    particle: G. 
+    lastname: Fritz
+    degrees: MSc, PhD
+    email: bgfritz@sund.ku.dk
+    affiliation: [1,2]
+    corresponding: TRUE
+    #equalcont: These authors contributed equally to this work.
+    
+  - firstname: Second
+    lastname: Author
+    affiliation: 2
+    #equalcont: These authors contributed equally to this work.
+
+
+affiliations:
+  - number: 1
+    corresponding: TRUE
+    info:
+      orgdiv: Department of Immunology and Microbiology
+      orgname: University of Copenhagen
+    address:
+        street: Blegdamsvej 3B
+        city: Copenhagen
+        postcode: 2200
+        #state: State
+        country: Denmark
+  - number: 2
+    corresponding: TRUE
+    info:
+      orgdiv: Department of Dermatology 
+      orgname: Bispebjerg Hospital
+    address:
+        street: Nilsine Nielsens Vej 9
+        city: Copenhagen
+        postcode: 2400
+        #state: State
+        country: Denmark
+    
   
-csl: citation_style.csl
-output:
-  bookdown::word_document2:
-    number_sections: false
+keywords:
+  - atopic dermatitis
+  - eczema
+  - flare
+  - multi-omic
+  - bioinformatic
+  
+pacs: 
+  jel:
+    - "D8"
+    - "H51"
+  msc:
+    - "35A01"
+    - "65L10"
 
---- 
+# Sample for unstructured abstract 
+# abstract: |
+#   The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. Authors are advised to check the author instructions for the journal they are submitting to for word limits and if structural elements like subheadings, citations, or equations are permitted.
 
+# Sample for structured abstract
+abstract: |
+  **Purpose**: TO DO
 
-```{r setup, include=FALSE, message=FALSE}
+  **Methods:** Forty-one atopic dermatitis (AD) patients stopped treatment until a flare developed. They were then followed for one week of flare and one week of treatment, with longitudinal samples collected from lesional and non-lesional skin. Samples were analyzed using RNA sequencing, 16S amplicon sequencing, lipidomics, and protein measurements (NMF, cytokines) to study molecular changes during flare and treatment. 
 
-library(tidyverse)
-library(bookdown)
-library(scales)
+  **Results:** TO DO 
 
+  **Conclusion:** TO DO
+
+bibliography: bibliography.bib
+
+header-includes: |
+  %% Per the spinger doc, new theorem styles can be included using built in style, 
+  %% but it seems the don't work so commented below
+  %\theoremstyle{thmstyleone}%
+  \newtheorem{theorem}{Theorem}%  meant for continuous numbers
+  %%\newtheorem{theorem}{Theorem}[section]% meant for sectionwise numbers
+  %% optional argument [theorem] produces theorem numbering sequence instead of independent numbers for Proposition
+  \newtheorem{proposition}[theorem]{Proposition}%
+  %%\newtheorem{proposition}{Proposition}% to get separate numbers for theorem and proposition etc.
+
+  %% \theoremstyle{thmstyletwo}%
+  \theoremstyle{remark}
+  \newtheorem{example}{Example}%
+  \newtheorem{remark}{Remark}%
+
+  %% \theoremstyle{thmstylethree}%
+  \theoremstyle{definition}
+  \newtheorem{definition}{Definition}%
+
+output: rticles::springer_article
+---
+
+```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE,
                       out.extra = "")  # This forces knitr to label all figures.
-
-
-source(paste0(here::here(), "/scripts/00_config.R"))
-
-
 ```
 
-^1^ Department of Immunology and Microbiology, University of Copenhagen, Copenhagen N, Denmark
+# Introduction {#sec1}
 
+The Introduction section, of referenced text @bib1 expands on the background of the work (some overlap with the Abstract is acceptable). The introduction should not include subheadings.
 
-# Description {#sec1} 
-
-This project followed a number of patients with atopic dermatitis. These patients 
-stopped using treatment (2-week washout), which led to the development of a flare. 
-The "flare" period was defined as a period of 5 consecutive days, starting 
-from the first clinic visit (Day 1) through Day 5. The patients then began the 
-"treatment" period and were instructed to apply a local treatment to the lesional area. 
-The first clinic visit after the start of treatment is Day 6 and continued through Day 10. 
-Microbiome swabs, cytokine-tape strips, natural moisturizing factor (NMF) measurements,
-and clinical observations were collected each day (Day 1-10). RNA-sequencing biopsies 
-were collected on Days 1,3,5,6,8,10. 
-
-The goal of this analysis is to: 
-
-1. Perform statistical testing to identify features that change significantly 
-during the flare and treatment period. 
-
-2. Perform hierarchical clustering of these features to examine the structure of the
-data. 
-
-3. Perform K-means clustering to identify features which behave similarly over time 
-for the flare and treatment period. 
-
-# Methods
-
-## Data pre-processing and identification of outliers 
-
-Raw RNA-sequencing data (a gene-count matrix) was preprocessed by first filtering 
-genes located on the X or Y chromosomes. Genes with less than 10 counts in at least 
-12 samples were then filtered and samples with less than 20M reads were then excluded.
-Raw 16S data (an OTU matrix) was filtered by removing any ASVs with less than 5
-observations in at least 20 samples. No pre-filtering was applied to the NMF or 
-cytokine data sets. 
-
-Outliers were identified by first normalizing the preprocessed data. RNA-seq data 
-was normalized with DEseq2s `variancestabilisingtransformation()`function. 
-16S data was normalized with the centered log-ratio transformation. NMF and cytokine 
-data were normalized by centering (subtracting the feature mean from each value) and 
-scaled by by dividing each (centered) value by the standard deviation. Each individual 
-was analyzed with PCA using R's `prcomp` function. Any features with a value greater 
-than 6 standard deviations from the mean for the PCs 1-5 were classified as outliers and
-removed during pre-processing.  
-
-## Identification of features associated with flare and treatment  
-
-Significant features were identified using DEseq2 (RNA-seq, 16S) and 
-linear regression (NMF, cytokine). For RNA-seq and 16S data, the raw matrix 
-of gene or ASV counts was used as input to DESeq2 using the formula `~ visit`, corresponding
-to the study day - flare (1-5) or treatment (6-10). Differentially expressed genes and ASVs
-were extracted using `DESeq2::results()`using the `name = "visit"`argument to extract
-features changing significantly over time. For cytokine and NMF data, linear regressions 
-were fitted to each feature using the centered and scaled data with the same formula as above.
-Features with a p-value < 0.05 were considered significant. This analysis was performed 
-separately for flare:lesional, flare:non-lesional, treatment:lesional, 
-and treatment:non-lesional samples. 
-
-
+Springer Nature does not impose a strict layout as standard however authors are advised to check the individual requirements for the journal they are planning to submit to as there may be journal-level preferences. 
+When preparing your text please also be aware that some stylistic choices are not supported in full text XML (publication version), including coloured font. 
+These will not be replicated in the typeset article if it is accepted.
 
 # Results {#sec2}
 
-## Patient Demographics and Data {#subsec2}
+Sample body text. 
+Sample body text. 
+Sample body text. 
+Sample body text.
+Sample body text.
+Sample body text.
+Sample body text. 
+Sample body text.
 
-```{r, message=F}
-# Not sure if I should implement this in a separate script and then just 
-# import the data set?
+# This is an example for first level head---section head {#sec3}
 
-metadata_incl <- read_delim(paste0(tab_dir, "/01_meta_inclusion.csv"))
+## This is an example for second level head---subsection head {#subsec2}
 
-n_ADpatients <- filter(metadata_incl, participant_type=="ad") %>% tally()
-n_controls <- filter(metadata_incl, participant_type=="control") %>% tally()
+### This is an example for third level head---subsubsection head {#subsubsec2}
 
-# Summarize Data for AD and LE
-summarize_meta <- lapply(c("ad", "control"), function(x){
-  df <- filter(metadata_incl, participant_type == x)
-  
-  out <- c(
-      "mean_age" = round(mean(df$age), 0),
-      "sd_age" = round(sd(df$age) ,0),
-      "n_female" = filter(df, gender==1) %>% tally(),
-      "n_male" = filter(df, gender==2) %>% tally(),
-      "mean_tlss" = round(mean(df$total_tlss), 0),
-      "sd_tlss" = round(sd(df$total_tlss), 0)
-  )
-  
-  return(out)
-})
+Sample body text. 
+Sample body text. 
+Sample body text.
+Sample body text.
+Sample body text.
+Sample body text. 
+Sample body text.
 
-names(summarize_meta) <- c("AD", "control")
+# Equations {#sec4}
 
+Equations in \LaTeX\ can either be inline or on-a-line by itself ("display equations"). For
+inline equations use the `$...$` commands. E.g.: The equation
+$H\psi = E \psi$ is written via the command `$H \psi = E \psi$`.
+
+For display equations (with auto generated equation numbers)
+one can use the equation or align environments:
+
+\begin{equation}
+\|\tilde{X}(k)\|^2 \leq\frac{\sum\limits_{i=1}^{p}\left\|\tilde{Y}_i(k)\right\|^2+\sum\limits_{j=1}^{q}\left\|\tilde{Z}_j(k)\right\|^2 }{p+q}.\label{eq1}
+\end{equation}
+
+
+where,
+\begin{align}
+D_\mu &=  \partial_\mu - ig \frac{\lambda^a}{2} A^a_\mu \nonumber \\
+F^a_{\mu\nu} &= \partial_\mu A^a_\nu - \partial_\nu A^a_\mu + g f^{abc} A^b_\mu A^a_\nu \label{eq2}
+\end{align}
+
+Notice the use of `\nonumber` in the align environment at the end
+of each line, except the last, so as not to produce equation numbers on
+lines where no equation numbers are required. The `\label{}` command
+should only be used at the last line of an align environment where
+`\nonumber` is not used.
+
+\begin{equation}
+Y_\infty = \left( \frac{m}{\textrm{GeV}} \right)^{-3}
+    \left[ 1 + \frac{3 \ln(m/\textrm{GeV})}{15}
+    + \frac{\ln(c_2/5)}{15} \right]
+\end{equation}
+
+The class file also supports the use of `\mathbb{}`, `\mathscr{}` and
+`\mathcal{}` commands. As such `\mathbb{R}`, `\mathscr{R}`
+and `\mathcal{R}` produces $\mathbb{R}$, $\mathscr{R}$ and $\mathcal{R}$
+respectively (refer Subsubsection\ \ref{subsubsec2}).
+
+# Tables {#sec5}
+
+Tables can be inserted via the normal `knitr::kable()` function or other table-generating packages. 
+
+```{r tab1}
+knitr::kable(head(pressure), 
+             format = "latex", 
+             caption = "Caption text")
+```
+
+Tables can also be inserted via the normal table and tabular environment. To put
+footnotes inside tables you should use `\footnotetext[]{...}` tag.
+The footnote appears just below the table itself (refer Tables~\ref{tab1} and \ref{tab2}).
+For the corresponding footnotemark use `\footnotemark[...]`
+
+\begin{table}[h]
+\caption{Caption text}\label{tab1}%
+\begin{tabular}{@{}llll@{}}
+\toprule
+Column 1 & Column 2  & Column 3 & Column 4\\
+\midrule
+row 1    & data 1   & data 2  & data 3  \\
+row 2    & data 4   & data 5\footnotemark[1]  & data 6  \\
+row 3    & data 7   & data 8  & data 9\footnotemark[2]  \\
+\botrule
+\end{tabular}
+\footnotetext{Source: This is an example of table footnote. This is an example of table footnote.}
+\footnotetext[1]{Example for a first table footnote. This is an example of table footnote.}
+\footnotetext[2]{Example for a second table footnote. This is an example of table footnote.}
+\end{table}
+
+\noindent
+The input format for the above table is as follows:
 
 
 ```
-
-This study included a total of 
-`r n_ADpatients` (Female: `r summarize_meta[["AD"]]$n_female`, Male: `r summarize_meta[["AD"]]$n_male`) participants with AD 
-and `r n_controls` (Female: `r summarize_meta[["control"]]$n_female`, Male: `r summarize_meta[["control"]]$n_male`)
-control participants. The mean ($\pm$ SD) age of participants was 
-`r summarize_meta[["AD"]]$mean_age` ($\pm$ `r summarize_meta[["AD"]]$sd_age`) and 
-`r summarize_meta[["control"]]$mean_age` ($\pm$ `r summarize_meta[["control"]]$sd_age`) 
-for AD and control participants, respectively. The mean ($\pm$ SD) TLSS score for 
-AD participants at baseline was 
-`r summarize_meta[["AD"]]$mean_tlss` ($\pm$ `r summarize_meta[["AD"]]$sd_tlss`). 
-
-Data sets for RNA-seq, 16S amplicon sequencing, cytokine measurements,
-natural-moisturising factor levels, and lipid-omics(not shown) were sucessfully 
-generated. Only few samples failed or were filtered (TO BE SPECIFIED). Summary
-statistics for pre- and post-filtered data are presented in the table below. 
-
-```{r tab1, tab.cap="TestTest", message=F}
-
-# Make stats summary table 
-stats_rds <- read_rds(paste0(rds_dir, "01_preprocess_stats.rds"))
-
-df <- 
-  bind_rows(stats_rds, .id = "data_type") %>%
-  separate_wider_delim(data_type, delim = "_", names = c("data_type", "filtering")) %>%
-  pivot_wider(id_cols = data_type, names_from = filtering, values_from = c(n_feat, n_samples))
-  
-library(gt)
-
-stats_table <- 
-df %>% 
-  gt() %>%
-    tab_spanner(
-    label = "# of Samples",
-    columns = c(n_samples_pre, n_samples_post)
-  )  %>%
-  tab_spanner(
-    label = "# of Features",
-    columns = c(n_feat_pre, n_feat_post),
-  )  %>%
-  cols_label(
-    data_type = "Data Type",
-    n_feat_pre = "pre-filter",
-    n_feat_post = "post-filter",
-    n_samples_pre = "pre-filter",
-    n_samples_post = "post-filer",
-  ) %>% 
-  sub_missing(missing_text = "-") %>%
-  tab_header(title="Summary of pre-filtering for RNA-seq, 16S, NMF, and Cytokine Data")
-
+\begin{table}[<placement-specifier>]
+\caption{<table-caption>}\label{<table-label>}%
+\begin{tabular}{@{}llll@{}}
+\toprule
+Column 1 & Column 2 & Column 3 & Column 4\\
+\midrule
+row 1 & data 1 & data 2	 & data 3 \\
+row 2 & data 4 & data 5\footnotemark[1] & data 6 \\
+row 3 & data 7 & data 8	 & data 9\footnotemark[2]\\
+\botrule
+\end{tabular}
+\footnotetext{Source: This is an example of table footnote.
+This is an example of table footnote.}
+\footnotetext[1]{Example for a first table footnote.
+This is an example of table footnote.}
+\footnotetext[2]{Example for a second table footnote.
+This is an example of table footnote.}
+\end{table}
 ```
 
+\begin{table}[h]
+\caption{Example of a lengthy table which is set to full textwidth}\label{tab2}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcccccc}
+\toprule%
+& \multicolumn{3}{@{}c@{}}{Element 1\footnotemark[1]} & \multicolumn{3}{@{}c@{}}{Element 2\footnotemark[2]} \\\cmidrule{2-4}\cmidrule{5-7}%
+Project & Energy & $\sigma_{calc}$ & $\sigma_{expt}$ & Energy & $\sigma_{calc}$ & $\sigma_{expt}$ \\
+\midrule
+Element 3  & 990 A & 1168 & $1547\pm12$ & 780 A & 1166 & $1239\pm100$\\
+Element 4  & 500 A & 961  & $922\pm10$  & 900 A & 1268 & $1092\pm40$\\
+\botrule
+\end{tabular*}
+\footnotetext{Note: This is an example of table footnote. This is an example of table footnote this is an example of table footnote this is an example of~table footnote this is an example of table footnote.}
+\footnotetext[1]{Example for a first table footnote.}
+\footnotetext[2]{Example for a second table footnote.}
+\end{table}
 
-## Clustering of combined data: treatment-dependent patterns
+\vfill\eject
 
-To identify physiological changes associated with flare development and treatment in AD, 
-we used k-means clustering to identify features (genes, taxa, cytokines, and 
-NMF proteins), which demonstrate similar longitudinal patterns. This was accomplished 
-by first calculating the mean value for each feature type at each time point for a given condition. 
-For example, the mean expression for GeneX at Day1 for lesional skin. The RNA-seq (21,464 genes), 
-microbiome (408 ASVs), cytokine (12 cytokines), and NMF (6 proteins) data-sets were then 
-concatenated into a single matrix. This data was then scaled and centered using R's `scale()` function.
-This resulted in a matrix of shape (21,681 features x 10 days). 
+In case of double column layout, tables which do not fit in single column width should be set to full text width. 
+For this, you need to use `\begin{table*}` `...` `\end{table*}` instead of `\begin{table}` `...` `\end{table}` environment. Lengthy tables which do not fit in textwidth should be set as rotated table. For this, you need to use `\begin{sidewaystable}` `...` `\end{sidewaystable}` instead of `\begin{table*}` `...` `\end{table*}` environment. This environment puts tables rotated to single column width. For tables rotated to double column width, use `\begin{sidewaystable*}` `...` `\end{sidewaystable*}`.
 
-`K-means` was then applied separately to the lesional and non-lesional data. This identified two clusters of samples 
-demonstrating similar longitudinal patterns (Figure \@ref(fig:figure1)). For example, 
-features in the cluster `le_fulldays_1` showed stable,low levels during flare development, but 
-increased once treatment was started. Contrarily, `le_fulldays_2` contained features which 
-demonstrated high and consistent levels during flare development, but decreased 
-once treatment began. It should be kept in mind that the silhouette score 
-(a marker of clustering quality) was only moderate ~0.4. 
+\begin{sidewaystable}
+\caption{Tables which are too long to fit, should be written using the "sidewaystable" environment as shown here}\label{tab3}
+\begin{tabular*}{\textheight}{@{\extracolsep\fill}lcccccc}
+\toprule%
+& \multicolumn{3}{@{}c@{}}{Element 1\footnotemark[1]}& \multicolumn{3}{@{}c@{}}{Element\footnotemark[2]} \\\cmidrule{2-4}\cmidrule{5-7}%
+Projectile & Energy	& $\sigma_{calc}$ & $\sigma_{expt}$ & Energy & $\sigma_{calc}$ & $\sigma_{expt}$ \\
+\midrule
+Element 3 & 990 A & 1168 & $1547\pm12$ & 780 A & 1166 & $1239\pm100$ \\
+Element 4 & 500 A & 961  & $922\pm10$  & 900 A & 1268 & $1092\pm40$ \\
+Element 5 & 990 A & 1168 & $1547\pm12$ & 780 A & 1166 & $1239\pm100$ \\
+Element 6 & 500 A & 961  & $922\pm10$  & 900 A & 1268 & $1092\pm40$ \\
+\botrule
+\end{tabular*}
+\footnotetext{Note: This is an example of table footnote this is an example of table footnote this is an example of table footnote this is an example of~table footnote this is an example of table footnote.}
+\footnotetext[1]{This is an example of table footnote.}
+\end{sidewaystable}
 
-```{r figure1, fig.cap = "Results of longitudinal k-means clustering (n = 3 clusters) of scaled, normalized feature values for lesional (le\\_fulldays) lefullday and nonlesional (nl\\_fulldays) samples. Inset tables show how many features were assigned to a given cluster for each data type. The dashed line seperates the flare development phase (Days 01-05) from the treatment phase (Days 06-10).", echo=FALSE, warning=FALSE}
+# Figures {#sec6}
 
-knitr::include_graphics(paste0(here::here(), "/scratch/00_kmeans_full.png"))
-                        
+As per the \LaTeX\ standards you need to use eps images for \LaTeX\ compilation and `pdf/jpg/png` images for `PDFLaTeX` compilation. 
+Use the `dev` knitr option to use the approrpate format. 
+This is one of the major difference between \LaTeX\ and `PDFLaTeX`.
+Each image should be from a single input .eps/vector image file. 
+Avoid using subfigures.
+The command for inserting images for \LaTeX\ and `PDFLaTeX` can be generalized. 
+The package used to insert images in `LaTeX/PDFLaTeX` is the graphicx package. 
+Figures can be inserted via the normal figure environment as shown in the below example:
+
+```{r fig1, fig.cap = "This is an example of a caption", fig.width = 5}
+plot(pressure)
 ```
 
-## Clustering of combined data: Flare Development
+# Algorithms, Program codes and Listings {#sec7}
 
-To identify features which change during the course of a flare (i.e. between Days 01 and 05), 
-we applied k-means clustering to the scaled, normalized feature data set for this period (Figure \@ref(fig:figure2).
-Silhouette analysis suggested an optimal cluster number of 2, but silhouette score was only moderate. 
-
-```{r figure2, fig.cap = "Results of longitudinal k-means clustering (n = 3 clusters) of scaled, normalized feature values for lesional (le\\_fulldays) and nonlesional (nl\\_fulldays) samples. Inset tables show how many features were assigned to a given cluster for each data type. The dashed line seperates the flare development phase (Days 01-05) from the treatment phase (Days 06-10).", echo=FALSE, warning=FALSE}
-
-knitr::include_graphics(paste0(here::here(), "/scratch/00_kmeans_flare.png"))
-                        
-```
-
-
-\newpage 
-
-
-# Methods 
-
-## RNA-sequencing 
-
-RNA was extracted using chloroform/phenol extraction with Trizol. First, biopsies 
-were homogenized in bead-beating tubes containing 800 µL Trizol with a Roche Magnalyzer 
-(3 x 30 s, 7000 power). Tubes were placed on ice between each homogenization. One-hundred
-sixty microliters chloroform was added and tubes were shaken by hand, incubated 
-at RT for 5 mins and spun down at 13,000 x g for 5 minutes. The upper
-aqueous phase (~450 µL) was then removed. RNA was precipitated by adding 500 µL 
-ice-cold ethanol (80%) and 2 µL linear acrylamide was added and incubated at 
--20°C for ~2 hours. The tubes were spun down (13,000 x g, 5 mins) and supernatant was removed.
-RNA was washed 2x with ice-cold ethanol, resuspended in nuclease-free water, and stored 
-at -80°C. Ribosomal RNA was removed using the siTOOLs riboPOOL rRNA depletion kit.
-Illumina sequencing libraries were generated using the NEB Ultra II RNA library 
-prep kit. Samples were sequenced on an Illumina Novaseq6000 S4 flow cell 
-(150 x PE) to a target depth of 100M read-pairs per sample. 
-
-Generated reads were trimmed using `Trimmomatic`, aligned with `bwa-mem` using 
-the Ensembl Homo sapiens reference genome primary assembly (release 107). Read-pairs
-were quantified at gene-level '(CDS) using `featureCounts` and exported as a 
-count matrix. Additionally, trimmed reads were also classified with `Kraken`. 
-Abundances of bacterial species were estimated with `Braken`.
-
-
-## DNA extraction and 16S rDNA anmplicon sequencing. 
-
-TO BE UPDATED. 16S rDNA amplicon sequencing was performed by Novogene. Taxonomic (ASVs)
-assignments were performed with the DADA2 pipeline using the `silva 138 SSU Ref NR 99` rRNA 
-database and DADA2 Silva v138 training database (10.5281/zenodo.4587946) 
-for species-level assignments. 
-
-
-# Preprocessing, normalization, and clustering 
-
-Preprocessing was applied to the RNA-seq and 16S microbiome data. For RNA-seq data, 
-samples with less then 20 million reads were excluded. Genes which were not present 
-with at least 10 counts in a minimum of 12 samples were also excluded. Genes located 
-on sex chromosomes were also excluded. For microbiome data, any ASVs with less than 5 
-observations in at least 20 samples were excluded.
-
-The pre-processed RNA-sequencing data was then normalized with DESeq2's 
-`varianceStabilizingTransformation` function. The preprocessed microbiome data was 
-normalized with the centered-log ratio (CLR) transformation implemented in the 
-`compositions`R package with the `clr()` function. No normalization was performed for the 
-NMF or cytokine data. 
-
-For k-means clustering, the RNA-seq, microbiome, cytokine, and NMF data sets were
-concatenated into a single matrix of features (rows) and sampling day (Day 1,3,5,6,8,10).
-Only days with all sample types (RNA-seq, microbiome, cytokine, NMF) were used. 
-Matrices were generated for the lesional and non-lesional samples separately.
-Features were scaled and centered using the `scale()` function in R such that each feature
-had a mean of 0 and standard deviation of 1 across columns ("Day"). K-means clustering was 
-then applied with the `kmeans` function in R. The optimal number of clusters was 
-selected with the silhouette method. 
-
-# Identification of Outliers 
-
-Outliers in the data set were identified in the combined data set. These outliers
-were idenfied by first plotting a boxplots of the centered and scaled values for all features
-for each data type for each sample. Outliers were apparent visually. To systematically remove these 
-outliers, any samples with a median feature level greater than 3 SD's away from the median feature level for that 
-data type across all samples were removed. 
-
-# Supplementary Information 
-
-# Identification of Outliers
-
-The following plot shows boxplots of the scaled and centered values for each feature
-in a given data set (y) for each lesional sample (x). 
-
-```{r}
-
-
-knitr::include_graphics(c(
-paste0(fig_dir, "00_plt_rna_Scaled.png"),
-paste0(fig_dir, "00_plt_micro_Scaled.png"),
-paste0(fig_dir, "00_plt_nmf_Scaled.png"),
-paste0(fig_dir, "00_plt_cyto_Scaled.png")))
-
-
+Packages `algorithm`, `algorithmicx` and `algpseudocode` are used for setting algorithms in \LaTeX\ using the format:
 
 ```
+\begin{algorithm}
+\caption{<alg-caption>}\label{<alg-label>}
+\begin{algorithmic}[1]
+. . .
+\end{algorithmic}
+\end{algorithm}
+```
+
+You may refer above listed package documentations for more details before setting `algorithm` environment. For program codes, the "program" package is required and the command to be used is `\begin{program}` `...` `\end{program}`. A fast exponentiation procedure:
+
+Similarly, for `listings`, use the `listings` package. `\begin{lstlisting}` `...` `\end{lstlisting}` is used to set environments similar to `verbatim` environment. Refer to the `lstlisting` package documentation for more details.
+
+A fast exponentiation procedure:
+
+```{=latex}
+\lstset{texcl=true,basicstyle=\small\sf,commentstyle=\small\rm,mathescape=true,escapeinside={(*}{*)}}
+\begin{lstlisting}
+begin
+  for $i:=1$ to $10$ step $1$ do
+      expt($2,i$);  
+      newline() od                (*\textrm{Comments will be set flush to the right margin}*)
+where
+proc expt($x,n$) $\equiv$
+  $z:=1$;
+  do if $n=0$ then exit fi;
+     do if odd($n$) then exit fi;                 
+        comment: (*\textrm{This is a comment statement;}*)
+        $n:=n/2$; $x:=x*x$ od;
+     { $n>0$ };
+     $n:=n-1$; $z:=z*x$ od;
+  print($z$). 
+end
+\end{lstlisting}
+```
+
+```{=latex}
+\begin{algorithm}
+\caption{Calculate $y = x^n$}\label{algo1}
+\begin{algorithmic}[1]
+\Require $n \geq 0 \vee x \neq 0$
+\Ensure $y = x^n$ 
+\State $y \Leftarrow 1$
+\If{$n < 0$}\label{algln2}
+        \State $X \Leftarrow 1 / x$
+        \State $N \Leftarrow -n$
+\Else
+        \State $X \Leftarrow x$
+        \State $N \Leftarrow n$
+\EndIf
+\While{$N \neq 0$}
+        \If{$N$ is even}
+            \State $X \Leftarrow X \times X$
+            \State $N \Leftarrow N / 2$
+        \Else[$N$ is odd]
+            \State $y \Leftarrow y \times X$
+            \State $N \Leftarrow N - 1$
+        \EndIf
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+```
+
+:::: {.minipage latex="{\hsize}"}
+\lstset{frame=single,framexleftmargin=-1pt,framexrightmargin=-17pt,framesep=12pt,linewidth=0.98\textwidth,language=pascal}
+<!-- Set your language (you can change the language for each code-block optionally) -->
+<!-- Start your code-block -->
+::: {.lstlisting latex=true}
+for i:=maxint to 0 do
+begin
+{ do nothing }
+end;
+Write('Case insensitive ');
+Write('Pascal keywords.');
+:::
+::::
+
+# Cross referencing {#sec8}
+
+Figures and tables are labeled with a prefix (fig or tab, respectively) plus the chunk label. 
+Other environments such as equation and align can be labelled via the `\label{#label}` command inside or just below the `\caption{}` command.
+You can then use the label for cross-reference. As an example, consider
+the chunk label declared for Figure\ \ref{fig:fig1} which is
+fig1. 
+To cross-reference it, use the command
+`Figure \ref{fig:fig1}`, for which it comes up as
+"Figure\ \ref{fig:fig1}".
+
+To reference line numbers in an algorithm, consider the label declared for the line number 2 of Algorithm\ \ref{algo1} is `\label{algln2}`. To cross-reference it, use the command `\ref{algln2}` for which it comes up as line\ \ref{algln2} of Algorithm\ \ref{algo1}.
+
+## Details on reference citations {#subsec7}
+
+For citations of references, use\ @bib1 or [@bib2]. 
+
+# Examples for theorem like environments {#sec10}
+
+The documentclass for springer `sn-jnl.cls` contains 3 styling that you can use to set new default for theorems and proofs type 
+
+`thmstyleone`
+
+: Numbered, theorem head in bold font and theorem text in italic style
+
+`thmstyletwo`
+
+: Numbered, theorem head in roman font and theorem text in italic style
+
+`thmstylethree`
+
+: Numbered, theorem head in bold font and theorem text in roman style 
+
+For mathematics journals, theorem styles can be included as shown in the following examples.
+
+::: {.theorem latex=true}
+Example theorem text. Example theorem text. Example theorem text. Example theorem text. Example theorem text.
+Example theorem text. Example theorem text. Example theorem text. Example theorem text. Example theorem text.
+Example theorem text.
+:::
+
+To add labels and subheadings, use LaTeX notation  
+
+::: {.theorem latex="[Theorem subhead]\label{thm1}"}
+Example theorem text. Example theorem text. Example theorem text. Example theorem text. Example theorem text.
+Example theorem text. Example theorem text. Example theorem text. Example theorem text. Example theorem text.
+Example theorem text.
+:::
+
+Other environments are proposition, example, remark, definition, proof and quote  
+
+Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text.  
+
+::: {.proposition latex=true}
+Example proposition text. Example proposition text. Example proposition text. Example proposition text. Example proposition text. 
+Example proposition text. Example proposition text. Example proposition text. Example proposition text. Example proposition text. 
+:::
+
+Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text.
+
+::: {.example latex=true}
+Phasellus adipiscing semper elit. Proin fermentum massa
+ac quam. Sed diam turpis, molestie vitae, placerat a, molestie nec, leo. Maecenas lacinia. Nam ipsum ligula, eleifend
+at, accumsan nec, suscipit a, ipsum. Morbi blandit ligula feugiat magna. Nunc eleifend consequat lorem. 
+:::
+
+Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text.
+
+::: {.remark latex=true}
+Phasellus adipiscing semper elit. Proin fermentum massa
+ac quam. Sed diam turpis, molestie vitae, placerat a, molestie nec, leo. Maecenas lacinia. Nam ipsum ligula, eleifend
+at, accumsan nec, suscipit a, ipsum. Morbi blandit ligula feugiat magna. Nunc eleifend consequat lorem. 
+:::
+
+Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text.
+
+::: {.definition latex="[Definition sub head]"}
+Example definition text. Example definition text. Example definition text. Example definition text. Example definition text. Example definition text. Example definition text. Example definition text. 
+:::
+
+Additionally a predefined "proof" environment is available. This prints a "Proof" head in italic font style and the "body text" in roman font style with an open square at the end of each proof environment. 
+
+::: {.proof latex=true}
+Example for proof text. Example for proof text. Example for proof text. Example for proof text. Example for proof text. Example for proof text. Example for proof text. Example for proof text. Example for proof text. Example for proof text. 
+:::
+
+Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text.
+
+# Methods {#sec11}
+
+Topical subheadings are allowed. Authors must ensure that their Methods section includes adequate experimental and characterization data necessary for others in the field to reproduce their work. Authors are encouraged to include RIIDs where appropriate.
+
+**Ethical approval declarations** (only required where applicable) Any article reporting experiment/s carried out on (i)~live vertebrate (or higher invertebrates), (ii)~humans or (iii)~human samples must include an unambiguous statement within the methods section that meets the following requirements:
+
+1. Approval: a statement which confirms that all experimental protocols were approved by a named institutional and/or licensing committee. Please identify the approving body in the methods section
+
+2. Accordance: a statement explicitly saying that the methods were carried out in accordance with the relevant guidelines and regulations
+
+3. Informed consent (for experiments involving humans or human tissue samples): include a statement confirming that informed consent was obtained from all participants and/or their legal guardian/s
+
+
+If your manuscript includes potentially identifying patient/participant information, or if it describes human transplantation research, or if it reports results of a clinical trial then  additional information will be required. Please visit (<https://www.nature.com/nature-research/editorial-policies>) for Nature Portfolio journals, (<https://www.springer.com/gp/authors-editors/journal-author/journal-author-helpdesk/publishing-ethics/14214>) for Springer Nature journals, or (<https://www.biomedcentral.com/getpublished/editorial-policies\#ethics+and+consent>) for BMC.
+
+# Discussion {#sec12}
+
+Discussions should be brief and focused. In some disciplines use of Discussion or 'Conclusion' is interchangeable. It is not mandatory to use both. Some journals prefer a section 'Results and Discussion' followed by a section 'Conclusion'. Please refer to Journal-level guidance for any specific requirements.
+
+# Conclusion {#sec13}
+
+Conclusions may be used to restate your hypothesis or research question, restate your major findings, explain the relevance and the added value of your work, highlight any limitations of your study, describe future directions for research and recommendations.
+
+In some disciplines use of Discussion or 'Conclusion' is interchangeable. It is not mandatory to use both. Please refer to Journal-level guidance for any specific requirements.
+
+\backmatter
+
+\bmhead{Supplementary information}
+
+If your article has accompanying supplementary file/s please state so here.
+
+Authors reporting data from electrophoretic gels and blots should supply the full unprocessed scans for key as part of their Supplementary information. This may be requested by the editorial team/s if it is missing.
+
+Please refer to Journal-level guidance for any specific requirements.
+
+\bmhead{Acknowledgments}
+
+Acknowledgments are not compulsory. Where included they should be brief. Grant or contribution numbers may be acknowledged.
+
+Please refer to Journal-level guidance for any specific requirements.
+
+# Declarations {.unnumbered}
+
+Some journals require declarations to be submitted in a standardised format. Please check the Instructions for Authors of the journal to which you are submitting to see if you need to complete this section. If yes, your manuscript must contain the following sections under the heading `Declarations':
+
+* Funding
+* Conflict of interest/Competing interests (check journal-specific guidelines for which heading to use)
+* Ethics approval
+* Consent to participate
+* Consent for publication
+* Availability of data and materials
+* Code availability
+* Authors' contributions
+
+\noindent
+If any of the sections are not relevant to your manuscript, please include the heading and write `Not applicable' for that section.
+
+
+::: {.flushleft latex=true}
+Editorial Policies for:
+
+\noindent
+Springer journals and proceedings: <https://www.springer.com/gp/editorial-policies>
+
+\noindent
+Nature Portfolio journals: <https://www.nature.com/nature-research/editorial-policies>
+
+\noindent
+\textit{Scientific Reports}: <https://www.nature.com/srep/journal-policies/editorial-policies>
+
+\noindent
+BMC journals: <https://www.biomedcentral.com/getpublished/editorial-policies>
+:::
+
+
+::: {.appendices latex=true}
+
+# Section title of first appendix {#secA1}
+
+An appendix contains supplementary information that is not an essential part of the text itself but which may be helpful in providing a more comprehensive understanding of the research problem or it is information that is too cumbersome to be included in the body of the paper.
+
+For submissions to Nature Portfolio Journals please use the heading "Extended Data".  
+
+:::
