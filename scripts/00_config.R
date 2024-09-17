@@ -1459,15 +1459,6 @@ get_EASI_TLSS_data <- function(metadata_samples, type, visits){
                   values_from = matches(idx[type]))
   }
   
-  df_filt <- df_filt %>% column_to_rownames("study_id")
-  
-  
-  # Convert to matrix
-  
-  mat <- as.matrix(df_filt)
-  print(colnames(mat))
-  #Order columns 
-  
   if(type == "tlss"){
     col_ord <- c(paste0(type, "_erythem_", visits),
                  paste0(type, "_induration_", visits),
@@ -1504,8 +1495,7 @@ get_EASI_TLSS_data <- function(metadata_samples, type, visits){
     
   }
   
-  out <- mat[, col_ord]
-  
+  out <- df_filt[, c("study_id", col_ord)]
   
   return(out)
   
