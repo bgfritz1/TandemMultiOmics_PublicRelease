@@ -256,22 +256,22 @@ run_enrichment <- function(feature_list, bg_genes){
 ## Import the significant features 
 
 list_feats <- list(
-"rna" = read_delim(paste0(tab_dir, "00_SigFeatures_rna.csv")),
-"micro"  = read_delim(paste0(tab_dir, "00_SigFeatures_micro.csv")),
-"lipid" = read_delim(paste0(tab_dir, "00_SigFeatures_lipid.csv")),
-"lipidSpecies" = read_delim(paste0(tab_dir, "00_SigFeatures_lipidSpecies.csv")) %>%
+"rna" = read_delim(paste0(tab_dir, "02_SigFeatures_rna.csv")),
+"micro"  = read_delim(paste0(tab_dir, "02_SigFeatures_micro.csv")),
+"lipid" = read_delim(paste0(tab_dir, "02_SigFeatures_lipid.csv")),
+"lipidSpecies" = read_delim(paste0(tab_dir, "02_SigFeatures_lipidSpecies.csv")) %>%
   mutate(feature = paste0(feature, "_lipidtype")), #Chol is same in lipid and lipidspecies, so cant combi
-"cytokine"  = read_delim(paste0(tab_dir, "00_SigFeatures_cyto.csv")),
-"nmf" = read_delim(paste0(tab_dir, "00_SigFeatures_nmf.csv")),
-"bracken" = read_delim(paste0(tab_dir, "00_SigFeatures_bracken.csv"))
+"cytokine"  = read_delim(paste0(tab_dir, "02_SigFeatures_cyto.csv")),
+"nmf" = read_delim(paste0(tab_dir, "02_SigFeatures_nmf.csv")),
+"bracken" = read_delim(paste0(tab_dir, "02_SigFeatures_bracken.csv"))
 )
 
 
 df_feature_groups_flare <- get_feature_groups("flare")
 df_feature_groups_treat <- get_feature_groups("treat")
 
-write_csv(df_feature_groups_flare, paste0(tab_dir, "00_LongitudinalFeatureGroups_flare.csv"))
-write_csv(df_feature_groups_treat, paste0(tab_dir, "00_LongitudinalFeatureGroups_treat.csv"))
+write_csv(df_feature_groups_flare, paste0(tab_dir, "03_LongitudinalFeatureGroups_flare.csv"))
+write_csv(df_feature_groups_treat, paste0(tab_dir, "03_LongitudinalFeatureGroups_treat.csv"))
 
 
 #-------------------------------------------------------------------------------
