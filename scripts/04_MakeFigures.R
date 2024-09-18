@@ -1,0 +1,397 @@
+## ---------------------------------------
+##
+## Script name: XX_GenerateFigures.R
+##
+## Purpose of script: 
+## This script consolidates all the code to generate figures 
+## into a single script. 
+##
+## Re-factored with ChatGPT
+##
+## Author: Blaine Fritz
+##
+## Date Created: 2024-09-17
+##
+## Email: bgfritz@sund.ku.dk
+##
+## ---------------------------------------
+
+# Setup ------------------------------------------------------------------------
+
+# Clear workspace
+rm(list = ls())
+
+# Configure directories, load libraries and base functions
+source(paste0(here::here(), "/scripts/00_config.R"))
+
+# Check that output directories exist and create them if necessary
+checkOutputDir()
+
+# Utility functions ------------------------------------------------------------
+
+generate_heatmap <- function(data, column_title, name, cluster_cols = FALSE, 
+                             cluster_rows = FALSE, row_clust_method = "ward.D2", 
+                             fontsize = 8, color_scheme = c("#440154", "#FDE725"), 
+                             split_rows = NULL) {
+  max_value <- max(data, na.rm = TRUE)
+  ComplexHeatmap::Heatmap(as.matrix(data), 
+                          column_title = column_title, 
+                          name = name,
+                          cluster_columns = cluster_cols, 
+                          cluster_rows = cluster_rows, 
+                          clustering_method_rows = row_clust_method, 
+                          row_names_gp = gpar(fontsize = fontsize), 
+                          column_names_gp = gpar(fontsize = fontsize), 
+                          col = circlize::colorRamp2(c(0, max_value), color_scheme),
+                          split = split_rows)
+}
+
+
+
+save_plot_as_pdf <- function(plot, filename, width = 8, height = 5) {
+  pdf(paste0(fig_dir, filename), width = width, height = height)
+  if (inherits(plot, "gg")) { #if ggplot
+    print(plot)
+  } else { #if heatmap 
+    draw(plot)
+  }
+  dev.off()
+}
+
+generate_pca_plot <- function(pca_result, title, legend_labels, skin_type_colors, fig_padding = 10) {
+  biplot(pca_result, colby = "skin_type", shape = "study_period", lab = "",
+         colkey = skin_type_colors, legendPosition = "bottom", pointSize = 0.5) +
+    scale_color_manual(labels = paste("<span style='color:", legend_labels$colors, "'>", 
+                                      legend_labels$labels, "</span>"), 
+                       values = skin_type_colors, guide = "none") +
+    labs(title = title) +
+    theme(axis.text = element_text(size = 14),
+          axis.title = element_text(size = 14),
+          legend.position = "bottom", legend.box = "horizontal", 
+          legend.margin = margin(), legend.spacing.x = unit(1.0, 'pt'),
+          legend.text = element_markdown(size = 14), legend.title = element_text(size = 14, vjust = 1),
+          plot.margin = margin(t = fig_padding / 5, l = fig_padding / 5, 
+                               r = fig_padding / 5, b = fig_padding / 5, unit = "pt")) + 
+    guides(color = guide_legend(nrow = 6, override.aes = list(shape = NA), keywidth = unit(0, "pt")),
+           shape = guide_legend(nrow = 3))
+}
+
+
+# Heatmaps ---------------------------------------------------------------------
+
+# TLSS
+df_tlss_total <- read_delim(paste0(tab_dir, "00_df_tlss_total.csv")) %>% column_to_rownames("study_id")
+df_tlss_region <- read_delim(paste0(tab_dir, "00_df_tlss_all.csv")) %>% column_to_rownames("study_id")
+
+plt_hmap_tlss_region <- generate_heatmap(df_tlss_region, "TLSS Regions", "TLSS Region")
+plt_hmap_tlss_total <- generate_heatmap(df_tlss_total, "TLSS Total", "TLSS Total")
+
+plt_hmap_tlss_final <- plt_hmap_tlss_region + plt_hmap_tlss_total
+save_plot_as_pdf(plt_hmap_tlss_final, "plt_hmap_tlss.pdf")
+
+# EASI
+df_easi_total <- read_delim(paste0(tab_dir, "00_df_easi_total.csv")) %>% column_to_rownames("study_id")
+df_easi_region <- read_delim(paste0(tab_dir, "00_df_easi_region.csv")) %>% column_to_rownames("study_id")
+
+plt_hmap_easi_region <- generate_heatmap(df_easi_region, "EASI Regions", "EASI Score", cluster_rows = TRUE)
+plt_hmap_easi_total <- generate_heatmap(df_easi_total, "EASI Total", "Total EASI Score", 
+                                        cluster_rows = TRUE, split_rows = 3)
+
+plt_hmap_easi_final <- plt_hmap_easi_region + plt_hmap_easi_total
+save_plot_as_pdf(plt_hmap_easi_final, "plt_hmap_easi.pdf")
+
+# POEM, ITCH
+df_poem <- read_delim(paste0(tab_dir, "00_df_poem.csv")) %>% column_to_rownames("study_id")
+plt_hmap_poem <- generate_heatmap(df_poem, "POEM", "POEM Score")
+save_plot_as_pdf(plt_hmap_poem, "plt_hmap_poem.pdf")
+
+df_itch <- read_delim(paste0(tab_dir, "00_df_itch.csv")) %>% column_to_rownames("study_id")
+plt_hmap_itch <- generate_heatmap(df_itch, "Itch", "Itch Score")
+save_plot_as_pdf(plt_hmap_itch, "plt_hmap_itch.pdf")
+
+# TLSS vs Time -----------------------------------------------------------------
+
+plt_tlss_time <- df_tlss_total %>% 
+  rownames_to_column("study_id") %>%
+  pivot_longer(cols = !study_id, names_to = c("var", "day"), names_sep = "_total_", values_to = "tlss") %>% 
+  mutate(day = factor(day, levels = c(1:10))) %>% 
+  ggplot(aes(x = day, y = tlss)) +
+  geom_jitter(width = 0.1, size = 1, alpha = 0.7) +
+  geom_boxplot(width = 0.5, alpha = 0.5, color = "#3d3d3d", outlier.shape = NA) + 
+  geom_vline(xintercept = 5.5, linetype = "dashed") +
+  labs(title = "TLSS Distribution by Day", x = "Day", y = "Total TLSS")
+
+save_plot_as_pdf(plt_tlss_time, "plt_tlss_time.pdf")
+
+#-------------------------------------------------------------------------------
+# PCAs -------------------------------------------------------------------------
+#-------------------------------------------------------------------------------
+
+# Legend labels and colors
+legend_labels <- list(labels = c("LE" = "Lesional AD", "NL" = "Non-lesional AD", "SK"= "Healthy Control"),
+                      colors = c("LE" = '#d01816', "NL" = '#13c0be', "SK" = '#5fc000'))
+
+#Get metadata 
+df_meta <- read_delim(paste0(tab_dir, "01_metadata_samples.csv")) %>% column_to_rownames("sample")
+
+# RNA PCA ----------------------------------------------------------------------
+
+df_rna <- read_delim(paste0(tab_dir, "01_rna_preprocessed.csv"))
+
+df_rna_vst <- DESeq2::varianceStabilizingTransformation(as.matrix(df_rna[,-1]))
+pca_rna <- PCAtools::pca(df_rna_vst, metadata = df_meta[colnames(df_rna_vst),])
+
+plt_pca_rna <- generate_pca_plot(pca_rna, "RNA", legend_labels, SkinTypeCols)
+save_plot_as_pdf(plt_pca_rna, "plt_pca_rna.pdf")
+
+# Microbiome PCA  --------------------------------------------------------------
+
+df_micro <- read_delim(paste0(tab_dir, "01_microbiome_preprocessed_otu.csv"))
+
+micro_rclr <- vegan::decostand(df_micro[,-1], method = "rclr")
+rownames(micro_rclr) <- df_micro$sample
+pca_micro <- PCAtools::pca(t(micro_rclr), metadata = df_meta[rownames(micro_rclr),])
+
+plt_pca_micro <- generate_pca_plot(pca_micro, "Microbiome (16S)", legend_labels, SkinTypeCols)
+save_plot_as_pdf(plt_pca_micro, "plt_pca_micro.pdf")
+
+# Lipid PCA --------------------------------------------------------------
+
+df_lipid <- read_delim(paste0(tab_dir, "01_lipid_preprocessed.csv"))
+
+df_lipid_rclr <- vegan::decostand(t(df_lipid[,-1]), method = "rclr") %>% t()
+rownames(df_lipid_rclr) <- df_lipid$feature
+pca_lipid <- PCAtools::pca(df_lipid_rclr, metadata = df_meta[colnames(df_lipid_rclr),])
+
+plt_pca_lipid <- generate_pca_plot(pca_lipid, "Lipid", legend_labels, SkinTypeCols)
+save_plot_as_pdf(plt_pca_lipid, "plt_pca_lipid.pdf")
+
+# NMF PCA --------------------------------------------------------------
+
+df_nmf <- read_delim(paste0(tab_dir, "01_nmf_preprocessed.csv"))
+
+df_nmf_scale <- scale(df_nmf[,-1])
+rownames(df_nmf_scale) <- df_nmf$Study_ID
+pca_nmf <- PCAtools::pca(t(df_nmf_scale), metadata = df_meta[rownames(df_nmf_scale),])
+
+plt_pca_nmf <- generate_pca_plot(pca_nmf, "NMF", legend_labels, SkinTypeCols)
+save_plot_as_pdf(plt_pca_nmf, "plt_pca_nmf.pdf")
+
+# Cyto PCA ---------------------------------------
+
+df_cyto <- read_delim(paste0(tab_dir, "01_cyto_preprocessed.csv"))
+
+df_cyto_scale <- scale(df_cyto[,-1])
+rownames(df_cyto_scale) <- df_cyto$sample
+pca_cyto <- PCAtools::pca(t(df_cyto_scale), metadata = df_meta[rownames(df_cyto_scale),])
+
+plt_pca_cyto <- generate_pca_plot(pca_cyto, "cyto", legend_labels, SkinTypeCols)
+save_plot_as_pdf(plt_pca_cyto, "plt_pca_cyto.pdf")
+
+
+#-------------------------------------------------------------------------------
+# Venn diagrams ----------------------------------------------------------------
+#-------------------------------------------------------------------------------
+
+generate_venndiagram <- function(data, visits, label_size=2, set_size=2, name){
+  
+  feat_list <- lapply(visits, function(x){
+    data %>% 
+      filter(visit == x) %>% 
+      pull(feature)
+  })
+  
+  names(feat_list) <- paste0("Day_", visits)
+  
+  
+  ggplotify::as.ggplot(ggVennDiagram(feat_list, label_size = label_size, 
+                                     set_size = set_size) + 
+                         theme(legend.position = "none",
+                               plot.margin = margin(0,5,0,5,"mm"))+
+                         labs(title = name))
+}
+
+
+# RNA --------------------------------------------------------------------------
+
+de_rna <- read_delim(paste0(tab_dir, "02_SigFeatures_rna.csv"))
+
+venn_rna_flare <- generate_venndiagram(de_rna, c("01","03","05"), name = "RNA - Flare")
+venn_rna_treat <- generate_venndiagram(de_rna, c("06","08","10"), name = "RNA - Treat") 
+
+save_plot_as_pdf(venn_rna_flare, "plt_venn_rna_flare.pdf")
+save_plot_as_pdf(venn_rna_treat, "plt_venn_rna_treat.pdf")
+
+# Micro --------------------------------------------------------------------------
+
+de_micro <- read_delim(paste0(tab_dir, "02_SigFeatures_micro.csv"))
+
+venn_micro_flare <- generate_venndiagram(de_micro, c("01","03","05"), name = "Microbiome - Flare") 
+venn_micro_treat <- generate_venndiagram(de_micro, c("06","08","10"), name = "Microbiome - Treat") 
+
+save_plot_as_pdf(venn_micro_flare, "plt_venn_micro_flare.pdf")
+save_plot_as_pdf(venn_micro_treat, "plt_venn_micro_treat.pdf")
+
+# Lipid --------------------------------------------------------------------------
+
+de_lipid <- read_delim(paste0(tab_dir, "02_SigFeatures_lipid.csv"))
+
+venn_lipid_flare <- generate_venndiagram(de_lipid, c("01","03","05"), name = "Lipid - Flare") 
+venn_lipid_treat <- generate_venndiagram(de_lipid, c("06","08","10"), name = "Lipid - Treat") 
+
+save_plot_as_pdf(venn_lipid_flare, "plt_venn_lipid_flare.pdf")
+save_plot_as_pdf(venn_lipid_treat, "plt_venn_lipid_treat.pdf")
+
+# Cyto -------------------------------------------------------------------------
+
+de_cyto <- read_delim(paste0(tab_dir, "02_SigFeatures_cyto.csv"))
+
+venn_cyto_flare <- generate_venndiagram(de_cyto, c("01","03","05"), name = "Cytokine - Flare") 
+venn_cyto_treat <- generate_venndiagram(de_cyto, c("06","08","10"), name = "Cytokine - Treat") 
+
+save_plot_as_pdf(venn_cyto_flare, "plt_venn_cyto_flare.pdf")
+save_plot_as_pdf(venn_cyto_treat, "plt_venn_cyto_treat.pdf")
+
+# NMF- -------------------------------------------------------------------------
+
+de_nmf <- read_delim(paste0(tab_dir, "02_SigFeatures_nmf.csv"))
+
+venn_nmf_flare <- generate_venndiagram(de_nmf, c("01","03","05"), name = "NMF - Flare") 
+venn_nmf_treat <- generate_venndiagram(de_nmf, c("06","08","10"), name = "NMF - Treat") 
+
+save_plot_as_pdf(venn_nmf_flare, "plt_venn_nmf_flare.pdf")
+save_plot_as_pdf(venn_nmf_treat, "plt_venn_nmf_treat.pdf")
+
+# Bracken-----------------------------------------------------------------------
+
+de_bracken <- read_delim(paste0(tab_dir, "02_SigFeatures_bracken.csv"))
+
+venn_bracken_flare <- generate_venndiagram(de_bracken, c("01","03","05"), name = "Microbiome (Bracken) - Flare") 
+venn_bracken_treat <- generate_venndiagram(de_bracken, c("06","08","10"), name = "Microbiome (Bracken) - Treat") 
+
+save_plot_as_pdf(venn_bracken_flare, "plt_venn_bracken_flare.pdf")
+save_plot_as_pdf(venn_bracken_treat, "plt_venn_bracken_treat.pdf")
+
+
+#-------------------------------------------------------------------------------
+# Longitudinal Patterns---------------------------------------------------------
+#-------------------------------------------------------------------------------
+
+# Get longituindal group for each feature
+df_feature_groups <- read_delim(paste0(tab_dir, "03_LongitudinalFeatureGroups.csv"))
+
+# Get DE data for log reduction
+list_feats <- list(
+  "rna" = read_delim(paste0(tab_dir, "02_SigFeatures_rna_all.csv")),
+  "micro"  = read_delim(paste0(tab_dir, "02_SigFeatures_micro_all.csv")),
+  "lipid" = read_delim(paste0(tab_dir, "02_SigFeatures_lipid_all.csv")),
+  "cytokine"  = read_delim(paste0(tab_dir, "02_SigFeatures_cyto_all.csv")),
+  "nmf" = read_delim(paste0(tab_dir, "02_SigFeatures_nmf_all.csv")),
+  "bracken" = read_delim(paste0(tab_dir, "02_SigFeatures_bracken_all.csv"))
+)
+
+
+df_list_feats <- 
+  lapply(list_feats, function(x){ #Get only important cols
+    df <- x[,colnames(x) %in% c("visit", "feature", "log2FoldChange","estimate", "padj")] %>% 
+      rename(any_of(c(estimate = "log2FoldChange")))
+  }) %>%
+  bind_rows(.id = "type") %>% 
+  group_by(visit, feature) %>% 
+  left_join(df_feature_groups, by = c("feature"), relationship = "many-to-many")%>%
+  filter(visit %in% c("01","03","05"))%>%
+  #####################
+##### REMOVING NAS FOR NOW BUT NEED TO FIX THE UNDERLYING PROBlem
+##########################
+filter(!is.na(group)) #the removes 50 features
+
+plt_flarepatterns<- 
+  lapply(unique(df_list_feats$group), function(x){
+    
+    df_list_feats <- df_list_feats %>% 
+      filter(abs(estimate) < 10)
+    
+    plt_up = df_list_feats %>% 
+      filter(group == x) %>%
+      mutate(visit = paste0("Visit ", visit))%>%
+      ggplot(aes(x=visit, y = estimate))+
+      #geom_boxplot()+
+      geom_smooth(method = "loess", se = TRUE, aes(group = dir, color = dir))+
+      geom_hline(yintercept=0)+
+      geom_hline(yintercept=c(-1,1), linetype="dashed")+
+      ylim(-2.5,2.5)+
+      labs(y = "log2FoldChange", x = "Visit (Flare Period)",title = x)+
+      theme(legend.position = "none",
+            plot.margin = margin(0,10,0,40, "mm"),
+            plot.title = element_blank(),
+            axis.title.x = element_blank())
+    
+    return(plt_up)
+  })
+
+names(plt_flarepatterns) <- unique(df_list_feats$group)
+
+plt_flarepatterns_all<-
+  cowplot::plot_grid(plotlist=plt_flarepatterns[c(1,2,4,5,3,6)], 
+                     ncol = 1,
+                     labels = c(
+                       "Potential\nPersistent\n(Early)",
+                       "Potential\nPersistent\n(Mid)",
+                       "Potential\nPersistent\n(Late)",
+                       "Transient\n(Early)",
+                       "Transient\n(Mid)",
+                       "Transient\n(Late)"),
+                     align = "vh")
+
+pdf(paste0(fig_dir,"plt_longitudinalpatterns.pdf"), width = 3.8, height = 7.75)
+plt_flarepatterns_all
+dev.off()
+
+
+#-------------------------------------------------------------------------------
+# GO enrichment 
+#-------------------------------------------------------------------------------
+
+df_GOrna_flare <- read_delim(paste(tab_dir, "03_rna_GOenrich_flare.csv"))
+df_GOrna_treat <- read_delim(paste(tab_dir, "03_rna_GOenrich_treat.csv"))
+
+# Enrichment plots - Flare 
+
+enrich_plots_flare <- go_enrichment_flare %>% 
+  select(group, direction, pathway, genes_of_interest_in_pathway, p_val) %>% 
+  group_by(group, direction) %>% 
+  arrange(p_val) %>% 
+  slice_min(p_val, n = 5) %>% 
+  mutate(pathway_ordered = fct_reorder(pathway, -log10(p_val)))
+
+enrich_plots_treat <- df_GOrna_treat %>% 
+  select(group, direction, pathway, genes_of_interest_in_pathway, p_val) %>% 
+  group_by(group, direction) %>% 
+  arrange(p_val) %>% 
+  slice_min(p_val, n = 5) %>% 
+  mutate(pathway_ordered = fct_reorder(pathway, -log10(p_val)))
+
+enrich_plt_flare <- enrich_plots_flare %>% 
+  mutate(group = gsub("_", "\n", group)) %>%
+  ggplot(aes(x = -log10(p_val), y = pathway_ordered, fill = direction))+
+  geom_bar(stat = "identity")+
+  facet_grid(group ~ . , scales = "free", space = "free")+
+  labs(title = "RNA - Enriched Pathways - Flare")
+
+enrich_plt_treat <- enrich_plots_treat %>% 
+  mutate(group = gsub("_", "\n", group)) %>%
+  ggplot(aes(x = -log10(p_val), y = pathway_ordered, fill = direction))+
+  geom_bar(stat = "identity")+
+  scale_y_discrete(labels = function(x) str_wrap(x, width = 10)) +
+  facet_grid(group ~ . , scales = "free", space = "free")+
+  labs(title = "RNA - Enriched Pathways - Flare")
+
+
+pdf(paste0(fig_dir, "plt_GOTreat.pdf"), width = 15, height = 10)
+enrich_plt_treat
+dev.off()
+
+pdf(paste0(fig_dir, "plt_GOFlare.pdf"),width = 15, height = 10)
+enrich_plt_flare
+dev.off()
+

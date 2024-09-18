@@ -66,7 +66,7 @@ meta <-
 #-------------------------------------------------------------------------------
 
 sig_rna_all <- getSignificantFeatures(rna, meta, type = "rna", p_thresh = 0.05,
-                                  lfc_thresh = 1.5, return_all_features = T)
+                                  lfc_thresh = 1.5, return_all_features = T, save_dds = T)
 
 sig_rna <- lapply(sig_rna_all, function(x){ x %>% filter(padj < 0.05 & abs(log2FoldChange)>1)})
 

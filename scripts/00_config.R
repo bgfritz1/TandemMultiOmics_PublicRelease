@@ -1502,7 +1502,7 @@ get_EASI_TLSS_data <- function(metadata_samples, type, visits){
 }
 
 
-getSignificantFeatures <- function(df, metadata, type, p_thresh=0.05, lfc_thresh=1, return_all_features = F){
+getSignificantFeatures <- function(df, metadata, type, p_thresh=0.05, lfc_thresh=1, return_all_features = F, save_dds=F){
   
   #Filter metadata for the input dataset
   meta <- metadata[colnames(df),]
@@ -1515,6 +1515,10 @@ getSignificantFeatures <- function(df, metadata, type, p_thresh=0.05, lfc_thresh
                                   colData = meta[colnames(df),],
                                   design = formula("~ type_visit"))
     dds <- DESeq(dds)
+    
+    if(isTRUE(save_dds)){
+      write_rds(dds, paste0(rds_dir, type, "_DEseq.rds"))
+    }
     
     #Compare LE to NL for each visit 
     res <- lapply(unique(meta$visit), function(x){

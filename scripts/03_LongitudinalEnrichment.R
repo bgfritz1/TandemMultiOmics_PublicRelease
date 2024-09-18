@@ -288,38 +288,9 @@ go_enrichment_treat <-
   run_enrichment(df_feature_groups_treat, bg_genes = background_genes) %>%
     bind_rows()
 
-# Enrichment plots - Flare 
 
-enrich_plots_flare <- go_enrichment_flare %>% 
-  select(group, direction, pathway, genes_of_interest_in_pathway, p_val) %>% 
-  group_by(group, direction) %>% 
-  arrange(p_val) %>% 
-  slice_min(p_val, n = 5) %>% 
-  mutate(pathway_ordered = fct_reorder(pathway, -log10(p_val)))
-
-enrich_plt_flare <- enrich_plots_flare %>% 
-  mutate(group = gsub("_", "\n", group)) %>%
-  ggplot(aes(x = -log10(p_val), y = pathway_ordered, fill = direction))+
-    geom_bar(stat = "identity")+
-    facet_grid(group ~ . , scales = "free", space = "free")
-
-enrich_plt_treat <- enrich_plots_treat %>% 
-  mutate(group = gsub("_", "\n", group)) %>%
-  ggplot(aes(x = -log10(p_val), y = pathway_ordered, fill = direction))+
-  geom_bar(stat = "identity")+
-  scale_y_discrete(labels = function(x) str_wrap(x, width = 10)) +
-  facet_grid(group ~ . , scales = "free", space = "free")
-
-
-
-pdf(paste0(fig_dir, "Figure3A_GOTreat.pdf"), width = 15, height = 10)
-enrich_plt_treat
-dev.off()
-
-pdf(paste0(fig_dir, "Figure3A_GOFlare.pdf"),width = 15, height = 10)
-enrich_plt_flare
-dev.off()
-
+write_csv(go_enrichment_flare, paste(tab_dir, "03_rna_GOenrich_flare.csv"))
+write_csv(go_enrichment_treat, paste(tab_dir, "03_rna_GOenrich_treat.csv"))
 
 #-------------------------------------------------------------------------------
 # Microbiome
