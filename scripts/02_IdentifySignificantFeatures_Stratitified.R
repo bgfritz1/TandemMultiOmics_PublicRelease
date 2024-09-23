@@ -1,6 +1,6 @@
 ## ---------------------------------------
 ##
-## Script name: 00_IdentifySignificantFeatures_Stratified.R
+## Script name: 02_IdentifySignificantFeatures_Stratified.R
 ##
 ## Purpose of script:
 ## This will identify differential features by comparing
@@ -61,13 +61,12 @@ meta <-
   column_to_rownames("sample")
 
 
-
 #-------------------------------------------------------------------------------
 # Identify significant features 
 #-------------------------------------------------------------------------------
 
 sig_rna_all <- getSignificantFeatures(rna, meta, type = "rna", p_thresh = 0.05,
-                                  lfc_thresh = 1.5, return_all_features = T)
+                                  lfc_thresh = 1.5, return_all_features = T, save_dds = T)
 
 sig_rna <- lapply(sig_rna_all, function(x){ x %>% filter(padj < 0.05 & abs(log2FoldChange)>1)})
 
@@ -319,27 +318,27 @@ df_sig_bracken_all <-
 # Export Results 
 #==========================
 
-write_csv(df_sig_rna, paste0(tab_dir, "00_SigFeatures_rna.csv"))
-write_csv(df_sig_micro, paste0(tab_dir, "00_SigFeatures_micro.csv"))
-write_csv(df_sig_cyto, paste0(tab_dir, "00_SigFeatures_cyto.csv"))
-write_csv(df_sig_nmf, paste0(tab_dir, "00_SigFeatures_nmf.csv"))
-write_csv(df_sig_lipid, paste0(tab_dir, "00_SigFeatures_lipid.csv"))
-write_csv(df_sig_lipidSpecies, paste0(tab_dir, "00_SigFeatures_lipidSpecies.csv"))
-write_csv(df_sig_bracken, paste0(tab_dir, "00_SigFeatures_bracken.csv"))
+write_csv(df_sig_rna, paste0(tab_dir, "02_SigFeatures_rna.csv"))
+write_csv(df_sig_micro, paste0(tab_dir, "02_SigFeatures_micro.csv"))
+write_csv(df_sig_cyto, paste0(tab_dir, "02_SigFeatures_cyto.csv"))
+write_csv(df_sig_nmf, paste0(tab_dir, "02_SigFeatures_nmf.csv"))
+write_csv(df_sig_lipid, paste0(tab_dir, "02_SigFeatures_lipid.csv"))
+write_csv(df_sig_lipidSpecies, paste0(tab_dir, "02_SigFeatures_lipidSpecies.csv"))
+write_csv(df_sig_bracken, paste0(tab_dir, "02_SigFeatures_bracken.csv"))
 
-write_csv(df_sig_rna_all, paste0(tab_dir, "00_SigFeatures_rna_all.csv"))
-write_csv(df_sig_micro_all, paste0(tab_dir, "00_SigFeatures_micro_all.csv"))
-write_csv(df_sig_cyto_all, paste0(tab_dir, "00_SigFeatures_cyto_all.csv"))
-write_csv(df_sig_nmf_all, paste0(tab_dir, "00_SigFeatures_nmf_all.csv"))
-write_csv(df_sig_lipid_all, paste0(tab_dir, "00_SigFeatures_lipid_all.csv"))
-write_csv(df_sig_lipidSpecies, paste0(tab_dir, "00_SigFeatures_lipidSpecies_all.csv"))
-write_csv(df_sig_bracken_all, paste0(tab_dir, "00_SigFeatures_bracken_all.csv"))
+write_csv(df_sig_rna_all, paste0(tab_dir, "02_SigFeatures_rna_all.csv"))
+write_csv(df_sig_micro_all, paste0(tab_dir, "02_SigFeatures_micro_all.csv"))
+write_csv(df_sig_cyto_all, paste0(tab_dir, "02_SigFeatures_cyto_all.csv"))
+write_csv(df_sig_nmf_all, paste0(tab_dir, "02_SigFeatures_nmf_all.csv"))
+write_csv(df_sig_lipid_all, paste0(tab_dir, "02_SigFeatures_lipid_all.csv"))
+write_csv(df_sig_lipidSpecies, paste0(tab_dir, "02_SigFeatures_lipidSpecies_all.csv"))
+write_csv(df_sig_bracken_all, paste0(tab_dir, "02_SigFeatures_bracken_all.csv"))
 
 #TEMP FIGURES 
 
-ggsave(paste0(fig_dir, "00_plt_venn_rna.png"), plt_venn_rna)
-ggsave(paste0(fig_dir, "00_plt_venn_micro.png"), plt_venn_micro)
-ggsave(paste0(fig_dir, "00_plt_venn_cyto.png"), plt_venn_cyto)
-ggsave(paste0(fig_dir, "00_plt_venn_nmf.png"), plt_venn_nmf)
-ggsave(paste0(fig_dir, "00_plt_venn_lipid.png"), plt_venn_lipid)
-ggsave(paste0(fig_dir, "00_plt_venn_bracken.png"), plt_venn_bracken)
+ggsave(paste0(fig_dir, "02_plt_venn_rna.png"), plt_venn_rna)
+ggsave(paste0(fig_dir, "02_plt_venn_micro.png"), plt_venn_micro)
+ggsave(paste0(fig_dir, "02_plt_venn_cyto.png"), plt_venn_cyto)
+ggsave(paste0(fig_dir, "02_plt_venn_nmf.png"), plt_venn_nmf)
+ggsave(paste0(fig_dir, "02_plt_venn_lipid.png"), plt_venn_lipid)
+ggsave(paste0(fig_dir, "02_plt_venn_bracken.png"), plt_venn_bracken)

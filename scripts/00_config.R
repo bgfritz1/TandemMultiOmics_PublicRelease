@@ -37,28 +37,7 @@ library(cowplot)
 library(ggfortify)
 library(ggdendro)
 library(tidyverse)
-
-#--------------------------------------------
-# Specify Directories
-#--------------------------------------------
-
-out_dir = paste0(here::here(), "/results/")
-
-fig_dir = paste0(out_dir, "generated_figures/")
-tab_dir = paste0(out_dir, "generated_data/")
-rds_dir = paste0(out_dir, "generated_rds/")
-
-meta_sample_path = paste0(tab_dir, "01_meta_samples.csv")
-
-
-
-#------------------------------------------------
-# Check that output dirs exist and create if not
-#------------------------------------------------
-
-for(dir in file.path(c(out_dir, fig_dir, tab_dir, rds_dir))){
-  if (!dir.exists(dir)) {dir.create(dir, recursive = T)}
-}
+library(fastmatch)
 
 #--------------------------------------------
 # Set seed
@@ -66,23 +45,107 @@ for(dir in file.path(c(out_dir, fig_dir, tab_dir, rds_dir))){
 project_seed <- 100
 
 #--------------------------------------------
-# Prefiltering Parameters and DESeq cutoffs
+# Set Directories
 #--------------------------------------------
 
-# Outlier detection threshold
-n_pcs <- 2 #how many Principal Components to check for outliers
-outlier_sd_thresh <- 5 #How many SDs from the mean on the PC to be an outlier?
+out_dir = paste0(here::here(), "/results_TEST_20240923/")
 
-#16S:
-microbiome_smallest_group <- 20 
-microbiome_minObservations <- 5
-micobiome_summarylevel <- "Genus"
+fig_dir = paste0(out_dir, "generated_figures/")
+tab_dir = paste0(out_dir, "generated_data/")
+rds_dir = paste0(out_dir, "generated_rds/")
 
-#RNA
-rna_smallest_group <- 40 
-rna_minObservations <- 20
-rna_minCounts <- 20000000
-rna_filterXY <- T
+meta_sample_path = paste0(tab_dir, "01_meta_samples.csv")
+
+# Check that output dirs exist and create if not
+
+for(dir in file.path(c(out_dir, fig_dir, tab_dir, rds_dir))){
+  if (!dir.exists(dir)) {dir.create(dir, recursive = T)}
+}
+
+#--------------------------------------------
+# Set Directories
+#--------------------------------------------
+
+## Set up File import
+
+file_paths <- list(
+  metadata_ad = "./metadata/TANDEMMikrobiom_DATA_2024-02-27_1329.csv",
+  metadata_ctrl = "./metadata/TANDEMMikrobiomRASKK-ClinicalDataControls_DATA_2024-04-17_1335.csv",
+  rna_counts = "./data/count_matrix.tsv",
+  rna_key = "./metadata/rna_sample_key.tsv",
+  rna_pools = "./metadata/rna_index_pools.csv",
+  micro_taxa = "./generated_data/dada2/taxa-sp.RDS",
+  micro_counts = "./generated_data/dada2/seqTab.nochimeras.RDS",
+  cyto = "./data/cytokines/Kopi af Result file MSD_Cytokiner.xlsx",
+  nmf = "./data/NMF/NMF_Rformatted_CORRECTED.tsv",
+  bracken = "./data/bracken/bac_count_table.csv",
+  lipid = "./data/lipid/A1_Data_Q-VP231011_861-1.xlsx",
+  gene_list = "./data/20240522_AllGenes.csv" # getEnsemblGenes(values = rna$gene) #If you want to generate the genes again
+)
+
+#--------------------------------------------
+# Set Preprocessing Parameters
+#--------------------------------------------
+
+
+preprocessing_params <- list(
+  "rna" = list(
+    min_counts = 20000000, #Remove samples with less reads
+    min_thresh = 20, #Genes must have > thresh counts in at least min_group samples
+    min_group = 40, #Genes must be present in at least 40 samples
+    excl_samples = c("TM_12_03_RNA_NL"
+                     #"TM_03_05_RNA_LE" #Seqd in Pool3 and Pool7...Not sure which was used. Will need to remove one of the from pool info.
+                     #"TM_02_01_RNA_LE",
+    ),
+    gene_biotypes = c("protein_coding"),
+    remove_outliers = T,
+    outlier_pcs = 2,
+    outlier_sd_thresh = 5,
+    gene_colname = "gene"
+  ),
+  "micro" = list(
+    excl_samples = NULL, #Don't exclude any samples
+    min_thresh = 5, #Taxa must have > thresh counts in at least min_group samples
+    min_group = 20, #Genes must be present in at least 20 samples
+    remove_outliers = T,
+    outlier_pcs = 2,
+    outlier_sd_thresh = 5
+  ),
+  "bracken" = list(
+    excl_samples = NULL, #Don't exclude any samples
+    min_thresh = 0,
+    min_group = 10,
+    remove_outliers = T,
+    outlier_pcs = 2,
+    outlier_sd_thresh = 5
+  ),
+  "nmf" = list(
+    excl_samples = NULL, #Don't exclude any samples
+    remove_outliers = T,
+    outlier_pcs = 2,
+    outlier_sd_thresh =5
+  ),
+  "cyto" = list(
+    excl_samples = NULL, #Don't exclude any samples
+    remove_outliers = T,
+    outlier_pcs = 2,
+    outlier_sd_thresh =5
+  ),
+  "lipid" = list(
+    excl_samples = c(
+      "TM_41R_01_NMF_SK"), #All Values are NA
+    thresh = 0,
+    min_group = 41,
+    remove_outliers = T,
+    outlier_pcs = 2,
+    outlier_sd_thresh =5
+  ),
+  "metadata" = list(
+    excl_samples = c("TM_12_03_RNA_NL") # This listed in both pool3 and 7. Need to figure out before including
+  )
+)
+
+
 
 rna_DEseq_pval_cutoff <- 0.05
 rna_DEseq_absL2FC <- 1.5
@@ -96,24 +159,15 @@ lipid_absL2FC <- 1.5
 # Potential Outliers
 #--------------------------------------------
 exclude_samples<-c(
-"TM_41R_01_NMF_SK", #All values are NA
+#"TM_41R_01_NMF_SK", #All values are NA
 #"TM_01_03_RNA_LE",
 #"TM_01_05_RNA_LE", 
-"TM_03_05_RNA_LE",
+#"TM_03_05_RNA_LE",
 #"TM_02_05_RNA_LE",
-"TM_02_01_RNA_LE",
-"TM_03_05_RNA_LE",
+#"TM_02_01_RNA_LE",
 #"TM_04_05_RNA_LE",
 #"TM_04_03_RNA_LE",
-"TM_12_03_RNA_NL" # Not sure which pool this belonged with
-# "TM_19_10_NMF_LE", #ID'd as outliers by z-score norm during clustering 
-# "TM_30_02_NMF_LE", #ID'd as outliers by z-score norm during clustering 
-# "TM_30_08_NMF_LE", #ID'd as outliers by z-score norm during clustering 
-# "TM_24_06_CYTO_LE", #ID'd as outliers by z-score norm during clustering 
-# "TM_28_06_CYTO_LE", #ID'd as outliers by z-score norm during clustering 
-# "TM_29_04_CYTO_LE", #ID'd as outliers by z-score norm during clustering 
-# "TM_32_06_CYTO_LE", #ID'd as outliers by z-score norm during clustering 
-# "TM_33_02_CYTO_LE" #ID'd as outliers by z-score norm during clustering 
+#"TM_12_03_RNA_NL" 
 )
 
 #--------------------------------------------
@@ -185,8 +239,6 @@ importBracken <- function(count_path, key_path) {
                                                      type = "rna", rna_key = key) #rna works for bracken data too 
   
   colnames(brack) <- gsub("RNA", "BRACKEN", colnames(brack))
-  
-  
   return(brack)
 }
 
@@ -200,7 +252,7 @@ import16S <- function(taxa, seqtab) {
   return(ps)
 }
 
-importCytokine <- function(path, sheet_name) {
+importCytokine <- function(path, sheet_name="Results") {
   
   targets <- c("IL-18",
                "IL-22" ,
@@ -252,7 +304,8 @@ importNMF <- function(path) {
   nmf <- nmf %>%
     mutate(Study_ID = standardizeNames(Study_ID, "nmf")) %>%
     dplyr::select(Study_ID, ends_with("_corrected")) %>% 
-    mutate(across(where(is.character), ~na_if(., "**"))) # Convert ** (missing samples) to NA
+    mutate(across(where(is.character), ~na_if(., "**"))) %>% # Convert ** (missing samples) to NA
+    mutate(across(!Study_ID, as.numeric))
   return(nmf)
 }
 
@@ -385,7 +438,7 @@ importMetadata <- function(path_ad, path_ctl) {
   return(meta_clean)
 }
 
-preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "inclusion"), excl_samples=NULL){
+preprocessMetadata <- function(meta, sample_list=NULL, type=c("samples", "inclusion"), excl_samples){
   if(type=="samples"){
     df_sample<-
       tibble("sample" = sample_list) %>% 
@@ -435,7 +488,7 @@ preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "in
     
     
     df_severity <- 
-      metadata %>% 
+      meta %>% 
       select(record_id, area, 
              contains("tlss"),
              contains("easi"),
@@ -447,7 +500,7 @@ preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "in
       mutate(record_id = gsub("-", "_", record_id))
       
     df_treatment_week2 <- 
-      metadata %>% 
+      meta %>% 
       select(record_id, visit,
              contains("ecz_steroid_week2")
       ) %>% 
@@ -985,7 +1038,7 @@ plotKmeansChrono <- function(df){
     geom_boxplot(width = 0.2, outlier.shape=NA, alpha = 0.9)
 }
 
-identifyOutliers <- function(df, pcs, sd_thresh=6){
+identifyOutliers <- function(df, pcs, sd_thresh){
       #Make a pca 
       mat <- as.matrix(df)
       pca <- prcomp(t(mat))
@@ -1023,14 +1076,15 @@ identifyOutliers <- function(df, pcs, sd_thresh=6){
 #' on PC1 or PC2 are excluded
 #' @return A tibble with the filtered rna-seq data
 
-preprocessRNAseq <- function(df, include_genes=NULL, thresh=0, 
-                             min_group=0, min_counts=0, 
-                             excl_samples = NULL, gene_colname = "gene",
-                             outlier_pcs=2,
-                             outlier_sd_thresh=6){
+preprocessRNAseq <- function(data, include_genes=NULL, thresh, 
+                             min_group, min_counts, 
+                             excl_samples, gene_colname = "gene",
+                             remove_outliers,
+                             outlier_pcs=0,
+                             outlier_sd_thresh=0){
   
   #Ensure gene identifier is the first column
-  df <- df %>% relocate(gene_colname, 1)
+  df <- data %>% relocate(gene_colname, 1)
   
   
   #1. Remove samples if in excl_list
@@ -1063,17 +1117,18 @@ preprocessRNAseq <- function(df, include_genes=NULL, thresh=0,
   df <- df[,!colnames(df) %in% remove_depth]
   
   #5. Remove outliers
-  
-  tmp_vst <- DESeq2::vst(as.matrix(df[,-1])) #VST transform
-  pca <- prcomp(t(tmp_vst)) #transpose so rows=samples and run PCA
-  
-  #Get samples where mean >  outlier_sd_thresh SD's away 
-  outliers <- apply(pca$x[,1:outlier_pcs], 2, function(x) which( abs(x - mean(x)) > (outlier_sd_thresh * sd(x)) ))
-  
-  writeLines(paste0("Identified Outliers with PCA: ", names(unlist(outliers))))
-  outliers <- gsub("PC[0-9]+\\.", "", names(unlist(outliers)))
-  
-  df <- df[,!colnames(df) %in% outliers]
+  if(isTRUE(remove_outliers)){
+    tmp_vst <- DESeq2::vst(as.matrix(df[,-1])) #VST transform
+    pca <- prcomp(t(tmp_vst)) #transpose so rows=samples and run PCA
+    
+    #Get samples where mean >  outlier_sd_thresh SD's away 
+    outliers <- apply(pca$x[,1:outlier_pcs], 2, function(x) which( abs(x - mean(x)) > (outlier_sd_thresh * sd(x)) ))
+    
+    writeLines(paste0("Identified Outliers with PCA: ", names(unlist(outliers))))
+    outliers <- gsub("PC[0-9]+\\.", "", names(unlist(outliers)))
+    
+    df <- df[,!colnames(df) %in% outliers]
+  }
   
   return(df)  
   
@@ -1100,26 +1155,20 @@ preprocessRNAseq <- function(df, include_genes=NULL, thresh=0,
 #' @return
 
 
-preprocess16S <- function(ps, taxa, thresh=0, min_group=0, 
-                          glom_lvl=NULL, excl_samples=NULL,
-                          remove_outliers=F, 
-                          outlier_pcs = 2,
-                          outlier_sd_thresh=6){
+preprocess16S <- function(data, taxa, thresh, min_group, 
+                          excl_samples,
+                          remove_outliers, 
+                          outlier_pcs=0,
+                          outlier_sd_thresh=0){
 
   #Subset samples
-  ps <- phyloseq::prune_samples(!(sample_names(ps) %in% excl_samples), ps)
+  ps <- phyloseq::prune_samples(!(sample_names(data) %in% excl_samples), data)
   
   # remove taxa if it doesn't have counts above thresh in a 
   # minimal number of samples 
   
   keep <- colSums(as.matrix(otu_table(ps)) >= thresh) >= min_group
   ps <- prune_taxa(keep, ps)
-  
-  # Collapse to higer taxonimic level
-  if(!is.null(glom_lvl)){
-    print(paste0("Agglomerating Taxa at the ", glom_lvl, " level."))
-    ps <- tax_glom(ps, taxrank = glom_lvl)
-  }
   
   if(isTRUE(remove_outliers)){
     
@@ -1139,49 +1188,53 @@ preprocess16S <- function(ps, taxa, thresh=0, min_group=0,
 }
 
 
-preprocessNMFCyto <- function(df, excl_samples=NULL, 
-                              outlier_pcs= 2, outlier_sd_thresh=6, id_colname) {
-  # Step 1: Remove samples matching the vector of sample names
-  removed_excl <- df[df[[id_colname]] %in% excl_samples, id_colname]
-  df <- df[!(df[[id_colname]] %in% excl_samples), ]
+preprocessNMFCyto <- function(data, excl_samples=NULL,
+                              remove_outliers,
+                              outlier_pcs= 2, 
+                              outlier_sd_thresh=6, id_colname) {
   
-  if(length(removed_excl) > 0 ){
+   df <- data
+  # Step 1: Remove samples matching the vector of sample names
+
+  if(length(excl_samples) > 0 ){
+    
+    removed_excl <- df[df[[id_colname]] %in% excl_samples, id_colname]
+    
+    df <- df[!df[[id_colname]] %in% excl_samples,]
+    
     writeLines(paste0("Removing samples (in exclude list): ", removed_excl))
   }
   # Step 2: Remove samples with missing values
   
-  
   if(!nrow(df) == nrow(na.omit(df))){
     writeLines(paste0("Removing ", nrow(df) - nrow(na.omit(df)), " samples with NA values"))
+    df <- na.omit(df)
   } 
-  df <- na.omit(df)
+
+  if(remove_outliers){
+    # Step 3: Scale the df
+    scaled_df <- 
+      #transpose so cols = samples and rows = nmf proteins
+      t(df %>% column_to_rownames(id_colname)) %>% 
+      scale() %>% t() #scale and transpose back 
+    
+    # Step 4: Run PCA on samples
+    pca_res <- prcomp(scaled_df)
+    
+    # Step 5: Identify samples more than 6 SDs away from the mean on any given principal component column
+    outliers <- apply(pca_res$x[,1:outlier_pcs], 2, function(x) which( abs(x - mean(x)) > (outlier_sd_thresh * sd(x)) ))
+    outliers <- names(unlist(outliers))
+    writeLines(paste0("Identified Outliers with PCA: ", outliers))
+    outliers <- gsub("PC[0-9]+\\.", "", outliers)
+    
+    # Filter df based on identified outliers
+    df <- df[!df[[id_colname]] %in% outliers,]
+  }
   
-  # Step 3: Scale the df
-  scaled_df <- 
-    #transpose so cols = samples and rows = nmf proteins
-    t(df %>% column_to_rownames(id_colname)) %>% 
-    scale() %>% t() #scale and transpose back 
-  
-  # Step 4: Run PCA on samples
-  pca_res <- prcomp(scaled_df)
-  
-  # Step 5: Identify samples more than 6 SDs away from the mean on any given principal component column
-  outliers <- apply(pca_res$x[,1:outlier_pcs], 2, function(x) which( abs(x - mean(x)) > (outlier_sd_thresh * sd(x)) ))
-  
-  outliers <- names(unlist(outliers))
-  
-  writeLines(paste0("Identified Outliers with PCA: ", outliers))
-  
-  outliers <- gsub("PC[0-9]+\\.", "", outliers)
-  
-  # Filter df based on identified outliers
-  df <- df[!df[[id_colname]] %in% outliers,]
-  
-  # Return the filtered df set
   return(df)
 }
 
-preprocessBracken <- function(df, thresh=0, 
+preprocessBracken <- function(data, thresh=0, 
                              min_group=0, min_counts=0, 
                              excl_samples = NULL, id_colname = "name",
                              remove_outliers = F,
@@ -1189,7 +1242,7 @@ preprocessBracken <- function(df, thresh=0,
                              outlier_sd_thresh=6){
   
   #Ensure gene identifier is the first column
-  df <- df %>% relocate(id_colname, 1)
+  df <- data %>% relocate(id_colname, 1)
   
   
   #1. Remove samples if in excl_list
@@ -1217,7 +1270,7 @@ preprocessBracken <- function(df, thresh=0,
   
   if(isTRUE(remove_outliers)){
     
-    tmp <- df %>% clr()  #Taxa should be rows
+    tmp <- df[,-1] %>% clr()  #Taxa should be rows
     outliers <- identifyOutliers(df = tmp, pcs = c(1:outlier_pcs), 
                                  sd_thresh = outlier_sd_thresh)
     if(length(outliers)>0){
@@ -1336,7 +1389,7 @@ preprocessLipids <- function(df, thresh=0, min_group=20, remove_outliers=F,
   df <- df[,!colnames(df) %in% remove_excl]
   
   if(length(remove_excl) > 0 ){
-    writeLines(paste0("Removing RNA samples (in exclude list): ", remove_excl))
+    writeLines(paste0("Removing Lipid samples (in exclude list): ", remove_excl))
   }
   
   #3. Remove lipids with many missing values
@@ -1353,7 +1406,7 @@ preprocessLipids <- function(df, thresh=0, min_group=20, remove_outliers=F,
     pca <- prcomp(t(df_mat+0.5), center = T, scale = T) #transpose so rows=samples and run PCA
     
     #Get samples where mean >  outlier_sd_thresh SD's away 
-    outliers <- apply(pca$x[,outlier_pcs], 2, function(x) which( abs(x - mean(x)) > (outlier_sd_thresh * sd(x)) ))
+    outliers <- apply(pca$x[,c(1:outlier_pcs)], 2, function(x) which(abs(x - mean(x)) > (outlier_sd_thresh * sd(x)) ))
     
     writeLines(paste0("Identified Outliers with PCA: ", names(unlist(outliers))))
     outliers <- gsub("PC[0-9]+\\.", "", names(unlist(outliers)))
@@ -1365,7 +1418,7 @@ preprocessLipids <- function(df, thresh=0, min_group=20, remove_outliers=F,
 }
 
 
-get_EASI_TLSS_data <- function(metadata_samples, type, visits){
+get_EASI_TLSS_data <- function(meta_sample, type, visits){
   tlss_cats <- c("erythem", "induration", "lichen", "scaling", "skorpe")
   easi_cats <- c("area","eryth", "edema", "excor", "lich")
   easi_regions <- c("head", "trunk", "ue", "le")
@@ -1407,15 +1460,6 @@ get_EASI_TLSS_data <- function(metadata_samples, type, visits){
                   values_from = matches(idx[type]))
   }
   
-  df_filt <- df_filt %>% column_to_rownames("study_id")
-  
-  
-  # Convert to matrix
-  
-  mat <- as.matrix(df_filt)
-  print(colnames(mat))
-  #Order columns 
-  
   if(type == "tlss"){
     col_ord <- c(paste0(type, "_erythem_", visits),
                  paste0(type, "_induration_", visits),
@@ -1452,15 +1496,14 @@ get_EASI_TLSS_data <- function(metadata_samples, type, visits){
     
   }
   
-  out <- mat[, col_ord]
-  
+  out <- df_filt[, c("study_id", col_ord)]
   
   return(out)
   
 }
 
 
-getSignificantFeatures <- function(df, metadata, type, p_thresh=0.05, lfc_thresh=1, return_all_features = F){
+getSignificantFeatures <- function(df, metadata, type, p_thresh=0.05, lfc_thresh=1, return_all_features = F, save_dds=F){
   
   #Filter metadata for the input dataset
   meta <- metadata[colnames(df),]
@@ -1473,6 +1516,10 @@ getSignificantFeatures <- function(df, metadata, type, p_thresh=0.05, lfc_thresh
                                   colData = meta[colnames(df),],
                                   design = formula("~ type_visit"))
     dds <- DESeq(dds)
+    
+    if(isTRUE(save_dds)){
+      write_rds(dds, paste0(rds_dir, type, "_DEseq.rds"))
+    }
     
     #Compare LE to NL for each visit 
     res <- lapply(unique(meta$visit), function(x){
