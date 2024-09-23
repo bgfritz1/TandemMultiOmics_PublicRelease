@@ -137,17 +137,56 @@ meta_sample <-
   meta_sample %>% 
     left_join(rna_pools %>% select(!rna_seq_id), by = c("sample" = "sample_id"), unmatched = "drop")
 
+
 # Make OTU Tables for 16S data 
 
 micro_preproc_otu <- rownames_to_column(data.frame(otu_table(micro_preproc)), "sample")
 micro_preproc_otu_genus <- rownames_to_column(data.frame(otu_table(micro_preproc_genus)), "sample")
 micro_preproc_otu_species <- rownames_to_column(data.frame(otu_table(micro_preproc_species)), "sample")
 
+# Extract TLSS, EASI, Itch, POEM data 
+
+tlss_all <- get_EASI_TLSS_data(meta_sample, visits = 1:10, type = "tlss")
+tlss_total <- get_EASI_TLSS_data(meta_sample, visits = 1:10, type = "tlss_total")
+
+easi_all <- get_EASI_TLSS_data(meta_sample, visits = 1:10, type = "easi")
+easi_regions <- get_EASI_TLSS_data(meta_sample, visits = 1:10, type = "easi_region")
+easi_total <- get_EASI_TLSS_data(meta_sample, visits = 1:10, type = "easi_total")
+
+df_itch <- 
+  meta_sample %>%
+  filter(skin_type == "LE") %>%
+  select(study_id, visit, pos_itch) %>%
+  distinct() %>%
+  pivot_wider(id_cols = study_id, 
+              names_from = visit, 
+              names_prefix = "itch_",
+              values_from = pos_itch) %>% 
+  select(study_id, paste0("itch_0", 1:9), "itch_10")
+
+
+df_poem <- 
+  meta_sample %>% 
+  filter(visit %in% c("01","10") & skin_type == "LE") %>%
+  select(study_id, visit, calc_poem) %>% 
+  distinct() %>%
+  pivot_wider(id_cols = study_id, 
+              names_from = visit,
+              values_from = c(calc_poem))
+
 
 ## Export Cleaned Data ---------------------------------------------------------
 
 write_csv(meta_inclusion, paste0(tab_dir, "01_meta_inclusion.csv"))
 write_csv(meta_sample, paste0(tab_dir, "01_metadata_samples.csv"))
+
+write_csv(tlss_all, paste0(tab_dir, "01_df_tlss_region.csv"))
+write_csv(tlss_total, paste0(tab_dir, "01_df_tlss_total.csv"))
+write_csv(easi_all, paste0(tab_dir, "01_df_easi_all.csv"))
+write_csv(easi_regions, paste0(tab_dir, "01_df_easi_region.csv"))
+write_csv(easi_total, paste0(tab_dir, "01_df_easi_total.csv"))
+write_csv(df_poem, paste0(tab_dir, "01_df_poem.csv"))
+write_csv(df_itch, paste0(tab_dir, "01_df_itch.csv"))
 
 write_csv(rna, paste0(tab_dir, "01_rna_counts.csv"))
 write_csv(rna_preproc, paste0(tab_dir, "01_rna_preprocessed.csv"))
@@ -174,3 +213,4 @@ write_csv(cyto_preproc, paste0(tab_dir, "01_cyto_preprocessed.csv"))
 
 write_csv(nmf, paste0(tab_dir, "01_nmf.csv"))
 write_csv(nmf_preproc, paste0(tab_dir, "01_nmf_preprocessed.csv"))
+

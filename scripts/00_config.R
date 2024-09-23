@@ -37,6 +37,7 @@ library(cowplot)
 library(ggfortify)
 library(ggdendro)
 library(tidyverse)
+library(fastmatch)
 
 #--------------------------------------------
 # Set seed
@@ -47,7 +48,7 @@ project_seed <- 100
 # Set Directories
 #--------------------------------------------
 
-out_dir = paste0(here::here(), "/results_TEST_20240917/")
+out_dir = paste0(here::here(), "/results_TEST_20240923/")
 
 fig_dir = paste0(out_dir, "generated_figures/")
 tab_dir = paste0(out_dir, "generated_data/")
@@ -437,7 +438,7 @@ importMetadata <- function(path_ad, path_ctl) {
   return(meta_clean)
 }
 
-preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "inclusion"), excl_samples){
+preprocessMetadata <- function(meta, sample_list=NULL, type=c("samples", "inclusion"), excl_samples){
   if(type=="samples"){
     df_sample<-
       tibble("sample" = sample_list) %>% 
@@ -487,7 +488,7 @@ preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "in
     
     
     df_severity <- 
-      metadata %>% 
+      meta %>% 
       select(record_id, area, 
              contains("tlss"),
              contains("easi"),
@@ -499,7 +500,7 @@ preprocessMetadata <- function(metadata, sample_list=NULL, type=c("samples", "in
       mutate(record_id = gsub("-", "_", record_id))
       
     df_treatment_week2 <- 
-      metadata %>% 
+      meta %>% 
       select(record_id, visit,
              contains("ecz_steroid_week2")
       ) %>% 
@@ -1417,7 +1418,7 @@ preprocessLipids <- function(df, thresh=0, min_group=20, remove_outliers=F,
 }
 
 
-get_EASI_TLSS_data <- function(metadata_samples, type, visits){
+get_EASI_TLSS_data <- function(meta_sample, type, visits){
   tlss_cats <- c("erythem", "induration", "lichen", "scaling", "skorpe")
   easi_cats <- c("area","eryth", "edema", "excor", "lich")
   easi_regions <- c("head", "trunk", "ue", "le")

@@ -27,6 +27,10 @@ rm(list = ls())
 # configure directories, load libraries and base functions
 source(paste0(here::here(), "/scripts/00_config.R"))
 
+#-------------------------------------------------------------------------------
+# Helper functions
+#-------------------------------------------------------------------------------
+
 getMsigDB <- function(category, subcategories, species = "Homo sapiens"){
   require(msigdbr)
   
@@ -42,91 +46,78 @@ getMsigDB <- function(category, subcategories, species = "Homo sapiens"){
 }
 
 msigdb_enrichment <- function(pathway_DB, pathways, background_genes, genes_of_interest,
-                              min_genes=25, max_genes=500, overlap_genes=5){
+                              min_genes = 25, max_genes = 500, overlap_genes = 5) {
   
-  enrichment_list <- list()
-
-    for(i in 1:length(pathways)){
+  #Optimized with ChatGPT
+  
+  enrichment_list <- vector("list", length(pathways))
+  
+  # Precompute lengths to avoid recalculating
+  k <- length(genes_of_interest)
+  bg_length <- length(background_genes)
+  
+  # Fast prefiltering of pathway gene sets based on size
+  pathway_sizes <- sapply(pathways, function(p) sum(pathway_DB$gs_name == p))
+  valid_pathways <- which(pathway_sizes >= min_genes & pathway_sizes <= max_genes)
+  
+  for (i in valid_pathways) {
     
     pathway <- pathways[i]
-    
     ## genes in this pathway
-    pathway_gene_set <- pathway_DB[pathway_DB$gs_name == pathway,]$human_ensembl_gene
-    length(pathway_gene_set) 
-    ## If the criteria for min and max #genes in a given pathway is not satified, 
-    ## skip testing the current pathway
-    if(length(pathway_gene_set) < min_genes || length(pathway_gene_set) > max_genes) next
+    pathway_gene_set <- pathway_DB$human_ensembl_gene[fmatch(pathway, pathway_DB$gs_name)]
+    
+    # Intersect and setdiff computations using fastmatch for efficiency
+    ## m, #overlapping genes in this pathway and background genes
+    m <- length(fmatch(background_genes, pathway_gene_set, nomatch = 0L))
+    ## x, #genes of interest in pathway
+    x <- length(fmatch(genes_of_interest, pathway_gene_set, nomatch = 0L))
+    
+    if (x < overlap_genes) next  # Skip pathway if overlap is less than cutoff
+    
+    ## n, #genes in background but not in pathway 
+    n <- bg_length - m
     
     ## The contingency table
     ## Inspired by: https://www.pathwaycommons.org/guide/primers/statistics/fishers_exact_test/
     ##                    genes_of_interest genes_NOT_of_interest  Total
     ## In_pathway               x                 m - x              m
     ## Not_in_pathway         k - x             n - (k - x)          n
-    ## Total                    k                 m + n - k          m + n
+    ## Total     
     
-    ## m, #overlapping genes in this pathway and background genes for IBS
-    m <- length(intersect(background_genes,pathway_gene_set))
-    m ## 11
-    
-    ## n, #genes in background but not in pathway 
-    n <- length(setdiff(background_genes,pathway_gene_set))
-    n #12502
-    
-    ## x, #genes of interest in pathway 
-    x <- length(intersect(pathway_gene_set,genes_of_interest))
-    x ## 1
-    ## If the overlap between genes of interest and the pathway is less than the overlap cut-off, 
-    ## then skip testing the current pathway
-    if(x < overlap_genes) next 
-    
-    # if(x > 0){
-    #   gene_names_in_pathway = noquote(paste(intersect(pathway_gene_set,genes_of_interest), collapse = ","))
-    # } else {
-    #   gene_names_in_pathway = ""
-    # }
-    ## Extract list of genes in the genes of interest that are included in the pathway. 
-    gene_names_in_pathway = noquote(paste(intersect(pathway_gene_set,genes_of_interest), collapse = ","))
-    
-    ## k, total #genes in genes list of interest
-    k <- length(genes_of_interest)
-    k #839
-    
-    ## Build the contigency table
-    contingency_table <- matrix(c(x, k-x, m-x, n-(k-x)), #matrix is filled along the column by default
+    # Create the contingency table
+    contingency_table <- matrix(c(x, k - x, m - x, n - (k - x)), 
                                 nrow = 2, ncol = 2, 
-                                dimnames = list(c("In_pathway","Not_in_pathway"),
-                                                c("Genes_of_interest","Genes_NOT_of_interest"))
-    )
+                                dimnames = list(c("In_pathway", "Not_in_pathway"),
+                                                c("Genes_of_interest", "Genes_NOT_of_interest")))
     
-    contingency_table
+    fisher_result <- fisher.test(contingency_table, alternative = "greater")
     
+    # Extract intersecting genes in pathway
+    gene_names_in_pathway <- paste(intersect(genes_of_interest, pathway_gene_set), collapse = ",")
     
-    fisher_result <- fisher.test( contingency_table, alternative = "greater")
-    
-    ## save details in a dataframe
-    enrichment_result_df <- data.frame( pathway = pathway,
-                                        BG_genes = length(background_genes),
-                                        genes_in_pathway = length(pathway_gene_set),
-                                        genes_in_path_and_BG = m,
-                                        genes_of_interest = k,
-                                        genes_of_interest_in_pathway = x,
-                                        gene_names_in_pathway = gene_names_in_pathway,
-                                        ## fill in contingency table entries: x, k-x, m-x, n-(k-x) for z-score computation.
-                                        cont_n1 = x,
-                                        cont_n2 = k-x,
-                                        cont_n3 = m-x,
-                                        cont_n4 = n-(k-x),
-                                        CI_95 = paste0(signif(fisher_result$conf.int[1],5),"-",signif(fisher_result$conf.int[2],5)),
-                                        odds_ratio = unname(fisher_result$estimate),
-                                        p_val = fisher_result$p.value
+    # Save details in a dataframe
+    enrichment_result_df <- data.frame(
+      pathway = pathway,
+      BG_genes = bg_length,
+      genes_in_pathway = length(pathway_gene_set),
+      genes_in_path_and_BG = m,
+      genes_of_interest = k,
+      genes_of_interest_in_pathway = x,
+      gene_names_in_pathway = gene_names_in_pathway,
+      cont_n1 = x,
+      cont_n2 = k - x,
+      cont_n3 = m - x,
+      cont_n4 = n - (k - x),
+      CI_95 = paste0(signif(fisher_result$conf.int[1], 5), "-", signif(fisher_result$conf.int[2], 5)),
+      odds_ratio = unname(fisher_result$estimate),
+      p_val = fisher_result$p.value
     )
     
     enrichment_list[[i]] <- enrichment_result_df
-    
   }
   
-  return(enrichment_list)
-  
+  # Remove NULL entries in the list before returning
+  return(Filter(Negate(is.null), enrichment_list))
 }
 
 process_features <- function(list_feats, direction, period) {
@@ -182,13 +173,8 @@ process_features <- function(list_feats, direction, period) {
 get_feature_groups <- function(period){
   
   #Combine to a binary matrix
-  
   feature_list_group_up <- process_features(list_feats, "UP", period = period) #visits 1,3,5
   feature_list_group_down <- process_features(list_feats, "DOWN", period = period) #visits 1,3,5
-  
-  #Get background genes 
-  background_genes <- read_delim(paste0(tab_dir, "01_rna_preprocessed.csv")) %>% pull("gene")
-  
   
   # Feature Groups 
   df_feature_groups <- 
@@ -224,7 +210,10 @@ run_enrichment <- function(feature_list, bg_genes){
     }
     
     pathways <- unique(db_go$gs_name)
+    
+
     enrich <- msigdb_enrichment(db_go, pathways, bg_genes, genes_of_interest)
+    
     
     if (length(enrich) == 0) {
       return(NULL)  # If no enriched pathways, return NULL
@@ -251,7 +240,9 @@ run_enrichment <- function(feature_list, bg_genes){
   return(out)
 }
 
-## -----------------------------------------------------------------------------
+#-------------------------------------------------------------------------------
+# Classify Features into longitudinal groups
+#-------------------------------------------------------------------------------
 
 ## Import the significant features 
 
@@ -261,18 +252,19 @@ list_feats <- list(
 "lipid" = read_delim(paste0(tab_dir, "02_SigFeatures_lipid.csv")),
 "lipidSpecies" = read_delim(paste0(tab_dir, "02_SigFeatures_lipidSpecies.csv")) %>%
   mutate(feature = paste0(feature, "_lipidtype")), #Chol is same in lipid and lipidspecies, so cant combi
-"cytokine"  = read_delim(paste0(tab_dir, "02_SigFeatures_cyto.csv")),
+"cytokine"  = read_delim(paste0(tab_dir, "02_SigFeatures_cyto_all.csv")),
 "nmf" = read_delim(paste0(tab_dir, "02_SigFeatures_nmf.csv")),
 "bracken" = read_delim(paste0(tab_dir, "02_SigFeatures_bracken.csv"))
 )
 
+feature_groups <- list(
+  flare = get_feature_groups("flare"),
+  treat = get_feature_groups("treat")
+)
 
-df_feature_groups_flare <- get_feature_groups("flare")
-df_feature_groups_treat <- get_feature_groups("treat")
+df_feature_groups <- bind_rows(feature_groups, .id = "period")
 
-write_csv(df_feature_groups_flare, paste0(tab_dir, "03_LongitudinalFeatureGroups_flare.csv"))
-write_csv(df_feature_groups_treat, paste0(tab_dir, "03_LongitudinalFeatureGroups_treat.csv"))
-
+write_csv(df_feature_groups, paste0(tab_dir, "03_LongitudinalFeatureGroups.csv"))
 
 #-------------------------------------------------------------------------------
 # RNA --------------------------------------------------------------------------
@@ -281,11 +273,20 @@ write_csv(df_feature_groups_treat, paste0(tab_dir, "03_LongitudinalFeatureGroups
 background_genes <-  read_delim(paste0(tab_dir, "01_rna_preprocessed.csv")) %>% pull("gene")
 
 go_enrichment_flare <- 
-  run_enrichment(df_feature_groups_flare, bg_genes = background_genes) %>%
+  run_enrichment(df_feature_groups %>% 
+                   filter(period == "flare"), 
+                 bg_genes = background_genes) %>%
+  bind_rows()
+
+go_enrichment_flare <- 
+  run_enrichment(df_feature_groups %>% 
+                   filter(period == "flare"), 
+                 bg_genes = background_genes) %>%
     bind_rows()
 
 go_enrichment_treat <- 
-  run_enrichment(df_feature_groups_treat, bg_genes = background_genes) %>%
+  run_enrichment(df_feature_groups %>% 
+                   filter(period == "treat"), bg_genes = background_genes) %>%
     bind_rows()
 
 
@@ -293,8 +294,9 @@ write_csv(go_enrichment_flare, paste(tab_dir, "03_rna_GOenrich_flare.csv"))
 write_csv(go_enrichment_treat, paste(tab_dir, "03_rna_GOenrich_treat.csv"))
 
 #-------------------------------------------------------------------------------
-# Microbiome
+# Microbiome - ########TO be moved sometime
 #-------------------------------------------------------------------------------
+
 micro_taxa <- read_delim(paste0(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
 
 
@@ -303,11 +305,11 @@ df_micro_groups <- list_feats[["micro"]] %>%
   left_join(df_feature_groups, by = c("dir", "feature")) %>%
   left_join(micro_taxa %>% select("ASV", "Genus", "Species"), by = c("feature" = "ASV")) %>% 
   filter(baseMean>100)%>%
-  arrange(desc(baseMean))%>%
+  arrange()%>%
   select(group, visit , dir, Genus,log2FoldChange, lfcSE, padj) 
 
 
-table_plot <- tableGrob(df_micro_groups[1:3,], 
+table_plot <- tableGrob(df_micro_groups, 
                         theme = ttheme_minimal(
                           base_size = 6,
                           core = list(bg_params = list(fill = c("white", "lightgrey"))),
@@ -317,84 +319,11 @@ table_plot <- tableGrob(df_micro_groups[1:3,],
 test <- grid.arrange(table_plot)
 #MAKE AN MA PLOT HIGHLIGHTING S AUREUS???
 
-pdf("scratch/test.pdf", width = 7, height = 5)
+pdf(paste0(fig_dir, "fig_tab_sigMicrobiome.pdf"), width = 7, height = 10)
 grid.arrange(table_plot)
 dev.off()
 
-#-------------------------------------------------------------------------------
-# Cytokine and NMF 
-#-------------------------------------------------------------------------------
 
-plt_cyto_groups <- list_feats[["cytokine"]] %>% 
-  left_join(df_feature_groups, by = c("dir", "feature")) %>%
-  filter(visit %in% c("01","02","03","04","05"))%>%
-ggplot(aes(x=feature, y = estimate, shape = visit))+
-  geom_point(size = 1)+
-  geom_hline(yintercept = 0)+
-  geom_hline(yintercept = c(-1,1), linetype = "dashed")+
-  scale_y_continuous(limits = c(-5,5), breaks = scales::pretty_breaks(n=8))+
-  labs(y = "Log2FoldChange: LE-NL", x = "Cytokine",
-       title = "Persistent Cytokine Effects")+
-  theme(axis.text = element_markdown(size = 8),
-        axis.title = element_markdown(size = 8),
-        title = element_markdown(size = 8)) 
-
-
-pdf(paste0(fig_dir, "Figure3_sig_cyto_Flare.pdf"), width = 4, height = 2)
-plt_cyto_groups
-dev.off()
-
-plt_cyto_groups <- list_feats[["cytokine"]] %>% 
-  left_join(df_feature_groups, by = c("dir", "feature")) %>%
-  filter(visit %in% c("06","07","08","09","10"))%>%
-  ggplot(aes(x=feature, y = estimate, shape = visit))+
-  geom_point(size = 1)+
-  geom_hline(yintercept = 0)+
-  geom_hline(yintercept = c(-1,1), linetype = "dashed")+
-  scale_y_continuous(limits = c(-5,5), breaks = scales::pretty_breaks(n=8))+
-  labs(y = "Log2FoldChange: LE-NL", x = "Cytokine",
-       title = "Persistent Cytokine Effects")+
-  theme(axis.text = element_markdown(size = 8),
-        axis.title = element_markdown(size = 8),
-        title = element_markdown(size = 8)) 
-
-
-pdf(paste0(fig_dir, "Figure3_sig_cyto_Treat.pdf"), width = 4, height = 2)
-plt_cyto_groups
-dev.off()
-
-#-------------------------------------------------------------------------------
-# Lipids 
-#-------------------------------------------------------------------------------
-
-
-# For easier interpretation - look at lipid types 
-
-plt_LipidSpecies_groups <- list_feats[["lipidSpecies"]] %>% 
-  left_join(df_feature_groups, by = c("dir", "feature")) %>%
-  filter(visit %in% c("01","02","03","04","05")) %>% 
-  mutate(feature = gsub("_lipidtype", "", feature)) %>%
-  ggplot(aes(x=fct_reorder(feature, estimate), y = estimate, shape = visit))+
-  geom_point()+
-  geom_hline(yintercept = 0)+
-  geom_hline(yintercept = c(-1,1), linetype = "dashed")+
-  labs(y = "Mean log2FoldChange: LE-NL", x = "Lipid Type")
-  
-
-ggsave(paste0(fig_dir, "Figure3_sig_LipidSpecies_Flare.pdf"), width = 6, height = 2)
-
-plt_LipidSpecies_groups <- list_feats[["lipidSpecies"]] %>% 
-  left_join(df_feature_groups, by = c("dir", "feature")) %>%
-  filter(visit %in% c("06","07","08","09","10")) %>% 
-  mutate(feature = gsub("_lipidtype", "", feature)) %>%
-  ggplot(aes(x=fct_reorder(feature, estimate), y = estimate, shape = visit))+
-  geom_point()+
-  geom_hline(yintercept = 0)+
-  geom_hline(yintercept = c(-1,1), linetype = "dashed")+
-  labs(y = "Mean log2FoldChange: LE-NL", x = "Lipid Type")
-
-
-ggsave(paste0(fig_dir, "Figure3_sig_LipidSpecies_Treat.pdf"), width = 6, height = 2)
 
 
 

@@ -80,18 +80,18 @@ generate_pca_plot <- function(pca_result, title, legend_labels, skin_type_colors
 # Heatmaps ---------------------------------------------------------------------
 
 # TLSS
-df_tlss_total <- read_delim(paste0(tab_dir, "00_df_tlss_total.csv")) %>% column_to_rownames("study_id")
-df_tlss_region <- read_delim(paste0(tab_dir, "00_df_tlss_all.csv")) %>% column_to_rownames("study_id")
+df_tlss_total <- read_delim(paste0(tab_dir, "01_df_tlss_total.csv")) %>% column_to_rownames("study_id")
+df_tlss_region <- read_delim(paste0(tab_dir, "01_df_tlss_region.csv")) %>% column_to_rownames("study_id")
 
-plt_hmap_tlss_region <- generate_heatmap(df_tlss_region, "TLSS Regions", "TLSS Region")
+plt_hmap_tlss_region <- generate_heatmap(df_tlss_region, "TLSS Regions", "TLSS Region", cluster_rows = TRUE)
 plt_hmap_tlss_total <- generate_heatmap(df_tlss_total, "TLSS Total", "TLSS Total")
 
 plt_hmap_tlss_final <- plt_hmap_tlss_region + plt_hmap_tlss_total
 save_plot_as_pdf(plt_hmap_tlss_final, "plt_hmap_tlss.pdf")
 
 # EASI
-df_easi_total <- read_delim(paste0(tab_dir, "00_df_easi_total.csv")) %>% column_to_rownames("study_id")
-df_easi_region <- read_delim(paste0(tab_dir, "00_df_easi_region.csv")) %>% column_to_rownames("study_id")
+df_easi_total <- read_delim(paste0(tab_dir, "01_df_easi_total.csv")) %>% column_to_rownames("study_id")
+df_easi_region <- read_delim(paste0(tab_dir, "01_df_easi_region.csv")) %>% column_to_rownames("study_id")
 
 plt_hmap_easi_region <- generate_heatmap(df_easi_region, "EASI Regions", "EASI Score", cluster_rows = TRUE)
 plt_hmap_easi_total <- generate_heatmap(df_easi_total, "EASI Total", "Total EASI Score", 
@@ -100,13 +100,14 @@ plt_hmap_easi_total <- generate_heatmap(df_easi_total, "EASI Total", "Total EASI
 plt_hmap_easi_final <- plt_hmap_easi_region + plt_hmap_easi_total
 save_plot_as_pdf(plt_hmap_easi_final, "plt_hmap_easi.pdf")
 
-# POEM, ITCH
-df_poem <- read_delim(paste0(tab_dir, "00_df_poem.csv")) %>% column_to_rownames("study_id")
-plt_hmap_poem <- generate_heatmap(df_poem, "POEM", "POEM Score")
+# POEM
+df_poem <- read_delim(paste0(tab_dir, "01_df_poem.csv")) %>% column_to_rownames("study_id")
+plt_hmap_poem <- generate_heatmap(df_poem, "POEM", "POEM Score", cluster_rows = TRUE)
 save_plot_as_pdf(plt_hmap_poem, "plt_hmap_poem.pdf")
 
-df_itch <- read_delim(paste0(tab_dir, "00_df_itch.csv")) %>% column_to_rownames("study_id")
-plt_hmap_itch <- generate_heatmap(df_itch, "Itch", "Itch Score")
+#Itch
+df_itch <- read_delim(paste0(tab_dir, "01_df_itch.csv")) %>% column_to_rownames("study_id")
+plt_hmap_itch <- generate_heatmap(df_itch, "Itch", "Itch Score", cluster_rows = TRUE)
 save_plot_as_pdf(plt_hmap_itch, "plt_hmap_itch.pdf")
 
 # TLSS vs Time -----------------------------------------------------------------
@@ -357,7 +358,7 @@ df_GOrna_treat <- read_delim(paste(tab_dir, "03_rna_GOenrich_treat.csv"))
 
 # Enrichment plots - Flare 
 
-enrich_plots_flare <- go_enrichment_flare %>% 
+enrich_plots_flare <- df_GOrna_flare %>% 
   select(group, direction, pathway, genes_of_interest_in_pathway, p_val) %>% 
   group_by(group, direction) %>% 
   arrange(p_val) %>% 
@@ -395,3 +396,103 @@ pdf(paste0(fig_dir, "plt_GOFlare.pdf"),width = 15, height = 10)
 enrich_plt_flare
 dev.off()
 
+#-------------------------------------------------------------------------------
+# Cytokine Plots
+#-------------------------------------------------------------------------------
+
+df_cytokine <- read_delim(paste0(tab_dir, "02_SigFeatures_cyto_all.csv"))
+
+plt_cyto_log2FC <- df_cytokine %>% 
+  select(visit, feature, estimate, conf.low, conf.high, padj) %>% 
+  ggplot(aes(x = visit, y = estimate)) +
+  geom_point() +
+  geom_errorbar(aes(ymin = conf.low, ymax = conf.high), width = 0.2) +
+  geom_hline(yintercept = 0) +
+  geom_vline(xintercept = 5.5, linetype = "dashed")+
+  geom_text(data = . %>% filter(padj < 0.05), aes(label = "*", y = conf.high + 0.05*conf.high), vjust = -0.5) +  
+  # Free y axis and dynamically set limits for each facet
+  facet_wrap(~ feature, scales = "free_y") +
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)), limits = function(x) c(min(0, min(x)), max(x))) +
+  theme_minimal() +
+  labs(x = "Visit", y = "Log2FoldChange", title = "Log2FoldChange (LE-NL) by Cytokine",
+       caption = "* represents significant difference in cytokine concentration between LE and NL skin") +
+  theme(strip.text = element_text(size = 12, face = "bold"))
+
+pdf(paste0(fig_dir, "plt_cyto_log2FC.pdf"), width = 11, height = 8)
+plt_cyto_log2FC 
+dev.off()
+
+
+plt_cyto_groups_flare <- df_cytokine  %>% 
+  filter(visit %in% c("01","02","03","04","05"))%>%
+  ggplot(aes(x=feature, y = estimate, shape = visit))+
+  geom_point(size = 1)+
+  geom_hline(yintercept = 0)+
+  geom_hline(yintercept = c(-1,1), linetype = "dashed")+
+  scale_y_continuous(limits = c(-5,5), breaks = scales::pretty_breaks(n=8))+
+  labs(y = "Log2FoldChange: LE-NL", x = "Cytokine",
+       title = "Persistent Cytokine Effects - Flare")+
+  theme(axis.text = element_markdown(size = 8, angle = 45, hjust = 1),
+        axis.title = element_markdown(size = 8),
+        title = element_markdown(size = 8)) 
+
+
+pdf(paste0(fig_dir, "plt_sig_cyto_flare.pdf"), width = 6, height = 4)
+plt_cyto_groups_flare
+dev.off()
+
+
+plt_cyto_groups_treat <- df_cytokine  %>% 
+  filter(visit %in% c("06","07","08","09","10"))%>%
+  ggplot(aes(x=feature, y = estimate, shape = visit))+
+  geom_point(size = 1)+
+  geom_hline(yintercept = 0)+
+  geom_hline(yintercept = c(-1,1), linetype = "dashed")+
+  scale_y_continuous(limits = c(-5,5), breaks = scales::pretty_breaks(n=8))+
+  labs(y = "Log2FoldChange: LE-NL", x = "Cytokine",
+       title = "Persistent Cytokine Effects - Treatment")+
+  theme(axis.text = element_markdown(size = 8, angle = 45, hjust = 1),
+        axis.title = element_markdown(size = 8),
+        title = element_markdown(size = 8)) 
+
+
+pdf(paste0(fig_dir, "plt_sig_cyto_treat.pdf"), width = 6, height = 4)
+plt_cyto_groups_treat
+dev.off()
+
+#-------------------------------------------------------------------------------
+# Lipids 
+#-------------------------------------------------------------------------------
+
+df_lipid <- read_delim(paste0(tab_dir, "02_SigFeatures_lipid.csv"))
+
+# For easier interpretation - look at lipid types 
+
+
+plt_LipidSpecies_groups_flare <- df_lipid %>% 
+  #left_join(df_feature_groups, by = c("dir", "feature")) %>%
+  filter(visit %in% c("01","02","03","04","05")) %>% 
+  mutate(feature = gsub("_lipidtype", "", feature)) %>%
+  ggplot(aes(x=fct_reorder(feature, estimate), y = estimate, shape = visit))+
+  geom_point()+
+  geom_hline(yintercept = 0)+
+  geom_hline(yintercept = c(-1,1), linetype = "dashed")+
+  labs(y = "Mean log2FoldChange: LE-NL", x = "Lipid Type",
+       title = "Change in Lipid Species - Flare")
+
+
+ggsave(paste0(fig_dir, "plt_sig_LipidSpecies_Flare.pdf"), plt_LipidSpecies_groups_flare,  width = 6, height = 2)
+
+plt_LipidSpecies_groups_treat <- df_lipid %>% 
+  #left_join(df_feature_groups, by = c("dir", "feature")) %>%
+  filter(visit %in% c("06","07","08","09","10")) %>% 
+  mutate(feature = gsub("_lipidtype", "", feature)) %>%
+  ggplot(aes(x=fct_reorder(feature, estimate), y = estimate, shape = visit))+
+  geom_point()+
+  geom_hline(yintercept = 0)+
+  geom_hline(yintercept = c(-1,1), linetype = "dashed")+
+  labs(y = "Mean log2FoldChange: LE-NL", x = "Lipid Type",
+       title = "Change in Lipid Species - Treatment")
+
+
+ggsave(paste0(fig_dir, "plt_sig_LipidSpecies_Treat.pdf"), plt_LipidSpecies_groups_treat, width = 6, height = 2)
