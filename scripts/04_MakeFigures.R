@@ -575,6 +575,42 @@ pdf(paste0(fig_dir, "plt_LipidRatios.pdf"), width = 8, height = 8)
 plt_lipid_ratios
 dev.off()    
 
+#-------------------------------------------------------------------------------
+# Severity Correlation
+#-------------------------------------------------------------------------------
+
+list_corr_severity <- 
+  lapply(c("flare", "treatment"), function(x){
+    df <- df_meta %>%
+      select(study_period, skin_type, visit, pos_itch, easi, total_tlss,
+             matches("tlss_*"), matches("easi_")) %>%
+      filter(skin_type == "LE" & study_period == x) %>% 
+      mutate(visit = as.numeric(visit)) %>%
+      select(where(is.numeric))
+    
+    # Compute the correlation matrix
+    cor(df, use = "pairwise.complete.obs")
+    
+  })
+
+
+
+pdf(paste0(fig_dir, "plt_cor_severity_flare.pdf"), height = 10, width = 10)
+corrplot::corrplot(list_corr_severity[[1]], method = "circle", diag = T, type = "upper", title = "Correlation - flare", tl.col = "black", 
+                   addrect = 3, rect.col = "red", rect.lwd = 5,
+                   mar=c(0,0,1,0),
+                   number.cex=0.3 #http://stackoverflow.com/a/14754408/54964
+)
+dev.off()
+
+pdf(paste0(fig_dir, "plt_cor_severity_treat.pdf"), height = 10, width = 10)
+corrplot::corrplot(list_corr_severity[[2]], method = "circle", diag = T, type = "upper", title = "Correlation - treat", tl.col = "black", 
+                   addrect = 3, rect.col = "red", rect.lwd = 5,
+                   mar=c(0,0,1,0)# http://stackoverflow.com/a/14754408/54964
+)
+
+dev.off() 
+
 #======================= Export all plots to a single pdf for easier printing 
 
 pdf(paste0(fig_dir, "plt_AllPlots.pdf"))
@@ -586,6 +622,15 @@ plt_hmap_easi_total
 plt_hmap_easi_final
 plt_hmap_poem
 plt_hmap_itch
+corrplot::corrplot(list_corr_severity[[1]], method = "circle", diag = T, type = "upper", title = "Correlation - flare", tl.col = "black", 
+                   addrect = 3, rect.col = "red", rect.lwd = 5,
+                   mar=c(0,0,1,0),
+                   number.cex=0.3 #http://stackoverflow.com/a/14754408/54964
+)
+corrplot::corrplot(list_corr_severity[[2]], method = "circle", diag = T, type = "upper", title = "Correlation - treat", tl.col = "black", 
+                   addrect = 3, rect.col = "red", rect.lwd = 5,
+                   mar=c(0,0,1,0)# http://stackoverflow.com/a/14754408/54964
+)
 plt_tlss_time
 plt_pca_rna
 plt_pca_micro
