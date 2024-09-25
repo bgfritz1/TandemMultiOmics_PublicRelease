@@ -31,9 +31,17 @@ checkOutputDir()
 
 generate_heatmap <- function(data, column_title, name, cluster_cols = FALSE, 
                              cluster_rows = FALSE, row_clust_method = "ward.D2", 
-                             fontsize = 8, color_scheme = c("#440154", "#FDE725"), 
-                             split_rows = NULL) {
+                             fontsize = 8, color_scheme = c("#56B1F7", "#FEE08B", "#D73027"), 
+                             split_rows = NULL, num_breaks = 10) {
   max_value <- max(data, na.rm = TRUE)
+  
+  # Create evenly spaced breakpoints for better color resolution
+  break_points <- seq(0, max_value, length.out = num_breaks)
+  
+  # Adjust the color scheme to match the number of breakpoints
+  # Interpolate the color palette to match the number of breaks
+  color_function <- circlize::colorRamp2(break_points, grDevices::colorRampPalette(color_scheme)(num_breaks))
+  
   ComplexHeatmap::Heatmap(as.matrix(data), 
                           column_title = column_title, 
                           name = name,
@@ -42,7 +50,7 @@ generate_heatmap <- function(data, column_title, name, cluster_cols = FALSE,
                           clustering_method_rows = row_clust_method, 
                           row_names_gp = gpar(fontsize = fontsize), 
                           column_names_gp = gpar(fontsize = fontsize), 
-                          col = circlize::colorRamp2(c(0, max_value), color_scheme),
+                          col = color_function,
                           split = split_rows)
 }
 
@@ -93,9 +101,11 @@ save_plot_as_pdf(plt_hmap_tlss_final, "plt_hmap_tlss.pdf")
 df_easi_total <- read_delim(paste0(tab_dir, "01_df_easi_total.csv")) %>% column_to_rownames("study_id")
 df_easi_region <- read_delim(paste0(tab_dir, "01_df_easi_region.csv")) %>% column_to_rownames("study_id")
 
-plt_hmap_easi_region <- generate_heatmap(df_easi_region, "EASI Regions", "EASI Score", cluster_rows = TRUE)
-plt_hmap_easi_total <- generate_heatmap(df_easi_total, "EASI Total", "Total EASI Score", 
-                                        cluster_rows = TRUE, split_rows = 3)
+plt_hmap_easi_region <- generate_heatmap(df_easi_region, "EASI Regions", "EASI Region Score", cluster_rows = TRUE,
+                                         color_scheme = c("#295070", "#56B1F7","#FEE08B", "#F46D43", "#D73027", "#661916"))
+plt_hmap_easi_total <- generate_heatmap(df_easi_total, "EASI", "EASI total Score", 
+                                        cluster_rows = TRUE, split_rows = 3,
+                                        color_scheme = c("#295070", "#56B1F7","#FEE08B", "#F46D43", "#D73027", "#661916"))
 
 plt_hmap_easi_final <- plt_hmap_easi_region + plt_hmap_easi_total
 save_plot_as_pdf(plt_hmap_easi_final, "plt_hmap_easi.pdf")
@@ -306,8 +316,20 @@ df_list_feats <-
 ##########################
 filter(!is.na(group)) #the removes 50 features
 
+
 plt_flarepatterns<- 
   lapply(unique(df_list_feats$group), function(x){
+    
+    nice_names <- c("early_persistent" = "Early Persistent",
+                    "early_transient" = "Early Transient",
+                    "late_transient" = "Late Transient",
+                    "middle_persistent" = "Middle Persistent",
+                    "middle_transient" = "Middle Transient",
+                    "late_persistent" = "Late Persistent"
+    )
+    
+    print(x)
+    print(nice_names[[x]])
     
     df_list_feats <- df_list_feats %>% 
       filter(abs(estimate) < 10)
@@ -321,10 +343,10 @@ plt_flarepatterns<-
       geom_hline(yintercept=0)+
       geom_hline(yintercept=c(-1,1), linetype="dashed")+
       ylim(-2.5,2.5)+
-      labs(y = "log2FoldChange", x = "Visit (Flare Period)",title = x)+
+      labs(y = "log2FoldChange", x = "Visit", title = nice_names[[x]])+
       theme(legend.position = "none",
             plot.margin = margin(0,10,0,40, "mm"),
-            plot.title = element_blank(),
+            #plot.title = element_blank(),
             axis.title.x = element_blank())
     
     return(plt_up)
@@ -464,7 +486,7 @@ dev.off()
 # Lipids 
 #-------------------------------------------------------------------------------
 
-df_lipid <- read_delim(paste0(tab_dir, "02_SigFeatures_lipid.csv"))
+df_lipid <- read_delim(paste0(tab_dir, "02_SigFeatures_lipidSpecies.csv"))
 
 # For easier interpretation - look at lipid types 
 
@@ -496,3 +518,102 @@ plt_LipidSpecies_groups_treat <- df_lipid %>%
 
 
 ggsave(paste0(fig_dir, "plt_sig_LipidSpecies_Treat.pdf"), plt_LipidSpecies_groups_treat, width = 6, height = 2)
+
+
+
+# Lipid Ratios 
+
+# Data
+
+
+lipid <- importLipid("./data/lipid/A1_Data_Q-VP231011_861-1.xlsx") %>% column_to_rownames("feature")
+lipid_classes <- readxl::read_excel("./data/lipid/A1_Data_Q-VP231011_861-1.xlsx", sheet="lipid data") 
+
+
+plt_lipidratios <- function(grepl_1, grepl_2){
+  cer_1 <- lipid_classes %>% 
+    filter(grepl(grepl_1, lipid_classes$`SwissLipids Name`)) %>% pull(feature)
+  
+  cer_2 <- lipid_classes %>% 
+    filter(grepl(grepl_2, lipid_classes$`SwissLipids Name`)) %>% pull(feature)
+  
+  df1 <- colSums(lipid[cer_1,])
+  df2 <-colSums(lipid[cer_2,])
+  
+  df_3 <- rbind(cer_1 = df1, cer_2 = df2) %>% data.frame(.) %>% 
+    rownames_to_column("type") %>% 
+    pivot_longer(!type, names_to = "sample", values_to = "pmol") %>% 
+    separate_wider_delim(sample, delim = "_", names = c(NA, "study_id", "visit", 
+                                                        NA, "skin_type")) %>% 
+    group_by(visit, study_id, skin_type) %>% 
+    spread(key = type, val = pmol) %>% 
+    mutate(ratio = cer_1 / cer_2) 
+  
+  ggplot(df_3, aes(x=visit, y = ratio, color = skin_type))+
+    geom_boxplot(width = 0.5, outlier.shape = NA)#+
+  #geom_point(position = position_jitterdodge(jitter.width = 0.1), alpha = 0.5)
+  
+}
+
+plt1<-
+  plt_lipidratios(grepl_1 = "Ceramide \\(d18:1", grepl_2 = "Ceramide \\(d20:1")
+
+plt2<-
+  plt_lipidratios(grepl_1 = "Ceramide \\(d17:0", grepl_2 = "Ceramide \\(d18:0")
+
+plt3<-
+  plt_lipidratios(grepl_1 = "Ceramide \\(d17:1", grepl_2 = "Ceramide \\(d18:1")
+
+plt_lipid_ratios <- 
+  cowplot::plot_grid(plt1, plt2+ylim(0,2), plt3, ncol = 1,
+                     labels = c("CER[S]-(d18:1)/CER[S]-(d20:1)",
+                                "CER[DS]-(d17:0)/CER[DS]-(d18:0)",
+                                "CER[S]-(d17:1)/CER[S]-(d18:1)"))
+
+
+pdf(paste0(fig_dir, "plt_LipidRatios.pdf"), width = 8, height = 8)
+plt_lipid_ratios
+dev.off()    
+
+#======================= Export all plots to a single pdf for easier printing 
+
+pdf(paste0(fig_dir, "plt_AllPlots.pdf"))
+plt_hmap_tlss_region
+plt_hmap_tlss_total
+plt_hmap_tlss_final
+plt_hmap_easi_region
+plt_hmap_easi_total
+plt_hmap_easi_final
+plt_hmap_poem
+plt_hmap_itch
+plt_tlss_time
+plt_pca_rna
+plt_pca_micro
+plt_pca_lipid
+plt_pca_nmf
+plt_pca_cyto
+venn_rna_flare
+venn_rna_treat
+venn_micro_flare
+venn_micro_treat
+venn_lipid_flare
+venn_lipid_treat
+venn_cyto_flare
+venn_cyto_treat
+venn_nmf_flare
+venn_nmf_treat
+venn_bracken_flare
+venn_bracken_treat
+plt_flarepatterns
+plt_flarepatterns_all
+plt_cyto_log2FC
+plt_cyto_groups_flare
+plt_cyto_groups_treat
+plt_LipidSpecies_groups_flare
+plt_LipidSpecies_groups_treat
+plt_lipid_ratios
+dev.off()
+
+
+
+

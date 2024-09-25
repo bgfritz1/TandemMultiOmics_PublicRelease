@@ -37,7 +37,6 @@ library(cowplot)
 library(ggfortify)
 library(ggdendro)
 library(tidyverse)
-library(fastmatch)
 
 #--------------------------------------------
 # Set seed
@@ -48,7 +47,7 @@ project_seed <- 100
 # Set Directories
 #--------------------------------------------
 
-out_dir = paste0(here::here(), "/results_TEST_20240923/")
+out_dir = paste0(here::here(), "/results_TEST_20240924/")
 
 fig_dir = paste0(out_dir, "generated_figures/")
 tab_dir = paste0(out_dir, "generated_data/")
