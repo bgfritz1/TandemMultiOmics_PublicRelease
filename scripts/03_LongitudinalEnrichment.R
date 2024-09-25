@@ -46,78 +46,91 @@ getMsigDB <- function(category, subcategories, species = "Homo sapiens"){
 }
 
 msigdb_enrichment <- function(pathway_DB, pathways, background_genes, genes_of_interest,
-                              min_genes = 25, max_genes = 500, overlap_genes = 5) {
+                              min_genes=25, max_genes=500, overlap_genes=5){
   
-  #Optimized with ChatGPT
+  enrichment_list <- list()
   
-  enrichment_list <- vector("list", length(pathways))
-  
-  # Precompute lengths to avoid recalculating
-  k <- length(genes_of_interest)
-  bg_length <- length(background_genes)
-  
-  # Fast prefiltering of pathway gene sets based on size
-  pathway_sizes <- sapply(pathways, function(p) sum(pathway_DB$gs_name == p))
-  valid_pathways <- which(pathway_sizes >= min_genes & pathway_sizes <= max_genes)
-  
-  for (i in valid_pathways) {
+  for(i in 1:length(pathways)){
     
     pathway <- pathways[i]
+    
     ## genes in this pathway
-    pathway_gene_set <- pathway_DB$human_ensembl_gene[fmatch(pathway, pathway_DB$gs_name)]
-    
-    # Intersect and setdiff computations using fastmatch for efficiency
-    ## m, #overlapping genes in this pathway and background genes
-    m <- length(fmatch(background_genes, pathway_gene_set, nomatch = 0L))
-    ## x, #genes of interest in pathway
-    x <- length(fmatch(genes_of_interest, pathway_gene_set, nomatch = 0L))
-    
-    if (x < overlap_genes) next  # Skip pathway if overlap is less than cutoff
-    
-    ## n, #genes in background but not in pathway 
-    n <- bg_length - m
+    pathway_gene_set <- pathway_DB[pathway_DB$gs_name == pathway,]$human_ensembl_gene
+    length(pathway_gene_set) 
+    ## If the criteria for min and max #genes in a given pathway is not satified, 
+    ## skip testing the current pathway
+    if(length(pathway_gene_set) < min_genes || length(pathway_gene_set) > max_genes) next
     
     ## The contingency table
     ## Inspired by: https://www.pathwaycommons.org/guide/primers/statistics/fishers_exact_test/
     ##                    genes_of_interest genes_NOT_of_interest  Total
     ## In_pathway               x                 m - x              m
     ## Not_in_pathway         k - x             n - (k - x)          n
-    ## Total     
+    ## Total                    k                 m + n - k          m + n
     
-    # Create the contingency table
-    contingency_table <- matrix(c(x, k - x, m - x, n - (k - x)), 
+    ## m, #overlapping genes in this pathway and background genes for IBS
+    m <- length(intersect(background_genes,pathway_gene_set))
+    m ## 11
+    
+    ## n, #genes in background but not in pathway 
+    n <- length(setdiff(background_genes,pathway_gene_set))
+    n #12502
+    
+    ## x, #genes of interest in pathway 
+    x <- length(intersect(pathway_gene_set,genes_of_interest))
+    x ## 1
+    ## If the overlap between genes of interest and the pathway is less than the overlap cut-off, 
+    ## then skip testing the current pathway
+    if(x < overlap_genes) next 
+    
+    # if(x > 0){
+    #   gene_names_in_pathway = noquote(paste(intersect(pathway_gene_set,genes_of_interest), collapse = ","))
+    # } else {
+    #   gene_names_in_pathway = ""
+    # }
+    ## Extract list of genes in the genes of interest that are included in the pathway. 
+    gene_names_in_pathway = noquote(paste(intersect(pathway_gene_set,genes_of_interest), collapse = ","))
+    
+    ## k, total #genes in genes list of interest
+    k <- length(genes_of_interest)
+    k #839
+    
+    ## Build the contigency table
+    contingency_table <- matrix(c(x, k-x, m-x, n-(k-x)), #matrix is filled along the column by default
                                 nrow = 2, ncol = 2, 
-                                dimnames = list(c("In_pathway", "Not_in_pathway"),
-                                                c("Genes_of_interest", "Genes_NOT_of_interest")))
+                                dimnames = list(c("In_pathway","Not_in_pathway"),
+                                                c("Genes_of_interest","Genes_NOT_of_interest"))
+    )
     
-    fisher_result <- fisher.test(contingency_table, alternative = "greater")
+    contingency_table
     
-    # Extract intersecting genes in pathway
-    gene_names_in_pathway <- paste(intersect(genes_of_interest, pathway_gene_set), collapse = ",")
     
-    # Save details in a dataframe
-    enrichment_result_df <- data.frame(
-      pathway = pathway,
-      BG_genes = bg_length,
-      genes_in_pathway = length(pathway_gene_set),
-      genes_in_path_and_BG = m,
-      genes_of_interest = k,
-      genes_of_interest_in_pathway = x,
-      gene_names_in_pathway = gene_names_in_pathway,
-      cont_n1 = x,
-      cont_n2 = k - x,
-      cont_n3 = m - x,
-      cont_n4 = n - (k - x),
-      CI_95 = paste0(signif(fisher_result$conf.int[1], 5), "-", signif(fisher_result$conf.int[2], 5)),
-      odds_ratio = unname(fisher_result$estimate),
-      p_val = fisher_result$p.value
+    fisher_result <- fisher.test( contingency_table, alternative = "greater")
+    
+    ## save details in a dataframe
+    enrichment_result_df <- data.frame( pathway = pathway,
+                                        BG_genes = length(background_genes),
+                                        genes_in_pathway = length(pathway_gene_set),
+                                        genes_in_path_and_BG = m,
+                                        genes_of_interest = k,
+                                        genes_of_interest_in_pathway = x,
+                                        gene_names_in_pathway = gene_names_in_pathway,
+                                        ## fill in contingency table entries: x, k-x, m-x, n-(k-x) for z-score computation.
+                                        cont_n1 = x,
+                                        cont_n2 = k-x,
+                                        cont_n3 = m-x,
+                                        cont_n4 = n-(k-x),
+                                        CI_95 = paste0(signif(fisher_result$conf.int[1],5),"-",signif(fisher_result$conf.int[2],5)),
+                                        odds_ratio = unname(fisher_result$estimate),
+                                        p_val = fisher_result$p.value
     )
     
     enrichment_list[[i]] <- enrichment_result_df
+    
   }
   
-  # Remove NULL entries in the list before returning
-  return(Filter(Negate(is.null), enrichment_list))
+  return(enrichment_list)
+  
 }
 
 process_features <- function(list_feats, direction, period) {
