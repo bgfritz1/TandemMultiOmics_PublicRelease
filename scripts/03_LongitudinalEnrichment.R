@@ -31,20 +31,6 @@ source(paste0(here::here(), "/scripts/00_config.R"))
 # Helper functions
 #-------------------------------------------------------------------------------
 
-getMsigDB <- function(category, subcategories, species = "Homo sapiens"){
-  require(msigdbr)
-  
-  db = msigdbr::msigdbr(species, category)
-  message(paste0("Importing MsigDatabase: ", category), "\n")
-  message("Possible Subcategories:")
-  message(paste0(capture.output(table(db$gs_subcat)), collapse = "\n"), "\n")
-  message("Selected subcategories: ", paste0(subcategories, collapse = ", "))
-  
-  ## Get Pathway DB of interest
-  db = db[db$gs_subcat %in% subcategories,]
-
-}
-
 msigdb_enrichment <- function(pathway_DB, pathways, background_genes, genes_of_interest,
                               min_genes=25, max_genes=500, overlap_genes=5){
   
