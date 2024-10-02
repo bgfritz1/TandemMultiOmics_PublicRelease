@@ -37,6 +37,7 @@ library(cowplot)
 library(ggfortify)
 library(ggdendro)
 library(tidyverse)
+library(magick)
 
 #--------------------------------------------
 # Set seed
@@ -200,6 +201,8 @@ VisitLabels <- c("01","02","03","04","05","06","07", "08", "09", "10")
 VisitCol_fun <- circlize::colorRamp2(c(1, 5, 10), scico::scico(3,palette="managua"))
 VisitCols <- VisitCol_fun(seq(1,10))
 names(VisitCols) <- VisitLabels
+
+rna_visits <- c("01","03","05","06","08","10")
 
 #Study_Period Colors 
 

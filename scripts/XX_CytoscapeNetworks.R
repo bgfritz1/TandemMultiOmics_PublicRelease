@@ -107,6 +107,15 @@ node.label.map <- mapVisualProperty('node label','display name','p') # p for pas
 createVisualStyle(style.name, defaults.list, list(node.label.map))
 setVisualStyle(style.name=style.name)
 
+
+# If you want, cluster with MCL
+commandsRun('cluster mcl network="STRING network - atopic dermatitis" inflation_parameter=6"')
+
+# Make a new network based on the clusters 
+commandsRun('clusterviz clusterview network="STRING network - atopic dermatitis"') #new name = "STRING network - atopic dermatitis--clustered"
+
+# For each cluster, 
+
 # NOTE! You might want to stop here and apply the y_files layout "Remove Overlaps" to 
 # make the plot look a bit nicer. It's not available through the API. 
 
@@ -121,20 +130,29 @@ lapply(rna_visits, function(x){
   
   minlog2fc <- min(df$log2FoldChange)
   maxlog2fc <- max(df$log2FoldChange)
-  data.values = c(-2,0,2)
+  data.values <- c(-2,0,2)
   
+  #Highlight significant Nodes
+  setNodeBorderWidthMapping("significant", c(FALSE, TRUE), widths = c(1,10), 
+                            style = style.name, mapping.type="d")
+  
+
   #Set the color scheme
   
   node.colors <- c(rev(RColorBrewer::brewer.pal(length(data.values), "RdBu")))
   
   setNodeColorMapping("log2FoldChange", data.values, node.colors, style = style.name)
   
+  setNodeBorderWidthMapping("significant", c(FALSE, TRUE), widths = c(1,10), 
+                            style = style.name, mapping.type="d")
 
   full.path=paste0(here::here(),"/scratch/StringAD_visit_", x)
   exportImage(full.path, 'PNG')
+  
   #exportImage(full.path, 'PNG', zoom=200) #.png scaled by 200%
   #exportImage(full.path, 'PDF') #.pdf
 })
+
 
 
 #Create a gif
@@ -142,9 +160,8 @@ panel_labs <- paste0("Visit ", rna_visits)
 img_paths1 <- paste0(here::here(),"/scratch/StringAD_visit_", rna_visits, ".png")
 
 create_gif(img_paths1 , 
-           paste0(fig_dir, "plt_StringAD_Animated.gif"), 
+           paste0(fig_dir, "plt_StringAD_Animated_MCL.gif"), 
            panel_labs = panel_labs)
-
 
 
 
@@ -157,7 +174,7 @@ deleteAllNetworks()
 
 #Get all DE genes
 genes <- df_deseq_annot %>% 
-  filter(padj < 0.05 & abs(log2FoldChange) > 1) %>% 
+  filter(padj < 0.05 & abs(log2FoldChange) > 1.5) %>% 
   select(feature, external_gene_name) %>% distinct() %>% pull(feature)
 
 # Import genes as STRING network 
@@ -180,6 +197,8 @@ setVisualStyle(style.name=style.name)
 #clustermaker_url <- paste("cluster mcl network=SUID:",current_network_id, sep="")
 commandsPOST('cluster mcl network="STRING network - DEnetwork"')
 
+commandsRun('clusterviz clusterview network="STRING network - DEnetwork"') 
+
 # Color with log2FoldChange
 lapply(rna_visits, function(x){
   
@@ -191,22 +210,30 @@ lapply(rna_visits, function(x){
   
   minlog2fc <- min(df$log2FoldChange)
   maxlog2fc <- max(df$log2FoldChange)
-  data.values = c(minlog2fc ,0, maxlog2fc)
+  data.values = c(-2, 0, 2)
   
   #Set the color scheme
   
   node.colors <- c(rev(RColorBrewer::brewer.pal(length(data.values), "RdBu")))
   
+  #Color By longitudinal Group
+  group.vals <- unique(df$group)
+  node.border.colors <- RColorBrewer::brewer.pal(length(unique(df$group)), "Set3")
+  
+  setNodeBorderColorMapping("group", group.vals, node.border.colors,style = style.name, mapping.type="d")
+
+  
   setNodeColorMapping("log2FoldChange", data.values, node.colors, style = style.name)
   
-  full.path=paste0(here::here(),"/scratch/StringAD_Clustered_visit_", x)
+  full.path=paste0(here::here(),"/scratch/StringDE_Clustered_visit_", x)
   exportImage(full.path, 'PNG')
   #exportImage(full.path, 'PNG', zoom=200) #.png scaled by 200%
   #exportImage(full.path, 'PDF') #.pdf
 
 })
 
-img_clust_paths <- paste0(here::here(), "/scratch/StringAD_Clustered_visit_", rna_visits, ".png")
+img_clust_paths <- paste0(here::here(), "/scratch/StringDE_Clustered_visit_", rna_visits, ".png")
 
-create_gif(img_clust_paths, paste0(fig_dir, "plt_StringClusters_Animated.gif"))
+create_gif(img_clust_paths, paste0(fig_dir, "plt_StringDE_MCL_animated.gif"),
+           panel_labs = panel_labs)
 

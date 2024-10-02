@@ -157,21 +157,22 @@ list_corr_severity <-
   })
 
 
+# Export the plots 
 
-pdf(paste0(fig_dir, "plt_cor_severity_flare.pdf"), height = 10, width = 10)
-corrplot::corrplot(list_corr_severity[[1]], method = "circle", diag = T, type = "upper", title = "Correlation - flare", tl.col = "black", 
+pdf(paste0(fig_dir, "plt_cor_severity_flare.pdf"), width = 5, height = 5)
+corrplot::corrplot(list_corr_severity[[1]], method = "circle", diag = T, type = "upper", title = "Correlation - Flare", tl.col = "black", 
                    addrect = 3, rect.col = "red", rect.lwd = 5,
                    mar=c(0,0,1,0),
                    number.cex=0.3 #http://stackoverflow.com/a/14754408/54964
 )
 dev.off()
 
-pdf(paste0(fig_dir, "plt_cor_severity_treat.pdf"), height = 10, width = 10)
-corrplot::corrplot(list_corr_severity[[2]], method = "circle", diag = T, type = "upper", title = "Correlation - treat", tl.col = "black", 
+pdf(paste0(fig_dir, "plt_cor_severity_treat.pdf"), width = 5, height = 5)
+corrplot::corrplot(list_corr_severity[[2]], method = "circle", diag = T, type = "upper", title = "Correlation - Treat", tl.col = "black", 
                    addrect = 3, rect.col = "red", rect.lwd = 5,
-                   mar=c(0,0,1,0)# http://stackoverflow.com/a/14754408/54964
+                   mar=c(0,0,1,0),
+                   number.cex=0.3 #http://stackoverflow.com/a/14754408/54964
 )
-
 dev.off() 
 
 #-------------------------------------------------------------------------------
@@ -203,6 +204,7 @@ lapply(seq_along(hmap_dends), function(x){
                         rect_fill = FALSE)
 })
 
+plt_dendo_groups <- 
 cowplot::plot_grid(plotlist = dend_plots, nrow = 4, ncol = 1)
 
 
@@ -290,12 +292,16 @@ ggplot(data = melted_kappa, aes(x = Var1, y = Var2, fill = value)) +
   theme_minimal() +
   coord_fixed() +
   labs(x = "Severity Metric", y = "Severity Metric") +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.position = "bottom")
 
 pdf(paste0(fig_dir, "plt_severity_groups.pdf"))
 plt_corr_severitygroups
 dev.off()
 
+pdf(paste0(fig_dir, "plt_dendo_groups.pdf"), width = 5, height = 7)
+plt_dendo_groups
+dev.off()
 
 #-------------------------------------------------------------------------------
 # PCAs -------------------------------------------------------------------------
