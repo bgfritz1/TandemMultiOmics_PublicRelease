@@ -12,13 +12,13 @@ classoptions:
   - sn-nature      
   - Numbered      # Optional: Use numbered references instead of namedate references (only for sn-nature, sn-basic, sn-vancouver, sn-chicago, sn-mathphys or sn-nature)
   # - referee       # Optional: Use double line spacing 
-  # - lineno        # Optional: Add line numbers
+  - lineno        # Optional: Add line numbers
   # - iicol         # Optional: Double column layour
 title: Multi-omic analysis reveals longitudinal patterns in atopic dermatitis flare and treatment
 titlerunning: Longitudinal AD multi-omics
 authors: 
     
-  - prefix: Dr.
+  - prefix: 
     firstname: Blaine
     particle: G. 
     lastname: Fritz
@@ -71,15 +71,21 @@ pacs:
     
 abstract: |
   **Purpose**: TO DO
-  **Methods:** Forty-one atopic dermatitis (AD) patients stopped treatment until a flare developed. They were then followed for one week of flare and one week of treatment, with longitudinal samples collected from lesional and non-lesional skin. Samples were analyzed using RNA sequencing, 16S amplicon sequencing, lipidomics, and protein measurements (NMF, cytokines) to study molecular changes during flare and treatment. 
+  **Methods:** Forty-one atopic dermatitis (AD) patients stopped treatment until a flare developed. They were then followed for one week of flare and one week of treatment, 
+  with longitudinal samples collected from lesional and non-lesional skin. Samples were analyzed using RNA sequencing, 16S amplicon sequencing, lipidomics, and protein measurements 
+  (NMF, cytokines) to study molecular changes during flare and treatment. 
   **Results:** TO DO 
   **Conclusion:** TO DO
   
 bibliography: bibliography.bib
 
-#header-includes: 
+header-includes:
+  - \usepackage[modulo,left]{lineno}
 
-output: rticles::springer_article
+output: 
+  rticles::springer_article:
+    latex_engine: xelatex
+
 editor_options: 
   markdown: 
     wrap: 72
@@ -89,6 +95,7 @@ editor_options:
 knitr::opts_chunk$set(echo = FALSE,
                       out.extra = "")  # This forces knitr to label all figures.
 ```
+
 
 # Introduction {#sec1}
 
@@ -139,20 +146,75 @@ Journal-level guidance for any specific requirements.
 
 # Methods {#sec5}
 
-## Patient Recruitment and Clinical Assessment {#subsec5}
+## Patient Recruitment and Clinical Assessment {#subsec6}
 
 Study participants were recruited from the Skin and Allergy Departments of
 Gentofte Hospital (Gentofte, Denmark), Herlev Hospital (Herlev,
 Denmark), private dermatology clinics, and ads on websites and local
 media. Inclusion and exclusion criteria are presented in Table \ref{tab_criteria}. 
-AD participants were instructed to discontinue treatment  for XXXX days(I CANT FIND 
+AD participants were instructed to discontinue treatment for XXXX days(I CANT FIND 
 ANYTHING ABOUT THIS IN THE PATIENT INFO...Was it a verbal agreement?).
 
 WILL FINISH THIS LATER
 
+## RNA Sequencing 
+
+Skin tissue biopsies were homogenized in bead-beading tubes containing 800 µL 
+ice-cold Trizol reagent using a Roche Magnalyzer (3 x 30 s, 7000 intensity), cooling
+on ice between each run. Chloroform (160 µL) was added to each tube. Tubes were hand-shaken, 
+incubated on ice for 5 min, and centrifuged (15 min, 13,000 x g, 4°C). The aqueous phase 
+was collected into a clean 1.5 mL tube. Isopropanol (0.4 mL) and linear acrylamide (2 µL) 
+was added and tubes were inverted several times before incubating at -20°C for 1.5 +/− 1 hr 
+to precipitate the RNA. Samples were then centrifuged and the supernatant discarded. The 
+white, RNA pellet was washed twice with fresh, ice-cold 80 % ethanol, dried for 5 mins, 
+and resuspended in 20 µL nuclease-free water.  
+
+Purified RNA (10 µL, not DNAse treated) was depleted for ribosomal RNA (rRNA) using the riboPOOLS rRNA depletion 
+kit (siTOOLS Biotech GmbH, Germany) using a mixture of the Human (ID:54) and 
+Pan-prokaryote(ID:3) riboPOOLS (100:1 - human:pan-prokaryote) following the manufacturers
+protocol with slight modifications. Specifically, the 80 µL of rRNA depleted RNA was 
+DNAse treated (80uL rRNA depleted RNA + 2 uL RQ1 DNAse + 2 uL H20 + 11 uL reaction buffer), 
+purified using Zymo Clean & Concentrate 5 columns and eluted in 8 uL nuclease-free water, and stored at -80 °C.  
+
+NGS sequencing libraries were prepared with the NEB Ultra II RNA directional library 
+prep kit (New England Biolabs, USA) using a 10 ng input (or 5 uL if [RNA] < 2ng/uL), 
+a 1:5 adapter dilution, and 11 cycles for index PCR (12 cycles if < 10 ng input). Quality 
+and concentration of the final cDNA libraries was assessed with Qubit (1x dsDNA HS) and 
+Bioanalyzer (DNA High Sensitivity). Samples were divided across 7 pools equimolar 
+concentrations and sequenced on a NovaSeq6000 (150 x PE) with a 
+loading concentration of 400 pM and a target read depth of 100M reads per sample.  
+
+## 16S rDNA amplicon sequencing 
+
+DNA extraction and sequencing of skin swabs was performed by Novogene UK (Cambridge, England). 
+Briefly, DNA was extracted using a proprietary protocol. The 16S rRNA gene was targetted using 
+16SV4: 515F - 806R primers and amplfied using 10 ng template DNA, 15uL of Phusion High-Fidelity PCR 
+mastermix, and 0.2 µM of forward and reverse primers. The thermal cycling consisted of denaturation 
+(98 °C - 1 min), followed by 30 cycle of amplification (denaturation: 98°C - 10 s, 
+annealing: 50°C - 10 s, elongation: 72°C - 30 s), and a final elongation (72 °C - 5 min). PCR 
+products were purified with magnetic bead purification. Library preparation was performed 
+with the NEBNext® Ultra™ II DNA Library Prep Kit following the manufacturers protocol.  
+
+## Lipidomic analysis 
+
+Lipid compositions of stratum corneum tape-strip samples were analyzed using the Shotgun Lipidomics platform by Lipotype GmbH (Dresden, Germany), 
+as described previously (Sadowski et al. 2017).
+
+## Cytokine and NMF protein measurements. 
+
+## Bioinformatic Analysis 
+
+### RNA-seq 
+
+Something Something SOmething
 
 
 
+
+
+
+
+ 
 
 Topical subheadings are allowed. Authors must ensure that their Methods
 section includes adequate experimental and characterization data
