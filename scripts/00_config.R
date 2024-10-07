@@ -947,7 +947,7 @@ fixNames <- function(sample_names, sep="-", replace = "_", remove_condition=F, r
   names <- gsub(sep, replace, sample_names)
   
   if(isTRUE(remove_method)){
-    names <- gsub(paste0("(RNA|CYTO|NMF|16S)", sep), "", names)
+    names <- gsub(paste0("(RNA|CYTO|NMF|16S|BRACKEN|LIPID)", sep), "", names)
   }
   
   if(isTRUE(remove_condition)){
