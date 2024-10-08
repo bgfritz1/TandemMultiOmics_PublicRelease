@@ -12,63 +12,119 @@ classoptions:
   - sn-nature      
   - Numbered      # Optional: Use numbered references instead of namedate references (only for sn-nature, sn-basic, sn-vancouver, sn-chicago, sn-mathphys or sn-nature)
   # - referee       # Optional: Use double line spacing 
-  - lineno        # Optional: Add line numbers
+  # - lineno        # Optional: Add line numbers
   # - iicol         # Optional: Double column layour
+
 title: Multi-omic analysis reveals longitudinal patterns in atopic dermatitis flare and treatment
 titlerunning: Longitudinal AD multi-omics
 authors: 
-    
   - prefix: 
     firstname: Blaine
     particle: G. 
     lastname: Fritz
-    degrees: MSc, PhD
+    degrees: PhD
     email: bgfritz@sund.ku.dk
     affiliation: [1,2]
     corresponding: TRUE
     #equalcont: These authors contributed equally to this work.
-  - firstname: Second
-    lastname: Author
+  - prefix: Dr.
+    firstname: Iben
+    lastname: Frier Ruge
     affiliation: 2
     #equalcont: These authors contributed equally to this work.
-affiliations:
-    
-  - number: 1
+  - prefix: 
+    firstname: Lene
+    lastname: Bay
+    degrees: PhD
+    affiliation: 2
+  - prefix: Dr.
+    firstname: Amalie
+    lastname: Thorsti Møller Rønnstad
+    affiliation: 2
+  - prefix: 
+    firstname: Sanja
+    lastname: Kezic
+    degrees: PhD
+    affiliation: 2
+  - prefix: 
+    firstname: Lars
+    lastname: Juhl Jensen
+    degrees: PhD
+    affiliation: 2
+  - prefix: 
+    firstname: Søren
+    lastname: Brunak
+    degrees: PhD
+    affiliation: 2
+  - prefix: Dr.
+    firstname: Jacob
+    lastname: Pontoppidan Thyssen
+    degrees: PhD
+    affiliation: 2
+  - prefix:
     corresponding: TRUE
+    firstname: Thomas
+    lastname: Bjarnsholt
+    degrees: PhD, DMSc
+    affiliation: 2
+
+affiliations:
+  - number: 1
     info:
-      orgdiv: Department of Immunology and Microbiology
-      orgname: University of Copenhagen
+        orgdiv: Department of Immunology and Microbiology
+        orgname: University of Copenhagen
     address:
-        street: Blegdamsvej 3B
         city: Copenhagen
         postcode: 2200
-        #state: State
         country: Denmark
   - number: 2
-    corresponding: TRUE
     info:
-      orgdiv: Department of Dermatology 
-      orgname: Bispebjerg Hospital
+        orgdiv: Department of Dermatology 
+        orgname: Bispebjerg Hospital
     address:
-        street: Nilsine Nielsens Vej 9
         city: Copenhagen
         postcode: 2400
-        #state: State
         country: Denmark
+  - number: 3
+    info:
+        orgdiv: Novo Nordisk Center for Protein Research
+        orgname: University of Copenhagen
+    address:
+        city: Copenhagen
+        postcode: 2200
+        country: Denmark		
+  - number: 4
+    info:
+        orgdiv: Department of Clinical Microbiology
+        orgname: Rigshospitalet
+    address:
+        city: Copenhagen
+        postcode: 2200
+        country: Denmark
+  - number: 5
+    info:
+        orgname: Leo Pharma A/S
+    address:
+        city: Ballerup
+        postcode: 2750
+        country: Denmark
+  - number: 6
+    info:
+        orgdiv: Department of Public and Occupational Health
+        orgname: Amsterdam UMC, University of Amsterdam
+    address:
+        city: Amsterdam
+        postcode: 
+        country: Netherlands 
+
 keywords:
   - atopic dermatitis
   - eczema
   - flare
   - multi-omic
   - bioinformatic
-pacs: 
-  jel:
-    - "D8"
-    - "H51"
-  msc:
-    - "35A01"
-    - "65L10"
-    
+
+
 abstract: |
   **Purpose**: TO DO
   **Methods:** Forty-one atopic dermatitis (AD) patients stopped treatment until a flare developed. They were then followed for one week of flare and one week of treatment, 
@@ -77,14 +133,14 @@ abstract: |
   **Results:** TO DO 
   **Conclusion:** TO DO
   
-bibliography: bibliography.bib
+bibliography: References.bib
 
-header-includes:
-  - \usepackage[modulo,left]{lineno}
+#header-includes:
 
 output: 
   rticles::springer_article:
     latex_engine: xelatex
+  word_document:
 
 editor_options: 
   markdown: 
@@ -99,7 +155,7 @@ knitr::opts_chunk$set(echo = FALSE,
 
 # Introduction {#sec1}
 
-The Introduction section, of referenced text [@bib1] expands on the
+The Introduction section, of referenced text expands on the
 background of the work (some overlap with the Abstract is acceptable).
 The introduction should not include subheadings.
 
@@ -180,9 +236,9 @@ NGS sequencing libraries were prepared with the NEB Ultra II RNA directional lib
 prep kit (New England Biolabs, USA) using a 10 ng input (or 5 uL if [RNA] < 2ng/uL), 
 a 1:5 adapter dilution, and 11 cycles for index PCR (12 cycles if < 10 ng input). Quality 
 and concentration of the final cDNA libraries was assessed with Qubit (1x dsDNA HS) and 
-Bioanalyzer (DNA High Sensitivity). Samples were divided across 7 pools equimolar 
+Bioanalyzer (DNA High Sensitivity). Samples were divided across 7 pools of equimolar 
 concentrations and sequenced on a NovaSeq6000 (150 x PE) with a 
-loading concentration of 400 pM and a target read depth of 100M reads per sample.  
+loading concentration of 400 pM and a target read depth of 100M read pairs per sample.  
 
 ## 16S rDNA amplicon sequencing 
 
@@ -204,22 +260,48 @@ as described previously (Sadowski et al. 2017).
 
 ## Bioinformatic Analysis 
 
-### RNA-seq 
+### Preprocessing of raw-sequence data 
 
-Something Something SOmething
+RNA-seq data was processed with an in-house pipeline[@RN193]. Demultiplexed reads were first trimmed with 
+*cutadapt v.2.6* with the following parameters (--minimum-length 33 -e 0.005 --overlap 7).[@RN29] 
+Reads were then aligned to the Homo sapiens genome (Human Build 38 patch release 13 - GRCh38.p13) 
+using *bwa mem v.0.7.17* [@RN137] with default parameters. Aligned reads were then quantified and
+annotated (Ensembl GRCh38.107) using *featureCounts v2.0.6* using the following parameters 
+(*-p -O --countReadPairs --fracOverlap 0.2 -J -t gene*). [@RN30] Trimmed reads were also classified with 
+*kraken2 v2.1.3* using the full, standard database (Accessed: 2023-03-14 ) and processed with 
+*bracken v2.9* to estimate species abundance.[@RN29;@RN1]. Gene count and abundance results were then 
+concatenated into matrices with a custom script. 
+
+16S amplicon sequencing data was processed with in-house pipeline based on *DADA2 v1.16* and adapted
+from an available snakemake wrapper script (https://snakemake-wrappers.readthedocs.io/en/stable/meta-wrappers/dada2_pe.html). 
+First, reads were trimmed using *filterAndTrim()* with addiitonal parameters *maxEE=[2,4] trincLen=0*. 
+All other other DADA2 functions (*learnErrors, derepFastq, dada, mergePairs, makeSequenceTable,removeBimeraDenovo*) were performed with 
+default settings. Taxonomy (*assignTaxonomy*, *addSpecies*) was assigned to species level using the Silva Project's version 138.1 training databases
+(https://zenodo.org/records/4587955).
+
+### Prefiltering, normalization and outlier detection 
+
+For RNA-seq data, samples with less than 20 M reads were exluded. Only protein-coding 
+genes with at least 20 counts in at least 40 samples were analyzed. For 16S data, only ASVs with 
+at least 5 counts in 20 samples were included. For lipidomic data, only lipid species with 
+observed concentrations > 0 in at least 41 samples were included. Cytokine and NMF data was not pre-filtered.
+To identify outliers, data sets were first normalized with the following transformations in R: 
+*DESeq2::varianceStabilizingTransformation()* (RNA-seq), *compositions::clr()* (16S), 
+*scale()* (cytokine, NMF). The normalized data sets were transformed by principal component 
+analysis (PCA) using *prcomp()*. A z-score was calculated as below: 
+
+```{=tex}
+\begin{equation}
+Z_{i,j} = \frac{X_{i,j} - \mu_j}{\sigma_j}
+\end{equation}
+```
+where $X_{i,j}$ is the position of sample $i$ on the $j$-th principal component (PC). $\mu_j$ and $\sigma_j$
+are the mean and standard deviation of all samples on the $j$-th PC. Samples with an absolute Z-score greater 
+than 5 were excluded from the analysis. 
+
+### Identification of Longitudinal Patterns
 
 
-
-
-
-
-
- 
-
-Topical subheadings are allowed. Authors must ensure that their Methods
-section includes adequate experimental and characterization data
-necessary for others in the field to reproduce their work. Authors are
-encouraged to include RIIDs where appropriate.
 
 **Ethical approval declarations** (only required where applicable) Any
 article reporting experiment/s carried out on (i)\~live vertebrate (or
@@ -448,9 +530,7 @@ which is fig1. To cross-reference it, use the command
 `Figure \ref{fig:fig1}`, for which it comes up as
 "Figure \ref{fig:fig1}".
 
-## Details on reference citations {#subsec9}
 
-For citations of references, use @bib1 or [@bib2].
 
 # Methods {#sec10}
 
