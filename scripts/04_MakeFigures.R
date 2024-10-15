@@ -84,8 +84,12 @@ generate_pca_plot <- function(pca_result, title, legend_labels, skin_type_colors
            shape = guide_legend(nrow = 3))
 }
 
+# Get metadata 
+df_meta <- read_delim(paste0(tab_dir, "01_metadata_samples.csv")) %>% column_to_rownames("sample")
 
+#-------------------------------------------------------------------------------
 # Heatmaps ---------------------------------------------------------------------
+#-------------------------------------------------------------------------------
 
 # TLSS
 df_tlss_total <- read_delim(paste0(tab_dir, "01_df_tlss_total.csv")) %>% column_to_rownames("study_id")
@@ -135,15 +139,177 @@ plt_tlss_time <- df_tlss_total %>%
 save_plot_as_pdf(plt_tlss_time, "plt_tlss_time.pdf")
 
 #-------------------------------------------------------------------------------
+# Severity Correlation - TLSS/EASI/POEM/ITCH
+#-------------------------------------------------------------------------------
+
+list_corr_severity <- 
+  lapply(c("flare", "treatment"), function(x){
+    df <- df_meta %>%
+      select(study_period, skin_type, visit, pos_itch, easi, total_tlss,
+             matches("tlss_*"), matches("easi_")) %>%
+      filter(skin_type == "LE" & study_period == x) %>% 
+      mutate(visit = as.numeric(visit)) %>%
+      select(where(is.numeric))
+    
+    # Compute the correlation matrix
+    cor(df, use = "pairwise.complete.obs")
+    
+  })
+
+
+# Export the plots 
+
+pdf(paste0(fig_dir, "plt_cor_severity_flare.pdf"), width = 5, height = 5)
+corrplot::corrplot(list_corr_severity[[1]], method = "circle", diag = T, type = "upper", title = "Correlation - Flare", tl.col = "black", 
+                   addrect = 3, rect.col = "red", rect.lwd = 5,
+                   mar=c(0,0,1,0),
+                   number.cex=0.3 #http://stackoverflow.com/a/14754408/54964
+)
+dev.off()
+
+pdf(paste0(fig_dir, "plt_cor_severity_treat.pdf"), width = 5, height = 5)
+corrplot::corrplot(list_corr_severity[[2]], method = "circle", diag = T, type = "upper", title = "Correlation - Treat", tl.col = "black", 
+                   addrect = 3, rect.col = "red", rect.lwd = 5,
+                   mar=c(0,0,1,0),
+                   number.cex=0.3 #http://stackoverflow.com/a/14754408/54964
+)
+dev.off() 
+
+#-------------------------------------------------------------------------------
+# Overlap EASI/TLSS/POEM/ITCH
+#-------------------------------------------------------------------------------
+
+#Extract the dendograms from the heatmaps 
+hmap_dends <- lapply(list(
+  "tlss" = plt_hmap_tlss_region,
+  "easi" = plt_hmap_easi_region,
+  "poem" = plt_hmap_poem,
+  "itch" = plt_hmap_itch
+), function(x){
+  plt <- draw(x)
+  row_dend(plt)
+})
+
+
+dend_plots <- 
+lapply(seq_along(hmap_dends), function(x){
+  name <- names(hmap_dends)[x]
+  
+  factoextra::fviz_dend(x = hmap_dends[[x]], cex = 0.8, lwd = 0.8, k = 3,
+                        main = name,
+                        # Manually selected colors
+                        k_colors = c("red", "green3", "blue"),
+                        rect = TRUE, 
+                        rect_border = "gray", 
+                        rect_fill = FALSE)
+})
+
+plt_dendo_groups <- 
+cowplot::plot_grid(plotlist = dend_plots, nrow = 4, ncol = 1)
+
+
+df_clusters <- lapply(hmap_dends, function(x){
+  hclusts <- as.hclust(x)
+  cutree_obj <- cutree(hclusts, k = 3)
+  return(tibble(
+    "study_id" = names(cutree_obj),
+    "cluster" = cutree_obj)
+  )
+}) %>% bind_rows(, .id = "type") %>%
+  pivot_wider(values_from = cluster, names_from = type) %>%
+  #From looking at the heatmaps, I'll specify the clusters 
+  #TLSS: 1: High Severity, 2: Medium severity, 3: Low severity
+  #EASI: 1: Medium Severity, 2: Low Severity, 3: High Severity 
+  #POEM: 1: Low, 2:Medium, 3: High Severity
+  #ITCH: 1: Severe, 2: Medium, 3: Low 
+  mutate(
+    tlss = case_match(tlss,
+       1 ~ 1,
+       2 ~ 2,
+       3 ~ 3
+    ),
+    easi = case_match(easi,
+       3 ~ 1,
+       1 ~ 2,
+       2 ~ 3
+    ),
+    poem = case_match(poem,
+       3 ~ 1,
+       2 ~ 2,
+       1 ~ 3
+    ),
+    itch = case_match(itch,
+       1 ~ 1,
+       2 ~ 2,
+       3 ~ 3)
+  )
+
+
+# Use coehens kappa to compare whether the clusters are consistent. 
+# For example: Is the "severe" TLSS cluster consistent with being in the "severe" 
+#              itch cluster, etc. 
+
+library(psych)
+
+# Assuming your dataframe is called df with columns: tlss, easi, poem, itch
+metrics <- c("tlss", "easi", "poem", "itch")
+
+# Initialize an empty matrix to store the kappa values
+kappa_matrix <- matrix(NA, ncol = length(metrics), nrow = length(metrics))
+colnames(kappa_matrix) <- metrics
+rownames(kappa_matrix) <- metrics
+
+# Loop through pairs of metrics and calculate Cohen's Kappa
+for(i in 1:length(metrics)) {
+  for(j in 1:length(metrics)) {
+    if (i != j) {
+      # Only calculate Kappa for different metrics
+      kappa_matrix[i, j] <- cohen.kappa(as.matrix(df_clusters[, c(metrics[i], metrics[j])]))$kappa
+    } else {
+      kappa_matrix[i, j] <- NA  # No need to calculate Kappa for the same metric
+    }
+  }
+}
+
+# Print the kappa matrix
+print(kappa_matrix)
+
+
+colnames(kappa_matrix) <- metrics
+rownames(kappa_matrix) <- metrics
+
+library(reshape2)
+# Reshape the kappa matrix for plotting
+melted_kappa <- melt(kappa_matrix)
+
+# Plot the heatmap and add Kappa values as text
+plt_corr_severitygroups<-
+ggplot(data = melted_kappa, aes(x = Var1, y = Var2, fill = value)) +
+  geom_tile() +
+  scale_fill_gradient2(low = "blue", high = "red", mid = "white", midpoint = 0, 
+                       limit = c(-1, 1), space = "Lab", name="Cohen's Kappa") +
+  geom_text(aes(label = round(value, 2)), color = "black", size = 4) +  # Add Kappa values on the plot
+  theme_minimal() +
+  coord_fixed() +
+  labs(x = "Severity Metric", y = "Severity Metric") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.position = "bottom")
+
+pdf(paste0(fig_dir, "plt_severity_groups.pdf"))
+plt_corr_severitygroups
+dev.off()
+
+pdf(paste0(fig_dir, "plt_dendo_groups.pdf"), width = 5, height = 7)
+plt_dendo_groups
+dev.off()
+
+#-------------------------------------------------------------------------------
 # PCAs -------------------------------------------------------------------------
 #-------------------------------------------------------------------------------
 
 # Legend labels and colors
 legend_labels <- list(labels = c("LE" = "Lesional AD", "NL" = "Non-lesional AD", "SK"= "Healthy Control"),
                       colors = c("LE" = '#d01816', "NL" = '#13c0be', "SK" = '#5fc000'))
-
-#Get metadata 
-df_meta <- read_delim(paste0(tab_dir, "01_metadata_samples.csv")) %>% column_to_rownames("sample")
 
 # RNA PCA ----------------------------------------------------------------------
 
@@ -575,6 +741,8 @@ pdf(paste0(fig_dir, "plt_LipidRatios.pdf"), width = 8, height = 8)
 plt_lipid_ratios
 dev.off()    
 
+
+
 #======================= Export all plots to a single pdf for easier printing 
 
 pdf(paste0(fig_dir, "plt_AllPlots.pdf"))
@@ -586,6 +754,15 @@ plt_hmap_easi_total
 plt_hmap_easi_final
 plt_hmap_poem
 plt_hmap_itch
+corrplot::corrplot(list_corr_severity[[1]], method = "circle", diag = T, type = "upper", title = "Correlation - flare", tl.col = "black", 
+                   addrect = 3, rect.col = "red", rect.lwd = 5,
+                   mar=c(0,0,1,0),
+                   number.cex=0.3 #http://stackoverflow.com/a/14754408/54964
+)
+corrplot::corrplot(list_corr_severity[[2]], method = "circle", diag = T, type = "upper", title = "Correlation - treat", tl.col = "black", 
+                   addrect = 3, rect.col = "red", rect.lwd = 5,
+                   mar=c(0,0,1,0)# http://stackoverflow.com/a/14754408/54964
+)
 plt_tlss_time
 plt_pca_rna
 plt_pca_micro

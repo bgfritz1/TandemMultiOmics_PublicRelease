@@ -37,6 +37,7 @@ library(cowplot)
 library(ggfortify)
 library(ggdendro)
 library(tidyverse)
+library(magick)
 
 #--------------------------------------------
 # Set seed
@@ -47,7 +48,7 @@ project_seed <- 100
 # Set Directories
 #--------------------------------------------
 
-out_dir = paste0(here::here(), "/results_TEST_20240924/")
+out_dir = paste0(here::here(), "/results_TEST_14102024/")
 
 fig_dir = paste0(out_dir, "generated_figures/")
 tab_dir = paste0(out_dir, "generated_data/")
@@ -92,7 +93,8 @@ preprocessing_params <- list(
     min_counts = 20000000, #Remove samples with less reads
     min_thresh = 20, #Genes must have > thresh counts in at least min_group samples
     min_group = 40, #Genes must be present in at least 40 samples
-    excl_samples = c("TM_12_03_RNA_NL"
+    excl_samples = c("TM_12_03_RNA_NL",
+                     "TM_09_01_RNA_NL" #This sample got 10x more reads than any other samples, 
                      #"TM_03_05_RNA_LE" #Seqd in Pool3 and Pool7...Not sure which was used. Will need to remove one of the from pool info.
                      #"TM_02_01_RNA_LE",
     ),
@@ -111,7 +113,7 @@ preprocessing_params <- list(
     outlier_sd_thresh = 5
   ),
   "bracken" = list(
-    excl_samples = NULL, #Don't exclude any samples
+    excl_samples = "TM_09_01_RNA_NL", # got 10x more reads than any other samples
     min_thresh = 0,
     min_group = 10,
     remove_outliers = T,
@@ -201,6 +203,8 @@ VisitCol_fun <- circlize::colorRamp2(c(1, 5, 10), scico::scico(3,palette="managu
 VisitCols <- VisitCol_fun(seq(1,10))
 names(VisitCols) <- VisitLabels
 
+rna_visits <- c("01","03","05","06","08","10")
+
 #Study_Period Colors 
 
 StudyPeriodCols <- c("control" = "#5fc000", "treatment" = "#13c0be", "flare" = "#d01816")
@@ -260,10 +264,10 @@ importCytokine <- function(path, sheet_name="Results") {
                "IL-8"  ,
                "IP-10" ,
                "MDC"   , 
-               "MIP-3α",
+               "MIP-3alpha",
                "TARC"  ,
                "VEGF-A",
-               "IL-1α" ,
+               "IL-1alpha" ,
                "IL-1RA")
   
   ugly_data <- readxl::read_excel(path, sheet = sheet_name)
@@ -944,7 +948,7 @@ fixNames <- function(sample_names, sep="-", replace = "_", remove_condition=F, r
   names <- gsub(sep, replace, sample_names)
   
   if(isTRUE(remove_method)){
-    names <- gsub(paste0("(RNA|CYTO|NMF|16S)", sep), "", names)
+    names <- gsub(paste0("(RNA|CYTO|NMF|16S|BRACKEN|LIPID)", sep), "", names)
   }
   
   if(isTRUE(remove_condition)){
@@ -1614,6 +1618,108 @@ getVennData <- function(gene_list){
   
   names(gene_groups) <- df$name
   return(gene_groups)
+}
+
+getMsigDB <- function(category, subcategories, species = "Homo sapiens"){
+  require(msigdbr)
+  
+  db = msigdbr::msigdbr(species, category)
+  message(paste0("Importing MsigDatabase: ", category), "\n")
+  message("Possible Subcategories:")
+  message(paste0(capture.output(table(db$gs_subcat)), collapse = "\n"), "\n")
+  message("Selected subcategories: ", paste0(subcategories, collapse = ", "))
+  
+  ## Get Pathway DB of interest
+  db = db[db$gs_subcat %in% subcategories,]
+  
+}
+
+msigdb_enrichment <- function(pathway_DB, pathways, background_genes, genes_of_interest,
+                              min_genes=25, max_genes=500, overlap_genes=5){
+  
+  enrichment_list <- list()
+  
+  for(i in 1:length(pathways)){
+    
+    pathway <- pathways[i]
+    
+    ## genes in this pathway
+    pathway_gene_set <- pathway_DB[pathway_DB$gs_name == pathway,]$human_ensembl_gene
+    length(pathway_gene_set) 
+    ## If the criteria for min and max #genes in a given pathway is not satified, 
+    ## skip testing the current pathway
+    if(length(pathway_gene_set) < min_genes || length(pathway_gene_set) > max_genes) next
+    
+    ## The contingency table
+    ## Inspired by: https://www.pathwaycommons.org/guide/primers/statistics/fishers_exact_test/
+    ##                    genes_of_interest genes_NOT_of_interest  Total
+    ## In_pathway               x                 m - x              m
+    ## Not_in_pathway         k - x             n - (k - x)          n
+    ## Total                    k                 m + n - k          m + n
+    
+    ## m, #overlapping genes in this pathway and background genes for IBS
+    m <- length(intersect(background_genes,pathway_gene_set))
+    m ## 11
+    
+    ## n, #genes in background but not in pathway 
+    n <- length(setdiff(background_genes,pathway_gene_set))
+    n #12502
+    
+    ## x, #genes of interest in pathway 
+    x <- length(intersect(pathway_gene_set,genes_of_interest))
+    x ## 1
+    ## If the overlap between genes of interest and the pathway is less than the overlap cut-off, 
+    ## then skip testing the current pathway
+    if(x < overlap_genes) next 
+    
+    # if(x > 0){
+    #   gene_names_in_pathway = noquote(paste(intersect(pathway_gene_set,genes_of_interest), collapse = ","))
+    # } else {
+    #   gene_names_in_pathway = ""
+    # }
+    ## Extract list of genes in the genes of interest that are included in the pathway. 
+    gene_names_in_pathway = noquote(paste(intersect(pathway_gene_set,genes_of_interest), collapse = ","))
+    
+    ## k, total #genes in genes list of interest
+    k <- length(genes_of_interest)
+    k #839
+    
+    ## Build the contigency table
+    contingency_table <- matrix(c(x, k-x, m-x, n-(k-x)), #matrix is filled along the column by default
+                                nrow = 2, ncol = 2, 
+                                dimnames = list(c("In_pathway","Not_in_pathway"),
+                                                c("Genes_of_interest","Genes_NOT_of_interest"))
+    )
+    
+    contingency_table
+    
+    
+    fisher_result <- fisher.test( contingency_table, alternative = "greater")
+    
+    ## save details in a dataframe
+    enrichment_result_df <- data.frame( pathway = pathway,
+                                        BG_genes = length(background_genes),
+                                        genes_in_pathway = length(pathway_gene_set),
+                                        genes_in_path_and_BG = m,
+                                        genes_of_interest = k,
+                                        genes_of_interest_in_pathway = x,
+                                        gene_names_in_pathway = gene_names_in_pathway,
+                                        ## fill in contingency table entries: x, k-x, m-x, n-(k-x) for z-score computation.
+                                        cont_n1 = x,
+                                        cont_n2 = k-x,
+                                        cont_n3 = m-x,
+                                        cont_n4 = n-(k-x),
+                                        CI_95 = paste0(signif(fisher_result$conf.int[1],5),"-",signif(fisher_result$conf.int[2],5)),
+                                        odds_ratio = unname(fisher_result$estimate),
+                                        p_val = fisher_result$p.value
+    )
+    
+    enrichment_list[[i]] <- enrichment_result_df
+    
+  }
+  
+  return(enrichment_list)
+  
 }
 
 

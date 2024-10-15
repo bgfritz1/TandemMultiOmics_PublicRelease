@@ -106,7 +106,7 @@ df_sig_rna_all <-
 #=============
 
 sig_micro_all <- getSignificantFeatures(micro, meta, type = "micro", p_thresh = 0.05,
-                                        lfc_thresh = 1.5, return_all_features = T)
+                                        lfc_thresh = 1.5, return_all_features = T, save_dds=T)
 
 sig_micro <- lapply(sig_micro_all, function(x){x %>% filter(padj < 0.05 & abs(log2FoldChange)>1)})
 
@@ -284,7 +284,7 @@ df_sig_nmf_all <-
 #==========================
 
 sig_bracken_all <- getSignificantFeatures(bracken, meta, type = "bracken", p_thresh = 0.05,
-                                        lfc_thresh = 1.5, return_all_features = T)
+                                        lfc_thresh = 1.5, return_all_features = T, save_dds=T)
 
 sig_bracken <- lapply(sig_bracken_all, function(x){x %>% filter(padj < 0.05 & abs(log2FoldChange)>1)})
 
