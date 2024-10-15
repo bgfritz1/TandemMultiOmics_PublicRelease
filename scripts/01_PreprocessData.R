@@ -55,11 +55,11 @@ genes <- read_delim(file_paths[["gene_list"]])
 
 rna_pools <- read_delim(file_paths[["rna_pools"]])
 
-
 ## Preprocess and Filter  ------------------------------------------------------
 
 rna_preproc <- preprocessRNAseq(data = rna, 
-                                include_genes = genes$ensembl_gene_id[genes$gene_biotype %in% preprocessing_params[["rna"]]$gene_biotypes],
+                                include_genes = genes$ensembl_gene_id[genes$gene_biotype %in% 
+                                    preprocessing_params[["rna"]]$gene_biotypes],
                                 excl_samples = preprocessing_params[["rna"]]$excl_samples,
                                 thresh = preprocessing_params[["rna"]]$min_thresh,
                                 min_group = preprocessing_params[["rna"]]$min_group,
@@ -213,4 +213,3 @@ write_csv(cyto_preproc, paste0(tab_dir, "01_cyto_preprocessed.csv"))
 
 write_csv(nmf, paste0(tab_dir, "01_nmf.csv"))
 write_csv(nmf_preproc, paste0(tab_dir, "01_nmf_preprocessed.csv"))
-

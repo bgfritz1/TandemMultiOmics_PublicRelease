@@ -48,7 +48,7 @@ project_seed <- 100
 # Set Directories
 #--------------------------------------------
 
-out_dir = paste0(here::here(), "/results_TEST_20240924/")
+out_dir = paste0(here::here(), "/results_TEST_14102024/")
 
 fig_dir = paste0(out_dir, "generated_figures/")
 tab_dir = paste0(out_dir, "generated_data/")
@@ -93,7 +93,8 @@ preprocessing_params <- list(
     min_counts = 20000000, #Remove samples with less reads
     min_thresh = 20, #Genes must have > thresh counts in at least min_group samples
     min_group = 40, #Genes must be present in at least 40 samples
-    excl_samples = c("TM_12_03_RNA_NL"
+    excl_samples = c("TM_12_03_RNA_NL",
+                     "TM_09_01_RNA_NL" #This sample got 10x more reads than any other samples, 
                      #"TM_03_05_RNA_LE" #Seqd in Pool3 and Pool7...Not sure which was used. Will need to remove one of the from pool info.
                      #"TM_02_01_RNA_LE",
     ),
@@ -112,7 +113,7 @@ preprocessing_params <- list(
     outlier_sd_thresh = 5
   ),
   "bracken" = list(
-    excl_samples = NULL, #Don't exclude any samples
+    excl_samples = "TM_09_01_RNA_NL", # got 10x more reads than any other samples
     min_thresh = 0,
     min_group = 10,
     remove_outliers = T,
@@ -263,10 +264,10 @@ importCytokine <- function(path, sheet_name="Results") {
                "IL-8"  ,
                "IP-10" ,
                "MDC"   , 
-               "MIP-3α",
+               "MIP-3alpha",
                "TARC"  ,
                "VEGF-A",
-               "IL-1α" ,
+               "IL-1alpha" ,
                "IL-1RA")
   
   ugly_data <- readxl::read_excel(path, sheet = sheet_name)
