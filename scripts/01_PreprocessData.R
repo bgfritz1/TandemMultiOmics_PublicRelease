@@ -174,6 +174,38 @@ df_poem <-
               names_from = visit,
               values_from = c(calc_poem))
 
+#Calcualte some stats from the metadata
+tbl_general<-
+
+meta_inclusion %>%
+  select(participant_type, age, gender, BMI, diag.allergy, diag.astma, diag.hayfever, diag.flg,
+         moist, moist_time, how_often_bath, last_bath, starts_with("bath.products")) %>%
+  pivot_longer(
+    starts_with("bath.products"),
+    names_to = "bath.products",
+    values_to = "value"
+  ) %>% 
+  filter(value != 0) %>% 
+  mutate(bath.products = gsub("bath\\.products_", "", bath.products)) %>% 
+  group_by(participant_type, age, gender, BMI, diag.allergy, diag.astma, diag.hayfever, diag.flg,
+           moist, moist_time, how_often_bath, last_bath) %>%
+  summarize(bath.products = paste(unique(bath.products), collapse = " + "), .groups = 'drop') %>%
+  mutate(
+    across(any_of(c("gender", "diag.allergy", "diag.astma", "diag.hayfever", "moist", "moist_time", 
+             "how_often_bath","last_bath")), ~ as.factor(.))
+    ) 
+  
+
+tbl_general_out <- arsenal::tableby(participant_type ~ age + gender + BMI + diag.allergy + 
+                           diag.astma + diag.hayfever + as.factor(diag.flg) +
+                           moist + moist_time + how_often_bath + last_bath,
+                           data = tbl_general)
+
+
+metadata_stats <- as.data.frame(tbl_general_out)
+
+write_csv(tab_dir, "01_metadta_stats.csv")
+
 
 ## Export Cleaned Data ---------------------------------------------------------
 
