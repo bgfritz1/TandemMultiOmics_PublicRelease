@@ -176,7 +176,6 @@ df_poem <-
 
 #Calcualte some stats from the metadata
 tbl_general<-
-
 meta_inclusion %>%
   select(participant_type, age, gender, BMI, diag.allergy, diag.astma, diag.hayfever, diag.flg,
          moist, moist_time, how_often_bath, last_bath, starts_with("bath.products")) %>%
@@ -194,17 +193,8 @@ meta_inclusion %>%
     across(any_of(c("gender", "diag.allergy", "diag.astma", "diag.hayfever", "moist", "moist_time", 
              "how_often_bath","last_bath")), ~ as.factor(.))
     ) 
-  
 
-tbl_general_out <- arsenal::tableby(participant_type ~ age + gender + BMI + diag.allergy + 
-                           diag.astma + diag.hayfever + as.factor(diag.flg) +
-                           moist + moist_time + how_often_bath + last_bath,
-                           data = tbl_general)
-
-
-metadata_stats <- as.data.frame(tbl_general_out)
-
-write_csv(tab_dir, "01_metadta_stats.csv")
+write_csv(tbl_general, paste0(tab_dir, "01_metadata_general.csv"))
 
 
 ## Export Cleaned Data ---------------------------------------------------------
