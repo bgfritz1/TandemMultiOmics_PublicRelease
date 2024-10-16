@@ -140,7 +140,6 @@ bibliography: References.bib
 output: 
   rticles::springer_article:
     latex_engine: xelatex
-  word_document:
 
 editor_options: 
   markdown: 
@@ -148,6 +147,12 @@ editor_options:
 ---
 
 ```{r setup, include=FALSE}
+
+# configure directories, load libraries and base functions
+source(paste0(here::here(), "/scripts/00_config.R"))
+
+library("tidyverse")
+
 knitr::opts_chunk$set(echo = FALSE,
                       out.extra = "")  # This forces knitr to label all figures.
 ```
@@ -169,15 +174,20 @@ typeset article if it is accepted.
 
 # Results {#sec2}
 
-Sample body text. Sample body text. Sample body text. Sample body text.
-Sample body text. Sample body text. Sample body text. Sample body text.
+## Clinical parameters corroborate longituindal changes in AD severity {#subsec2}
+```{r get-meta}
 
-## This is an example for second level head---subsection head {#subsec2}
+meta_inclusion <- read_delim(paste0(here::here(), "01_meta_inclusion.csv"))
+
+```
+
+
+
+
 
 ### This is an example for third level head---subsubsection head {#subsubsec2}
 
-Sample body text. Sample body text. Sample body text. Sample body text.
-Sample body text. Sample body text. Sample body text.
+Sample body text. 
 
 
 # Discussion {#sec3}
@@ -253,10 +263,12 @@ with the NEBNext® Ultra™ II DNA Library Prep Kit following the manufacturers 
 
 ## Lipidomic analysis 
 
-Lipid compositions of stratum corneum tape-strip samples were analyzed using the Shotgun Lipidomics platform by Lipotype GmbH (Dresden, Germany), 
-as described previously (Sadowski et al. 2017).
+Lipid compositions of stratum corneum tape-strip samples were analyzed using the Shotgun Lipidomics platform 
+by Lipotype GmbH (Dresden, Germany), as described previously (Sadowski et al. 2017).
 
 ## Cytokine and NMF protein measurements. 
+
+Sanja to fill out=?
 
 ## Bioinformatic Analysis 
 
@@ -274,18 +286,18 @@ concatenated into matrices with a custom script.
 
 16S amplicon sequencing data was processed with in-house pipeline based on *DADA2 v1.16* and adapted
 from an available snakemake wrapper script (https://snakemake-wrappers.readthedocs.io/en/stable/meta-wrappers/dada2_pe.html). 
-First, reads were trimmed using *filterAndTrim()* with addiitonal parameters *maxEE=[2,4] trincLen=0*. 
+First, reads were trimmed using *filterAndTrim()* with addiitonal parameters *maxEE=\[2,4\] trincLen=0*. 
 All other other DADA2 functions (*learnErrors, derepFastq, dada, mergePairs, makeSequenceTable,removeBimeraDenovo*) were performed with 
 default settings. Taxonomy (*assignTaxonomy*, *addSpecies*) was assigned to species level using the Silva Project's version 138.1 training databases
 (https://zenodo.org/records/4587955).
 
-### Prefiltering, normalization and outlier detection 
+### Data preprocessing 
 
-For RNA-seq data, samples with less than 20 M reads were exluded. Only protein-coding 
+For RNA-seq data, samples with less than 20M reads were exluded. Only protein-coding 
 genes with at least 20 counts in at least 40 samples were analyzed. For 16S data, only ASVs with 
 at least 5 counts in 20 samples were included. For lipidomic data, only lipid species with 
 observed concentrations > 0 in at least 41 samples were included. Cytokine and NMF data was not pre-filtered.
-To identify outliers, data sets were first normalized with the following transformations in R: 
+To identify other outliers, data sets were first normalized with the following transformations in R: 
 *DESeq2::varianceStabilizingTransformation()* (RNA-seq), *compositions::clr()* (16S), 
 *scale()* (cytokine, NMF). The normalized data sets were transformed by principal component 
 analysis (PCA) using *prcomp()*. A z-score was calculated as below: 
@@ -297,9 +309,49 @@ Z_{i,j} = \frac{X_{i,j} - \mu_j}{\sigma_j}
 ```
 where $X_{i,j}$ is the position of sample $i$ on the $j$-th principal component (PC). $\mu_j$ and $\sigma_j$
 are the mean and standard deviation of all samples on the $j$-th PC. Samples with an absolute Z-score greater 
-than 5 were excluded from the analysis. 
+than 5 on PC1 or PC2 were excluded from the analysis. 
 
-### Identification of Longitudinal Patterns
+### Identification of significant features 
+
+Significant features in the RNA-seq, microbiome, and bracken data sets 
+were identified with DESeq2. For each data set, a DESeq2 model was fitted 
+to the preprocessed count data. The *visit* and *skin_type* variables were
+combined into a single factor ("type_visit") and used to extract constrasts between LE and
+NL skin for each visit. For example, `results(dds, contrast = c("type_visit", "LE_01", "NL_01")`
+to extract significant features for visit 01. Significant features were defined as
+those with an absolute *log2FoldChange* > 1.5 and an adjusted *p-value* < 0.05.
+For cytokine, nmf, and lipid data sets, a pseudocount of 1 was added and the 
+data was log2 transformed. For each feature at each visit for each patient, the log2FoldChange was 
+calculated (*log2​(conc{LE}​)−log2​(conc{NL})*) and tested with a one-sample t-test with 
+a significance threshold of 0.05.
+
+### Longitudinal clustering of features and functional enrichment 
+
+To identify longitudinal trends among different data types, all significant
+features were clustered into pre-defined "transient" and "persistent" clusters, similar to 
+a previously described approach.[@RN191] This was performed seperatedly for the flare and treatment 
+periods. 
+
+The definition of the clusters are presented in the following table:
+
+```{=tex}
+\begin{table}[htbp]
+\centering
+\caption{Categories of Longitudinal Gene Expression Patterns}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Type}              & \textbf{Group}      & \textbf{Description}                                                            \\ \hline
+\textbf{Persistent}        & Early               & Significant throughout the entire period.                                       \\ \hline
+\textbf{Persistent}        & Middle              & Insignificant early and late, but significant during the middle of the period.  \\ \hline
+\textbf{Persistent}        & Late                & Becomes significant at the end of the period.                                   \\ \hline
+\textbf{Transient}         & Early               & Significant early but becomes insignificant later.                              \\ \hline
+\textbf{Transient}         & Middle              & Insignificant at the start and end, but significant in the middle of the period.\\ \hline
+\textbf{Transient}         & Late                & Significant later but becomes insignificant by the end.                         \\ \hline
+\end{tabular}
+\label{tab:longitudinal_gene_expression}
+\end{table}
+```
+
 
 
 
@@ -332,44 +384,6 @@ for Springer Nature journals, or
 ([https://www.biomedcentral.com/getpublished/editorial-policies\\#ethics+and+consent](https://www.biomedcentral.com/getpublished/editorial-policies#ethics+and+consent){.uri})
 for BMC.
 
-
-# Equations {#sec6}
-
-Equations in \LaTeX can either be inline or on-a-line by itself
-("display equations"). For inline equations use the `$...$` commands.
-E.g.: The equation $H\psi = E \psi$ is written via the command
-`$H \psi = E \psi$`.
-
-For display equations (with auto generated equation numbers) one can use
-the equation or align environments:
-
-```{=tex}
-\begin{equation}
-\|\tilde{X}(k)\|^2 \leq\frac{\sum\limits_{i=1}^{p}\left\|\tilde{Y}_i(k)\right\|^2+\sum\limits_{j=1}^{q}\left\|\tilde{Z}_j(k)\right\|^2 }{p+q}.\label{eq1}
-\end{equation}
-```
-where, \begin{align}
-D_\mu &=  \partial_\mu - ig \frac{\lambda^a}{2} A^a_\mu \nonumber \\
-F^a_{\mu\nu} &= \partial_\mu A^a_\nu - \partial_\nu A^a_\mu + g f^{abc} A^b_\mu A^a_\nu \label{eq2}
-\end{align}
-
-Notice the use of `\nonumber` in the align environment at the end of
-each line, except the last, so as not to produce equation numbers on
-lines where no equation numbers are required. The `\label{}` command
-should only be used at the last line of an align environment where
-`\nonumber` is not used.
-
-```{=tex}
-\begin{equation}
-Y_\infty = \left( \frac{m}{\textrm{GeV}} \right)^{-3}
-    \left[ 1 + \frac{3 \ln(m/\textrm{GeV})}{15}
-    + \frac{\ln(c_2/5)}{15} \right]
-\end{equation}
-```
-The class file also supports the use of `\mathbb{}`, `\mathscr{}` and
-`\mathcal{}` commands. As such `\mathbb{R}`, `\mathscr{R}` and
-`\mathcal{R}` produces $\mathbb{R}$, $\mathscr{R}$ and $\mathcal{R}$
-respectively (refer Subsubsection \ref{subsubsec2}).
 
 # Tables {#sec7}
 
