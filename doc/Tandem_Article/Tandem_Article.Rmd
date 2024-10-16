@@ -8,232 +8,456 @@
 #   sn-apa:          APA Reference Style 
 #   sn-chicago:      Chicago-based Humanities Reference Style
 #   default:         Default
-
 classoptions: 
   - sn-nature      
-  # - Numbered      # Optional: Use numbered references instead of namedate references (only for sn-nature, sn-basic, sn-vancouver, sn-chicago, sn-mathphys or sn-nature)
+  - Numbered      # Optional: Use numbered references instead of namedate references (only for sn-nature, sn-basic, sn-vancouver, sn-chicago, sn-mathphys or sn-nature)
   # - referee       # Optional: Use double line spacing 
   # - lineno        # Optional: Add line numbers
   # - iicol         # Optional: Double column layour
 
 title: Multi-omic analysis reveals longitudinal patterns in atopic dermatitis flare and treatment
 titlerunning: Longitudinal AD multi-omics
-
 authors: 
-  - prefix: Dr.
+  - prefix: 
     firstname: Blaine
     particle: G. 
     lastname: Fritz
-    degrees: MSc, PhD
+    degrees: PhD
     email: bgfritz@sund.ku.dk
     affiliation: [1,2]
     corresponding: TRUE
     #equalcont: These authors contributed equally to this work.
-    
-  - firstname: Second
-    lastname: Author
+  - prefix: Dr.
+    firstname: Iben
+    lastname: Frier Ruge
     affiliation: 2
     #equalcont: These authors contributed equally to this work.
-
+  - prefix: 
+    firstname: Lene
+    lastname: Bay
+    degrees: PhD
+    affiliation: 2
+  - prefix: Dr.
+    firstname: Amalie
+    lastname: Thorsti Møller Rønnstad
+    affiliation: 2
+  - prefix: 
+    firstname: Sanja
+    lastname: Kezic
+    degrees: PhD
+    affiliation: 2
+  - prefix: 
+    firstname: Lars
+    lastname: Juhl Jensen
+    degrees: PhD
+    affiliation: 2
+  - prefix: 
+    firstname: Søren
+    lastname: Brunak
+    degrees: PhD
+    affiliation: 2
+  - prefix: Dr.
+    firstname: Jacob
+    lastname: Pontoppidan Thyssen
+    degrees: PhD
+    affiliation: 2
+  - prefix:
+    corresponding: TRUE
+    firstname: Thomas
+    lastname: Bjarnsholt
+    degrees: PhD, DMSc
+    affiliation: 2
 
 affiliations:
   - number: 1
-    corresponding: TRUE
     info:
-      orgdiv: Department of Immunology and Microbiology
-      orgname: University of Copenhagen
+        orgdiv: Department of Immunology and Microbiology
+        orgname: University of Copenhagen
     address:
-        street: Blegdamsvej 3B
         city: Copenhagen
         postcode: 2200
-        #state: State
         country: Denmark
   - number: 2
-    corresponding: TRUE
     info:
-      orgdiv: Department of Dermatology 
-      orgname: Bispebjerg Hospital
+        orgdiv: Department of Dermatology 
+        orgname: Bispebjerg Hospital
     address:
-        street: Nilsine Nielsens Vej 9
         city: Copenhagen
         postcode: 2400
-        #state: State
         country: Denmark
-    
-  
+  - number: 3
+    info:
+        orgdiv: Novo Nordisk Center for Protein Research
+        orgname: University of Copenhagen
+    address:
+        city: Copenhagen
+        postcode: 2200
+        country: Denmark		
+  - number: 4
+    info:
+        orgdiv: Department of Clinical Microbiology
+        orgname: Rigshospitalet
+    address:
+        city: Copenhagen
+        postcode: 2200
+        country: Denmark
+  - number: 5
+    info:
+        orgname: Leo Pharma A/S
+    address:
+        city: Ballerup
+        postcode: 2750
+        country: Denmark
+  - number: 6
+    info:
+        orgdiv: Department of Public and Occupational Health
+        orgname: Amsterdam UMC, University of Amsterdam
+    address:
+        city: Amsterdam
+        postcode: 
+        country: Netherlands 
+
 keywords:
   - atopic dermatitis
   - eczema
   - flare
   - multi-omic
   - bioinformatic
-  
-pacs: 
-  jel:
-    - "D8"
-    - "H51"
-  msc:
-    - "35A01"
-    - "65L10"
 
-# Sample for unstructured abstract 
-# abstract: |
-#   The abstract serves both as a general introduction to the topic and as a brief, non-technical summary of the main results and their implications. Authors are advised to check the author instructions for the journal they are submitting to for word limits and if structural elements like subheadings, citations, or equations are permitted.
 
-# Sample for structured abstract
 abstract: |
   **Purpose**: TO DO
-
-  **Methods:** Forty-one atopic dermatitis (AD) patients stopped treatment until a flare developed. They were then followed for one week of flare and one week of treatment, with longitudinal samples collected from lesional and non-lesional skin. Samples were analyzed using RNA sequencing, 16S amplicon sequencing, lipidomics, and protein measurements (NMF, cytokines) to study molecular changes during flare and treatment. 
-
+  **Methods:** Forty-one atopic dermatitis (AD) patients stopped treatment until a flare developed. They were then followed for one week of flare and one week of treatment, 
+  with longitudinal samples collected from lesional and non-lesional skin. Samples were analyzed using RNA sequencing, 16S amplicon sequencing, lipidomics, and protein measurements 
+  (NMF, cytokines) to study molecular changes during flare and treatment. 
   **Results:** TO DO 
-
   **Conclusion:** TO DO
+  
+bibliography: References.bib
 
-bibliography: bibliography.bib
+#header-includes:
 
-header-includes: |
-  %% Per the spinger doc, new theorem styles can be included using built in style, 
-  %% but it seems the don't work so commented below
-  %\theoremstyle{thmstyleone}%
-  \newtheorem{theorem}{Theorem}%  meant for continuous numbers
-  %%\newtheorem{theorem}{Theorem}[section]% meant for sectionwise numbers
-  %% optional argument [theorem] produces theorem numbering sequence instead of independent numbers for Proposition
-  \newtheorem{proposition}[theorem]{Proposition}%
-  %%\newtheorem{proposition}{Proposition}% to get separate numbers for theorem and proposition etc.
+output: 
+  rticles::springer_article:
+    latex_engine: xelatex
 
-  %% \theoremstyle{thmstyletwo}%
-  \theoremstyle{remark}
-  \newtheorem{example}{Example}%
-  \newtheorem{remark}{Remark}%
-
-  %% \theoremstyle{thmstylethree}%
-  \theoremstyle{definition}
-  \newtheorem{definition}{Definition}%
-
-output: rticles::springer_article
+editor_options: 
+  markdown: 
+    wrap: 72
 ---
 
 ```{r setup, include=FALSE}
+
+# configure directories, load libraries and base functions
+source(paste0(here::here(), "/scripts/00_config.R"))
+
+library("tidyverse")
+
 knitr::opts_chunk$set(echo = FALSE,
                       out.extra = "")  # This forces knitr to label all figures.
 ```
 
+
 # Introduction {#sec1}
 
-The Introduction section, of referenced text @bib1 expands on the background of the work (some overlap with the Abstract is acceptable). The introduction should not include subheadings.
+The Introduction section, of referenced text expands on the
+background of the work (some overlap with the Abstract is acceptable).
+The introduction should not include subheadings.
 
-Springer Nature does not impose a strict layout as standard however authors are advised to check the individual requirements for the journal they are planning to submit to as there may be journal-level preferences. 
-When preparing your text please also be aware that some stylistic choices are not supported in full text XML (publication version), including coloured font. 
-These will not be replicated in the typeset article if it is accepted.
+Springer Nature does not impose a strict layout as standard however
+authors are advised to check the individual requirements for the journal
+they are planning to submit to as there may be journal-level
+preferences. When preparing your text please also be aware that some
+stylistic choices are not supported in full text XML (publication
+version), including coloured font. These will not be replicated in the
+typeset article if it is accepted.
 
 # Results {#sec2}
 
-Sample body text. 
-Sample body text. 
-Sample body text. 
-Sample body text.
-Sample body text.
-Sample body text.
-Sample body text. 
-Sample body text.
+## Clinical parameters corroborate longituindal changes in AD severity {#subsec2}
+```{r get-meta}
 
-# This is an example for first level head---section head {#sec3}
+meta_inclusion <- read_delim(paste0(here::here(), "01_meta_inclusion.csv"))
 
-## This is an example for second level head---subsection head {#subsec2}
+```
+
+
+
+
 
 ### This is an example for third level head---subsubsection head {#subsubsec2}
 
 Sample body text. 
-Sample body text. 
-Sample body text.
-Sample body text.
-Sample body text.
-Sample body text. 
-Sample body text.
 
-# Equations {#sec4}
 
-Equations in \LaTeX\ can either be inline or on-a-line by itself ("display equations"). For
-inline equations use the `$...$` commands. E.g.: The equation
-$H\psi = E \psi$ is written via the command `$H \psi = E \psi$`.
+# Discussion {#sec3}
 
-For display equations (with auto generated equation numbers)
-one can use the equation or align environments:
+Discussions should be brief and focused. In some disciplines use of
+Discussion or 'Conclusion' is interchangeable. It is not mandatory to
+use both. Some journals prefer a section 'Results and Discussion'
+followed by a section 'Conclusion'. Please refer to Journal-level
+guidance for any specific requirements.
 
+# Conclusion {#sec4}
+
+Conclusions may be used to restate your hypothesis or research question,
+restate your major findings, explain the relevance and the added value
+of your work, highlight any limitations of your study, describe future
+directions for research and recommendations.
+
+In some disciplines use of Discussion or 'Conclusion' is
+interchangeable. It is not mandatory to use both. Please refer to
+Journal-level guidance for any specific requirements.
+
+
+# Methods {#sec5}
+
+## Patient Recruitment and Clinical Assessment {#subsec6}
+
+Study participants were recruited from the Skin and Allergy Departments of
+Gentofte Hospital (Gentofte, Denmark), Herlev Hospital (Herlev,
+Denmark), private dermatology clinics, and ads on websites and local
+media. Inclusion and exclusion criteria are presented in Table \ref{tab_criteria}. 
+AD participants were instructed to discontinue treatment for XXXX days(I CANT FIND 
+ANYTHING ABOUT THIS IN THE PATIENT INFO...Was it a verbal agreement?).
+
+WILL FINISH THIS LATER
+
+## RNA Sequencing 
+
+Skin tissue biopsies were homogenized in bead-beading tubes containing 800 µL 
+ice-cold Trizol reagent using a Roche Magnalyzer (3 x 30 s, 7000 intensity), cooling
+on ice between each run. Chloroform (160 µL) was added to each tube. Tubes were hand-shaken, 
+incubated on ice for 5 min, and centrifuged (15 min, 13,000 x g, 4°C). The aqueous phase 
+was collected into a clean 1.5 mL tube. Isopropanol (0.4 mL) and linear acrylamide (2 µL) 
+was added and tubes were inverted several times before incubating at -20°C for 1.5 +/− 1 hr 
+to precipitate the RNA. Samples were then centrifuged and the supernatant discarded. The 
+white, RNA pellet was washed twice with fresh, ice-cold 80 % ethanol, dried for 5 mins, 
+and resuspended in 20 µL nuclease-free water.  
+
+Purified RNA (10 µL, not DNAse treated) was depleted for ribosomal RNA (rRNA) using the riboPOOLS rRNA depletion 
+kit (siTOOLS Biotech GmbH, Germany) using a mixture of the Human (ID:54) and 
+Pan-prokaryote(ID:3) riboPOOLS (100:1 - human:pan-prokaryote) following the manufacturers
+protocol with slight modifications. Specifically, the 80 µL of rRNA depleted RNA was 
+DNAse treated (80uL rRNA depleted RNA + 2 uL RQ1 DNAse + 2 uL H20 + 11 uL reaction buffer), 
+purified using Zymo Clean & Concentrate 5 columns and eluted in 8 uL nuclease-free water, and stored at -80 °C.  
+
+NGS sequencing libraries were prepared with the NEB Ultra II RNA directional library 
+prep kit (New England Biolabs, USA) using a 10 ng input (or 5 uL if [RNA] < 2ng/uL), 
+a 1:5 adapter dilution, and 11 cycles for index PCR (12 cycles if < 10 ng input). Quality 
+and concentration of the final cDNA libraries was assessed with Qubit (1x dsDNA HS) and 
+Bioanalyzer (DNA High Sensitivity). Samples were divided across 7 pools of equimolar 
+concentrations and sequenced on a NovaSeq6000 (150 x PE) with a 
+loading concentration of 400 pM and a target read depth of 100M read pairs per sample.  
+
+## 16S rDNA amplicon sequencing 
+
+DNA extraction and sequencing of skin swabs was performed by Novogene UK (Cambridge, England). 
+Briefly, DNA was extracted using a proprietary protocol. The 16S rRNA gene was targetted using 
+16SV4: 515F - 806R primers and amplfied using 10 ng template DNA, 15uL of Phusion High-Fidelity PCR 
+mastermix, and 0.2 µM of forward and reverse primers. The thermal cycling consisted of denaturation 
+(98 °C - 1 min), followed by 30 cycle of amplification (denaturation: 98°C - 10 s, 
+annealing: 50°C - 10 s, elongation: 72°C - 30 s), and a final elongation (72 °C - 5 min). PCR 
+products were purified with magnetic bead purification. Library preparation was performed 
+with the NEBNext® Ultra™ II DNA Library Prep Kit following the manufacturers protocol.  
+
+## Lipidomic analysis 
+
+Lipid compositions of stratum corneum tape-strip samples were analyzed using the Shotgun Lipidomics platform 
+by Lipotype GmbH (Dresden, Germany), as described previously (Sadowski et al. 2017).
+
+## Cytokine and NMF protein measurements. 
+
+Sanja to fill out=?
+
+## Bioinformatic Analysis 
+
+### Preprocessing of raw-sequence data 
+
+RNA-seq data was processed with an in-house pipeline[@RN193]. Demultiplexed reads were first trimmed with 
+*cutadapt v.2.6* with the following parameters (--minimum-length 33 -e 0.005 --overlap 7).[@RN29] 
+Reads were then aligned to the Homo sapiens genome (Human Build 38 patch release 13 - GRCh38.p13) 
+using *bwa mem v.0.7.17* [@RN137] with default parameters. Aligned reads were then quantified and
+annotated (Ensembl GRCh38.107) using *featureCounts v2.0.6* using the following parameters 
+(*-p -O --countReadPairs --fracOverlap 0.2 -J -t gene*). [@RN30] Trimmed reads were also classified with 
+*kraken2 v2.1.3* using the full, standard database (Accessed: 2023-03-14 ) and processed with 
+*bracken v2.9* to estimate species abundance.[@RN29;@RN1]. Gene count and abundance results were then 
+concatenated into matrices with a custom script. 
+
+16S amplicon sequencing data was processed with in-house pipeline based on *DADA2 v1.16* and adapted
+from an available snakemake wrapper script (https://snakemake-wrappers.readthedocs.io/en/stable/meta-wrappers/dada2_pe.html). 
+First, reads were trimmed using *filterAndTrim()* with addiitonal parameters *maxEE=\[2,4\] trincLen=0*. 
+All other other DADA2 functions (*learnErrors, derepFastq, dada, mergePairs, makeSequenceTable,removeBimeraDenovo*) were performed with 
+default settings. Taxonomy (*assignTaxonomy*, *addSpecies*) was assigned to species level using the Silva Project's version 138.1 training databases
+(https://zenodo.org/records/4587955).
+
+### Data preprocessing 
+
+For RNA-seq data, samples with less than 20M reads were exluded. Only protein-coding 
+genes with at least 20 counts in at least 40 samples were analyzed. For 16S data, only ASVs with 
+at least 5 counts in 20 samples were included. For lipidomic data, only lipid species with 
+observed concentrations > 0 in at least 41 samples were included. Cytokine and NMF data was not pre-filtered.
+To identify other outliers, data sets were first normalized with the following transformations in R: 
+*DESeq2::varianceStabilizingTransformation()* (RNA-seq), *compositions::clr()* (16S), 
+*scale()* (cytokine, NMF). The normalized data sets were transformed by principal component 
+analysis (PCA) using *prcomp()*. A z-score was calculated as below: 
+
+```{=tex}
 \begin{equation}
-\|\tilde{X}(k)\|^2 \leq\frac{\sum\limits_{i=1}^{p}\left\|\tilde{Y}_i(k)\right\|^2+\sum\limits_{j=1}^{q}\left\|\tilde{Z}_j(k)\right\|^2 }{p+q}.\label{eq1}
+Z_{i,j} = \frac{X_{i,j} - \mu_j}{\sigma_j}
 \end{equation}
+```
+where $X_{i,j}$ is the position of sample $i$ on the $j$-th principal component (PC). $\mu_j$ and $\sigma_j$
+are the mean and standard deviation of all samples on the $j$-th PC. Samples with an absolute Z-score greater 
+than 5 on PC1 or PC2 were excluded from the analysis. 
 
+### Identification of significant features 
 
-where,
-\begin{align}
-D_\mu &=  \partial_\mu - ig \frac{\lambda^a}{2} A^a_\mu \nonumber \\
-F^a_{\mu\nu} &= \partial_\mu A^a_\nu - \partial_\nu A^a_\mu + g f^{abc} A^b_\mu A^a_\nu \label{eq2}
-\end{align}
+Significant features in the RNA-seq, microbiome, and bracken data sets 
+were identified with DESeq2. For each data set, a DESeq2 model was fitted 
+to the preprocessed count data. The *visit* and *skin_type* variables were
+combined into a single factor ("type_visit") and used to extract constrasts between LE and
+NL skin for each visit. For example, `results(dds, contrast = c("type_visit", "LE_01", "NL_01")`
+to extract significant features for visit 01. Significant features were defined as
+those with an absolute *log2FoldChange* > 1.5 and an adjusted *p-value* < 0.05.
+For cytokine, nmf, and lipid data sets, a pseudocount of 1 was added and the 
+data was log2 transformed. For each feature at each visit for each patient, the log2FoldChange was 
+calculated (*log2​(conc{LE}​)−log2​(conc{NL})*) and tested with a one-sample t-test with 
+a significance threshold of 0.05.
 
-Notice the use of `\nonumber` in the align environment at the end
-of each line, except the last, so as not to produce equation numbers on
-lines where no equation numbers are required. The `\label{}` command
-should only be used at the last line of an align environment where
-`\nonumber` is not used.
+### Longitudinal clustering of features and functional enrichment 
 
-\begin{equation}
-Y_\infty = \left( \frac{m}{\textrm{GeV}} \right)^{-3}
-    \left[ 1 + \frac{3 \ln(m/\textrm{GeV})}{15}
-    + \frac{\ln(c_2/5)}{15} \right]
-\end{equation}
+To identify longitudinal trends among different data types, all significant
+features were clustered into pre-defined "transient" and "persistent" clusters, similar to 
+a previously described approach.[@RN191] This was performed seperatedly for the flare and treatment 
+periods. 
 
-The class file also supports the use of `\mathbb{}`, `\mathscr{}` and
-`\mathcal{}` commands. As such `\mathbb{R}`, `\mathscr{R}`
-and `\mathcal{R}` produces $\mathbb{R}$, $\mathscr{R}$ and $\mathcal{R}$
-respectively (refer Subsubsection\ \ref{subsubsec2}).
+The definition of the clusters are presented in the following table:
 
-# Tables {#sec5}
-
-Tables can be inserted via the normal `knitr::kable()` function or other table-generating packages. 
-
-```{r tab1}
-knitr::kable(head(pressure), 
-             format = "latex", 
-             caption = "Caption text")
+```{=tex}
+\begin{table}[htbp]
+\centering
+\caption{Categories of Longitudinal Gene Expression Patterns}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Type}              & \textbf{Group}      & \textbf{Description}                                                            \\ \hline
+\textbf{Persistent}        & Early               & Significant throughout the entire period.                                       \\ \hline
+\textbf{Persistent}        & Middle              & Insignificant early and late, but significant during the middle of the period.  \\ \hline
+\textbf{Persistent}        & Late                & Becomes significant at the end of the period.                                   \\ \hline
+\textbf{Transient}         & Early               & Significant early but becomes insignificant later.                              \\ \hline
+\textbf{Transient}         & Middle              & Insignificant at the start and end, but significant in the middle of the period.\\ \hline
+\textbf{Transient}         & Late                & Significant later but becomes insignificant by the end.                         \\ \hline
+\end{tabular}
+\label{tab:longitudinal_gene_expression}
+\end{table}
 ```
 
-Tables can also be inserted via the normal table and tabular environment. To put
-footnotes inside tables you should use `\footnotetext[]{...}` tag.
-The footnote appears just below the table itself (refer Tables~\ref{tab1} and \ref{tab2}).
-For the corresponding footnotemark use `\footnotemark[...]`
 
+
+
+**Ethical approval declarations** (only required where applicable) Any
+article reporting experiment/s carried out on (i)\~live vertebrate (or
+higher invertebrates), (ii)\~humans or (iii)\~human samples must include
+an unambiguous statement within the methods section that meets the
+following requirements:
+
+1.  Approval: a statement which confirms that all experimental protocols
+    were approved by a named institutional and/or licensing committee.
+    Please identify the approving body in the methods section
+
+2.  Accordance: a statement explicitly saying that the methods were
+    carried out in accordance with the relevant guidelines and
+    regulations
+
+3.  Informed consent (for experiments involving humans or human tissue
+    samples): include a statement confirming that informed consent was
+    obtained from all participants and/or their legal guardian/s
+
+If your manuscript includes potentially identifying patient/participant
+information, or if it describes human transplantation research, or if it
+reports results of a clinical trial then additional information will be
+required. Please visit
+(<https://www.nature.com/nature-research/editorial-policies>) for Nature
+Portfolio journals,
+(<https://www.springer.com/gp/authors-editors/journal-author/journal-author-helpdesk/publishing-ethics/14214>)
+for Springer Nature journals, or
+([https://www.biomedcentral.com/getpublished/editorial-policies\\#ethics+and+consent](https://www.biomedcentral.com/getpublished/editorial-policies#ethics+and+consent){.uri})
+for BMC.
+
+
+# Tables {#sec7}
+
+```{=tex}
 \begin{table}[h]
-\caption{Caption text}\label{tab1}%
-\begin{tabular}{@{}llll@{}}
+\caption{Inclusion and Exclusion Criteria}\label{tab_criteria}%
+\begin{tabular}{ll}
 \toprule
-Column 1 & Column 2  & Column 3 & Column 4\\
+\textbf{} & \textbf{Criteria} \\
 \midrule
-row 1    & data 1   & data 2  & data 3  \\
-row 2    & data 4   & data 5\footnotemark[1]  & data 6  \\
-row 3    & data 7   & data 8  & data 9\footnotemark[2]  \\
-\botrule
+\textbf{Inclusion (AD)} & \begin{tabular}[c]{@{}l@{}} 
+- Age 18 years or older\\
+- European descent\\
+- AD diagnosis according to Hanifin \& Rajka criteria\\
+- AD diagnosis for at least 3 years (facial skin is not included in the study)
+\end{tabular} \\
+\midrule
+\textbf{Exclusion (AD)} & \begin{tabular}[c]{@{}p{10cm}@{}}
+- Systemic immunosuppressive and/or biological treatment in the past 4 weeks\\
+- Other inflammatory skin diseases (e.g., psoriasis or contact dermatitis)\\
+- Active skin infection requiring treatment at screening or at the first visit\\
+- Systemic antibiotics within the past 4 weeks\\
+- Use of disinfectants, bleach, and potassium permanganate baths at least 2 weeks before sampling\\
+- UV therapy within the past 4 weeks or exposure to sunlight in the past 2 weeks\\
+- History of any condition (e.g., bleeding disorders) that may predispose to complications 
+during the planned skin biopsy procedures\\
+- Other medical conditions that are uncontrolled despite treatment, which in the 
+investigator's opinion may affect the patient's ability to participate in the study 
+or impact the study’s pharmacodynamic or safety assessments\\
+- AD localized only to facial skin
+\end{tabular} \\
+\midrule
+\textbf{Inclusion (Healthy)} & \begin{tabular}[c]{@{}l@{}} 
+- Age 18 years or older\\
+- European descent\\
+\end{tabular} \\
+\midrule
+\textbf{Exclusion (Healthy)} & \begin{tabular}[c]{@{}p{10cm}@{}}
+- Severe dry skin
+- Current or previous treatment with systemic immunosuppressive and/or biological therapy
+- Systemic antibiotics within the last month
+- AD diagnosis in first-degree relatives
+\end{tabular} \\
+\bottomrule
 \end{tabular}
 \footnotetext{Source: This is an example of table footnote. This is an example of table footnote.}
 \footnotetext[1]{Example for a first table footnote. This is an example of table footnote.}
 \footnotetext[2]{Example for a second table footnote. This is an example of table footnote.}
 \end{table}
-
-\noindent
-The input format for the above table is as follows:
-
-
 ```
+
+
+
+Tables can be inserted via the normal `knitr::kable()` function or other
+table-generating packages.
+
+Tables can also be inserted via the normal table and tabular
+environment. To put footnotes inside tables you should use
+`\footnotetext[]{...}` tag. The footnote appears just below the table
+itself (refer Tables\~\ref{tab1} and \ref{tab2}). For the corresponding
+footnotemark use `\footnotemark[...]`
+
+\noindent The input format for the above table is as follows:
+
+```         
 \begin{table}[<placement-specifier>]
 \caption{<table-caption>}\label{<table-label>}%
 \begin{tabular}{@{}llll@{}}
 \toprule
 Column 1 & Column 2 & Column 3 & Column 4\\
 \midrule
-row 1 & data 1 & data 2	 & data 3 \\
+row 1 & data 1 & data 2  & data 3 \\
 row 2 & data 4 & data 5\footnotemark[1] & data 6 \\
-row 3 & data 7 & data 8	 & data 9\footnotemark[2]\\
+row 3 & data 7 & data 8  & data 9\footnotemark[2]\\
 \botrule
 \end{tabular}
 \footnotetext{Source: This is an example of table footnote.
@@ -245,6 +469,7 @@ This is an example of table footnote.}
 \end{table}
 ```
 
+```{=tex}
 \begin{table}[h]
 \caption{Example of a lengthy table which is set to full textwidth}\label{tab2}
 \begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcccccc}
@@ -260,18 +485,26 @@ Element 4  & 500 A & 961  & $922\pm10$  & 900 A & 1268 & $1092\pm40$\\
 \footnotetext[1]{Example for a first table footnote.}
 \footnotetext[2]{Example for a second table footnote.}
 \end{table}
-
+```
 \vfill\eject
 
-In case of double column layout, tables which do not fit in single column width should be set to full text width. 
-For this, you need to use `\begin{table*}` `...` `\end{table*}` instead of `\begin{table}` `...` `\end{table}` environment. Lengthy tables which do not fit in textwidth should be set as rotated table. For this, you need to use `\begin{sidewaystable}` `...` `\end{sidewaystable}` instead of `\begin{table*}` `...` `\end{table*}` environment. This environment puts tables rotated to single column width. For tables rotated to double column width, use `\begin{sidewaystable*}` `...` `\end{sidewaystable*}`.
+In case of double column layout, tables which do not fit in single
+column width should be set to full text width. For this, you need to use
+`\begin{table*}` `...` `\end{table*}` instead of `\begin{table}` `...`
+`\end{table}` environment. Lengthy tables which do not fit in textwidth
+should be set as rotated table. For this, you need to use
+`\begin{sidewaystable}` `...` `\end{sidewaystable}` instead of
+`\begin{table*}` `...` `\end{table*}` environment. This environment puts
+tables rotated to single column width. For tables rotated to double
+column width, use `\begin{sidewaystable*}` `...` `\end{sidewaystable*}`.
 
+```{=tex}
 \begin{sidewaystable}
 \caption{Tables which are too long to fit, should be written using the "sidewaystable" environment as shown here}\label{tab3}
 \begin{tabular*}{\textheight}{@{\extracolsep\fill}lcccccc}
 \toprule%
 & \multicolumn{3}{@{}c@{}}{Element 1\footnotemark[1]}& \multicolumn{3}{@{}c@{}}{Element\footnotemark[2]} \\\cmidrule{2-4}\cmidrule{5-7}%
-Projectile & Energy	& $\sigma_{calc}$ & $\sigma_{expt}$ & Energy & $\sigma_{calc}$ & $\sigma_{expt}$ \\
+Projectile & Energy & $\sigma_{calc}$ & $\sigma_{expt}$ & Energy & $\sigma_{calc}$ & $\sigma_{expt}$ \\
 \midrule
 Element 3 & 990 A & 1168 & $1547\pm12$ & 780 A & 1166 & $1239\pm100$ \\
 Element 4 & 500 A & 961  & $922\pm10$  & 900 A & 1268 & $1092\pm40$ \\
@@ -282,272 +515,166 @@ Element 6 & 500 A & 961  & $922\pm10$  & 900 A & 1268 & $1092\pm40$ \\
 \footnotetext{Note: This is an example of table footnote this is an example of table footnote this is an example of table footnote this is an example of~table footnote this is an example of table footnote.}
 \footnotetext[1]{This is an example of table footnote.}
 \end{sidewaystable}
+```
 
-# Figures {#sec6}
+# Figures {#sec8}
 
-As per the \LaTeX\ standards you need to use eps images for \LaTeX\ compilation and `pdf/jpg/png` images for `PDFLaTeX` compilation. 
-Use the `dev` knitr option to use the approrpate format. 
-This is one of the major difference between \LaTeX\ and `PDFLaTeX`.
-Each image should be from a single input .eps/vector image file. 
-Avoid using subfigures.
-The command for inserting images for \LaTeX\ and `PDFLaTeX` can be generalized. 
-The package used to insert images in `LaTeX/PDFLaTeX` is the graphicx package. 
-Figures can be inserted via the normal figure environment as shown in the below example:
+As per the \LaTeX standards you need to use eps images for
+\LaTeX compilation and `pdf/jpg/png` images for `PDFLaTeX` compilation.
+Use the `dev` knitr option to use the approrpate format. This is one of
+the major difference between \LaTeX and `PDFLaTeX`. Each image should be
+from a single input .eps/vector image file. Avoid using subfigures. The
+command for inserting images for \LaTeX and `PDFLaTeX` can be
+generalized. The package used to insert images in `LaTeX/PDFLaTeX` is
+the graphicx package. Figures can be inserted via the normal figure
+environment as shown in the below example:
 
 ```{r fig1, fig.cap = "This is an example of a caption", fig.width = 5}
 plot(pressure)
 ```
 
-# Algorithms, Program codes and Listings {#sec7}
+# Cross referencing {#sec9}
 
-Packages `algorithm`, `algorithmicx` and `algpseudocode` are used for setting algorithms in \LaTeX\ using the format:
-
-```
-\begin{algorithm}
-\caption{<alg-caption>}\label{<alg-label>}
-\begin{algorithmic}[1]
-. . .
-\end{algorithmic}
-\end{algorithm}
-```
-
-You may refer above listed package documentations for more details before setting `algorithm` environment. For program codes, the "program" package is required and the command to be used is `\begin{program}` `...` `\end{program}`. A fast exponentiation procedure:
-
-Similarly, for `listings`, use the `listings` package. `\begin{lstlisting}` `...` `\end{lstlisting}` is used to set environments similar to `verbatim` environment. Refer to the `lstlisting` package documentation for more details.
-
-A fast exponentiation procedure:
-
-```{=latex}
-\lstset{texcl=true,basicstyle=\small\sf,commentstyle=\small\rm,mathescape=true,escapeinside={(*}{*)}}
-\begin{lstlisting}
-begin
-  for $i:=1$ to $10$ step $1$ do
-      expt($2,i$);  
-      newline() od                (*\textrm{Comments will be set flush to the right margin}*)
-where
-proc expt($x,n$) $\equiv$
-  $z:=1$;
-  do if $n=0$ then exit fi;
-     do if odd($n$) then exit fi;                 
-        comment: (*\textrm{This is a comment statement;}*)
-        $n:=n/2$; $x:=x*x$ od;
-     { $n>0$ };
-     $n:=n-1$; $z:=z*x$ od;
-  print($z$). 
-end
-\end{lstlisting}
-```
-
-```{=latex}
-\begin{algorithm}
-\caption{Calculate $y = x^n$}\label{algo1}
-\begin{algorithmic}[1]
-\Require $n \geq 0 \vee x \neq 0$
-\Ensure $y = x^n$ 
-\State $y \Leftarrow 1$
-\If{$n < 0$}\label{algln2}
-        \State $X \Leftarrow 1 / x$
-        \State $N \Leftarrow -n$
-\Else
-        \State $X \Leftarrow x$
-        \State $N \Leftarrow n$
-\EndIf
-\While{$N \neq 0$}
-        \If{$N$ is even}
-            \State $X \Leftarrow X \times X$
-            \State $N \Leftarrow N / 2$
-        \Else[$N$ is odd]
-            \State $y \Leftarrow y \times X$
-            \State $N \Leftarrow N - 1$
-        \EndIf
-\EndWhile
-\end{algorithmic}
-\end{algorithm}
-```
-
-:::: {.minipage latex="{\hsize}"}
-\lstset{frame=single,framexleftmargin=-1pt,framexrightmargin=-17pt,framesep=12pt,linewidth=0.98\textwidth,language=pascal}
-<!-- Set your language (you can change the language for each code-block optionally) -->
-<!-- Start your code-block -->
-::: {.lstlisting latex=true}
-for i:=maxint to 0 do
-begin
-{ do nothing }
-end;
-Write('Case insensitive ');
-Write('Pascal keywords.');
-:::
-::::
-
-# Cross referencing {#sec8}
-
-Figures and tables are labeled with a prefix (fig or tab, respectively) plus the chunk label. 
-Other environments such as equation and align can be labelled via the `\label{#label}` command inside or just below the `\caption{}` command.
-You can then use the label for cross-reference. As an example, consider
-the chunk label declared for Figure\ \ref{fig:fig1} which is
-fig1. 
-To cross-reference it, use the command
+Figures and tables are labeled with a prefix (fig or tab, respectively)
+plus the chunk label. Other environments such as equation and align can
+be labelled via the `\label{#label}` command inside or just below the
+`\caption{}` command. You can then use the label for cross-reference. As
+an example, consider the chunk label declared for Figure \ref{fig:fig1}
+which is fig1. To cross-reference it, use the command
 `Figure \ref{fig:fig1}`, for which it comes up as
-"Figure\ \ref{fig:fig1}".
-
-To reference line numbers in an algorithm, consider the label declared for the line number 2 of Algorithm\ \ref{algo1} is `\label{algln2}`. To cross-reference it, use the command `\ref{algln2}` for which it comes up as line\ \ref{algln2} of Algorithm\ \ref{algo1}.
-
-## Details on reference citations {#subsec7}
-
-For citations of references, use\ @bib1 or [@bib2]. 
-
-# Examples for theorem like environments {#sec10}
-
-The documentclass for springer `sn-jnl.cls` contains 3 styling that you can use to set new default for theorems and proofs type 
-
-`thmstyleone`
-
-: Numbered, theorem head in bold font and theorem text in italic style
-
-`thmstyletwo`
-
-: Numbered, theorem head in roman font and theorem text in italic style
-
-`thmstylethree`
-
-: Numbered, theorem head in bold font and theorem text in roman style 
-
-For mathematics journals, theorem styles can be included as shown in the following examples.
-
-::: {.theorem latex=true}
-Example theorem text. Example theorem text. Example theorem text. Example theorem text. Example theorem text.
-Example theorem text. Example theorem text. Example theorem text. Example theorem text. Example theorem text.
-Example theorem text.
-:::
-
-To add labels and subheadings, use LaTeX notation  
-
-::: {.theorem latex="[Theorem subhead]\label{thm1}"}
-Example theorem text. Example theorem text. Example theorem text. Example theorem text. Example theorem text.
-Example theorem text. Example theorem text. Example theorem text. Example theorem text. Example theorem text.
-Example theorem text.
-:::
-
-Other environments are proposition, example, remark, definition, proof and quote  
-
-Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text.  
-
-::: {.proposition latex=true}
-Example proposition text. Example proposition text. Example proposition text. Example proposition text. Example proposition text. 
-Example proposition text. Example proposition text. Example proposition text. Example proposition text. Example proposition text. 
-:::
-
-Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text.
-
-::: {.example latex=true}
-Phasellus adipiscing semper elit. Proin fermentum massa
-ac quam. Sed diam turpis, molestie vitae, placerat a, molestie nec, leo. Maecenas lacinia. Nam ipsum ligula, eleifend
-at, accumsan nec, suscipit a, ipsum. Morbi blandit ligula feugiat magna. Nunc eleifend consequat lorem. 
-:::
-
-Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text.
-
-::: {.remark latex=true}
-Phasellus adipiscing semper elit. Proin fermentum massa
-ac quam. Sed diam turpis, molestie vitae, placerat a, molestie nec, leo. Maecenas lacinia. Nam ipsum ligula, eleifend
-at, accumsan nec, suscipit a, ipsum. Morbi blandit ligula feugiat magna. Nunc eleifend consequat lorem. 
-:::
-
-Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text.
-
-::: {.definition latex="[Definition sub head]"}
-Example definition text. Example definition text. Example definition text. Example definition text. Example definition text. Example definition text. Example definition text. Example definition text. 
-:::
-
-Additionally a predefined "proof" environment is available. This prints a "Proof" head in italic font style and the "body text" in roman font style with an open square at the end of each proof environment. 
-
-::: {.proof latex=true}
-Example for proof text. Example for proof text. Example for proof text. Example for proof text. Example for proof text. Example for proof text. Example for proof text. Example for proof text. Example for proof text. Example for proof text. 
-:::
-
-Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text. Sample body text.
-
-# Methods {#sec11}
-
-Topical subheadings are allowed. Authors must ensure that their Methods section includes adequate experimental and characterization data necessary for others in the field to reproduce their work. Authors are encouraged to include RIIDs where appropriate.
-
-**Ethical approval declarations** (only required where applicable) Any article reporting experiment/s carried out on (i)~live vertebrate (or higher invertebrates), (ii)~humans or (iii)~human samples must include an unambiguous statement within the methods section that meets the following requirements:
-
-1. Approval: a statement which confirms that all experimental protocols were approved by a named institutional and/or licensing committee. Please identify the approving body in the methods section
-
-2. Accordance: a statement explicitly saying that the methods were carried out in accordance with the relevant guidelines and regulations
-
-3. Informed consent (for experiments involving humans or human tissue samples): include a statement confirming that informed consent was obtained from all participants and/or their legal guardian/s
+"Figure \ref{fig:fig1}".
 
 
-If your manuscript includes potentially identifying patient/participant information, or if it describes human transplantation research, or if it reports results of a clinical trial then  additional information will be required. Please visit (<https://www.nature.com/nature-research/editorial-policies>) for Nature Portfolio journals, (<https://www.springer.com/gp/authors-editors/journal-author/journal-author-helpdesk/publishing-ethics/14214>) for Springer Nature journals, or (<https://www.biomedcentral.com/getpublished/editorial-policies\#ethics+and+consent>) for BMC.
 
-# Discussion {#sec12}
+# Methods {#sec10}
 
-Discussions should be brief and focused. In some disciplines use of Discussion or 'Conclusion' is interchangeable. It is not mandatory to use both. Some journals prefer a section 'Results and Discussion' followed by a section 'Conclusion'. Please refer to Journal-level guidance for any specific requirements.
+# Patient Recruitment and Clinical Assessment {#subsec10}
 
-# Conclusion {#sec13}
+Patients were recruited from the Skin and Allergy Departments of
+Gentofte Hospital (Gentofte, Denmark), Herlev Hospital (Herlev,
+Denmark), private dermatology clinics, and ads on websites and local
+media. Inclusion and exclusion criteria are presented in Table \ref{tab_criteria}.   
 
-Conclusions may be used to restate your hypothesis or research question, restate your major findings, explain the relevance and the added value of your work, highlight any limitations of your study, describe future directions for research and recommendations.
 
-In some disciplines use of Discussion or 'Conclusion' is interchangeable. It is not mandatory to use both. Please refer to Journal-level guidance for any specific requirements.
+Topical subheadings are allowed. Authors must ensure that their Methods
+section includes adequate experimental and characterization data
+necessary for others in the field to reproduce their work. Authors are
+encouraged to include RIIDs where appropriate.
+
+**Ethical approval declarations** (only required where applicable) Any
+article reporting experiment/s carried out on (i)\~live vertebrate (or
+higher invertebrates), (ii)\~humans or (iii)\~human samples must include
+an unambiguous statement within the methods section that meets the
+following requirements:
+
+1.  Approval: a statement which confirms that all experimental protocols
+    were approved by a named institutional and/or licensing committee.
+    Please identify the approving body in the methods section
+
+2.  Accordance: a statement explicitly saying that the methods were
+    carried out in accordance with the relevant guidelines and
+    regulations
+
+3.  Informed consent (for experiments involving humans or human tissue
+    samples): include a statement confirming that informed consent was
+    obtained from all participants and/or their legal guardian/s
+
+If your manuscript includes potentially identifying patient/participant
+information, or if it describes human transplantation research, or if it
+reports results of a clinical trial then additional information will be
+required. Please visit
+(<https://www.nature.com/nature-research/editorial-policies>) for Nature
+Portfolio journals,
+(<https://www.springer.com/gp/authors-editors/journal-author/journal-author-helpdesk/publishing-ethics/14214>)
+for Springer Nature journals, or
+([https://www.biomedcentral.com/getpublished/editorial-policies\\#ethics+and+consent](https://www.biomedcentral.com/getpublished/editorial-policies#ethics+and+consent){.uri})
+for BMC.
+
+# Discussion {#sec11}
+
+Discussions should be brief and focused. In some disciplines use of
+Discussion or 'Conclusion' is interchangeable. It is not mandatory to
+use both. Some journals prefer a section 'Results and Discussion'
+followed by a section 'Conclusion'. Please refer to Journal-level
+guidance for any specific requirements.
+
+# Conclusion {#sec12}
+
+Conclusions may be used to restate your hypothesis or research question,
+restate your major findings, explain the relevance and the added value
+of your work, highlight any limitations of your study, describe future
+directions for research and recommendations.
+
+In some disciplines use of Discussion or 'Conclusion' is
+interchangeable. It is not mandatory to use both. Please refer to
+Journal-level guidance for any specific requirements.
 
 \backmatter
 
 \bmhead{Supplementary information}
 
-If your article has accompanying supplementary file/s please state so here.
+If your article has accompanying supplementary file/s please state so
+here.
 
-Authors reporting data from electrophoretic gels and blots should supply the full unprocessed scans for key as part of their Supplementary information. This may be requested by the editorial team/s if it is missing.
+Authors reporting data from electrophoretic gels and blots should supply
+the full unprocessed scans for key as part of their Supplementary
+information. This may be requested by the editorial team/s if it is
+missing.
 
 Please refer to Journal-level guidance for any specific requirements.
 
 \bmhead{Acknowledgments}
 
-Acknowledgments are not compulsory. Where included they should be brief. Grant or contribution numbers may be acknowledged.
+Acknowledgments are not compulsory. Where included they should be brief.
+Grant or contribution numbers may be acknowledged.
 
 Please refer to Journal-level guidance for any specific requirements.
 
 # Declarations {.unnumbered}
 
-Some journals require declarations to be submitted in a standardised format. Please check the Instructions for Authors of the journal to which you are submitting to see if you need to complete this section. If yes, your manuscript must contain the following sections under the heading `Declarations':
+Some journals require declarations to be submitted in a standardised
+format. Please check the Instructions for Authors of the journal to
+which you are submitting to see if you need to complete this section. If
+yes, your manuscript must contain the following sections under the
+heading \`Declarations':
 
-* Funding
-* Conflict of interest/Competing interests (check journal-specific guidelines for which heading to use)
-* Ethics approval
-* Consent to participate
-* Consent for publication
-* Availability of data and materials
-* Code availability
-* Authors' contributions
+-   Funding
+-   Conflict of interest/Competing interests (check journal-specific
+    guidelines for which heading to use)
+-   Ethics approval
+-   Consent to participate
+-   Consent for publication
+-   Availability of data and materials
+-   Code availability
+-   Authors' contributions
 
-\noindent
-If any of the sections are not relevant to your manuscript, please include the heading and write `Not applicable' for that section.
+\noindent If any of the sections are not relevant to your manuscript,
+please include the heading and write \`Not applicable' for that section.
 
-
-::: {.flushleft latex=true}
+::: {.flushleft latex="true"}
 Editorial Policies for:
 
-\noindent
-Springer journals and proceedings: <https://www.springer.com/gp/editorial-policies>
+\noindent Springer journals and proceedings:
+<https://www.springer.com/gp/editorial-policies>
 
-\noindent
-Nature Portfolio journals: <https://www.nature.com/nature-research/editorial-policies>
+\noindent Nature Portfolio journals:
+<https://www.nature.com/nature-research/editorial-policies>
 
-\noindent
-\textit{Scientific Reports}: <https://www.nature.com/srep/journal-policies/editorial-policies>
+\noindent \textit{Scientific Reports}:
+<https://www.nature.com/srep/journal-policies/editorial-policies>
 
-\noindent
-BMC journals: <https://www.biomedcentral.com/getpublished/editorial-policies>
+\noindent BMC journals:
+<https://www.biomedcentral.com/getpublished/editorial-policies>
 :::
 
-
-::: {.appendices latex=true}
-
+::: {.appendices latex="true"}
 # Section title of first appendix {#secA1}
 
-An appendix contains supplementary information that is not an essential part of the text itself but which may be helpful in providing a more comprehensive understanding of the research problem or it is information that is too cumbersome to be included in the body of the paper.
+An appendix contains supplementary information that is not an essential
+part of the text itself but which may be helpful in providing a more
+comprehensive understanding of the research problem or it is information
+that is too cumbersome to be included in the body of the paper.
 
-For submissions to Nature Portfolio Journals please use the heading "Extended Data".  
-
+For submissions to Nature Portfolio Journals please use the heading
+"Extended Data".
 :::
