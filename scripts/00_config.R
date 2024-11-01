@@ -47,8 +47,9 @@ project_seed <- 100
 #--------------------------------------------
 # Set Directories
 #--------------------------------------------
-
+base_dir = paste0(here::here())
 out_dir = paste0(here::here(), "/results_TEST_14102024/")
+
 
 fig_dir = paste0(out_dir, "generated_figures/")
 tab_dir = paste0(out_dir, "generated_data/")
@@ -1720,6 +1721,21 @@ msigdb_enrichment <- function(pathway_DB, pathways, background_genes, genes_of_i
   
   return(enrichment_list)
   
+}
+
+ensemblIDstringToSymbol <- function(ensembl_ids_string, gene_info) {
+  # Split the input string into individual Ensembl IDs
+  ensembl_ids <- str_split(ensembl_ids_string, ",")[[1]]
+  
+  # Filter gene_info to keep only matching Ensembl IDs
+  matching_genes <- gene_info %>%
+    filter(ensembl_gene_id %in% ensembl_ids) %>%
+    pull(external_gene_name)
+  
+  # Join the gene symbols into a single string separated by commas
+  gene_symbols_string <- paste(matching_genes, collapse = ",")
+  
+  return(gene_symbols_string)
 }
 
 
