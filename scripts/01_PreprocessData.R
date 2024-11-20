@@ -216,6 +216,7 @@ write_csv(rna_preproc, paste0(tab_dir, "01_rna_preprocessed.csv"))
 write_csv(lipid, paste0(tab_dir, "01_lipid_pmol.csv"))
 write_csv(lipid_preproc, paste0(tab_dir, "01_lipid_preprocessed.csv"))
 
+write_rds(micro, paste0(tab_dir, "01_microbiome_raw.rds"))
 write_rds(micro_preproc, paste0(tab_dir, "01_microbiome_preprocessed.rds"))
 write_rds(micro_preproc_genus, paste0(tab_dir, "01_microbiome_preprocessed_genus.rds"))
 write_rds(micro_preproc_species, paste0(tab_dir, "01_microbiome_preprocessed_species.rds"))
