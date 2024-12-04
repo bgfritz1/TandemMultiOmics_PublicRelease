@@ -126,12 +126,12 @@ keywords:
 
 
 abstract: |
-  **Purpose**: TO DO
-  **Methods:** Forty-one atopic dermatitis (AD) patients stopped treatment until a flare developed. They were then followed for one week of flare and one week of treatment, 
+  +Purpose+: TO DO
+  +Methods:+ Forty-one atopic dermatitis (AD) patients stopped treatment until a flare developed. They were then followed for one week of flare and one week of treatment, 
   with longitudinal samples collected from lesional and non-lesional skin. Samples were analyzed using RNA sequencing, 16S amplicon sequencing, lipidomics, and protein measurements 
   (NMF, cytokines) to study molecular changes during flare and treatment. 
-  **Results:** TO DO 
-  **Conclusion:** TO DO
+  +Results:+ TO DO 
+  +Conclusion:+ TO DO
   
 bibliography: References.bib
 
@@ -141,10 +141,12 @@ output:
   rticles::springer_article:
     latex_engine: xelatex
 
+
 editor_options: 
   markdown: 
     wrap: 72
 ---
+
 
 ```{r setup, include=FALSE}
 
@@ -152,13 +154,20 @@ editor_options:
 source(paste0(here::here(), "/scripts/00_config.R"))
 
 library("tidyverse")
+library("kableExtra")
+library("parameters")
 
-knitr::opts_chunk$set(echo = FALSE,
-                      out.extra = "")  # This forces knitr to label all figures.
+knitr::opts_chunk$set(echo = FALSE, 
+                      message = FALSE,
+                      out.extra = "",
+                      fig.pos = "H")  # This forces knitr to label all figures.
+
+options(digits = 2,
+        scipen = 999)
+
 ```
 
-
-# Introduction {#sec1}
+# Introduction 
 
 The Introduction section, of referenced text expands on the
 background of the work (some overlap with the Abstract is acceptable).
@@ -172,25 +181,806 @@ stylistic choices are not supported in full text XML (publication
 version), including coloured font. These will not be replicated in the
 typeset article if it is accepted.
 
-# Results {#sec2}
+# Results 
 
-## Clinical parameters corroborate longituindal changes in AD severity {#subsec2}
-```{r get-meta}
+## Study Cohort 
 
-meta_inclusion <- read_delim(paste0(here::here(), "01_meta_inclusion.csv"))
+```{r get-meta, include=F}
+library("lme4")
+
+#Get summary metadata
+meta_general <- read_delim(paste0(tab_dir, "01_metadata_general.csv"))
+
+# Get Severity Results 
+res_tlss <- read_delim(paste0(tab_dir, "01_df_tlss_total.csv"))
+res_itch <- read_delim(paste0(tab_dir, "01_df_itch.csv"))
+res_poem <- read_delim(paste0(tab_dir, "01_df_poem.csv"))
+
+# Model TLSS over time ----------------- 
+
+# Convert to long format
+tlss_long <- res_tlss %>%
+  pivot_longer(
+    cols = starts_with("tlss_total_"),  # Select all columns starting with tlss_total_
+    names_to = "visit",             # Name for the new time column
+    names_prefix = "tlss_total_",       # Remove this prefix in the new time column
+    values_to = "tlss"                  # Name for the new TLSS value column
+  ) %>%
+  mutate(visit = as.numeric(visit))
+
+# Extract some stats 
+df_tlss_stats <- tlss_long %>% 
+  filter(visit == 1 | visit == 5 | visit == 10) %>% 
+  drop_na() %>% 
+  group_by(visit) %>% 
+  reframe(mean = mean(tlss), sd = sd(tlss), se = sd(tlss)/sqrt(n()))
+
+# Model and get stats 
+lm_flare <- lme4::lmer(tlss ~ visit + (1 | study_id), data = tlss_long %>% filter(visit <= 5))
+lm_treat <- lme4::lmer(tlss ~ visit + (1 | study_id), data = tlss_long %>% filter(visit >= 5))
+
+#Summarize 
+lm_flare_sum <- summary(lm_flare)
+lm_treat_sum <- summary(lm_treat)
+
+# #Evaluate Model Fits 
+# plotModelFit <- function(model){
+#   par(mfrow = c(1,2))
+#   #Model Residuals
+#   qqnorm(residuals(model))
+#   #Random Effects
+#   ran_eff <- lme4::ranef(model)
+#   qqnorm(ran_eff$study_id[[1]], main = "Random Intercepts Q-Q Plot")
+# }
+
+# plotModelFit(lm_tlss_flare)
+# plotModelFit(lm_tlss_treat)
+
+# # Plot random effects
+# ranef_model <- lme4::ranef(model2)
+# qqnorm(ranef_model$study_id[[1]], main = "Random Intercepts Q-Q Plot")
+# qqline(ranef_model$study_id[[1]], col = "red")
+
+```
+
+This study included `r nrow(meta_general %>% filter(participant_type == "ad"))` AD and 
+`r nrow(meta_general %>% filter(participant_type == "control"))` matched control participants. Summary
+statistics for cohorts are presented in Table \ref{tab:cohort-stats}.
+
+## Clinical parameters corroborate longitudinal changes in AD severity {#subsec2}
+
+To monitor the rate and magnitude of AD flare development, we recorded and analyzed TLSS, ITCH, and POEM measurements 
+throughout the course of the study. The mean TLSS score at Visits 1 and 5 
+was 
+`r df_tlss_stats$mean[df_tlss_stats$visit == 1]` +/- `r df_tlss_stats$sd[df_tlss_stats$visit == 1]` 
+and
+`r df_tlss_stats$mean[df_tlss_stats$visit == 5]` +/- `r df_tlss_stats$sd[df_tlss_stats$visit == 5]`, respectively.
+There was a strong, positive association between visit and TLSS score and participants displayed a mean, daily increase in TLSS score  
+of 
+`r lm_flare_sum$coefficients["visit","Estimate"]` +/- `r lm_flare_sum$coefficients["visit","Std. Error"]` during the flare 
+period. 
+
+Flare development was grouped into three general groups by hierarchical clustering \ref(fig:heatmap-tlss).
+The largest group was those who presented with a low TLSS on Visit 1 and demonstrated a large increase by Day 5, resulting in a moderate-severe flare. The second 
+largest group presented with a low TLSS and only display a mild increase in TLSS, ending in a mild-moderate flare. The final group presented with a moderate 
+TLSS and moderate increase in TLSS, resulting in a severe flare. We also observed a moderate, negative correlation between TLSS score on Visit 1 and change in TLSS score, 
+i.e. participants with higher TLSS at Visit 1 showed lower absolute changes in TLSS score. All flares presented with erythema on Visit 1. By Visit 5, the majority of flares 
+also displayed moderate-severe induration, lichenification, and scaling. Crusting was minimal, except in the most severe flares.
+
+## Early acute inflammation precedes adaptive response during flare (RNA-seq) 
+
+```{r rna-seq, echo = F, message = F}
+#Data 
+df_rna_all <- read_delim(paste0(tab_dir, "02_SigFeatures_rna_all.csv"))
+df_rna_sig <- read_delim(paste0(tab_dir, "02_SigFeatures_rna.csv"))
+df_rna_go_flare <- read_delim(paste0(tab_dir, "\ 03_rna_GOenrich_flare.csv"))
+
+gene_info <- read_delim(paste0(base_dir, "/data/20240522_AllGenes.csv"))
+
+# Number of DE genes per visit 
+
+n_rna_DE <- lapply(VisitLabels, function(visit) length(unique(df_rna_sig$feature)[df_rna_sig$visit == visit]))
+
+# Shared Genes
+
+shared_flare <- Reduce(intersect, lapply(c("01","03","05"), function(x) {df_rna_sig$feature[df_rna_sig$visit==x]}))
+n_shared_flare <- length(shared_flare)
+
+### Maybe want to remove redundant terms at some point
+
+# Gene-Set Enrichment 
+summary_go_flare <- df_rna_go_flare %>% 
+  group_by(direction, group) %>% 
+  mutate(padj = p.adjust(p_val)) %>%
+  arrange(group, direction, padj) %>% 
+  filter(padj < 0.05) %>% 
+  slice_head(n = 5) %>% 
+  rowwise() %>% 
+  mutate(gene_symbols_in_pathway = ensemblIDstringToSymbol(gene_names_in_pathway, gene_info)) %>%
+  dplyr::select(pathway, gene_symbols_in_pathway) 
+
+
+```
+
+To identify longitudinal patterns of gene expression, we first identified protein-coding 
+genes differentially expressed (DE) between LE and NL skin at each visit. Of these, 
+`r n_rna_DE[[1]]`,
+`r n_rna_DE[[3]]`, and 
+`r n_rna_DE[[5]]` differentially expressed genes on Visits 1, 3, and 5, respectively. 
+
+The majority of these DE genes (n = `r n_shared_flare` genes) were differentially expressed 
+across all flare days(i.e. a "persistent" effect). These genes represented significant activation 
+of leukocyte migration and chemotaxis (GPBP_LEUKOCYTE_CHEMOTAXIS, GOBP_NEUTROPHIL_MIGRATION, GPBP_RESPONSE_TO_CHEMOKINES),
+suggesting strong recruitment of immune cells to the flare region. There were also signs of persistent activation of the adaptive 
+immune response including activation, differentiation, and proliferation of T-cells (GOBP_T_CELL_ACTIVATION_INVOLVED_IN_IMMUNE_RESPONSE, 
+GOBP_CD4_POSITIVE_ALPHA_BETA_T_CELL_ACTIVATION, and GOBP_T_CELL_PROLIFERATION). Additonally, we identified persistent upregulation of 
+genes associated to host-bacterial defense responses (GOBP_RESPONSE_TO_MOLECULE_OF_BACTERIAL_ORIGIN). While these "persistent" effects 
+arise on or before Visit 1, we also identify inflammatory and skin barrier genes, which become up-regulated in flares 
+later during the flare period. For example, several genes associate with t-cell proliferation/activation as well as skin organization (MMPs) first become 
+significantly enriched from Visit 3 or Visit 5. 
+
+In contrast to "persistent" effects, we also identify genes which demonstrate temporary up or down-regulation (i.e. "transient" effects). 
+This includes leukocyte chemotactic genes, which are only differentially expressed on Visit 1. Especially in the mid-flare period (Visit 3), 
+observed temporary up-regulation of regulatory pathways associated with t-cell activation and proliferation as well as cell killing 
+pathways mediated by natural killer cells, which were only significant in the mid-flare. Lastly, we also identify "late-transiend" inflammatory
+genes associated with the pre-mentioned pathways, but which are sustained until the late flare (Visit 05) when they become insignificant. Interestingly, we 
+also observed the downregulation of fatty acid and lipid metabolitic processes until the late flare, when the expression increased towards NL levels. 
+
+
+## Corticisteroid treatment surpresses inflammation and leads to activation of skin repair
+
+# Microbiome - General 
+```{r microbiome, echo = F, message = F}
+# Microbiome Analysis
+
+# 1. Describe the fundamentals of the community composition
+#     - Alpha Diversity 
+#     - Beta Diversity 
+#     - Most abundant species (Most commonly abundant)
+
+#2. Describe the longituindal changes per patients
+#   - Does the alpha diversity and beta diversity change over time?
+#      - Use Time 1 as reference
+#   - Do in
+
+# Import Data ----------------------------------------------------------
+
+#Import Microbiome data and Metadata 
+meta <- read_delim(paste0(tab_dir, "01_metadata_samples.csv"))
+micro_raw <- readRDS(paste0(tab_dir, "01_microbiome_raw.rds"))
+micro <- readRDS(paste0(tab_dir, "01_microbiome_preprocessed.rds"))
+
+#Make a "relative" visit column relative to the start of the study period
+meta <- meta %>% 
+  mutate(visit_rel = as.numeric(visit)) %>% 
+  mutate(visit_rel = case_when(
+    visit_rel > 5 ~ visit_rel - 5,
+    TRUE ~ visit_rel)
+  )
+
+# Divide the controls into AD and non-AD
+meta <- meta %>% 
+  mutate(study_period = case_when(
+    grepl("R", study_id) ~ "control_nonAD",
+    skin_type == "NS" ~"control_AD",
+    TRUE ~ study_period
+  ))
+
+# Add metadata as sample_data 
+sample_data(micro) <- meta %>%
+  filter(sample %in% sample_names(micro)) %>% 
+  column_to_rownames("sample")
+
+#Check that the names match
+if(!all(rownames(otu_table(micro)) == rownames(sample_data(micro)))){
+  stop("ERROR!: Rownames of otu table and sample data don't match")
+}
+
+#Functions 
+
+basic_micro_analysis <- function(ps){
+
+  # Relative Abundance 
+  ps_relabund <- otu_table(transform_sample_counts(ps, function(x) x / sum(x)))
+
+  # Cumulative Abundance 
+  ps_cumabund <- as.data.frame(ps_relabund) %>% 
+    rownames_to_column("sample") %>% 
+    pivot_longer(!sample, names_to = "taxa", values_to = "relabund") %>% 
+    group_by(sample) %>% 
+    arrange(sample, desc(relabund)) %>% 
+    mutate(cumsum = cumsum(relabund))
+
+  # Alpha Diversity -----
+  ps_alpha <- estimate_richness(ps, measures = c("Observed", "Shannon", "Simpson"))
+
+  # Alpha Diversity over time plot -----
+  plt_alpha <- 
+    ps_alpha %>%
+      rownames_to_column("sample") %>%
+      pivot_longer(cols = !sample, names_to = "measure", values_to = "value") %>% 
+      left_join(meta, by = "sample") %>% 
+    #mutate(jittered_visit = as.numeric(visit) + runif(n(), min = -0.1, max = 0.1)) %>%  # Add jitter explicitly
+        #Below is the ggplot 
+    ggplot(aes(x = visit, y = value)) +
+    #geom_boxplot(outlier.shape = NA) +  # Boxplot without jitter
+    facet_wrap(~measure + skin_type, scales = "free_y") +
+    geom_point(alpha = 0.5, position = position_jitter(width = 0.1)) +  # Use jittered_visit for points
+    geom_line(aes(group = study_id), alpha = 0.2)
+
+  # Beta Diversity ---- 
+  ps_dist <- vegdist(ps_relabund, method = "bray")
+
+  ps_bdiv <- 
+    adonis2(ps_dist ~ visit_rel * skin_type * study_period, 
+            data = data.frame(sample_data(ps)),
+            method = "bray",
+            permutations = 999,
+#            strata = "study_id",
+            by = "terms")
+
+  # Ordination Plot 
+  ps_ord <- ordinate(ps, method = "PCoA", distance = "bray")
+  plt_ord <- plot_ordination(ps, ps_ord, type="split", 
+                             color="Genus", shape="skin_type", title="split") +
+             theme(legend.position = "none")
+
+  out <- list(
+  relabund = ps_relabund,
+  cumabund = ps_cumabund,
+  alpha = ps_alpha,
+  #alpha_plt = plt_alpha,
+  beta = ps_bdiv,
+  beta_dist = ps_dist,
+  beta_plt = plt_ord
+  )
+  return(out)
+}
+
+# Basic Microbiome Analysis/Stats  -----------------------------------------------------------
+
+#Glom at Genus level 
+micro_genus <- tax_glom(micro, "Genus")
+# Run all analysis 
+res_all <- basic_micro_analysis(micro_genus)
+
+
+```
+
+To understand the longitudinal, microbiome changes associated with AD flare and treatment, we 
+analyzed data from `r meta %>% 
+    filter(analysis=="16S" & !study_period == "control" & skin_type %in% c("LE", "NL")) %>% 
+    pull(sample) %>% unique() %>% length()` 
+  samples of LE and NL skin from 
+  `r meta %>% 
+    filter(analysis=="16S" & !study_period == "control" & skin_type %in% c("LE", "NL")) %>% 
+    pull(study_id) %>% unique() %>% length()`
+  participants. We also sequenced
+  `r meta %>% 
+    filter(skin_type %in% c("NS")) %>% 
+    pull(sample) %>% unique() %>% length()`
+  nasal swabs (NS) from the same AD patients as well as single samples of non-lesional, non-AD skin from 
+  `r meta %>% 
+    filter(skin_type %in% c("SK")) %>% 
+    pull(sample) %>% unique() %>% length()` 
+non-AD, control participants age- and gender-matched to the AD participants. The samples had an median of `r median(rowSums(otu_table(micro_raw)))` reads from `r length(taxa_names(micro_raw))` taxa prior 
+to filtering, which was reduced to `r median(rowSums(otu_table(micro)))` reads per sample from `r length(taxa_names(micro))` taxa after filtering low-abundance taxa.
+
+# Microbiome - Most Prevalent Taxa in the treatment and flare 
+
+```{r top-prevalence, echo = FALSE, message = FALSE}
+
+# Most commonly identified Taxa by Day - Median Abundance ----------------------------------------
+
+df_common_taxa <- res_all$cumabund %>% 
+  left_join(meta, by = "sample") %>%
+  group_by(sample) %>% 
+  slice_max(relabund, n = 5) %>%
+  group_by(study_id, skin_type, study_period, taxa) %>%
+  summarize(mean_relabund = mean(relabund), .groups = "drop") %>%
+  group_by(study_period, skin_type, taxa) %>%
+  summarize("n_patients" = n_distinct(study_id),
+            "mean_relabund" = mean(mean_relabund),
+            "sd_relabund" = sd(mean_relabund)) %>% 
+  group_by(study_period, skin_type) %>% 
+  slice_max(n_patients, n = 5)
+
+```
+
+We first identified taxa which are commonly present in high abundance in the flare and treatment periods, 
+as well as in control samples (Figure \ref{fig:plt-top-prevalence}). The top-5 most prevalent taxa during flare and 
+treatment were ASV1, ASV2, ASV4, ASV5, and ASV11 and were prevalent in both LE and NL skin. In LE skin, ASV2 showed a similar 
+pervalence to other taxa and was present in nearly all samples, but it's mean relative abundance was nearly double that 
+of other taxa. ASV2 was also during in LE samples during treatment, but with a reduced abundance. In NL samples during both 
+flare and treatment, ASV1 and ASV2 showed similar prevalence and abundances. 
+
+```{r plt-top-prevalence, echo=F, message=F, fig.cap="blah blah", out.width="1.25\\linewidth"}
+ 
+plt_top_prevalence <- 
+  ggplot(df_common_taxa, aes(x=fct_reorder(taxa, mean_relabund), y = n_patients, fill = mean_relabund))+
+    geom_col()+
+    facet_wrap(~study_period+skin_type, scales = "free_x", nrow = 2) + 
+    scale_fill_viridis_c() + 
+    labs(x = "Taxa",
+         y = "Number of Participants",
+         title = "Prevalence and Abundance of Top Taxa",
+         caption = "NOTE: Mean_relabund is the mean of the mean per patient (except for NS and SK)") +
+    theme(legend.position = "bottom", 
+          axis.text.x = element_text(angle = 45, hjust = 1))+
+    
+png(paste0(fig_dir, "plt_top_prevalence.png"), width = 11, height = 8, res = 300, units = "in")
+plt_top_prevalence
+dev.off()
+
+knitr::include_graphics(paste0(fig_dir, "plt_top_prevalence.png"))
 
 ```
 
 
+# Microbiome - Alpha Diversity increases over time during both flare and treatment
+
+```{r alpha-div, echo = FALSE, message=FALSE}
+
+#Alpha diversity metrics
+alpha_metrics <- c("Observed", "Shannon", "Simpson")
+
+# Make data set for all alpha div values including metadata
+df_alpha <- 
+  res_all$alpha %>% 
+    rownames_to_column("sample") %>%
+    left_join(meta, by = "sample") %>% 
+    filter(study_period %in% c("flare", "treatment")) %>%
+    pivot_longer(all_of(alpha_metrics), names_to = "metric", values_to = "value") 
+
+
+# Fit linear, mixed effects models for each alpha_diversity measure
+
+alpha_models_lmer <- lapply(alpha_metrics, function(x){
+  model <- lmerTest::lmer(
+    formula = value ~ skin_type + visit_rel + study_period + visit_rel*study_period + visit_rel*skin_type + (1 + visit_rel|study_id),
+    data = df_alpha %>% filter(metric == !!x & skin_type %in% c("LE","NL")))
+})
+#Set names
+names(alpha_models_lmer) <- alpha_metrics
+
+alpha_models_summary <- lapply(alpha_models_lmer, summary)
+
+# Use an internal lmertest function to extract the coef matrix for putting the p-values
+# into the text
+
+alpha_models_coefmat <- lapply(alpha_models_lmer, lmerTest:::get_coefmat)
+
+# Plot the effect sizes 
+
+plotlist_alpha_effectsize <- lapply(alpha_metrics, function(x){
+  mod <- alpha_models_lmer[[x]]
+  sjPlot::plot_model(mod, coord.flip = TRUE, show.values = TRUE, value.offset = 0.3)+
+    geom_hline(yintercept = 0, linetype = "dashed", alpha = 0.5, color = "grey50")+
+    labs(title = paste0("Mixed-Effects Model: Alpha Diversity (", x, ")"),
+         x = "Effect Estimate",
+         y = "Covariate")
+})
+
+names(plotlist_alpha_effectsize) <- alpha_metrics
+
+# Fix Y axis for Simpson
+plotlist_alpha_effectsize[["Simpson"]] <- plotlist_alpha_effectsize[["Simpson"]] +
+  ylim(-0.2, 0.2)
+
+plt_alpha_effectsize <- 
+  cowplot::plot_grid(plotlist = plotlist_alpha_effectsize,
+                     ncol = 1, nrow = 3)
+
+png(paste0(fig_dir, "plt_alpha_effectsize.png"), width = 8, height = 8, units = "in", res = 300)
+plt_alpha_effectsize
+dev.off()
+
+```
+
+We then investigated how the alpha diversity of bacterial taxa on the skin changed over time for LE and NL skin during flare and treatment 
+using three different alpha diversity measures (# of Observed Species, Shannon, Simpson). To account for the longituindal 
+study design, we utilized linear, mixed-effects models to quantify how various alpha diversity metrics changed across *visit*, *skin_type*, and 
+*study_period*. We found that NL skin showed significantly higher values (i.e. higher diversity) of Shannon (p-value = `r alpha_models_coefmat$Shannon["skin_typeNL", 5]`) and 
+Simpson (p-value = `r alpha_models_coefmat$Simpson["skin_typeNL", 5]`) alpha diversity metrics during both treatment periods. During both 
+the flare and treatment period, we identified marginally significant increases for Shannon  
+(p-value = `r alpha_models_coefmat$Shannon["visit_rel", 5]`) and Simpson (p-value = `r alpha_models_coefmat$Shannon["visit_rel", 5]`)
+diversity over time in LE samples. In both periods, NL skin demonstrated a significantly smaller change in alpha diversity 
+over time than LE skin for Shannon (p-value = `r alpha_models_coefmat$Shannon["skin_typeNL:visit_rel", 5]`) and Simpson 
+(p-value = `r alpha_models_coefmat$Simpson["skin_typeNL:visit_rel", 5]`) metrics.  
+
+# Microbiome - Beta Diversity
+
+```{r beta-diversity}
+
+# Beta Diversity Analysis
+
+# Subset the data to exclude controls  
+ps <- micro_genus
+ps_ad <- subset_samples(ps, skin_type %in% c("LE","NL"))
+
+# Relative Abundance 
+ps_ad_relabund <- otu_table(transform_sample_counts(ps_ad, function(x) x / sum(x)))
+
+# Ordinate 
+
+ps_ad_ord <- ordinate(ps_ad_relabund, method = "PCoA", distance = "bray")
+
+#Get K-means of ordination 
+optimal_clust <- factoextra::fviz_nbclust(ps_ad_ord$vectors[,1:2], kmeans, method = "wss", k.max = 8)
+#k = 3 is optimal 
+kmeans_clust <- kmeans(ps_ad_ord$vectors[,1:2], centers = 3)
+
+# Add Kmeans to metadata 
+#Sanity check 
+all(row.names(ps_ad_relabund) == names(kmeans_clust$cluster))
+
+
+# Plots -------------------------------------- 
+plot_basic_pcoa <- function(ord, phylo, col_var = NULL){
+  meta <- sample_data(phylo)
+
+  plt_data <- data.frame(ord$vectors) %>%
+    rownames_to_column("sample") %>% 
+    left_join(data.frame(meta) %>% 
+                rownames_to_column("sample"),
+              by = "sample")
+
+  plt_pcoa <- 
+    ggplot(plt_data, aes(x = Axis.1, y = Axis.2, color = !!rlang::sym(col_var))) +
+      geom_point()
+  
+  return(plt_pcoa)
+}
+
+# Before plotting, add top species abund and kmeans to metadata 
+top_taxa <- c("ASV1", "ASV2", "ASV4", "ASV5", "ASV11") 
+
+sample_data(ps_ad) <- 
+  data.frame(sample_data(ps_ad)) %>% 
+    rownames_to_column("sample") %>% 
+    left_join(
+      data.frame(
+        "sample" = names(kmeans_clust$cluster),
+        "kmeans_clust" = as.character(kmeans_clust$cluster)
+      )
+    ) %>%
+    left_join(res_all$cumabund %>% 
+      filter(taxa %in% top_taxa) %>%
+      pivot_wider(id_cols = "sample", names_from = "taxa", values_from = "relabund"),
+      by = "sample"
+    ) %>% 
+    column_to_rownames("sample")
+
+# Plot ordinations 
+ord_vars <- c("study_period", "skin_type", "kmeans_clust", top_taxa)
+
+# List of PCOA plots
+list_plt_pcoa <- 
+  lapply(ord_vars, function(x){
+    out <- plot_basic_pcoa(ps_ad_ord, ps_ad, col_var = x) +
+    theme_minimal()+
+    theme(legend.position = "bottom")
+    return(out)
+  })
+
+names(list_plt_pcoa) <- ord_vars
+
+
+#fix the colors 
+for(name in names(list_plt_pcoa)){
+  if(name %in% top_taxa){
+    list_plt_pcoa[[name]] <- list_plt_pcoa[[name]] +
+      scale_color_viridis_c()
+  }
+}
+
+# Add kmeans plot to the list 
+list_plt_pcoa[["optimal_clust"]] <- optimal_clust
+
+#Create plot title 
+plt_title <- ggdraw()+
+  draw_label("Microbiome Composition (Beta Diversity): PCoA Analysis")
+
+# Make main plot 
+
+plt_pcoas <- cowplot::plot_grid(
+  plt_title, #title
+  cowplot::plot_grid( #main cowplot
+    plotlist = list_plt_pcoa[
+      c("study_period",
+      "skin_type",
+      "kmeans_clust",
+      "ASV1",
+      "ASV2",
+      "optimal_clust"
+    )],
+    ncol = 3 
+  ),
+  ncol = 1,
+  rel_heights = c(0.1, 0.9)
+)
+
+#Plot everything
+png(paste0(fig_dir, "plt_pcoas.png"), height = 6, width = 10, units = "in", res = 300)
+plt_pcoas
+dev.off()
+
+```
+
+To determine how the composition of the microbial community changes during 
+flare and treatment, we examined the beta diversity over time. To provide an overall
+view of the community composition, we first performed a PCoA ordination on the bray-curtis 
+between-sample distances (Figure \ref{fig:plt-pcoa}). Interestingly, we identify that the majority 
+of the variability between samples did not appear to be explained by the main parameters 
+*visit*, *study_period*, or *skin_type*. We observed that the samples appeared to cluster
+into distinct groups of samples with similar microbial compositions. We performed k-means clustering on the PCoA and identified three distinct clusters (Figure \ref{plt-beta-kmeans}). 
+Two of these clusters appeared to be differentiated by whether the sample was dominated by either ASV1 or ASV2.
+The third cluster represented samples with a more diverse community composition. 
+
+```{r plt-pcoa, echo=F, message=F,fig.cap = "PCoA Analysis.", out.width="1.25\\linewidth"}
+
+knitr::include_graphics(paste0(paste0(fig_dir, "plt_pcoas.png")))
+
+```
+  
+
+We then examined whether the LE and NL samples from a given patient remained within
+the same cluster throughout the entire study period, or whether a patient
+could change between clusters as a response to time or treatment. Most LE 
+sample were stable within Cluster 1 (Staph dominated) or Cluster 3 (Diverse)
+throught the flare period (Figure \ref{fig:plt-flowplots}A). However, several patients transitioned into Cluster 3
+throughout treatment especially by visit 8, but by Visit 10 all clusters were similar in size. 
+When considering NL samples (Figure \ref{fig:plt-flowplots}B), patients were more stable and 
+the majority of participants were classified into clusters 2 (Cutobacterium dominated) 
+or Cluster 3 (diverse). 
+
+```{r cluster-flow, echo = FALSE, message=FALSE}
+
+# Create a plot showing changes over time
+library(ggalluvial)
+
+pltlist_flows <- lapply(c("LE", "NL"), function(x){
+  #format input data 
+  flow_data <- data.frame(sample_data(ps_ad)) %>%
+    filter(skin_type == x) %>% 
+    mutate(visit = factor(visit, levels = sort(unique(visit))),  # Ensure visits are ordered
+           kmeans_clust = factor(kmeans_clust))  #
+
+  # Make the alluvial/flow plot
+  plt_flot <- 
+  ggplot(flow_data,
+         aes(x = visit, stratum = kmeans_clust, alluvium = study_id, y = 1)) +
+    geom_flow(aes(fill = kmeans_clust), alpha = 0.8, curve_type = "xspline") +
+    geom_stratum(width = 0.2, fill = "gray", color = "black") +
+    theme_minimal() +
+    labs(title = paste0("Patient Cluster Transitions Over Time: ", x),
+         x = "Visit",
+         y = "Patient ID",
+         fill = "Cluster") +
+    geom_vline(xintercept = 5.5, linetype = "dashed")+
+    annotate("text", x = 6.1, y = 41, label = "Treatment Period", angle = 0, vjust = 0, size = 2.5) +
+    theme(axis.text.y = element_blank(),
+          axis.ticks.y = element_blank(),
+          panel.grid.major.y = element_blank(),
+          plot.title = element_text(hjust = 0.5))
+})
+
+names(pltlist_flows) <- c("LE", "NL")
+
+png(paste0(fig_dir, "plt_cluster_flows.png"), 
+    width = 8, 
+    height = 8, 
+    units = "in",
+    res = 300
+)
+
+cowplot::plot_grid(plotlist = pltlist_flows, ncol = 1)
+
+dev.off()
+
+#####################################################################
+### DOES THIS GET MESSED UP IF THERE ARE MISSING DATA????????????####
+#####################################################################
+```
+
+```{r plt-flowplots, echo=FALSE,messsage=FALSE,fig.cap = "Flow Analysis", out.width="1.25\\linewidth"}
+
+knitr::include_graphics(paste0(paste0(fig_dir,  "plt_cluster_flows.png")))
+
+```
+
+# Microbiome - Staph-dominated microbiome associated with increased rate of flare development
+
+Given that increased abundance of certain *Staphylococci*^, such as *S. aureus* have been associated 
+with increased flare severity, we examined whether participants who are consistentlyy 
+classified into Cluster 1 (ASV2 dominated) demonstrated an increased rate of flare. 
+
+```{r tlss-cluster-stability, include=F, echo = F}
+
+# Identify samples where patients are consistent and don't vary between clusters
+id_stable_flare <- data.frame(sample_data(ps_ad)) %>% 
+  filter(study_period == "flare" & skin_type == "LE") %>% 
+   group_by(study_id, kmeans_clust) %>% 
+   summarize(sample_count = n(), .groups = "drop") %>% 
+   filter(sample_count > 4) %>% 
+   pull(study_id)
+
+id_unstable_flare <- data.frame(sample_data(ps_ad)) %>% 
+  filter(study_period == "flare" & skin_type == "LE") %>% 
+  filter(!study_id %in% id_stable_flare) %>% 
+  pull(study_id) %>% unique()
+
+
+df_tlss_group <- data.frame(sample_data(ps_ad)) %>% 
+  filter(study_period == "flare" & skin_type == "LE") %>% 
+  select(study_id, skin_type, visit, total_tlss, kmeans_clust) %>% 
+  mutate(
+    stability = case_when(
+      study_id %in% id_stable_flare ~ "stable",
+      study_id %in% id_unstable_flare ~ "unstable"
+      ),
+    visit = as.numeric(visit),
+    kmeans_clust = factor(kmeans_clust))
+
+# Make a list containing the data sets
+df_tlss_groups <- list(
+  "stable" = df_tlss_group %>% filter(stability == "stable"),
+  "unstable" = df_tlss_group %>% filter(stability == "unstable")
+)
+
+
+# Model the effect of visit on TLSS by cluster 
+
+models_tlss_clust <- lapply(df_tlss_groups, function(x){
+  lmerTest::lmer(total_tlss ~ as.numeric(visit) * kmeans_clust + (1|study_id), data = x)
+})
+
+
+#Can I plot this?
+
+plt_tlss_clust_model <- lapply(c("stable", "unstable"), function(x){
+  # Get the data to model
+  df <- df_tlss_groups[[x]]
+
+  # Create a new data set to make predictions on 
+  df_pred_data <- 
+  expand.grid(
+    "visit" = unique(df$visit),
+    "kmeans_clust" = unique(df$kmeans_clust)
+  ) %>% 
+  mutate(visit = as.numeric(visit)) 
+ 
+  # Make predictions with the model
+  predictions <- predict(models_tlss_clust[[x]], df_pred_data, re.form = NA, se.fit = TRUE)
+
+  # Add confidence
+  df_pred_data <- df_pred_data %>% 
+  mutate(
+    total_tlss = predictions$fit,
+    se = predictions$se.fit,
+    lower_ci = total_tlss - 1.96 * se,  # 95% CI lower bound
+    upper_ci = total_tlss + 1.96 * se  # 95% CI upper bound
+  )
+
+  # Plot the results with confidence intervals
+  plt_tlss_clust <-
+  ggplot(df_pred_data, aes(x = visit, y = total_tlss, color = kmeans_clust, group = kmeans_clust)) +
+    geom_line(
+      data = df,
+      stat="smooth",method = "lm",
+      aes(x = as.numeric(visit),
+          y = total_tlss, group = study_id, color = kmeans_clust), 
+      alpha = 0.3)+
+    #geom_errorbar(aes(ymin = lower_ci, ymax = upper_ci, group = kmeans_clust),
+    geom_ribbon(aes(ymin = lower_ci, ymax = upper_ci, fill = kmeans_clust), alpha = 0.3) + # CI ribbon
+    geom_line(linewidth= 1, alpha = 1)+
+    #position = position_dodge(width = 0.3)) + 
+    labs(
+      title = "Predicted Scores with Confidence Intervals",
+      x = "Visit",
+      y = "TLSS Score",
+      color = "Cluster",
+      fill = "Cluster"
+    )+
+    ylim(0,12)
+  
+  # Make a plot, but faceted
+  plt_tlss_clust_indiv <- plt_tlss_clust + facet_wrap(~kmeans_clust, ncol = 1)
+
+  #Export as cowplot
+  plt_tlss_clust_cowplot <- 
+    cowplot::plot_grid(
+      plt_tlss_clust + theme(legend.position = "none"), plt_tlss_clust_indiv,
+      ncol = 2)
+  
+  return(plt_tlss_clust_cowplot)
+})
+
+names(plt_tlss_clust_model) <- c("stable", "unstable")
 
 
 
-### This is an example for third level head---subsubsection head {#subsubsec2}
+# Export the plots 
+for(name in names(plt_tlss_clust_model)){
+  png(paste0(fig_dir, "plt_tlss_clust_model_", name, ".png"), 
+      width = 8, 
+      height = 8, 
+      units = "in", 
+      res = 300)
+  print(plt_tlss_clust_model[[name]])
+  dev.off()
+}
 
-Sample body text. 
+```
+
+We first identified participants (n = `r length(id_stable_flare)`) with > 4 flare samples classified 
+to a single cluster during the flare period. We then compared the rate of TLSS change over time between 
+clusters during the flare period using a linear mixed-effect model. We identified that participants in cluster 1 
+increased in TLSS score significantly faster than participants in cluster 3. We did not identify
+a significant difference between cluster 1 and cluster 2, but likely attribute this to the low 
+number of samples and increased variability in cluster 2. Furthermore, when considering participants 
+who displayed an "unstable" microbiome, there was no difference in the rate of TLSS change between 
+clusters. 
+
+```{r plt-tlss-clust, echo=FALSE,messsage=FALSE, fig.cap="Test Test", out.width="1.25\\linewidth"}
+
+knitr::include_graphics(paste0(fig_dir, "plt_tlss_clust_model_stable.png"))
+
+```
+
+We further investigated whether we could identify increased presence 
+of *S. aureus* in Cluster 1. 
+
+```{r}
+# Staph OTUs
 
 
-# Discussion {#sec3}
+```
+
+
+```{r, echo=FALSE, message=FALSE}
+
+# Test whether the mean alpha diversity is different between the flare and treatment periods 
+# library(broom)
+
+# res_all$alpha %>% 
+#   rownames_to_column("sample") %>%
+#   left_join(meta, by = "sample") %>% 
+#   filter(study_period %in% c("flare", "treatment")) %>%
+#   pivot_longer(all_of(alpha_metrics), names_to = "metric", values_to = "value") %>% 
+#   group_by(study_id, study_period, skin_type, metric) %>%
+#   summarize(mean_val = mean(value)) %>%  # Calculate the alpha diversity across visits for NL or LE per patient
+#   group_by(metric, study_id, skin_type) %>%
+#   reframe(diff = diff(mean_val)) %>% 
+#   group_by(metric, skin_type) %>% 
+#   summarize(
+#     t_test = list(wilcox.test(diff, mu = 0, alternative = "two.sided")),  # Apply t-test
+#     .groups = "drop"
+#   ) %>%
+#   mutate(
+#     t_test_tidy = map(t_test, tidy)  # Use broom's tidy to clean the output
+#   ) %>%
+#   unnest(t_test_tidy) %>% 
+#   mutate(p.adj = p.adjust(p.value, method = "fdr"))
+
+```
+ 
+
+```{r}
+
+# df_sa_abund_group <- 
+# res_all$cumabund %>% 
+#   left_join(meta, by = "sample") %>%
+#   left_join(df_groups, by = "study_id") %>% 
+#   filter(skin_type == "LE" & taxa == "ASV2") %>%
+#   group_by(study_period, group) %>% 
+#   summarize(mean_relabund_ASV2 = mean(relabund), sd_relabund_ASV2 = sd(relabund))
+
+
+```
+
+
+# Discussion 
 
 Discussions should be brief and focused. In some disciplines use of
 Discussion or 'Conclusion' is interchangeable. It is not mandatory to
@@ -198,7 +988,7 @@ use both. Some journals prefer a section 'Results and Discussion'
 followed by a section 'Conclusion'. Please refer to Journal-level
 guidance for any specific requirements.
 
-# Conclusion {#sec4}
+# Conclusion 
 
 Conclusions may be used to restate your hypothesis or research question,
 restate your major findings, explain the relevance and the added value
@@ -210,9 +1000,9 @@ interchangeable. It is not mandatory to use both. Please refer to
 Journal-level guidance for any specific requirements.
 
 
-# Methods {#sec5}
+# Methods 
 
-## Patient Recruitment and Clinical Assessment {#subsec6}
+## Patient Recruitment and Clinical Assessment 
 
 Study participants were recruited from the Skin and Allergy Departments of
 Gentofte Hospital (Gentofte, Denmark), Herlev Hospital (Herlev,
@@ -268,27 +1058,27 @@ by Lipotype GmbH (Dresden, Germany), as described previously (Sadowski et al. 20
 
 ## Cytokine and NMF protein measurements. 
 
-Sanja to fill out=?
+Sanja to fill out?
 
 ## Bioinformatic Analysis 
 
 ### Preprocessing of raw-sequence data 
 
 RNA-seq data was processed with an in-house pipeline[@RN193]. Demultiplexed reads were first trimmed with 
-*cutadapt v.2.6* with the following parameters (--minimum-length 33 -e 0.005 --overlap 7).[@RN29] 
++cutadapt v.2.6+ with the following parameters (--minimum-length 33 -e 0.005 --overlap 7).[@RN29] 
 Reads were then aligned to the Homo sapiens genome (Human Build 38 patch release 13 - GRCh38.p13) 
-using *bwa mem v.0.7.17* [@RN137] with default parameters. Aligned reads were then quantified and
-annotated (Ensembl GRCh38.107) using *featureCounts v2.0.6* using the following parameters 
-(*-p -O --countReadPairs --fracOverlap 0.2 -J -t gene*). [@RN30] Trimmed reads were also classified with 
-*kraken2 v2.1.3* using the full, standard database (Accessed: 2023-03-14 ) and processed with 
-*bracken v2.9* to estimate species abundance.[@RN29;@RN1]. Gene count and abundance results were then 
+using +bwa mem v.0.7.17+ [@RN137] with default parameters. Aligned reads were then quantified and
+annotated (Ensembl GRCh38.107) using +featureCounts v2.0.6+ using the following parameters 
+(+-p -O --countReadPairs --fracOverlap 0.2 -J -t gene+). [@RN30] Trimmed reads were also classified with 
++kraken2 v2.1.3+ using the full, standard database (Accessed: 2023-03-14 ) and processed with 
++bracken v2.9+ to estimate species abundance.[@RN29;@RN1]. Gene count and abundance results were then 
 concatenated into matrices with a custom script. 
 
-16S amplicon sequencing data was processed with in-house pipeline based on *DADA2 v1.16* and adapted
+16S amplicon sequencing data was processed with in-house pipeline based on +DADA2 v1.16+ and adapted
 from an available snakemake wrapper script (https://snakemake-wrappers.readthedocs.io/en/stable/meta-wrappers/dada2_pe.html). 
-First, reads were trimmed using *filterAndTrim()* with addiitonal parameters *maxEE=\[2,4\] trincLen=0*. 
-All other other DADA2 functions (*learnErrors, derepFastq, dada, mergePairs, makeSequenceTable,removeBimeraDenovo*) were performed with 
-default settings. Taxonomy (*assignTaxonomy*, *addSpecies*) was assigned to species level using the Silva Project's version 138.1 training databases
+First, reads were trimmed using +filterAndTrim()+ with addiitonal parameters +maxEE=\[2,4\] trincLen=0+. 
+All other other DADA2 functions (+learnErrors, derepFastq, dada, mergePairs, makeSequenceTable,removeBimeraDenovo+) were performed with 
+default settings. Taxonomy (+assignTaxonomy+, +addSpecies+) was assigned to species level using the Silva Project's version 138.1 training databases
 (https://zenodo.org/records/4587955).
 
 ### Data preprocessing 
@@ -298,9 +1088,9 @@ genes with at least 20 counts in at least 40 samples were analyzed. For 16S data
 at least 5 counts in 20 samples were included. For lipidomic data, only lipid species with 
 observed concentrations > 0 in at least 41 samples were included. Cytokine and NMF data was not pre-filtered.
 To identify other outliers, data sets were first normalized with the following transformations in R: 
-*DESeq2::varianceStabilizingTransformation()* (RNA-seq), *compositions::clr()* (16S), 
-*scale()* (cytokine, NMF). The normalized data sets were transformed by principal component 
-analysis (PCA) using *prcomp()*. A z-score was calculated as below: 
++DESeq2::varianceStabilizingTransformation()+ (RNA-seq), +compositions::clr()+ (16S), 
++scale()+ (cytokine, NMF). The normalized data sets were transformed by principal component 
+analysis (PCA) using +prcomp()+. A z-score was calculated as below: 
 
 ```{=tex}
 \begin{equation}
@@ -315,14 +1105,14 @@ than 5 on PC1 or PC2 were excluded from the analysis.
 
 Significant features in the RNA-seq, microbiome, and bracken data sets 
 were identified with DESeq2. For each data set, a DESeq2 model was fitted 
-to the preprocessed count data. The *visit* and *skin_type* variables were
+to the preprocessed count data. The +visit+ and +skin_type+ variables were
 combined into a single factor ("type_visit") and used to extract constrasts between LE and
 NL skin for each visit. For example, `results(dds, contrast = c("type_visit", "LE_01", "NL_01")`
 to extract significant features for visit 01. Significant features were defined as
-those with an absolute *log2FoldChange* > 1.5 and an adjusted *p-value* < 0.05.
+those with an absolute +log2FoldChange+ > 1.5 and an adjusted +p-value+ < 0.05.
 For cytokine, nmf, and lipid data sets, a pseudocount of 1 was added and the 
 data was log2 transformed. For each feature at each visit for each patient, the log2FoldChange was 
-calculated (*log2​(conc{LE}​)−log2​(conc{NL})*) and tested with a one-sample t-test with 
+calculated (+log2​(conc{LE}​)−log2​(conc{NL})+) and tested with a one-sample t-test with 
 a significance threshold of 0.05.
 
 ### Longitudinal clustering of features and functional enrichment 
@@ -332,30 +1122,8 @@ features were clustered into pre-defined "transient" and "persistent" clusters, 
 a previously described approach.[@RN191] This was performed seperatedly for the flare and treatment 
 periods. 
 
-The definition of the clusters are presented in the following table:
 
-```{=tex}
-\begin{table}[htbp]
-\centering
-\caption{Categories of Longitudinal Gene Expression Patterns}
-\begin{tabular}{|l|l|l|}
-\hline
-\textbf{Type}              & \textbf{Group}      & \textbf{Description}                                                            \\ \hline
-\textbf{Persistent}        & Early               & Significant throughout the entire period.                                       \\ \hline
-\textbf{Persistent}        & Middle              & Insignificant early and late, but significant during the middle of the period.  \\ \hline
-\textbf{Persistent}        & Late                & Becomes significant at the end of the period.                                   \\ \hline
-\textbf{Transient}         & Early               & Significant early but becomes insignificant later.                              \\ \hline
-\textbf{Transient}         & Middle              & Insignificant at the start and end, but significant in the middle of the period.\\ \hline
-\textbf{Transient}         & Late                & Significant later but becomes insignificant by the end.                         \\ \hline
-\end{tabular}
-\label{tab:longitudinal_gene_expression}
-\end{table}
-```
-
-
-
-
-**Ethical approval declarations** (only required where applicable) Any
++Ethical approval declarations+ (only required where applicable) Any
 article reporting experiment/s carried out on (i)\~live vertebrate (or
 higher invertebrates), (ii)\~humans or (iii)\~human samples must include
 an unambiguous statement within the methods section that meets the
@@ -384,8 +1152,9 @@ for Springer Nature journals, or
 ([https://www.biomedcentral.com/getpublished/editorial-policies\\#ethics+and+consent](https://www.biomedcentral.com/getpublished/editorial-policies#ethics+and+consent){.uri})
 for BMC.
 
+\newpage
 
-# Tables {#sec7}
+# Tables 
 
 ```{=tex}
 \begin{table}[h]
@@ -422,9 +1191,9 @@ or impact the study’s pharmacodynamic or safety assessments\\
 \end{tabular} \\
 \midrule
 \textbf{Exclusion (Healthy)} & \begin{tabular}[c]{@{}p{10cm}@{}}
-- Severe dry skin
-- Current or previous treatment with systemic immunosuppressive and/or biological therapy
-- Systemic antibiotics within the last month
+- Severe dry skin\\
+- Current or previous treatment with systemic immunosuppressive and/or biological therapy\\
+- Systemic antibiotics within the last month\\
 - AD diagnosis in first-degree relatives
 \end{tabular} \\
 \bottomrule
@@ -435,7 +1204,65 @@ or impact the study’s pharmacodynamic or safety assessments\\
 \end{table}
 ```
 
+\newpage
 
+```{=tex}
+\begin{table}[htbp]
+\centering
+\caption{Categories of Longitudinal Gene Expression Patterns}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Type}              & \textbf{Group}      & \textbf{Description}                                                            \\ \hline
+\textbf{Persistent}        & Early               & Significant throughout the entire period.                                       \\ \hline
+\textbf{Persistent}        & Middle              & Insignificant early and late, but significant during the middle of the period.  \\ \hline
+\textbf{Persistent}        & Late                & Becomes significant at the end of the period.                                   \\ \hline
+\textbf{Transient}         & Early               & Significant early but becomes insignificant later.                              \\ \hline
+\textbf{Transient}         & Middle              & Insignificant at the start and end, but significant in the middle of the period.\\ \hline
+\textbf{Transient}         & Late                & Significant later but becomes insignificant by the end.                         \\ \hline
+\end{tabular}
+\label{tab:longitudinal-gene-expression}
+\end{table}
+```
+
+
+```{r cohort-stats}
+#Code to Generate the cohort stats
+
+tbl_general <- arsenal::tableby(participant_type ~ age + gender + BMI + diag.allergy + 
+                           diag.astma + diag.hayfever + as.factor(diag.flg) +
+                           moist + moist_time + how_often_bath + last_bath,
+                           data = meta_general)
+
+knitr::kable(summary(tbl_general), 
+             caption = "General Cohort Stats\\label{tab:cohort-stats}")
+
+```
+
+\newpage 
+
+```{r}
+
+summary_go_flare %>%
+  mutate(pathway = str_trunc(pathway, 30, 'right'),
+         gene_symbols_in_pathway = str_trunc(gene_symbols_in_pathway, 30, 'right')) %>% 
+  kable("latex", booktabs = TRUE, longtable = TRUE, 
+        caption = "Blah Blah\\label{tab:top-go-stats}") %>%
+  kable_styling(latex_options = c("striped", "hold_position"))
+
+```
+
+\newpage
+
+```{r, echo = FALSE, message = F}
+
+parameters::compare_parameters(
+  alpha_models_lmer[[1]],
+  alpha_models_lmer[[2]],
+  alpha_models_lmer[[3]],
+  drop = "^\\(Intercept"
+) %>% print_md()
+
+```
 
 Tables can be inserted via the normal `knitr::kable()` function or other
 table-generating packages.
@@ -448,76 +1275,29 @@ footnotemark use `\footnotemark[...]`
 
 \noindent The input format for the above table is as follows:
 
-```         
-\begin{table}[<placement-specifier>]
-\caption{<table-caption>}\label{<table-label>}%
-\begin{tabular}{@{}llll@{}}
-\toprule
-Column 1 & Column 2 & Column 3 & Column 4\\
-\midrule
-row 1 & data 1 & data 2  & data 3 \\
-row 2 & data 4 & data 5\footnotemark[1] & data 6 \\
-row 3 & data 7 & data 8  & data 9\footnotemark[2]\\
-\botrule
-\end{tabular}
-\footnotetext{Source: This is an example of table footnote.
-This is an example of table footnote.}
-\footnotetext[1]{Example for a first table footnote.
-This is an example of table footnote.}
-\footnotetext[2]{Example for a second table footnote.
-This is an example of table footnote.}
-\end{table}
-```
-
-```{=tex}
-\begin{table}[h]
-\caption{Example of a lengthy table which is set to full textwidth}\label{tab2}
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcccccc}
-\toprule%
-& \multicolumn{3}{@{}c@{}}{Element 1\footnotemark[1]} & \multicolumn{3}{@{}c@{}}{Element 2\footnotemark[2]} \\\cmidrule{2-4}\cmidrule{5-7}%
-Project & Energy & $\sigma_{calc}$ & $\sigma_{expt}$ & Energy & $\sigma_{calc}$ & $\sigma_{expt}$ \\
-\midrule
-Element 3  & 990 A & 1168 & $1547\pm12$ & 780 A & 1166 & $1239\pm100$\\
-Element 4  & 500 A & 961  & $922\pm10$  & 900 A & 1268 & $1092\pm40$\\
-\botrule
-\end{tabular*}
-\footnotetext{Note: This is an example of table footnote. This is an example of table footnote this is an example of table footnote this is an example of~table footnote this is an example of table footnote.}
-\footnotetext[1]{Example for a first table footnote.}
-\footnotetext[2]{Example for a second table footnote.}
-\end{table}
-```
-\vfill\eject
 
 In case of double column layout, tables which do not fit in single
 column width should be set to full text width. For this, you need to use
-`\begin{table*}` `...` `\end{table*}` instead of `\begin{table}` `...`
+`\begin{table+}` `...` `\end{table+}` instead of `\begin{table}` `...`
 `\end{table}` environment. Lengthy tables which do not fit in textwidth
 should be set as rotated table. For this, you need to use
 `\begin{sidewaystable}` `...` `\end{sidewaystable}` instead of
-`\begin{table*}` `...` `\end{table*}` environment. This environment puts
+`\begin{table+}` `...` `\end{table+}` environment. This environment puts
 tables rotated to single column width. For tables rotated to double
-column width, use `\begin{sidewaystable*}` `...` `\end{sidewaystable*}`.
+column width, use `\begin{sidewaystable+}` `...` `\end{sidewaystable+}`.
 
-```{=tex}
-\begin{sidewaystable}
-\caption{Tables which are too long to fit, should be written using the "sidewaystable" environment as shown here}\label{tab3}
-\begin{tabular*}{\textheight}{@{\extracolsep\fill}lcccccc}
-\toprule%
-& \multicolumn{3}{@{}c@{}}{Element 1\footnotemark[1]}& \multicolumn{3}{@{}c@{}}{Element\footnotemark[2]} \\\cmidrule{2-4}\cmidrule{5-7}%
-Projectile & Energy & $\sigma_{calc}$ & $\sigma_{expt}$ & Energy & $\sigma_{calc}$ & $\sigma_{expt}$ \\
-\midrule
-Element 3 & 990 A & 1168 & $1547\pm12$ & 780 A & 1166 & $1239\pm100$ \\
-Element 4 & 500 A & 961  & $922\pm10$  & 900 A & 1268 & $1092\pm40$ \\
-Element 5 & 990 A & 1168 & $1547\pm12$ & 780 A & 1166 & $1239\pm100$ \\
-Element 6 & 500 A & 961  & $922\pm10$  & 900 A & 1268 & $1092\pm40$ \\
-\botrule
-\end{tabular*}
-\footnotetext{Note: This is an example of table footnote this is an example of table footnote this is an example of table footnote this is an example of~table footnote this is an example of table footnote.}
-\footnotetext[1]{This is an example of table footnote.}
-\end{sidewaystable}
+# Figures 
+```{r figure-caps}
+
+cap_hmap_tlss <- c("Heatmap of TLSS submodule scores (left) and Total TLSS scores (right) for all study participants (y-axis)")
+cap_venn_rna_flare <- c("Venndiagram illustrating the number of differentially expressed genes between LE and NL skin for each day of flare.")
+cap_plt_top_taxa_longit <- c("Longituindal Patterns of Top-5 median abundant taxa during")
+cap_plt_alpha_div <- c("Alpha Diversity by Participant")
+cap_summary_taxbars <- c("test test test")
+cap_alpha_div_longit <- c("test test test")
+cap_alpha_flare_pca <- c("test test")
+
 ```
-
-# Figures {#sec8}
 
 As per the \LaTeX standards you need to use eps images for
 \LaTeX compilation and `pdf/jpg/png` images for `PDFLaTeX` compilation.
@@ -529,85 +1309,153 @@ generalized. The package used to insert images in `LaTeX/PDFLaTeX` is
 the graphicx package. Figures can be inserted via the normal figure
 environment as shown in the below example:
 
-```{r fig1, fig.cap = "This is an example of a caption", fig.width = 5}
-plot(pressure)
+\newpage  
+
+```{r heatmap-tlss, message=F, echo=F, fig.cap=cap_hmap_tlss, out.width="1.25\\linewidth"}
+
+knitr::include_graphics(paste0(fig_dir, "plt_hmap_tlss.pdf"))
+
 ```
 
-# Cross referencing {#sec9}
+\newpage  
 
-Figures and tables are labeled with a prefix (fig or tab, respectively)
-plus the chunk label. Other environments such as equation and align can
-be labelled via the `\label{#label}` command inside or just below the
-`\caption{}` command. You can then use the label for cross-reference. As
-an example, consider the chunk label declared for Figure \ref{fig:fig1}
-which is fig1. To cross-reference it, use the command
-`Figure \ref{fig:fig1}`, for which it comes up as
-"Figure \ref{fig:fig1}".
+```{r venn-rna-flare, message=F, echo=F, fig.cap=cap_venn_rna_flare, out.width="1.25\\linewidth"}
+
+knitr::include_graphics(paste0(fig_dir, "plt_venn_rna_flare.pdf"))
+
+```
+
+\newpage  
+
+```{r plt-summary-taxbars, message=F, echo=F, fig.cap=cap_summary_taxbars, out.width="1.25\\linewidth"}
+
+knitr::include_graphics(paste0(fig_dir, "plt_summary_taxbars.png"))
+
+```
+
+\newpage  
+
+\newpage
+
+```{r plt-top-taxa-longit, message=F, echo=F, fig.cap=cap_plt_top_taxa_longit}
+
+top_taxa <- c("ASV2","ASV5", "ASV1", "ASV11", "ASV4")
+
+# df_common_taxa_median %>% 
+#   filter(taxa %in% top_taxa) %>% 
+#   ggplot(aes(x=visit, y = mean_relabund, color = taxa, group = taxa))+
+#   geom_line()+
+#   geom_errorbar(aes(
+#     ymin = mean_relabund - sd_relabund, 
+#     ymax = mean_relabund + sd_relabund
+#   ), width = 0.2, position = position_dodge(width = 0.2))+
+#   facet_wrap(~skin_type, nrow = 2, ncol = 1) 
+
+```
+
+\newpage  
+
+```{r plt-alpha-div, message=F, echo=F, fig.cap=cap_plt_alpha_div}
+
+#Alpha diversity during flare 
+df_alpha_div<-
+res_all$alpha %>% 
+  rownames_to_column("sample") %>% 
+  pivot_longer(!sample, names_to = "metric", values_to = "value") %>% 
+  left_join(meta, by = "sample") %>% 
+  mutate(metric_period = paste0(metric, study_period))
+# Loop and create the plots
+
+test1 <- 
+lapply(unique(df_alpha_div$metric_period), function(x){
+    df_alpha_div %>%
+      filter(metric_period == x) %>% 
+      ggplot()+
+      geom_boxplot(aes(x = fct_reorder(study_id, value, median), y = value, color = skin_type),
+                   position = position_dodge())+
+      labs(title = x)
+})
 
 
+cowplot::plot_grid(plotlist = test1, ncol = 1)
 
-# Methods {#sec10}
+```
 
-# Patient Recruitment and Clinical Assessment {#subsec10}
+\newpage  
 
-Patients were recruited from the Skin and Allergy Departments of
-Gentofte Hospital (Gentofte, Denmark), Herlev Hospital (Herlev,
-Denmark), private dermatology clinics, and ads on websites and local
-media. Inclusion and exclusion criteria are presented in Table \ref{tab_criteria}.   
+```{r plt-alpha-div-longit, message=F, echo=F, fig.cap=cap_alpha_div_longit}
+
+# Diversity Groups 
+
+# df_alpha_longit <- res_all$alpha %>%
+#   rownames_to_column("sample") %>%
+#   left_join(meta, by = "sample") %>%
+#   left_join(df_groups, by  = "study_id") %>%
+#   pivot_longer(c("Shannon", "Simpson"), 
+#                names_to = "metric", 
+#               values_to = "val_alpha") 
 
 
-Topical subheadings are allowed. Authors must ensure that their Methods
-section includes adequate experimental and characterization data
-necessary for others in the field to reproduce their work. Authors are
-encouraged to include RIIDs where appropriate.
+# ggplot(df_alpha_longit, aes(x=study_id, y = val_alpha, color = skin_type))+
+#   geom_boxplot()+
+#   facet_wrap(~group + metric, ncol = 1, scales = "free_x")
 
-**Ethical approval declarations** (only required where applicable) Any
-article reporting experiment/s carried out on (i)\~live vertebrate (or
-higher invertebrates), (ii)\~humans or (iii)\~human samples must include
-an unambiguous statement within the methods section that meets the
-following requirements:
+```
 
-1.  Approval: a statement which confirms that all experimental protocols
-    were approved by a named institutional and/or licensing committee.
-    Please identify the approving body in the methods section
+\newpage 
 
-2.  Accordance: a statement explicitly saying that the methods were
-    carried out in accordance with the relevant guidelines and
-    regulations
+```{r plt-taxa-groups,message=F, echo=F, }
 
-3.  Informed consent (for experiments involving humans or human tissue
-    samples): include a statement confirming that informed consent was
-    obtained from all participants and/or their legal guardian/s
+# # Define an overall color scheme  
+# palette_micro <- fantaxtic::taxon_colours(micro_genus,
+#                                           tax_level = "Family", 
+#                                           merged_label = "Other", 
+#                                           merged_clr = "grey90",
+#                                           palette = c("Staphylococcaceae" ="orange"))
 
-If your manuscript includes potentially identifying patient/participant
-information, or if it describes human transplantation research, or if it
-reports results of a clinical trial then additional information will be
-required. Please visit
-(<https://www.nature.com/nature-research/editorial-policies>) for Nature
-Portfolio journals,
-(<https://www.springer.com/gp/authors-editors/journal-author/journal-author-helpdesk/publishing-ethics/14214>)
-for Springer Nature journals, or
-([https://www.biomedcentral.com/getpublished/editorial-policies\\#ethics+and+consent](https://www.biomedcentral.com/getpublished/editorial-policies#ethics+and+consent){.uri})
-for BMC.
+# # Get the top 10 taxa for each patient, study_period, and skin type 
+# top_genus <- fantaxtic::top_taxa(micro_genus,
+#                                  n_taxa = 20,
+#                                  grouping = c("skin_type", "visit"),
+#                                  FUN = median)
 
-# Discussion {#sec11}
+# plt_summary_taxbars <- ggnested::ggnested(top_genus$top_taxa %>% filter(skin_type %in% c("LE", "NL")), 
+#                         aes(main_group = Family, 
+#                             sub_group = Genus,
+#                             x = visit, 
+#                             y = abundance),
+#                             main_palette = palette_micro) +
+#   geom_col(position = position_fill())+
+#   facet_wrap(~skin_type, ncol = 2)
 
-Discussions should be brief and focused. In some disciplines use of
-Discussion or 'Conclusion' is interchangeable. It is not mandatory to
-use both. Some journals prefer a section 'Results and Discussion'
-followed by a section 'Conclusion'. Please refer to Journal-level
-guidance for any specific requirements.
+# png(paste0(fig_dir, "plt_summary_taxbars.png"), width = 10, height = 5, units = "in", res = 300)
+# plt_summary_taxbars
+# dev.off()
 
-# Conclusion {#sec12}
+# #Make plots for every patient #############################################
 
-Conclusions may be used to restate your hypothesis or research question,
-restate your major findings, explain the relevance and the added value
-of your work, highlight any limitations of your study, describe future
-directions for research and recommendations.
+# lapply(unique(sample_data(micro_genus)$study_id), function(x){
 
-In some disciplines use of Discussion or 'Conclusion' is
-interchangeable. It is not mandatory to use both. Please refer to
-Journal-level guidance for any specific requirements.
+#   top_genus <- fantaxtic::top_taxa(micro_genus,
+#                                  n_taxa = 10,
+#                                  grouping = c("study_id", "skin_type", "visit"),
+#                                  FUN = median)
+
+#   plt_summary_taxbars <- ggnested::ggnested(top_genus$top_taxa %>% filter(skin_type %in% c("LE", "NL") & study_id == x), 
+#                         aes(main_group = Family, 
+#                             sub_group = Genus,
+#                             x = visit, 
+#                             y = abundance),
+#                             main_palette = palette_micro) +
+#   geom_col(position = position_fill())+
+#   facet_wrap(~skin_type, ncol = 2)  
+
+#   png(paste0(fig_dir, "plt_summary_taxbars_StudyID_", x, ".png"), width = 10, height = 3, units = "in", res = 300)
+#   plt_summary_taxbars
+#   dev.off()                         
+# })
+
+```
 
 \backmatter
 
