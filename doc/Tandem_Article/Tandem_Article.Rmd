@@ -72,7 +72,7 @@ affiliations:
         orgdiv: Department of Immunology and Microbiology
         orgname: University of Copenhagen
     address:
-        city: bluerCopenhagen
+        city: Copenhagen
         postcode: 2200
         country: Denmark
   - number: 2
@@ -415,7 +415,6 @@ micro_genus <- tax_glom(micro, "Genus")
 # Run all analysis 
 res_all <- basic_micro_analysis(micro_genus)
 
-
 ```
 
 To understand the longitudinal, microbiome changes associated with AD flare and treatment, we  
@@ -732,7 +731,8 @@ fig2_cap <- paste0(
 
 ```{r plt-alpha-composition, message=F, echo=F, fig.cap = fig2_cap, out.width="1.25\\linewidth"}
 
-knitr::include_graphics(paste0(fig_dir, "Fig2_Final.png"))
+#knitr::include_graphics(paste0(fig_dir, "Fig2_Final.png"))
+knitr::include_graphics("../../results_TEST_20241112/generated_figures/Fig2_Final.png")
 
 ```
 
@@ -1382,7 +1382,7 @@ p.final <- arrangeGrob(grobs=lapply(g,"+",margin),
                            x = c(0.01, 0.5, 0.01, 0.5), 
                            y = c(0.965, 0.98, 0.5,0.47)))
 
-ggsave(paste0(fig_dir, "testfig4.png"), p, width = 13, height = 16, bg = "white")
+ggsave(paste0("../../results_TEST_20241112/generated_figures/", "testfig4.png"), p, width = 13, height = 16, bg = "white")
 
 ```
 
@@ -1402,7 +1402,7 @@ cap_plt_staph_tlss <- paste0(
 
 ```{r plt-staph-tlss, message=F, echo=F, fig.cap=cap_plt_staph_tlss, out.width="1.25\\linewidth"}
 
-knitr::include_graphics(paste0(fig_dir, "testfig4.png"))
+knitr::include_graphics(paste0("../../results_TEST_20241112/generated_figures/", "testfig4.png"))
 
 ```
 
@@ -1705,6 +1705,237 @@ knitr::include_graphics(paste0(fig_dir, "02_plt_venn_rna.png"))
 knitr::include_graphics(paste0(here::here(), "results/generated_figures/Figure2C_PersTrans.pdf"))
 
 ```
+
+
+# Longitudinal Changes in Immune Cell Repertoires
+
+```{r mixcr,echo=FALSE, message=FALSE, results='hide'}
+
+#Import and filter mixcr data -----------------------------------------
+mixcr_clone <- read_delim("../../data/mixcr/df_mixcr_clones.csv") %>% 
+  mutate(sample = standardizeNames(.$sample, type = "rna", rna_key = read_delim("../../metadata/rna_sample_key.tsv"))) %>% 
+  left_join(meta, by = "sample")
+
+mixcr_qc <- read_delim("../../data/mixcr/df_mixcr_qc.csv")%>% 
+  mutate(sample = standardizeNames(.$sample, type = "rna", rna_key = read_delim("../../metadata/rna_sample_key.tsv"))) %>% 
+  left_join(meta, by = "sample") %>%
+  left_join(df_kmeans %>% 
+              mutate(sample = gsub("16S", "RNA", sample)),
+            by = "sample") 
+
+
+# Only use samples that were used for the rna analysis 
+mixcr_clone <- mixcr_clone %>% filter(sample %in% meta$sample)
+mixcr_qc <- mixcr_qc %>% filter(sample %in% meta$sample)
+
+
+# Process Mixcr_QC data -----------------------------------------------
+
+df <- mixcr_qc %>% 
+  mutate(
+    visit_rel = as.numeric(visit_rel) - 1,
+    prcnt_aligned_logit = log(prcnt_aligned / (100 - prcnt_aligned)),
+    CPM = (n_aligned / n_processed) * 10e6,
+    CPM_adj = (CPM + 0.1) / (max(CPM) + 0.1 + 1e-10),
+    logit_CPM = log(CPM_adj / (1 - CPM_adj))
+  )
+
+
+# Mixed Effects Models of immune chain CPM  -------------------------------------------
+
+#Flare 
+model1 <- lmerTest::lmer(log2(CPM) ~ visit_rel * skin_type + (1|study_id), data = df %>% filter(study_period == "flare" & !skin_type == "SK"))
+summary(model1)
+
+#Treatment 
+model2 <- lmerTest::lmer(log2(CPM) ~ visit_rel * skin_type + (1|study_id), data = df %>% filter(study_period == "treatment" & !skin_type == "SK"))
+summary(model2)
+
+#Test kmeans clust - not including for now. 
+#model3 <- lmerTest::lmer(log2(CPM) ~ visit_rel * skin_type *kmeans_clust + (1|study_id), data = df %>% filter(study_period == "flare" & !skin_type == "SK"))
+#model4 <- lmerTest::lmer(log2(CPM) ~ visit_rel * skin_type *kmeans_clust + (1|study_id), data = df %>% filter(study_period == "treatment" & !skin_type == "SK"))
+
+# Analyze Chain Composition -----------------------------------------------------------------------
+
+chains <- c("IGH","IGK","IGL","TRA","TRAD","TRB","TRG","TRD")
+
+df_chain_comp <- mixcr_qc %>% 
+  mutate(across(all_of(paste0("n_", chains)), ~ . / n_aligned)) %>% 
+  select(sample, study_id, visit, study_period, skin_type, contains(chains), kmeans_clust) %>% 
+  pivot_longer(starts_with("n_"), names_to = "chain", values_to = "abundance")
+
+# Immunarch Analysis -----------------------------------------------------------------------------
+
+library(immunarch)
+
+# Get file paths for TRA clone data, cache for later 
+
+tra_samples <- unique(
+  mixcr_clone %>% filter(CloneType == "TRA") %>% pull(unique(sample)) %>% names(.))
+
+tra_files <- paste0("../../data/mixcr/", tra_samples, "/", tra_samples, ".clones_TRA.tsv")
+
+# Read in to Immunarch and cache for later 
+#tra_immunarch <- repLoad(tra_files)
+#write_rds(tra_immunarch, "scratch/tra_immunarch.rds")
+
+tra_immunarch <- read_rds("../../scratch/tra_immunarch.rds")
+
+#Add in the metadata 
+tra_immunarch$meta <- tra_immunarch$meta %>% 
+  mutate(sample = gsub("\\.clones_TRA", "", Sample), 
+         sample = standardizeNames(sample, type = "rna", rna_key = read_delim("../../metadata/rna_sample_key.tsv"))
+  ) %>% left_join(meta, by = "sample")
+
+# Do the number of clone types change over time?--------------------------------------------------------------
+
+n_clones_by_chain <- mixcr_clone %>% 
+    filter(sample %in% df$sample) %>%
+    group_by(sample, CloneType) %>% 
+    summarize(n_clones = n(), .groups = "drop") %>% 
+    left_join(meta, by = "sample") %>%
+    split(., .$CloneType)
+
+test_flare <- 
+lapply(n_clones_by_chain, function(x){
+   df <- x %>% filter((!skin_type == "SK") & study_period == "flare")
+
+  lm_clones <- lmerTest::lmer(log2(n_clones) ~ as.numeric(visit_rel) * skin_type + (1|study_id), data = df)
+  summary(lm_clones)
+})
+
+test_treat <- 
+lapply(n_clones_by_chain, function(x){
+   df <- x %>% filter((!skin_type == "SK") & study_period == "treatment")
+
+  lm_clones <- lmerTest::lmer(log2(n_clones) ~ as.numeric(visit_rel) * skin_type + (1|study_id), data = df)
+  summary(lm_clones)
+})
+
+plt_n_clones_chain <- 
+n_clones_by_chain %>% 
+  bind_rows() %>% 
+  group_by(study_period, CloneType, skin_type) %>% 
+  filter(CloneType %in% c("TRA", "TRB")) %>% 
+  #summarize(mean_n_clones = mean(n_clones)) %>% 
+  ggplot(aes(x=CloneType, y = n_clones, color = skin_type))+
+    geom_boxplot()+
+    facet_wrap(~study_period)
+
+plt_n_clones_longit <- n_clones_by_chain %>% 
+  bind_rows() %>% 
+  group_by(study_period, CloneType, skin_type) %>% 
+  filter(CloneType %in% c("TRA", "TRB")) %>% 
+  #summarize(mean_n_clones = mean(n_clones)) %>% 
+  ggplot(aes(x=visit, y = n_clones, color = skin_type))+
+    geom_line(aes(group=interaction(study_id, skin_type)), alpha = 0.3)+
+    geom_boxplot()+
+    facet_wrap(~CloneType)
+
+# Check that it's not just because of the counts 
+
+mixcr_qc %>% 
+    ggplot(aes(x=visit, y = n_aligned, color = skin_type))+
+    geom_line(aes(group=interaction(study_id, skin_type)), alpha = 0.3)+
+    geom_boxplot()+
+    ylim(c(0,5000)) +
+    facet_wrap(~study_period, scales = "free_x")
+
+
+# Do the diversity change over time?--------------------------------------------------------------
+
+repFilter(tra_immunarch, .method = "by.meta", .query = list(skin_type = include("LE")))$meta
+test <- repFilter(tra_immunarch, .method = "by.repertoire", .query = list(n_clonotypes = morethan(3)))
+
+div_chao <- repDiversity(test$data, "chao1")
+p2 <- vis(div_chao, .by = c("skin_type", "visit"), .meta = test$meta)
+
+#Yes, seems like for LE skin,but not NL 
+
+#=======
+#Plots
+#========
+
+#Total 
+plt_log2CPM_skin_type <- 
+ggplot(df, aes(x = skin_type, y = log2(CPM), color = study_period))+
+  geom_boxplot(outlier.shape = NA)+
+  geom_point(position = position_jitterdodge(jitter.width = 0.1))
+
+# Longitudinal CPM over time 
+plt_log2CPM_longit <- 
+ggplot(df %>% filter(!skin_type == "SK"), aes(x = visit, y = log2(CPM), color = skin_type, group = interaction(skin_type, study_id))) +
+  geom_line(alpha = 0.3)+
+  geom_smooth(aes(group = skin_type))
+
+# Global Chain Types 
+plt_global_chains <- df_chain_comp %>% 
+  ggplot(aes(x=chain, y= abundance, color = skin_type)) + 
+    geom_point(position = position_jitterdodge(jitter.width = 0.1), 
+               alpha = 0.5) + 
+    geom_boxplot(outlier.shape = NA)
+
+#Visualize Chain Composition 
+
+chains_cols <- c(
+  "n_IGH" = "#1f78b4",
+  "n_IGK" = "#a6cee3",
+  "n_IGL" = "#b2df8a",
+  "n_TRA" = "#e31a1c",
+  "n_TRAD" = "#453c49",
+  "n_TRB" = "#ff7f00",
+  "n_TRG" = "#6a3d9a",
+  "n_TRD" = "#cab2d6"
+)
+
+plt_chaincomp <- 
+  ggplot(df_chain_comp %>% filter(!study_period == "control"),
+    aes(x = visit, y = abundance, fill = chain))+
+    geom_bar(position = "stack", stat = "identity")+
+    facet_wrap(~study_id + skin_type, ncol = 2)+
+    scale_fill_manual(values = chains_cols)+
+    coord_flip()+
+    theme(
+      plot.title = element_blank(),
+      strip.background = element_blank(),
+      strip.text.x = element_blank(),
+      legend.position = "bottom"
+    )
+
+
+
+ggsave("../../scratch/plt_chaincomp.png", plt_chaincomp, width = 8, height = 20, units = "in", bg = "white")
+  
+
+
+```
+
+Given the stratification of flare development trajectories (due in part to the 
+presence of certain *Staphylococus* species), we decided to investigate whether
+certain T-cell and antibody repitoires could be linked to these differential 
+longituindal patterns. To accomplish this, we utilized *mixcr* to 
+assemble *CDR3* clone sequences of immune receptor chains from TCR/BCRs from 
+the bulk RNA-sequencing data.
+
+As expected, only a minute percentage of reads 
+(`r paste0(mean(mixcr_qc$prcnt_aligned), " %")`) aligned to known 
+CDR3 regions. We first used mixed-effects modelling to model the number of reads 
+(CPM) mapping to TCR/BCRs as a factor of skin type and time for each study period. During both
+flare and treatment periods, we identified significantly higher CPMs for BCR/TCRs in LE skin  
+compared to NL skin (plotXXX). We also observed very slight, but significant decreases in CPMs 
+for BCRs and TCRs over time during treatment in both LE and NL skin. We also performed the 
+analysis, including microbiome cluster, in the model, but found no significant effects. 
+
+Given that we observed only minor longitudinal and microbial effects on 
+total amounts of immune sequences (CPMs), we hypothesized that 
+the composition of chain and clone types may change more dynamically, 
+rather than the overall number of immune cells (Figure XXX). The majority 
+of TCR abundance was comprised of reads mapping to alpha- and beta- chains, 
+suggesting the presence of mainly αβ T-cells. We identified a singificantly higher 
+number of alpha and beta TCR clones in lesional skin compared with non-lesional. Further,
+we identified a longituinal decrease in the number of TCRA TCRB clones and their diversity y
+during the treatment period.
+
 
 # Lipidomics 
 
