@@ -24,12 +24,12 @@ authors:
     lastname: Fritz
     degrees: PhD
     affiliation: [1,2]
-    #equalcont: These authors contributed equally to this work.
+    equalcont: These authors contributed equally to this work.
   - prefix: Dr.
     firstname: Iben
     lastname: Frier Ruge
     affiliation: 2
-    #equalcont: These authors contributed equally to this work.
+    equalcont: These authors contributed equally to this work.
   - prefix: 
     firstname: Lene
     lastname: Bay
@@ -1628,6 +1628,8 @@ knitr::include_graphics(paste0(fig_dir, "plt_cytokine_skin_longit.png"))
 df_rna_all <- read_delim(paste0(tab_dir, "02_SigFeatures_rna_all.csv"))
 df_rna_sig <- read_delim(paste0(tab_dir, "02_SigFeatures_rna.csv"))
 df_rna_go_flare <- read_delim(paste0(tab_dir, "\ 03_rna_GOenrich_flare.csv"))
+df_rna_go_treat <- read_delim(paste0(tab_dir, "\ 03_rna_GOenrich_treat.csv"))
+
 
 # Number of DE genes per visit 
 
@@ -1637,6 +1639,10 @@ n_rna_DE <- lapply(VisitLabels, function(visit) length(unique(df_rna_sig$feature
 
 shared_flare <- Reduce(intersect, lapply(c("01","03","05"), function(x) {df_rna_sig$feature[df_rna_sig$visit==x]}))
 n_shared_flare <- length(shared_flare)
+
+shared_treat <- Reduce(intersect, lapply(c("06","08","10"), function(x) {df_rna_sig$feature[df_rna_sig$visit==x]}))
+n_shared_treat <- length(shared_treat)
+
 
 ### Maybe want to remove redundant terms at some point
 
@@ -1651,10 +1657,19 @@ summary_go_flare <- df_rna_go_flare %>%
   mutate(gene_symbols_in_pathway = ensemblIDstringToSymbol(gene_names_in_pathway, gene_info)) %>%
   dplyr::select(pathway, gene_symbols_in_pathway) 
 
+summary_go_treat <- df_rna_go_treat %>% 
+  group_by(direction, group) %>% 
+  mutate(padj = p.adjust(p_val)) %>%
+  arrange(group, direction, padj) %>% 
+  filter(padj < 0.05) %>% 
+  slice_head(n = 5) %>% 
+  rowwise() %>% 
+  mutate(gene_symbols_in_pathway = ensemblIDstringToSymbol(gene_names_in_pathway, gene_info)) %>%
+  dplyr::select(pathway, gene_symbols_in_pathway) 
 
 ```
 
-To identify longitudinal patterns of gene expression, we identified protein-coding 
+To identify longitudinal patterns of gene expression during flare, we identified protein-coding 
 genes differentially expressed (DE) between LE and NL skin at each visit. Of these, 
 `r n_rna_DE[[1]]`,
 `r n_rna_DE[[3]]`, and 
@@ -1686,7 +1701,25 @@ also observed the downregulation of fatty acid and lipid metabolitic processes u
 
 ## Corticisteroid treatment surpresses inflammation and leads to activation of skin repair
 
-TO BE ADDED.....
+We then hypothesized that application of treatment, such as topical corticosteroids, 
+wold also induce longitudinal gene-expression changes in the skin. As in the previous 
+section, we performed differential gene-expression analysis between LE and NL skin 
+for each day of the treatment period (Visit 6, 8, and 10). We identified 
+`r n_rna_DE[[6]]`,
+`r n_rna_DE[[8]]`, and 
+`r n_rna_DE[[10]]` differentially expressed genes on Visits 6, 8, and 10. Of these, 
+the majority of DE genes (n = 511, 60%) were identified on a single visit (Visit 6), while only 
+`r n_shared_treat` genes were shared across the three examined treatment visits. This suggested that, 
+while not instantaneous, corticosteroids have an early and persistent effect on gene expression. To identify 
+which processes are effected, we performed enrichment analyses to identify persistent 
+and transient effects during the treatment period. Though detectable through the first day of corticosteroid treatment
+(Visit 6), signals from differentially expressed genes associated with adaptive immune processes 
+such as regulation of t-cells, leukocyte proliferation, and cell-cell adhesion were not detectable on 
+subsequent days (See Figure). Genes associated with epidermal development and karatinization 
+(incl. S100A7, LCE3, SPRR2, HRNR, KLRT16), also became DE on Visit 6 but, unlike the adaptive immune genes, were consistently DE through the 
+treatment period. Other genes associated skin development, cross-linking, and differention (incl. SPRR3, SPRR1, CNFN, KRT17, KRT76) showed a slower
+induction and were induced later in the treatment period.  
+
 
 ```{r plt-rna-pca,message=F, echo=F,fig.cap="PCA plot of RNA gene expression ",out.width="1.25\\linewidth"}
 
