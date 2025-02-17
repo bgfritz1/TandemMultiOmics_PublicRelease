@@ -1966,7 +1966,7 @@ rather than the overall number of immune cells (Figure XXX). The majority
 of TCR abundance was comprised of reads mapping to alpha- and beta- chains, 
 suggesting the presence of mainly αβ T-cells. We identified a singificantly higher 
 number of alpha and beta TCR clones in lesional skin compared with non-lesional. Further,
-we identified a longituinal decrease in the number of TCRA TCRB clones and their diversity y
+we identified a longituinal decrease in the number of TCRA TCRB clones and their diversity
 during the treatment period.
 
 
@@ -1974,18 +1974,119 @@ during the treatment period.
 
 ```{r lipid, echo = F, message = F, results='hide'}
 
-lipid <- 
-  read_delim(paste0(tab_dir, "01_lipid_preprocessed.csv")) %>%
-  column_to_rownames("feature") #Columns already samples
+# Import and format data -------------------------
 
-meta1 <- 
-  read_delim(paste0(tab_dir, "01_metadata_samples.csv")) %>%
-  column_to_rownames("sample")
+# Import lipid data (wide)
+lipid <- read_delim(paste0(tab_dir, "01_lipid_preprocessed.csv"))
+
+#Import Metadata 
+meta <- read_delim(paste0(tab_dir, "01_metadata_samples.csv"))
+
+# Make lipid data long 
+lipid_long <- lipid %>%
+  pivot_longer(-feature, names_to = "sample", values_to = "concentration") %>% 
+  mutate(lipid_group = str_extract(feature, "^[A-z]+")) %>% #Extract from feature name
+  left_join(meta, by = c("sample")) 
+
+# Basic Lipid Stats ---------------------------------------
+
+# Total lipids 
+df_lipid_total <- 
+  lipid_long %>% 
+    group_by(sample) %>% 
+    summarize(total_pmol = sum(concentration)) %>% 
+    left_join(meta, by = "sample")
+
+# Lipid Groups 
+df_lipid_groups <-   
+  lipid_long %>% 
+  group_by(sample, lipid_group) %>% 
+  summarize(group_pmol = sum(concentration)) %>% 
+  mutate(total_pmol = sum(group_pmol),
+         abund_prcnt = (group_pmol / total_pmol) * 100)
+
+# Total abundance of top lipids (Chol, TAG, DAG, CE)
+top_lipid_stats <- 
+df_lipid_groups %>%
+  group_by(sample) %>% 
+  filter(lipid_group %in% c("Chol", "TAG", "DAG", "CE")) %>%
+  summarize(sum = sum(abund_prcnt)) %>% 
+  summarize(
+    mean = mean(sum),
+    sd = sd(sum)
+    )
+
+# Does total pmol of lipids change over time? -------------------------------------------------
+
+# Define models and corresponding filters
+models <- tibble(
+  model_name = c("Flare", "Treatment", "Treatment_LE", "Treatment_NL"),
+  formula = list(
+    log2(total_pmol) ~ as.numeric(visit) * skin_type + (1|study_id),
+    log2(total_pmol) ~ as.numeric(visit) * skin_type + (1|study_id),
+    log2(total_pmol) ~ as.numeric(visit) + (1|study_id),
+    log2(total_pmol) ~ as.numeric(visit) + (1|study_id)
+  ),
+  data = list(
+    df_lipid_total %>% filter(skin_type != "SK", study_period == "flare"),
+    df_lipid_total %>% filter(skin_type != "SK", study_period == "treatment"),
+    df_lipid_total %>% filter(skin_type == "LE", study_period == "treatment"),
+    df_lipid_total %>% filter(skin_type == "NL", study_period == "treatment")
+  )
+)
+
+# Fit models using map
+models <- models %>%
+  mutate(model = map2(formula, data, ~lmerTest::lmer(.x, data = .y))) %>%
+  mutate(results = map(model, broom.mixed::tidy))  # Extract summary results
+
+# Extract and format results
+df_total_lipid_res <- models %>%
+  unnest(results) %>%
+  filter(effect == "fixed") %>%  # Keep only fixed effects
+  select(model_name, term, estimate, std.error, statistic, p.value) %>%
+  mutate(
+    significance = case_when(
+      p.value < 0.001 ~ "***",
+      p.value < 0.01  ~ "**",
+      p.value < 0.05  ~ "*",
+      p.value < 0.1   ~ ".",
+      TRUE ~ ""
+    )
+  )
+
+# Potentially useful plots ----------------------------------------------------------------------
+
+plt_lipid_groups <- 
+ggplot(df_lipid_groups, aes(x = fct_reorder(lipid_group, desc(abund_prcnt)), y = abund_prcnt))+
+ geom_boxplot(outlier.shape = NA) +
+ geom_jitter(width = 0.08, alpha = 0.05)
+
+# Total Lipid Over TIme 
+
+plot_total_lipid_longit <- 
+  ggplot(df_lipid_total %>% mutate(facet_group = ifelse(skin_type == "SK", "SK", "LE & NL")), 
+         aes(x = as.character(visit), 
+             y = log2(total_pmol), 
+             group = interaction(study_id, skin_type), 
+             color = skin_type)) +
+  geom_boxplot(aes(group = interaction(visit, skin_type)), 
+               alpha = 0.5, width = 0.5, outlier.shape = NA) +  # Add boxplots
+  geom_point(alpha = 0.2, position = position_jitter(width = 0.2)) +  # Jitter points
+  geom_line(alpha = 0.2) +
+  geom_smooth(data = subset(df_lipid_total, skin_type != "SK"), 
+              aes(group = skin_type), 
+              method = "loess", se = TRUE) + 
+  facet_grid(cols = vars(facet_group), scales = "free_x", space = "free") +  # Facet only SK separately
+  theme_minimal()
+
   
-# #All features 
 
-sig_lipid_all <- getSignificantFeatures(lipid, meta1, type = "lipid", p_thresh = 0.05,
-                                      lfc_thresh = 1.5, return_all_features = T)
+
+#All features 
+
+# sig_lipid_all <- getSignificantFeatures(lipid, meta1, type = "lipid", p_thresh = 0.05,
+#                                       lfc_thresh = 1.5, return_all_features = T)
 
 # sig_lipid <- lapply(sig_lipid_all, function(x){x %>% filter(padj < 0.05 & abs(estimate)>1)})
 
@@ -2011,6 +2112,40 @@ sig_lipid_all <- getSignificantFeatures(lipid, meta1, type = "lipid", p_thresh =
 We then compare lipid composition profiles using mass-spectrometry based 
 lipidomics. We analyzed `r nrow(lipid)` lipid species from `r ncol(lipid)`
 tape-strip samples collected from the LE and NL skin during the flare and treatment periods. 
+The total amount (pmol) of lipids per tape-strip ranged between `r min(df_lipid_total$total_pmol)`
+and `r max(df_lipid_total$total_pmol)` pmol lipid per tape stape with a mean of 
+`r paste0(mean(df_lipid_total$total_pmol), " ± ", sd(df_lipid_total$total_pmol))`. 
+We examined `r length(unique(lipid_long$lipid_group))` lipid groups in each tape-strip sample.
+Cholesteol (Chol), Triacylglycerols (TAGs), diacylglycerols (TAG/DAGs), and cholesterol esters (CE)
+were the most abundant lipid classes observed, with their combined abundance representing a mean of 
+`r paste0(top_lipid_stats$mean, " \u00B1 ", top_lipid_stats$sd, " %")` of the total lipid composition per 
+tape strip.
+
+To we first evaluated longituindal effects on the total lipid concentrations. During the flare period, the total
+lipids (pmol) collected by tape-stripping was 
+`r df_total_lipid_res %>% filter(model_name=="Flare" & term=="skin_typeNL") %>% pull(estimate) %>% {2^(.)*100}` % 
+higher in LE and NL skin 
+(t-value = 
+`r df_total_lipid_res %>% filter(model_name=="Flare" & term=="skin_typeNL") %>% pull(statistic)`; 
+p-value = 
+`r df_total_lipid_res %>% filter(model_name=="Flare" & term=="skin_typeNL") %>% pull(p.value)`
+), 
+which remained consistent throught the flare period. Contrarily, the amount 
+lipids collected from LE skin decreased by 
+`r df_total_lipid_res %>% filter(model_name=="Treatment_LE" & term=="as.numeric(visit)") %>% pull(estimate) %>% {1-2^(.)*100}` % 
+daily during the treatment period. 
+(t-value = 
+`r df_total_lipid_res %>% filter(model_name=="Treatment_LE" & term=="as.numeric(visit)") %>% pull(statistic)`; 
+p-value = 
+`r df_total_lipid_res %>% filter(model_name=="Treatment_LE" & term=="as.numeric(visit)") %>% pull(p.value)`
+). By the end of the treatment period, both skin types were comparable to both each other and non-AD control 
+samples.  
+
+
+
+
+
+
 
 Still working on this....
 
