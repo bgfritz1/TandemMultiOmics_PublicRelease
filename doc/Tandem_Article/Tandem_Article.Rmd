@@ -165,6 +165,47 @@ options(digits = 2,
 
 ```
 
+```{r import-data,include=F,echo=F,message=F}
+
+# Import Summary Metadata 
+meta_general <- read_delim(paste0(tab_dir, "01_metadata_general.csv"))
+
+# Import Severity Results 
+res_tlss <- read_delim(paste0(tab_dir, "01_df_tlss_total.csv"))
+res_itch <- read_delim(paste0(tab_dir, "01_df_itch.csv"))
+res_poem <- read_delim(paste0(tab_dir, "01_df_poem.csv"))
+
+#Import Microbiome data and Metadata 
+meta <- read_delim(paste0(tab_dir, "01_metadata_samples.csv"))
+micro_raw <- readRDS(paste0(tab_dir, "01_microbiome_raw.rds"))
+micro <- readRDS(paste0(tab_dir, "01_microbiome_preprocessed.rds"))
+gene_info <- read_delim(paste0(base_dir, "/data/20240522_AllGenes.csv"))
+
+# Get the RNA-seq data 
+df_rna <- read_delim(paste0(tab_dir, "01_rna_preprocessed.csv")) %>% 
+  column_to_rownames("gene")
+
+#RNA-seq DESeq Results 
+df_rna_all <- read_delim(paste0(tab_dir, "02_SigFeatures_rna_all.csv"))
+df_rna_sig <- read_delim(paste0(tab_dir, "02_SigFeatures_rna.csv"))
+df_rna_go_flare <- read_delim(paste0(tab_dir, "\ 03_rna_GOenrich_flare.csv"))
+df_rna_go_treat <- read_delim(paste0(tab_dir, "\ 03_rna_GOenrich_treat.csv"))
+
+#Import Cytokine Data 
+df_cyto <- read_delim(paste0(tab_dir, "01_cyto.csv"))
+
+#Mixcr Data
+mixcr_clone <- read_delim("../../data/mixcr/df_mixcr_clones.csv")
+mixcr_qc <- read_delim("../../data/mixcr/df_mixcr_qc.csv")
+
+#NEED TO FACTOR INTO ANALYSIS 
+rna_key <- read_delim("../../metadata/rna_sample_key.tsv")
+
+#Lipid Data 
+lipid <- read_delim(paste0(tab_dir, "01_lipid_preprocessed.csv"))
+
+```
+
 # Introduction 
 
 The Introduction section, of referenced text expands on the
@@ -185,14 +226,6 @@ typeset article if it is accepted.
 
 ```{r get-meta, include=F}
 library("lme4")
-
-#Get summary metadata
-meta_general <- read_delim(paste0(tab_dir, "01_metadata_general.csv"))
-
-# Get Severity Results 
-res_tlss <- read_delim(paste0(tab_dir, "01_df_tlss_total.csv"))
-res_itch <- read_delim(paste0(tab_dir, "01_df_itch.csv"))
-res_poem <- read_delim(paste0(tab_dir, "01_df_poem.csv"))
 
 # Model TLSS over time ----------------- 
 
@@ -296,14 +329,7 @@ knitr::include_graphics(paste0(here::here(), "/results/generated_figures/Inkscap
 #      - Use Time 1 as reference
 #   - Do in
 
-# Import Data ----------------------------------------------------------
 
-#Import Microbiome data and Metadata 
-meta <- read_delim(paste0(tab_dir, "01_metadata_samples.csv"))
-micro_raw <- readRDS(paste0(tab_dir, "01_microbiome_raw.rds"))
-micro <- readRDS(paste0(tab_dir, "01_microbiome_preprocessed.rds"))
-
-gene_info <- read_delim(paste0(base_dir, "/data/20240522_AllGenes.csv"))
 #ASV_name
 
 df_asv_names <- data.frame(tax_table(micro)) %>%
@@ -1236,9 +1262,6 @@ dev.off()
 # Staphylococcus elicits immune response in early/low severity flares 
 
 ```{r de-staph, echo=FALSE, message=FALSE, warning=FALSE, results='hide'}
-# Get the RNA-seq data 
-df_rna <- read_delim(paste0(tab_dir, "01_rna_preprocessed.csv")) %>% 
-  column_to_rownames("gene")
 
 # Make the metadata 
 df_rna_meta <- meta %>% 
@@ -1413,7 +1436,8 @@ knitr::include_graphics(paste0("../../results_TEST_20241112/generated_figures/",
 library(purrr)
 library(broom)
 
-df_cyto <- read_delim(paste0(tab_dir, "01_cyto.csv")) %>% 
+
+df_cyto <- df_cyto %>% 
   pivot_longer(!sample, names_to = "cytokine", values_to = "conc") %>% 
   left_join(meta, by = "sample") %>%
   filter(!is.na(visit)) %>% 
@@ -1624,12 +1648,6 @@ knitr::include_graphics(paste0(fig_dir, "plt_cytokine_skin_longit.png"))
 ## Early acute inflammation precedes adaptive response during flare (RNA-seq) 
 
 ```{r rna-seq, echo = F, message = F}
-#Data 
-df_rna_all <- read_delim(paste0(tab_dir, "02_SigFeatures_rna_all.csv"))
-df_rna_sig <- read_delim(paste0(tab_dir, "02_SigFeatures_rna.csv"))
-df_rna_go_flare <- read_delim(paste0(tab_dir, "\ 03_rna_GOenrich_flare.csv"))
-df_rna_go_treat <- read_delim(paste0(tab_dir, "\ 03_rna_GOenrich_treat.csv"))
-
 
 # Number of DE genes per visit 
 
@@ -1745,12 +1763,14 @@ knitr::include_graphics(paste0(here::here(), "results/generated_figures/Figure2C
 ```{r mixcr,echo=FALSE, message=FALSE, results='hide'}
 
 #Import and filter mixcr data -----------------------------------------
-mixcr_clone <- read_delim("../../data/mixcr/df_mixcr_clones.csv") %>% 
-  mutate(sample = standardizeNames(.$sample, type = "rna", rna_key = read_delim("../../metadata/rna_sample_key.tsv"))) %>% 
+mixcr_clone <- mixcr_clone %>% 
+  mutate(sample = standardizeNames(.$sample, type = "rna", rna_key = rna_key)) %>% 
   left_join(meta, by = "sample")
 
-mixcr_qc <- read_delim("../../data/mixcr/df_mixcr_qc.csv")%>% 
-  mutate(sample = standardizeNames(.$sample, type = "rna", rna_key = read_delim("../../metadata/rna_sample_key.tsv"))) %>% 
+mixcr_qc <- read_delim("../../data/mixcr/df_mixcr_qc.csv")
+
+mixcr_qc <- mixcr_qc %>% 
+  mutate(sample = standardizeNames(.$sample, type = "rna", rna_key = rna_key)) %>% 
   left_join(meta, by = "sample") %>%
   left_join(df_kmeans %>% 
               mutate(sample = gsub("16S", "RNA", sample)),
@@ -1817,7 +1837,7 @@ tra_immunarch <- read_rds("../../scratch/tra_immunarch.rds")
 #Add in the metadata 
 tra_immunarch$meta <- tra_immunarch$meta %>% 
   mutate(sample = gsub("\\.clones_TRA", "", Sample), 
-         sample = standardizeNames(sample, type = "rna", rna_key = read_delim("../../metadata/rna_sample_key.tsv"))
+         sample = standardizeNames(sample, type = "rna", rna_key = rna_key)
   ) %>% left_join(meta, by = "sample")
 
 # Do the number of clone types change over time?--------------------------------------------------------------
@@ -2014,14 +2034,6 @@ extract_model_summary <- function(model, lipid_name) {
 
 
 # Import and format data -------------------------
-
-# Import lipid data (wide)
-lipid <- read_delim(paste0(tab_dir, "01_lipid_preprocessed.csv"))
-
-#Import Metadata 
-#meta <- read_delim(paste0(tab_dir, "01_metadata_samples.csv"))
-#Import data and metadata in it's own chunk - see microbiome chunk to start with 
-
 
 # Make lipid data long 
 lipid_long <- lipid %>%
