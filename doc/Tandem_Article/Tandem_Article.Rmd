@@ -1855,6 +1855,17 @@ n_clones_by_chain %>%
     geom_boxplot()+
     facet_wrap(~study_period)
 
+
+plt_n_clones_chain_all <- 
+n_clones_by_chain %>% 
+  bind_rows() %>% 
+  group_by(study_period, CloneType, skin_type) %>% 
+  #filter(CloneType %in% c("TRA", "TRB")) %>% 
+  #summarize(mean_n_clones = mean(n_clones)) %>% 
+  ggplot(aes(x=CloneType, y = n_clones, color = skin_type))+
+    geom_boxplot()#+
+    #facet_wrap(~study_period)
+
 plt_n_clones_longit <- n_clones_by_chain %>% 
   bind_rows() %>% 
   group_by(study_period, CloneType, skin_type) %>% 
@@ -1864,6 +1875,9 @@ plt_n_clones_longit <- n_clones_by_chain %>%
     geom_line(aes(group=interaction(study_id, skin_type)), alpha = 0.3)+
     geom_boxplot()+
     facet_wrap(~CloneType)
+
+ggsave("../../scratch/plt_n_clones_chain.png", plt_n_clones_chain, width = 8, height = 8, units = "in")
+ggsave("../../scratch/plt_n_clones_longit.png", plt_n_clones_longit, width = 8, height = 8, units = "in")
 
 # Check that it's not just because of the counts 
 
@@ -1895,11 +1909,14 @@ ggplot(df, aes(x = skin_type, y = log2(CPM), color = study_period))+
   geom_boxplot(outlier.shape = NA)+
   geom_point(position = position_jitterdodge(jitter.width = 0.1))
 
+ggsave("../../scratch/plt_log2CPM_skin_type.png", plt_log2CPM_skin_type, width = 8, height = 8, units = "in")
+
 # Longitudinal CPM over time 
 plt_log2CPM_longit <- 
 ggplot(df %>% filter(!skin_type == "SK"), aes(x = visit, y = log2(CPM), color = skin_type, group = interaction(skin_type, study_id))) +
   geom_line(alpha = 0.3)+
   geom_smooth(aes(group = skin_type))
+
 
 # Global Chain Types 
 plt_global_chains <- df_chain_comp %>% 
@@ -1907,6 +1924,8 @@ plt_global_chains <- df_chain_comp %>%
     geom_point(position = position_jitterdodge(jitter.width = 0.1), 
                alpha = 0.5) + 
     geom_boxplot(outlier.shape = NA)
+
+ggsave("../../scratch/plt_global_chains.png", plt_global_chains, width = 8, height = 8, units = "in")
 
 #Visualize Chain Composition 
 
@@ -1972,7 +1991,27 @@ during the treatment period.
 
 # Lipidomics 
 
-```{r lipid, echo = F, message = F, results='hide'}
+```{r lipid, echo=F, message=F, warning=F, results='hide'}
+
+
+#-----MOVE TO CONFIG 
+
+# Function to extract model summaries
+extract_model_summary <- function(model, lipid_name) {
+  summary_data <- summary(model)
+  fixed_effects <- broom.mixed::tidy(model, effects = "fixed")
+  
+  # Extract variance of random effects
+  random_effects <- broom.mixed::tidy(model, effects = "ran_pars")
+
+  # Combine fixed effects with lipid name
+  fixed_effects <- fixed_effects %>%
+    mutate(lipid_group = lipid_name) %>%
+    select(lipid_group, term, estimate, std.error, statistic, p.value)
+  
+  list(fixed_effects = fixed_effects, random_effects = random_effects)
+}
+
 
 # Import and format data -------------------------
 
@@ -1980,7 +2019,9 @@ during the treatment period.
 lipid <- read_delim(paste0(tab_dir, "01_lipid_preprocessed.csv"))
 
 #Import Metadata 
-meta <- read_delim(paste0(tab_dir, "01_metadata_samples.csv"))
+#meta <- read_delim(paste0(tab_dir, "01_metadata_samples.csv"))
+#Import data and metadata in it's own chunk - see microbiome chunk to start with 
+
 
 # Make lipid data long 
 lipid_long <- lipid %>%
@@ -1995,7 +2036,7 @@ df_lipid_total <-
   lipid_long %>% 
     group_by(sample) %>% 
     summarize(total_pmol = sum(concentration)) %>% 
-    left_join(meta, by = "sample")
+    left_join(meta, by = "sample") 
 
 # Lipid Groups 
 df_lipid_groups <-   
@@ -2003,7 +2044,11 @@ df_lipid_groups <-
   group_by(sample, lipid_group) %>% 
   summarize(group_pmol = sum(concentration)) %>% 
   mutate(total_pmol = sum(group_pmol),
-         abund_prcnt = (group_pmol / total_pmol) * 100)
+         abund_prcnt = (group_pmol / total_pmol) * 100) %>% 
+  left_join(meta, by = "sample") %>% 
+  mutate(visit = as.numeric(visit),
+  study_id = as.factor(study_id))  %>% 
+  ungroup()
 
 # Total abundance of top lipids (Chol, TAG, DAG, CE)
 top_lipid_stats <- 
@@ -2022,10 +2067,10 @@ df_lipid_groups %>%
 models <- tibble(
   model_name = c("Flare", "Treatment", "Treatment_LE", "Treatment_NL"),
   formula = list(
-    log2(total_pmol) ~ as.numeric(visit) * skin_type + (1|study_id),
-    log2(total_pmol) ~ as.numeric(visit) * skin_type + (1|study_id),
-    log2(total_pmol) ~ as.numeric(visit) + (1|study_id),
-    log2(total_pmol) ~ as.numeric(visit) + (1|study_id)
+    log2(total_pmol) ~ visit_rel * skin_type + (1|study_id),
+    log2(total_pmol) ~ visit_rel * skin_type + (1|study_id),
+    log2(total_pmol) ~ visit_rel + (1|study_id),
+    log2(total_pmol) ~ visit_rel + (1|study_id)
   ),
   data = list(
     df_lipid_total %>% filter(skin_type != "SK", study_period == "flare"),
@@ -2055,14 +2100,86 @@ df_total_lipid_res <- models %>%
     )
   )
 
+# Check the residuals 
+
+# par(mfrow = c(2,2), mar = c(3, 3, 2, 1)) 
+# lapply(models$model, function(x) {
+#   qqnorm(residuals(x), main = deparse(substitute(x)))
+#   qqline(residuals(x), col = "red")
+# })
+
+#Looks alright normal 
+
+# Examining Lipid Compositions ------------------------------------------------------------------
+
+minimum_pmol <- 0 #Models are skewed due to low concentration samples. They look more normal by filtering >30 pmol
+
+# Initialize lists to store models and results separately
+lipid_group_models <- list()
+lipid_group_results <- list()
+
+for (lipid in unique(df_lipid_groups$lipid_group)) {
+  data_subset <- subset(df_lipid_groups, lipid_group == lipid & group_pmol > minimum_pmol)
+  
+  models <- tibble(
+    model_name = c("Flare", "Treatment", "Treatment_LE", "Treatment_NL"),
+    formula = list(
+      log2(group_pmol) ~ visit_rel * skin_type + (1|study_id),
+      log2(group_pmol) ~ visit_rel * skin_type + (1|study_id),
+      log2(group_pmol) ~ visit_rel + (1|study_id),
+      log2(group_pmol) ~ visit_rel + (1|study_id)
+    ),
+    data = list(
+      data_subset %>% filter(skin_type != "SK", study_period == "flare"),
+      data_subset %>% filter(skin_type != "SK", study_period == "treatment"),
+      data_subset %>% filter(skin_type == "LE", study_period == "treatment"),
+      data_subset %>% filter(skin_type == "NL", study_period == "treatment")
+    )
+  )
+  
+  # Fit models
+  models <- models %>%
+    mutate(model = map2(formula, data, ~lmerTest::lmer(.x, data = .y)))
+  
+  # Store models separately
+  lipid_group_models[[lipid]] <- models %>% select(model_name, model)
+  
+  # Extract and store results separately
+  results <- models %>%
+    mutate(results = map(model, broom.mixed::tidy, conf.int = TRUE)) %>%
+    unnest(results) %>%
+    filter(effect == "fixed") %>%  # Keep only fixed effects
+    select(model_name, term, estimate, std.error, statistic, p.value) %>%
+    mutate(
+      significance = case_when(
+        p.value < 0.001 ~ "***",
+        p.value < 0.01  ~ "**",
+        p.value < 0.05  ~ "*",
+        p.value < 0.1   ~ ".",
+        TRUE ~ ""
+      )
+    )
+  
+  lipid_group_results[[lipid]] <- results
+}
+
+
+names(lipid_group_models) <- unique(df_lipid_groups$lipid_group)
+
+# I would like to make a graph showing the back-transformed prediction (maybe for the fixed effects?) 
+# based on the model something like below??
+
+ 
 # Potentially useful plots ----------------------------------------------------------------------
+
+# Total lipid by groups ---
 
 plt_lipid_groups <- 
 ggplot(df_lipid_groups, aes(x = fct_reorder(lipid_group, desc(abund_prcnt)), y = abund_prcnt))+
  geom_boxplot(outlier.shape = NA) +
  geom_jitter(width = 0.08, alpha = 0.05)
 
-# Total Lipid Over TIme 
+# Total Lipid Over Time ---
 
 plot_total_lipid_longit <- 
   ggplot(df_lipid_total %>% mutate(facet_group = ifelse(skin_type == "SK", "SK", "LE & NL")), 
@@ -2080,43 +2197,53 @@ plot_total_lipid_longit <-
   facet_grid(cols = vars(facet_group), scales = "free_x", space = "free") +  # Facet only SK separately
   theme_minimal()
 
-  
+# Lipid Groups over time --- LE vs NL 
+
+test <- 
+df_lipid_groups %>% 
+  filter(!skin_type == "SK") %>%
+  ggplot(aes(x = as.factor(visit), y = log2(group_pmol), color = skin_type))+
+    geom_point(position = position_jitterdodge(jitter.width = 0.05), alpha = 0.5, size = 2)+
+    #geom_line(aes(group = interaction(study_id, skin_type), alpha = 0.1))+
+    facet_grid(rows = vars(lipid_group), cols = vars(study_period), scales = "free")+
+    geom_smooth(aes(group = skin_type))
+
+ggsave("../../scratch/test1.png", test, width = 8, height = 16, units = "in", bg = "white")
 
 
-#All features 
-
-# sig_lipid_all <- getSignificantFeatures(lipid, meta1, type = "lipid", p_thresh = 0.05,
-#                                       lfc_thresh = 1.5, return_all_features = T)
-
-# sig_lipid <- lapply(sig_lipid_all, function(x){x %>% filter(padj < 0.05 & abs(estimate)>1)})
-
-# sig_lipid_feats <-  lapply(sig_lipid, function(x) x %>% pull(feature))
-
-# # All sig features 
-# sig_lipid_flare_feats <- sig_lipid_feats[grepl("0[1,2,3,,4,5]",names(sig_lipid_feats))]
-# sig_lipid_treat_feats <- sig_lipid_feats[grepl("(0[6-8])|(10)",names(sig_lipid_feats))]
-
-
-# # Get Flare and Treat Taxa - for plot 
-# sig_lipid_flare_feats <- sig_lipid_feats[grepl("0[1,3,5]",names(sig_lipid_feats))]
-# sig_lipid_treat_feats <- sig_lipid_feats[grepl("(06)|(08)|(10)",names(sig_lipid_feats))]
-
-# plt_venn_lipid <- plot_grid( #####POSSIBLE UPSET PLOTS WOULD BE BETTER FOR THIS!
-#   ggplotify::as.ggplot(ggVennDiagram(sig_lipid_flare_feats, force_upset = F)),
-#   ggplotify::as.ggplot(ggVennDiagram(sig_lipid_treat_feats, force_upset = F))
-# )
+# Lipid Groups over by group --- L2FC LE-NL per patient 
+list_plt_lipid_groups <- lapply(unique(df_lipid_groups$lipid_group), function(lipid) {
+ #Make the plot 
+  plt_lipid <- 
+  df_lipid_groups %>% 
+    ungroup() %>% 
+    filter(skin_type != "SK" & lipid_group == lipid) %>% 
+    select(lipid_group, study_id, study_period, visit, skin_type, group_pmol) %>% 
+    pivot_wider(names_from = skin_type, values_from = group_pmol) %>% 
+    mutate(diff = log2(LE) - log2(NL)) %>% 
+    ggplot(aes(x = as.factor(visit), y = diff)) + 
+      geom_point(position = position_jitter(width = 0.05))+
+      facet_grid(cols = vars(study_period), rows = vars(lipid_group), scales = "free")+
+      geom_line(aes(group = study_id), alpha = 0.1)+
+      geom_hline(yintercept = 0, linetype = "dashed")+
+      geom_smooth(aes(group = 1), color = "red")
+  #Export single plot file 
+  ggsave(paste0("../../scratch/plt_", lipid, "_diff_longit.png"), plt_lipid, width = 8, height = 4, units ="in")
+  #Return plot for later 
+  return(plt_lipid)
+})
 
 
 ```
 
-We then compare lipid composition profiles using mass-spectrometry based 
-lipidomics. We analyzed `r nrow(lipid)` lipid species from `r ncol(lipid)`
+We then compared total and specific lipid concentrations from tape strips collected from LE, NL, and non-AD skin 
+using mass-spectrometry-based lipidomics. We analyzed `r nrow(lipid)` lipid species from `r ncol(lipid)`
 tape-strip samples collected from the LE and NL skin during the flare and treatment periods. 
 The total amount (pmol) of lipids per tape-strip ranged between `r min(df_lipid_total$total_pmol)`
-and `r max(df_lipid_total$total_pmol)` pmol lipid per tape stape with a mean of 
+and `r max(df_lipid_total$total_pmol)` pmol lipid per tape strip with a mean of 
 `r paste0(mean(df_lipid_total$total_pmol), " ± ", sd(df_lipid_total$total_pmol))`. 
-We examined `r length(unique(lipid_long$lipid_group))` lipid groups in each tape-strip sample.
-Cholesteol (Chol), Triacylglycerols (TAGs), diacylglycerols (TAG/DAGs), and cholesterol esters (CE)
+The observed lipid species were classified into `r length(unique(lipid_long$lipid_group))` lipid subtypes.
+Of these, Cholesteol (Chol), Triacylglycerols (TAGs), diacylglycerols (DAGs), and cholesterol esters (CE)
 were the most abundant lipid classes observed, with their combined abundance representing a mean of 
 `r paste0(top_lipid_stats$mean, " \u00B1 ", top_lipid_stats$sd, " %")` of the total lipid composition per 
 tape strip.
@@ -2138,8 +2265,25 @@ daily during the treatment period.
 `r df_total_lipid_res %>% filter(model_name=="Treatment_LE" & term=="as.numeric(visit)") %>% pull(statistic)`; 
 p-value = 
 `r df_total_lipid_res %>% filter(model_name=="Treatment_LE" & term=="as.numeric(visit)") %>% pull(p.value)`
-). By the end of the treatment period, both skin types were comparable to both each other and non-AD control 
-samples.  
+). By the end of the treatment period, the total amount of lipids on LE skin was comparable both NL and non-AD control 
+samples. 
+
+We then investigated the effects of time and skin-type on concentrations of each lipid sub-group 
+during the flare and treatment periods. Considering the most abundant lipids, 
+only the levels of Chol and CE were higher in LE skin during the flare period. 
+Several other lipid subtypes demonstrated increased concentrations in LE skin during flare 
+including AH, AS, EOs(???remove outliers prob not sig), NH, NS, and NDS. EOS and EOH were 
+higher in NL skin during flare. We did not identify strong longituindal trends during the flare
+period, with the exception of Chol, which increased slightly in LE skin through the flare period.
+Longitudinal trends were much more apparent during the treatment period. All lipid sub-types, except for    
+omegahydroxy-sphingosines (EOH/EOS/EOP) demonstrated significant reductions during the treatment 
+period in LE skin, with Chol, CE, and NS demonstrating the most significant reductions. 
+
+
+
+
+
+
 
 
 
