@@ -195,13 +195,13 @@ df_rna_go_treat <- read_delim(paste0(tab_dir, "\ 03_rna_GOenrich_treat.csv"))
 df_cyto <- read_delim(paste0(tab_dir, "01_cyto.csv"))
 
 #Mixcr Data
-mixcr_clone <- read_delim("../../data/mixcr/df_mixcr_clones.csv")
-mixcr_qc <- read_delim("../../data/mixcr/df_mixcr_qc.csv")
+mixcr_clone <- read_delim(paste0(base_dir, "/data/mixcr/df_mixcr_clones.csv"))
+mixcr_qc <- read_delim(paste0(base_dir, "/data/mixcr/df_mixcr_qc.csv"))
 
 #NEED TO FACTOR INTO ANALYSIS 
-rna_key <- read_delim("../../metadata/rna_sample_key.tsv")
+rna_key <- read_delim(paste0(base_dir, "/metadata/rna_sample_key.tsv"))
 
-#Lipid Data 
+#Lipid Data
 lipid <- read_delim(paste0(tab_dir, "01_lipid_preprocessed.csv"))
 
 ```
@@ -758,7 +758,7 @@ fig2_cap <- paste0(
 ```{r plt-alpha-composition, message=F, echo=F, fig.cap = fig2_cap, out.width="1.25\\linewidth"}
 
 #knitr::include_graphics(paste0(fig_dir, "Fig2_Final.png"))
-knitr::include_graphics("../../results_TEST_20241112/generated_figures/Fig2_Final.png")
+knitr::include_graphics(paste0(base_dir, "/results_TEST_20241112/generated_figures/Fig2_Final.png"))
 
 ```
 
@@ -1405,7 +1405,7 @@ p.final <- arrangeGrob(grobs=lapply(g,"+",margin),
                            x = c(0.01, 0.5, 0.01, 0.5), 
                            y = c(0.965, 0.98, 0.5,0.47)))
 
-ggsave(paste0("../../results_TEST_20241112/generated_figures/", "testfig4.png"), p, width = 13, height = 16, bg = "white")
+ggsave(paste0(paste0(base_dir, "/results_TEST_20241112/generated_figures/", "testfig4.png"), p, width = 13, height = 16, bg = "white"))
 
 ```
 
@@ -1425,7 +1425,7 @@ cap_plt_staph_tlss <- paste0(
 
 ```{r plt-staph-tlss, message=F, echo=F, fig.cap=cap_plt_staph_tlss, out.width="1.25\\linewidth"}
 
-knitr::include_graphics(paste0("../../results_TEST_20241112/generated_figures/", "testfig4.png"))
+knitr::include_graphics(paste0(paste0(base_dir, "/results_TEST_20241112/generated_figures/", "testfig4.png")))
 
 ```
 
@@ -1738,6 +1738,81 @@ subsequent days (See Figure). Genes associated with epidermal development and ka
 treatment period. Other genes associated skin development, cross-linking, and differention (incl. SPRR3, SPRR1, CNFN, KRT17, KRT76) showed a slower
 induction and were induced later in the treatment period.  
 
+## Differential responses to corticosteroid treatment in certain genes
+```{r echo = F, message = F}
+
+
+# I would like to identify genes which are significant across the entire flare
+# and entire treatment period (suggesting that they don't respond to treatment)
+
+potential_unresponsive <- df_rna_sig %>% 
+  group_by(feature) %>% 
+  tally() %>%  
+  filter(n==6) %>% pull(feature)
+
+library(broom)
+
+unresponsive <- 
+df_rna_sig %>% 
+  filter(feature %in% potential_unresponsive) %>% 
+  mutate(visit = as.numeric(visit)) %>% 
+  filter(visit>=5) %>%
+  group_by(feature) %>% 
+  nest() %>% 
+  mutate(
+    model = map(data, ~ lm(log2FoldChange ~ visit, data = .x)),  # Fit model
+    tidied = map(model, tidy)  # Extract coefficients
+  ) %>%
+  select(feature, tidied) %>%
+  unnest(tidied) %>% 
+  filter(p.value > 0.1 & term == "visit") %>% 
+  left_join(gene_info , by = c("feature" = "ensembl_gene_id"))
+
+
+df_rna_sig %>%
+  filter(feature %in% unresponsive$feature) %>% 
+  ggplot(aes(x=visit, y=log2FoldChange, group = feature))+
+    geom_line()
+
+```
+
+
+Though corticosteroid treatment surpressed the expression of many genes, 
+we observed that several genes were differentially expressed throughout both the
+flare and treatment period, suggesting that they are not very affected by the corticosteroid 
+treatment. To characterize these genes, we identified genes which were significant on all study 
+days and also showed no significant change in the magnitude of their log2FoldChange 
+between Visit 5 (high flare) and Visit 10 (end of treatment). 
+We identified `r nrow(unresponsive)` genes matchine these criteria. These included 
+defensins (DEFB4A,B), S100A7-9,12 proteins, late cornified envelope proteins 3 (LCE3A,C,D,E), 
+keratins (KRT16,KRT9), IL36A, t-cell surface proteins CD1B. 
+
+We further investigated the defensins and LCE3 proteins to see if certain 
+groups responded differently than others. Interestingly, we observed the LCE3
+proteins A,C,E,and D as highly enriched in lesional skin. However, LCR3C and the other LCE 
+proteins showed no differential expression. In contrast, LCE5A showed enriched expression in NL skin.
+Interestingly, in contrast to LCE5, the significantly differentially expressed LCE3 genes did not change their 
+expression significantly, despite treatment with steroids, while LCE5A increased the expression in LE skin
+to reach NL levels. In terms of defensins, interestingly only DEF10AB and DEF4AB showed differential expression 
+and were enriched in LE skin. However, while DEF10B decreased though the study period, apparently affected by
+steroid treatment, DEF4 was highly variable and did not show a significant decrease during the treatment period. 
+
+
+```{r lce-subanalysis, echo = F, message = F}
+
+test <- 
+df_rna_all %>% 
+  left_join(gene_info, by = c("feature" = "ensembl_gene_id")) %>% 
+  filter(grepl("^DEF", external_gene_name))
+
+test <- 
+ggplot(test, aes(x=as.numeric(visit), y = log2FoldChange, group = feature))+
+ geom_line()+
+   geom_text(data = test %>% dplyr::group_by(feature) %>% dplyr::slice_tail(n = 1), 
+            aes(label = external_gene_name), hjust = -0.1) 
+
+```
+
 
 ```{r plt-rna-pca,message=F, echo=F,fig.cap="PCA plot of RNA gene expression ",out.width="1.25\\linewidth"}
 
@@ -1767,7 +1842,7 @@ mixcr_clone <- mixcr_clone %>%
   mutate(sample = standardizeNames(.$sample, type = "rna", rna_key = rna_key)) %>% 
   left_join(meta, by = "sample")
 
-mixcr_qc <- read_delim("../../data/mixcr/df_mixcr_qc.csv")
+mixcr_qc <- read_delim(paste0(base_dir, "/data/mixcr/df_mixcr_qc.csv"))
 
 mixcr_qc <- mixcr_qc %>% 
   mutate(sample = standardizeNames(.$sample, type = "rna", rna_key = rna_key)) %>% 
@@ -1826,13 +1901,13 @@ library(immunarch)
 tra_samples <- unique(
   mixcr_clone %>% filter(CloneType == "TRA") %>% pull(unique(sample)) %>% names(.))
 
-tra_files <- paste0("../../data/mixcr/", tra_samples, "/", tra_samples, ".clones_TRA.tsv")
+tra_files <- paste0(paste0(base_dir, "/data/mixcr/", tra_samples, "/", tra_samples, ".clones_TRA.tsv"))
 
 # Read in to Immunarch and cache for later 
 #tra_immunarch <- repLoad(tra_files)
 #write_rds(tra_immunarch, "scratch/tra_immunarch.rds")
 
-tra_immunarch <- read_rds("../../scratch/tra_immunarch.rds")
+tra_immunarch <- read_rds(paste0(base_dir, "/scratch/tra_immunarch.rds"))
 
 #Add in the metadata 
 tra_immunarch$meta <- tra_immunarch$meta %>% 
@@ -1896,8 +1971,8 @@ plt_n_clones_longit <- n_clones_by_chain %>%
     geom_boxplot()+
     facet_wrap(~CloneType)
 
-ggsave("../../scratch/plt_n_clones_chain.png", plt_n_clones_chain, width = 8, height = 8, units = "in")
-ggsave("../../scratch/plt_n_clones_longit.png", plt_n_clones_longit, width = 8, height = 8, units = "in")
+ggsave(paste0(base_dir, "/scratch/plt_n_clones_chain.png"), plt_n_clones_chain, width = 8, height = 8, units = "in")
+ggsave(paste0(base_dir, "/scratch/plt_n_clones_longit.png"), plt_n_clones_longit, width = 8, height = 8, units = "in")
 
 # Check that it's not just because of the counts 
 
@@ -1929,7 +2004,7 @@ ggplot(df, aes(x = skin_type, y = log2(CPM), color = study_period))+
   geom_boxplot(outlier.shape = NA)+
   geom_point(position = position_jitterdodge(jitter.width = 0.1))
 
-ggsave("../../scratch/plt_log2CPM_skin_type.png", plt_log2CPM_skin_type, width = 8, height = 8, units = "in")
+ggsave(paste0(base_dir, "/scratch/plt_log2CPM_skin_type.png"), plt_log2CPM_skin_type, width = 8, height = 8, units = "in")
 
 # Longitudinal CPM over time 
 plt_log2CPM_longit <- 
@@ -1945,7 +2020,7 @@ plt_global_chains <- df_chain_comp %>%
                alpha = 0.5) + 
     geom_boxplot(outlier.shape = NA)
 
-ggsave("../../scratch/plt_global_chains.png", plt_global_chains, width = 8, height = 8, units = "in")
+ggsave(paste0(base_dir, "/scratch/plt_global_chains.png"), plt_global_chains, width = 8, height = 8, units = "in")
 
 #Visualize Chain Composition 
 
@@ -1976,7 +2051,7 @@ plt_chaincomp <-
 
 
 
-ggsave("../../scratch/plt_chaincomp.png", plt_chaincomp, width = 8, height = 20, units = "in", bg = "white")
+ggsave(paste0(base_dir, "/scratch/plt_chaincomp.png"), plt_chaincomp, width = 8, height = 20, units = "in", bg = "white")
   
 
 
@@ -2007,7 +2082,6 @@ suggesting the presence of mainly αβ T-cells. We identified a singificantly hi
 number of alpha and beta TCR clones in lesional skin compared with non-lesional. Further,
 we identified a longituinal decrease in the number of TCRA TCRB clones and their diversity
 during the treatment period.
-
 
 # Lipidomics 
 
@@ -2130,8 +2204,8 @@ minimum_pmol <- 0 #Models are skewed due to low concentration samples. They look
 lipid_group_models <- list()
 lipid_group_results <- list()
 
-for (lipid in unique(df_lipid_groups$lipid_group)) {
-  data_subset <- subset(df_lipid_groups, lipid_group == lipid & group_pmol > minimum_pmol)
+for (lipid_name in unique(df_lipid_groups$lipid_group)) {
+  data_subset <- subset(df_lipid_groups, lipid_group == lipid_name & group_pmol > minimum_pmol)
   
   models <- tibble(
     model_name = c("Flare", "Treatment", "Treatment_LE", "Treatment_NL"),
@@ -2154,7 +2228,7 @@ for (lipid in unique(df_lipid_groups$lipid_group)) {
     mutate(model = map2(formula, data, ~lmerTest::lmer(.x, data = .y)))
   
   # Store models separately
-  lipid_group_models[[lipid]] <- models %>% select(model_name, model)
+  lipid_group_models[[lipid_name]] <- models %>% select(model_name, model)
   
   # Extract and store results separately
   results <- models %>%
@@ -2172,7 +2246,7 @@ for (lipid in unique(df_lipid_groups$lipid_group)) {
       )
     )
   
-  lipid_group_results[[lipid]] <- results
+  lipid_group_results[[lipid_name]] <- results
 }
 
 
@@ -2191,6 +2265,8 @@ ggplot(df_lipid_groups, aes(x = fct_reorder(lipid_group, desc(abund_prcnt)), y =
  geom_boxplot(outlier.shape = NA) +
  geom_jitter(width = 0.08, alpha = 0.05)
 
+ggsave(paste0(base_dir, "/scratch/plt_lipid_groups.png"), plt_lipid_groups , width = 8, height = 8, units = "in", bg = "white")
+
 # Total Lipid Over Time ---
 
 plot_total_lipid_longit <- 
@@ -2208,6 +2284,9 @@ plot_total_lipid_longit <-
               method = "loess", se = TRUE) + 
   facet_grid(cols = vars(facet_group), scales = "free_x", space = "free") +  # Facet only SK separately
   theme_minimal()
+  
+ggsave(paste0(base_dir, "/scratch/plt_lipid_longitudinal.png"), plot_total_lipid_longit, width = 10, height = 4, units = "in", bg = "white")
+
 
 # Lipid Groups over time --- LE vs NL 
 
@@ -2220,16 +2299,16 @@ df_lipid_groups %>%
     facet_grid(rows = vars(lipid_group), cols = vars(study_period), scales = "free")+
     geom_smooth(aes(group = skin_type))
 
-ggsave("../../scratch/test1.png", test, width = 8, height = 16, units = "in", bg = "white")
+ggsave(paste0(base_dir, "/scratch/test1.png"), test, width = 8, height = 16, units = "in", bg = "white")
 
 
 # Lipid Groups over by group --- L2FC LE-NL per patient 
-list_plt_lipid_groups <- lapply(unique(df_lipid_groups$lipid_group), function(lipid) {
+list_plt_lipid_groups <- lapply(unique(df_lipid_groups$lipid_group), function(lipid_name) {
  #Make the plot 
   plt_lipid <- 
   df_lipid_groups %>% 
     ungroup() %>% 
-    filter(skin_type != "SK" & lipid_group == lipid) %>% 
+    filter(skin_type != "SK" & lipid_group == lipid_name) %>% 
     select(lipid_group, study_id, study_period, visit, skin_type, group_pmol) %>% 
     pivot_wider(names_from = skin_type, values_from = group_pmol) %>% 
     mutate(diff = log2(LE) - log2(NL)) %>% 
@@ -2240,7 +2319,7 @@ list_plt_lipid_groups <- lapply(unique(df_lipid_groups$lipid_group), function(li
       geom_hline(yintercept = 0, linetype = "dashed")+
       geom_smooth(aes(group = 1), color = "red")
   #Export single plot file 
-  ggsave(paste0("../../scratch/plt_", lipid, "_diff_longit.png"), plt_lipid, width = 8, height = 4, units ="in")
+  ggsave(paste0(base_dir, "/scratch/plt_", lipid_name, "_diff_longit.png"), plt_lipid, width = 8, height = 4, units ="in")
   #Return plot for later 
   return(plt_lipid)
 })
@@ -2291,19 +2370,6 @@ Longitudinal trends were much more apparent during the treatment period. All lip
 omegahydroxy-sphingosines (EOH/EOS/EOP) demonstrated significant reductions during the treatment 
 period in LE skin, with Chol, CE, and NS demonstrating the most significant reductions. 
 
-
-
-
-
-
-
-
-
-
-
-
-
-Still working on this....
 
 # Discussion 
 
