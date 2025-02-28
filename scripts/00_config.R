@@ -19,7 +19,7 @@
 
 rm(list=ls())
 
-#libraries
+#Load Required Libraries
 library(ggtext)
 library(ggbeeswarm)
 library(gridExtra)
@@ -48,6 +48,7 @@ project_seed <- 100
 #--------------------------------------------
 # Set Directories
 #--------------------------------------------
+<<<<<<< HEAD
 base_dir = paste0(here::here())
 out_dir = paste0(here::here(), "/results/")
 
@@ -55,6 +56,13 @@ out_dir = paste0(here::here(), "/results/")
 fig_dir = paste0(out_dir, "generated_figures/")
 tab_dir = paste0(out_dir, "generated_data/")
 rds_dir = paste0(out_dir, "generated_rds/")
+=======
+base_dir = here::here()
+out_dir = file.path(here::here(), "/results_TEST_20250113/")
+fig_dir = file.path(out_dir, "generated_figures/")
+tab_dir = file.path(out_dir, "generated_data/")
+rds_dir = file.path(out_dir, "generated_rds/")
+>>>>>>> 9fd31b4ab03af3d53b0aea6d782957a728166bed
 
 meta_sample_path = paste0(tab_dir, "01_meta_samples.csv")
 
@@ -71,18 +79,20 @@ for(dir in file.path(c(out_dir, fig_dir, tab_dir, rds_dir))){
 ## Set up File import
 
 file_paths <- list(
-  metadata_ad = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/metadata/TANDEMMikrobiom_DATA_2024-02-27_1329.csv",
-  metadata_ctrl = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/metadata/TANDEMMikrobiomRASKK-ClinicalDataControls_DATA_2024-04-17_1335.csv",
-  rna_counts = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/count_matrix.tsv",
-  rna_key = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/metadata/rna_sample_key.tsv",
-  rna_pools = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/metadata/rna_index_pools.csv",
-  micro_taxa = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/generated_data/dada2/taxa-sp.RDS",
-  micro_counts = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/generated_data/dada2/seqTab.nochimeras.RDS",
-  cyto = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/cytokines/Kopi af Result file MSD_Cytokiner.xlsx",
-  nmf = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/NMF/NMF_Rformatted_CORRECTED.tsv",
-  bracken = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/bracken/bac_count_table.csv",
-  lipid = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/lipid/A1_Data_Q-VP231011_861-1.xlsx",
-  gene_list = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/20240522_AllGenes.csv" # getEnsemblGenes(values = rna$gene) #If you want to generate the genes again
+  metadata_ad = "./metadata/TANDEMMikrobiom_DATA_2024-02-27_1329.csv",
+  metadata_ctrl = "./metadata/TANDEMMikrobiomRASKK-ClinicalDataControls_DATA_2024-04-17_1335.csv",
+  rna_counts = "./data/count_matrix.tsv",
+  rna_key = "./metadata/rna_sample_key.tsv",
+  rna_pools = "./metadata/rna_index_pools.csv",
+  micro_taxa = "./generated_data/dada2/taxa-sp.RDS",
+  micro_counts = "./generated_data/dada2/seqTab.nochimeras.RDS",
+  mixcr_data = "./data/mixcr/df_mixcr_clones.csv",
+  mixcr_qc = "./data/mixcr/df_mixcr_qc.csv",
+  cyto = "./data/cytokines/Kopi af Result file MSD_Cytokiner.xlsx",
+  nmf = "./data/NMF/NMF_Rformatted_CORRECTED.tsv",
+  bracken = "./data/bracken/bac_count_table.csv",
+  lipid = "./data/lipid/A1_Data_Q-VP231011_861-1.xlsx",
+  gene_list = "./data/20240522_AllGenes.csv" # getEnsemblGenes(values = rna$gene) #If you want to generate the genes again
 )
 
 #--------------------------------------------
@@ -108,8 +118,8 @@ preprocessing_params <- list(
   ),
   "micro" = list(
     excl_samples = NULL, #Don't exclude any samples
-    min_thresh = 5, #Taxa must have > thresh counts in at least min_group samples
-    min_group = 20, #Genes must be present in at least 20 samples
+    min_thresh = 20, #Taxa must have > thresh counts in at least min_group samples
+    min_group = 5, #Genes must be present in at least 20 samples
     remove_outliers = T,
     outlier_pcs = 2,
     outlier_sd_thresh = 5
