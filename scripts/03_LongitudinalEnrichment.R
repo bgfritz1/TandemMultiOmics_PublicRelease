@@ -25,7 +25,7 @@
 rm(list = ls())
 
 # configure directories, load libraries and base functions
-source(paste0(here::here(), "/scripts/00_config.R"))
+source(file.path(here::here(), "/scripts/00_config.R"))
 
 #-------------------------------------------------------------------------------
 # Helper functions
@@ -158,14 +158,14 @@ run_enrichment <- function(feature_list, bg_genes){
 ## Import the significant features 
 
 list_feats <- list(
-"rna" = read_delim(paste0(tab_dir, "02_SigFeatures_rna.csv")),
-"micro"  = read_delim(paste0(tab_dir, "02_SigFeatures_micro.csv")),
-"lipid" = read_delim(paste0(tab_dir, "02_SigFeatures_lipid.csv")),
-"lipidSpecies" = read_delim(paste0(tab_dir, "02_SigFeatures_lipidSpecies.csv")) %>%
-  mutate(feature = paste0(feature, "_lipidtype")), #Chol is same in lipid and lipidspecies, so cant combi
-"cytokine"  = read_delim(paste0(tab_dir, "02_SigFeatures_cyto_all.csv")),
-"nmf" = read_delim(paste0(tab_dir, "02_SigFeatures_nmf.csv")),
-"bracken" = read_delim(paste0(tab_dir, "02_SigFeatures_bracken.csv"))
+"rna" = read_delim(file.path(tab_dir, "02_SigFeatures_rna.csv")),
+"micro"  = read_delim(file.path(tab_dir, "02_SigFeatures_micro.csv")),
+"lipid" = read_delim(file.path(tab_dir, "02_SigFeatures_lipid.csv")),
+"lipidSpecies" = read_delim(file.path(tab_dir, "02_SigFeatures_lipidSpecies.csv")) %>%
+  mutate(feature = file.path(feature, "_lipidtype")), #Chol is same in lipid and lipidspecies, so cant combi
+"cytokine"  = read_delim(file.path(tab_dir, "02_SigFeatures_cyto_all.csv")),
+"nmf" = read_delim(file.path(tab_dir, "02_SigFeatures_nmf.csv")),
+"bracken" = read_delim(file.path(tab_dir, "02_SigFeatures_bracken.csv"))
 )
 
 feature_groups <- list(
@@ -175,13 +175,14 @@ feature_groups <- list(
 
 df_feature_groups <- bind_rows(feature_groups, .id = "period")
 
-write_csv(df_feature_groups, paste0(tab_dir, "03_LongitudinalFeatureGroups.csv"))
+write_csv(df_feature_groups, file.path(tab_dir, "03_LongitudinalFeatureGroups.csv"))
 
 #-------------------------------------------------------------------------------
 # RNA --------------------------------------------------------------------------
 #-------------------------------------------------------------------------------
 
-background_genes <-  read_delim(paste0(tab_dir, "01_rna_preprocessed.csv")) %>% pull("gene")
+background_genes <-  read_delim(file.path(tab_dir, "01_rna_preprocessed.csv")) %>% pull("gene")
+
 
 go_enrichment_flare <- 
   run_enrichment(df_feature_groups %>% 
@@ -208,7 +209,7 @@ write_csv(go_enrichment_treat, paste(tab_dir, "03_rna_GOenrich_treat.csv"))
 # Microbiome - ########TO be moved sometime
 #-------------------------------------------------------------------------------
 
-micro_taxa <- read_delim(paste0(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
+micro_taxa <- read_delim(file.path(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
 
 
 df_micro_groups <- list_feats[["micro"]] %>% 
@@ -230,11 +231,6 @@ table_plot <- tableGrob(df_micro_groups,
 test <- grid.arrange(table_plot)
 #MAKE AN MA PLOT HIGHLIGHTING S AUREUS???
 
-pdf(paste0(fig_dir, "fig_tab_sigMicrobiome.pdf"), width = 7, height = 10)
+pdf(file.path(fig_dir, "fig_tab_sigMicrobiome.pdf"), width = 7, height = 10)
 grid.arrange(table_plot)
 dev.off()
-
-
-
-
-

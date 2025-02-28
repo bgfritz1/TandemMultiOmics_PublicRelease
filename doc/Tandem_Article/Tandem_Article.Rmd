@@ -149,7 +149,7 @@ editor_options:
 ```{r setup, include=FALSE}
 
 # configure directories, load libraries and base functions
-source(paste0(here::here(), "/scripts/00_config.R"))
+source(file.path(here::here(), "/scripts/00_config.R"))
 
 library("tidyverse")
 library("kableExtra")
@@ -168,41 +168,41 @@ options(digits = 2,
 ```{r import-data,include=F,echo=F,message=F}
 
 # Import Summary Metadata 
-meta_general <- read_delim(paste0(tab_dir, "01_metadata_general.csv"))
+meta_general <- read_delim(file.path(tab_dir, "01_metadata_general.csv"))
 
 # Import Severity Results 
-res_tlss <- read_delim(paste0(tab_dir, "01_df_tlss_total.csv"))
-res_itch <- read_delim(paste0(tab_dir, "01_df_itch.csv"))
-res_poem <- read_delim(paste0(tab_dir, "01_df_poem.csv"))
+res_tlss <- read_delim(file.path(tab_dir, "01_df_tlss_total.csv"))
+res_itch <- read_delim(file.path(tab_dir, "01_df_itch.csv"))
+res_poem <- read_delim(file.path(tab_dir, "01_df_poem.csv"))
 
 #Import Microbiome data and Metadata 
-meta <- read_delim(paste0(tab_dir, "01_metadata_samples.csv"))
-micro_raw <- readRDS(paste0(tab_dir, "01_microbiome_raw.rds"))
-micro <- readRDS(paste0(tab_dir, "01_microbiome_preprocessed.rds"))
-gene_info <- read_delim(paste0(base_dir, "/data/20240522_AllGenes.csv"))
+meta <- read_delim(file.path(tab_dir, "01_metadata_samples.csv"))
+micro_raw <- readRDS(file.path(tab_dir, "01_microbiome_raw.rds"))
+micro <- readRDS(file.path(tab_dir, "01_microbiome_preprocessed.rds"))
+gene_info <- read_delim(file_paths[["gene_list"]])
 
 # Get the RNA-seq data 
-df_rna <- read_delim(paste0(tab_dir, "01_rna_preprocessed.csv")) %>% 
+df_rna <- read_delim(file.path(tab_dir, "01_rna_preprocessed.csv")) %>% 
   column_to_rownames("gene")
 
 #RNA-seq DESeq Results 
-df_rna_all <- read_delim(paste0(tab_dir, "02_SigFeatures_rna_all.csv"))
-df_rna_sig <- read_delim(paste0(tab_dir, "02_SigFeatures_rna.csv"))
-df_rna_go_flare <- read_delim(paste0(tab_dir, "\ 03_rna_GOenrich_flare.csv"))
-df_rna_go_treat <- read_delim(paste0(tab_dir, "\ 03_rna_GOenrich_treat.csv"))
+df_rna_all <- read_delim(file.path(tab_dir, "02_SigFeatures_rna_all.csv"))
+df_rna_sig <- read_delim(file.path(tab_dir, "02_SigFeatures_rna.csv"))
+df_rna_go_flare <- read_delim(file.path(tab_dir, "\ 03_rna_GOenrich_flare.csv"))
+df_rna_go_treat <- read_delim(file.path(tab_dir, "\ 03_rna_GOenrich_treat.csv"))
 
 #Import Cytokine Data 
-df_cyto <- read_delim(paste0(tab_dir, "01_cyto.csv"))
+df_cyto <- read_delim(file.path(tab_dir, "01_cyto.csv"))
 
 #Mixcr Data
-mixcr_clone <- read_delim(paste0(base_dir, "/data/mixcr/df_mixcr_clones.csv"))
-mixcr_qc <- read_delim(paste0(base_dir, "/data/mixcr/df_mixcr_qc.csv"))
+mixcr_clone <- read_delim(file.path(base_dir, "data/mixcr/df_mixcr_clones.csv"))
+mixcr_qc <- read_delim(file.path(base_dir, "data/mixcr/df_mixcr_qc.csv"))
 
 #NEED TO FACTOR INTO ANALYSIS 
-rna_key <- read_delim(paste0(base_dir, "/metadata/rna_sample_key.tsv"))
+rna_key <- read_delim(file.path(base_dir, "metadata/rna_sample_key.tsv"))
 
 #Lipid Data
-lipid <- read_delim(paste0(tab_dir, "01_lipid_preprocessed.csv"))
+lipid <- read_delim(file.path(tab_dir, "01_lipid_preprocessed.csv"))
 
 ```
 
@@ -224,54 +224,8 @@ typeset article if it is accepted.
 
 ## Study Cohort 
 
-```{r get-meta, include=F}
-library("lme4")
-
-# Model TLSS over time ----------------- 
-
-# Convert to long format
-tlss_long <- res_tlss %>%
-  pivot_longer(
-    cols = starts_with("tlss_total_"),  # Select all columns starting with tlss_total_
-    names_to = "visit",             # Name for the new time column
-    names_prefix = "tlss_total_",       # Remove this prefix in the new time column
-    values_to = "tlss"                  # Name for the new TLSS value column
-  ) %>%
-  mutate(visit = as.numeric(visit))
-
-# Extract some stats 
-df_tlss_stats <- tlss_long %>% 
-  filter(visit == 1 | visit == 5 | visit == 10) %>% 
-  drop_na() %>% 
-  group_by(visit) %>% 
-  reframe(mean = mean(tlss), sd = sd(tlss), se = sd(tlss)/sqrt(n()))
-
-# Model and get stats 
-lm_flare <- lme4::lmer(tlss ~ visit + (1 | study_id), data = tlss_long %>% filter(visit <= 5))
-lm_treat <- lme4::lmer(tlss ~ visit + (1 | study_id), data = tlss_long %>% filter(visit >= 5))
-
-#Summarize 
-lm_flare_sum <- summary(lm_flare)
-lm_treat_sum <- summary(lm_treat)
-
-# #Evaluate Model Fits 
-# plotModelFit <- function(model){
-#   par(mfrow = c(1,2))
-#   #Model Residuals
-#   qqnorm(residuals(model))
-#   #Random Effects
-#   ran_eff <- lme4::ranef(model)
-#   qqnorm(ran_eff$study_id[[1]], main = "Random Intercepts Q-Q Plot")
-# }
-
-# plotModelFit(lm_tlss_flare)
-# plotModelFit(lm_tlss_treat)
-
-# # Plot random effects
-# ranef_model <- lme4::ranef(model2)
-# qqnorm(ranef_model$study_id[[1]], main = "Random Intercepts Q-Q Plot")
-# qqline(ranef_model$study_id[[1]], col = "red")
-
+```{r cohort-info, include=F}
+meta_general <- read_delim(file.path(tab_dir, "01_metadata_general.csv"))
 ```
 
 This study included `r nrow(meta_general %>% filter(participant_type == "ad"))` AD and 
@@ -279,6 +233,13 @@ This study included `r nrow(meta_general %>% filter(participant_type == "ad"))` 
 statistics for cohorts are presented in Table \ref{tab:cohort-stats}.
 
 ## Clinical parameters corroborate longitudinal changes in AD severity {#subsec2}
+
+```{r tlss-models, include=F}
+
+df_tlss_stats <- read_delim(file.path(tab_dir, "XX_df_tlss_stats.csv"))
+df_tlss_models <- read_delim(file.path(tab_dir, "XX_df_tlss_model_summary.csv"))
+
+```
 
 To monitor the rate and magnitude of AD flare development, we recorded and analyzed TLSS, ITCH, and POEM measurements 
 throughout the course of the study. The mean TLSS score at Visits 1 and 5 
@@ -288,7 +249,8 @@ and
 `r df_tlss_stats$mean[df_tlss_stats$visit == 5]` +/- `r df_tlss_stats$sd[df_tlss_stats$visit == 5]`, respectively.
 There was a strong, positive association between visit and TLSS score and participants displayed a mean, daily increase in TLSS score  
 of 
-`r lm_flare_sum$coefficients["visit","Estimate"]` +/- `r lm_flare_sum$coefficients["visit","Std. Error"]` during the flare 
+`r df_tlss_models %>% filter(model_id == "flare" & term == "visit") %>% pull(estimate)` +/- 
+`r df_tlss_models %>% filter(model_id == "flare" & term == "visit") %>% pull(std.error)` during the flare 
 period. 
 
 Flare development was grouped into three general groups by hierarchical clustering (Figure \ref{fig:fig-figure1}A).
@@ -299,19 +261,16 @@ i.e. participants with higher TLSS at Visit 1 showed lower absolute changes in T
 also displayed moderate-severe induration, lichenification, and scaling. Crusting was minimal, except in the most severe flares.
 
 ```{r}
-fig1_cap <- paste0(
+fig1_cap <- file.path(
 "\\textbf{(A.)} Total Lesion Severity Scores (TLSS) for all patients divided by subcategory (left) and total (right), where total it the sum of all subcategories.", 
 "\\textbf{(B.)} Boxplot of TLSS scores by day across all study AD study participants.",
 "\\textbf{(C.)} Eczema Area and Severity Index (EASI) by body region (left) and calculated total score (right) across all body regions.",
 "\\textbf{(D.)} Daily Itch score self-reported by study participants.", 
 "\\textbf{(E.)} Patient Oriented Eczema Measure (POEM) for study partitipants on initial flare visit (Visit1) and final visit after treatment (Visit 10)"
 )
-
 ```
 ```{r fig-figure1, message=F, echo=F, fig.cap=fig1_cap, out.width="1.25\\linewidth"}
-
-knitr::include_graphics(paste0(here::here(), "/results/generated_figures/Inkscape_Formatted/Figure1.png"))
-
+#knitr::include_graphics(file.path(here::here(), "/results/generated_figures/Inkscape_Formatted/Figure1.png"))
 ```
 
 # Microbial Diversity increases over time during both flare and treatment
@@ -335,8 +294,8 @@ knitr::include_graphics(paste0(here::here(), "/results/generated_figures/Inkscap
 df_asv_names <- data.frame(tax_table(micro)) %>%
   rownames_to_column("taxa") %>% 
   mutate(bac_name = case_when(
-    !is.na(Species) ~ paste0(Genus, " ", Species, "(", taxa, ")"),
-    !is.na(Genus) & is.na(Species) ~ paste0(Genus, " spp.", "(", taxa, ")"), 
+    !is.na(Species) ~ file.path(Genus, " ", Species, "(", taxa, ")"),
+    !is.na(Genus) & is.na(Species) ~ file.path(Genus, " spp.", "(", taxa, ")"), 
     TRUE ~ "No Genus Assigned"
   )) %>% 
   select(taxa, Genus, bac_name)
@@ -537,7 +496,7 @@ were consistent in the LE skin throughout the study periods.
 #   mod <- alpha_models_lmer[[x]]
 #   sjPlot::plot_model(mod, coord.flip = TRUE, show.values = TRUE, value.offset = 0.3)+
 #     geom_hline(yintercept = 0, linetype = "dashed", alpha = 0.5, color = "grey50")+
-#     labs(title = paste0("Mixed-Effects Model: Alpha Diversity (", x, ")"),
+#     labs(title = file.path("Mixed-Effects Model: Alpha Diversity (", x, ")"),
 #          x = "Effect Estimate",
 #          y = "Covariate")
 # })
@@ -552,7 +511,7 @@ were consistent in the LE skin throughout the study periods.
 #   cowplot::plot_grid(plotlist = plotlist_alpha_effectsize,
 #                      ncol = 1, nrow = 3)
 
-# png(paste0(fig_dir, "plt_alpha_effectsize.png"), width = 8, height = 8, units = "in", res = 300)
+# png(file.path(fig_dir, "plt_alpha_effectsize.png"), width = 8, height = 8, units = "in", res = 300)
 # plt_alpha_effectsize
 # dev.off()
 
@@ -565,7 +524,7 @@ were consistent in the LE skin throughout the study periods.
 #   rownames_to_column("sample") %>% 
 #   pivot_longer(!sample, names_to = "metric", values_to = "value") %>% 
 #   left_join(meta, by = "sample") %>% 
-#   mutate(metric_period = paste0(metric, study_period))
+#   mutate(metric_period = file.path(metric, study_period))
 # # Loop and create the plots
 
 # plts_alpha_div <- 
@@ -583,7 +542,7 @@ were consistent in the LE skin throughout the study periods.
 
 # names(plts_alpha_div) <- unique(df_alpha_div$metric_period)
 
-# png(paste0(fig_dir, "plt_alpha_div.png"), height = 10, width = 8, res = 300, units = "in")
+# png(file.path(fig_dir, "plt_alpha_div.png"), height = 10, width = 8, res = 300, units = "in")
 # cowplot::plot_grid(plotlist = plts_alpha_div, ncol = 2)
 # dev.off()
 
@@ -627,7 +586,7 @@ were consistent in the LE skin throughout the study periods.
 #   )+
 #   facet_wrap(~skin_type, ncol = 2)
 
-# png(paste0(fig_dir, "plt_top_taxa_longit.png"), width = 8, height = 6, units = "in", res = 300)
+# png(file.path(fig_dir, "plt_top_taxa_longit.png"), width = 8, height = 6, units = "in", res = 300)
 # plt_top_taxa_longit
 # dev.off()
 
@@ -645,7 +604,7 @@ were consistent in the LE skin throughout the study periods.
 #     theme(legend.position = "bottom", 
 #           axis.text.x = element_text(angle = 45, hjust = 1))+
     
-# png(paste0(fig_dir, "plt_top_prevalence.png"), width = 11, height = 8, res = 300, units = "in")
+# png(file.path(fig_dir, "plt_top_prevalence.png"), width = 11, height = 8, res = 300, units = "in")
 # plt_top_prevalence
 # dev.off()
 
@@ -674,7 +633,7 @@ were consistent in the LE skin throughout the study periods.
 #   geom_col(position = position_fill())+
 #   facet_wrap(~skin_type, ncol = 2)
 
-# png(paste0(fig_dir, "plt_summary_taxbars.png"), width = 10, height = 5, units = "in", res = 300)
+# png(file.path(fig_dir, "plt_summary_taxbars.png"), width = 10, height = 5, units = "in", res = 300)
 # plt_summary_taxbars
 # dev.off()
 
@@ -738,11 +697,11 @@ were consistent in the LE skin throughout the study periods.
 #                            x = c(0.01, 0.25, 0.55, 0.80, 0.01, 0.48, 0.01), 
 #                            y = c(0.98, 0.98, 0.98, 0.98, 0.65, 0.65, 0.32)))
 
-# ggsave(filename = paste0(fig_dir, "Fig2_Final.png"), p, width = 16, height = 20, bg = "white")
+# ggsave(filename = file.path(fig_dir, "Fig2_Final.png"), p, width = 16, height = 20, bg = "white")
 ```
 
 ```{r fig2-cap} 
-fig2_cap <- paste0(
+fig2_cap <- file.path(
 "Boxplot of Shannon (\\textbf{(A.)}) and Simpson (\\textbf{(B.)}) alpha diversity metrics for Lesional (LE) and non-lesional (NL) skin of all study participants across both flare and treatment periods.",
  "Alpha diversity was then modelled for Shannon (\\textbf{(C.)}) and Simpson (\\textbf{(D.)}) using linear mixed-effects models for the variables",
 "\\textit{skin\\_type}, visit - \\textit{visit\\_rel}, and \\textit{study period}.",
@@ -757,8 +716,8 @@ fig2_cap <- paste0(
 
 ```{r plt-alpha-composition, message=F, echo=F, fig.cap = fig2_cap, out.width="1.25\\linewidth"}
 
-#knitr::include_graphics(paste0(fig_dir, "Fig2_Final.png"))
-knitr::include_graphics(paste0(base_dir, "/results_TEST_20241112/generated_figures/Fig2_Final.png"))
+#knitr::include_graphics(file.path(fig_dir, "Fig2_Final.png"))
+#knitr::include_graphics(file.path(base_dir, "/results_TEST_20241112/generated_figures/Fig2_Final.png"))
 
 ```
 
@@ -874,7 +833,7 @@ plt_pcoas <- cowplot::plot_grid(
 )
 
 #Plot everything
-png(paste0(fig_dir, "plt_pcoas.png"), height = 6, width = 10, units = "in", res = 300)
+png(file.path(fig_dir, "plt_pcoas.png"), height = 6, width = 10, units = "in", res = 300)
 plt_pcoas
 dev.off()
 
@@ -919,7 +878,7 @@ plt_flow <-
     geom_flow(aes(fill = kmeans_clust), alpha = 0.8, curve_type = "xspline") +
     geom_stratum(width = 0.2, fill = "gray", color = "black") +
     theme_minimal() +
-    labs(title = paste0("Patient Cluster Transitions Over Time: ", x),
+    labs(title = file.path("Patient Cluster Transitions Over Time: ", x),
          x = "Visit",
          y = "Patient ID",
          fill = "Cluster") +
@@ -933,7 +892,7 @@ plt_flow <-
 
 names(pltlist_flows) <- c("LE", "NL")
 
-png(paste0(fig_dir, "plt_cluster_flows.png"), 
+png(file.path(fig_dir, "plt_cluster_flows.png"), 
     width = 8, 
     height = 8, 
     units = "in",
@@ -1039,12 +998,12 @@ p.final <- arrangeGrob(grobs=lapply(g,"+",margin),
                            x = c(0.01, 0.01, 0.48, 0.01), 
                            y = c(0.98, 0.72, 0.72, 0.365)))
 
-ggsave(filename =  paste0(fig_dir, "Fig3_Final.png"), p, width = 16, height = 20, bg = "white")
+ggsave(filename =  file.path(fig_dir, "Fig3_Final.png"), p, width = 16, height = 20, bg = "white")
 
 ```
 
 ```{r cap-plt-beta}
-cap_plt_beta <- paste0(
+cap_plt_beta <- file.path(
   "\\textbf{(A.)} PCoA analysis on genus-level beta diversity for all AD samples. Points are colored by either", 
   "\\textit{study period}, \\textit{skin type}, \\textit{TLSS score}. Relative abundances of ASV1 and ASV2, the top prevalent",
   "taxa are also plotted. Each point represents the microbiome of a single sample.",
@@ -1060,7 +1019,7 @@ cap_plt_beta <- paste0(
 
 ```{r plt-beta, message=F, echo=F,fig.cap=cap_plt_beta, out.width="1.25\\linewidth" }
 
-knitr::include_graphics(paste0(here::here(), "/scratch/testfig3.png"))
+#knitr::include_graphics(file.path(here::here(), "/scratch/testfig3.png"))
 
 ```
 
@@ -1176,7 +1135,7 @@ names(plt_tlss_clust_model) <- c("stable", "unstable")
 
 # Export the plots 
 for(name in names(plt_tlss_clust_model)){
-  png(paste0(fig_dir, "plt_tlss_clust_model_", name, ".png"), 
+  png(file.path(fig_dir, "plt_tlss_clust_model_", name, ".png"), 
       width = 8, 
       height = 8, 
       units = "in", 
@@ -1253,7 +1212,7 @@ plt_species_clust<-
     guides(fill = guide_legend(ncol = 1))
 
 
-png(paste0(fig_dir, "plt_clust_species.png"), width = 7, height = 6, units = "in", res = 300)
+png(file.path(fig_dir, "plt_clust_species.png"), width = 7, height = 6, units = "in", res = 300)
 plt_species_clust
 dev.off()
 
@@ -1405,12 +1364,12 @@ p.final <- arrangeGrob(grobs=lapply(g,"+",margin),
                            x = c(0.01, 0.5, 0.01, 0.5), 
                            y = c(0.965, 0.98, 0.5,0.47)))
 
-ggsave(paste0(paste0(base_dir, "/results_TEST_20241112/generated_figures/", "testfig4.png"), p, width = 13, height = 16, bg = "white"))
+ggsave(file.path(file.path(base_dir, "/results_TEST_20241112/generated_figures/", "testfig4.png"), p, width = 13, height = 16, bg = "white"))
 
 ```
 
 ```{r cap-plt-staph-tlss}
-cap_plt_staph_tlss <- paste0(
+cap_plt_staph_tlss <- file.path(
   "\\textbf{A.} TLSS progression during flare period for each microbiome k-means cluster as modelled with a linear, mixed-effects model.",
   "\\textbf{B.} Species-level microbial composition for microbiome clusters. Species level taxonomic classifications were identified by only 
   including ASVs with 100\\%, exact matches to the V3-V4 region of the respective species. 
@@ -1425,7 +1384,7 @@ cap_plt_staph_tlss <- paste0(
 
 ```{r plt-staph-tlss, message=F, echo=F, fig.cap=cap_plt_staph_tlss, out.width="1.25\\linewidth"}
 
-knitr::include_graphics(paste0(paste0(base_dir, "/results_TEST_20241112/generated_figures/", "testfig4.png")))
+#knitr::include_graphics(file.path(file.path(base_dir, "/results_TEST_20241112/generated_figures/", "testfig4.png")))
 
 ```
 
@@ -1589,8 +1548,8 @@ names(plt_cytokine_list_longit) <- cytokines
 plt_cytokine_skin <- cowplot::plot_grid(plotlist = plt_cytokine_list, ncol = 4)
 plt_cytokine_skin_longit <- cowplot::plot_grid(plotlist = plt_cytokine_list_longit, ncol = 2)
 
-ggsave(paste0(fig_dir, "plt_cytokine_skin.png"), plt_cytokine_skin, width = 16, height = 13)
-ggsave(paste0(fig_dir, "plt_cytokine_skin_longit.png"), plt_cytokine_skin_longit, width = 16, height = 20)
+ggsave(file.path(fig_dir, "plt_cytokine_skin.png"), plt_cytokine_skin, width = 16, height = 13)
+ggsave(file.path(fig_dir, "plt_cytokine_skin_longit.png"), plt_cytokine_skin_longit, width = 16, height = 20)
 
 ```
 
@@ -1623,12 +1582,12 @@ may be a confounding effect (TODO: FIGURE).
 
 
 ```{r plt-cytokine,echo=FALSE,message=FALSE,fig.cap="Concentration of Measured Cytokines during Flare Period by Skin Type.",out.width="1.25\\linewidth"}
-knitr::include_graphics(paste0(fig_dir, "plt_cytokine_skin.png"))
+#knitr::include_graphics(file.path(fig_dir, "plt_cytokine_skin.png"))
 ```
 
 
 ```{r plt-cytokine-longit,echo=FALSE,message=FALSE,fig.cap="Concentration of Measured Cytokines during Flare Period by Visit.",out.width="1.25\\linewidth"}
-knitr::include_graphics(paste0(fig_dir, "plt_cytokine_skin_longit.png"))
+#knitr::include_graphics(file.path(fig_dir, "plt_cytokine_skin_longit.png"))
 ```
 ```{r plt-sig-flare-increase}
 
@@ -1816,19 +1775,19 @@ ggplot(test, aes(x=as.numeric(visit), y = log2FoldChange, group = feature))+
 
 ```{r plt-rna-pca,message=F, echo=F,fig.cap="PCA plot of RNA gene expression ",out.width="1.25\\linewidth"}
 
-knitr::include_graphics(paste0(fig_dir, "plt_pca_rna.pdf"))
+#knitr::include_graphics(file.path(fig_dir, "plt_pca_rna.pdf"))
 
 ```
 
 ```{r plt-venn-rna, message=F, echo=F, fig.cap="Venndiagram of number of DE genes (LE vs NL) shared between flare (left) and treatment (right) on each day", out.width="1.25\\linewidth"}
 
-knitr::include_graphics(paste0(fig_dir, "02_plt_venn_rna.png"))
+#knitr::include_graphics(file.path(fig_dir, "02_plt_venn_rna.png"))
 
 ```
 
 ```{r plt-rna-longitgroups,message=F, echo=F, fig.cap="Longituindal Clusters of RNA-seq gene expression. \\textit{Persistent} refers to genes which are either differentially expressed (DE) throughout the whole flare period or become differential expressed during the flare. \\textit{Transient} refers to genes which either begin as DE and become non-DE or genes which are only DE in the middle flare (Visit 3)", out.width="1.25\\linewidth"}
 
-knitr::include_graphics(paste0(here::here(), "results/generated_figures/Figure2C_PersTrans.pdf"))
+#knitr::include_graphics(file.path(here::here(), "results/generated_figures/Figure2C_PersTrans.pdf"))
 
 ```
 
@@ -1842,7 +1801,7 @@ mixcr_clone <- mixcr_clone %>%
   mutate(sample = standardizeNames(.$sample, type = "rna", rna_key = rna_key)) %>% 
   left_join(meta, by = "sample")
 
-mixcr_qc <- read_delim(paste0(base_dir, "/data/mixcr/df_mixcr_qc.csv"))
+mixcr_qc <- read_delim(file.path(base_dir, "/data/mixcr/df_mixcr_qc.csv"))
 
 mixcr_qc <- mixcr_qc %>% 
   mutate(sample = standardizeNames(.$sample, type = "rna", rna_key = rna_key)) %>% 
@@ -1888,7 +1847,7 @@ summary(model2)
 chains <- c("IGH","IGK","IGL","TRA","TRAD","TRB","TRG","TRD")
 
 df_chain_comp <- mixcr_qc %>% 
-  mutate(across(all_of(paste0("n_", chains)), ~ . / n_aligned)) %>% 
+  mutate(across(all_of(file.path("n_", chains)), ~ . / n_aligned)) %>% 
   select(sample, study_id, visit, study_period, skin_type, contains(chains), kmeans_clust) %>% 
   pivot_longer(starts_with("n_"), names_to = "chain", values_to = "abundance")
 
@@ -1901,13 +1860,13 @@ library(immunarch)
 tra_samples <- unique(
   mixcr_clone %>% filter(CloneType == "TRA") %>% pull(unique(sample)) %>% names(.))
 
-tra_files <- paste0(paste0(base_dir, "/data/mixcr/", tra_samples, "/", tra_samples, ".clones_TRA.tsv"))
+tra_files <- file.path(file.path(base_dir, "/data/mixcr/", tra_samples, "/", tra_samples, ".clones_TRA.tsv"))
 
 # Read in to Immunarch and cache for later 
 #tra_immunarch <- repLoad(tra_files)
 #write_rds(tra_immunarch, "scratch/tra_immunarch.rds")
 
-tra_immunarch <- read_rds(paste0(base_dir, "/scratch/tra_immunarch.rds"))
+tra_immunarch <- read_rds(file.path(base_dir, "/scratch/tra_immunarch.rds"))
 
 #Add in the metadata 
 tra_immunarch$meta <- tra_immunarch$meta %>% 
@@ -1971,8 +1930,8 @@ plt_n_clones_longit <- n_clones_by_chain %>%
     geom_boxplot()+
     facet_wrap(~CloneType)
 
-ggsave(paste0(base_dir, "/scratch/plt_n_clones_chain.png"), plt_n_clones_chain, width = 8, height = 8, units = "in")
-ggsave(paste0(base_dir, "/scratch/plt_n_clones_longit.png"), plt_n_clones_longit, width = 8, height = 8, units = "in")
+ggsave(file.path(base_dir, "/scratch/plt_n_clones_chain.png"), plt_n_clones_chain, width = 8, height = 8, units = "in")
+ggsave(file.path(base_dir, "/scratch/plt_n_clones_longit.png"), plt_n_clones_longit, width = 8, height = 8, units = "in")
 
 # Check that it's not just because of the counts 
 
@@ -2004,7 +1963,7 @@ ggplot(df, aes(x = skin_type, y = log2(CPM), color = study_period))+
   geom_boxplot(outlier.shape = NA)+
   geom_point(position = position_jitterdodge(jitter.width = 0.1))
 
-ggsave(paste0(base_dir, "/scratch/plt_log2CPM_skin_type.png"), plt_log2CPM_skin_type, width = 8, height = 8, units = "in")
+ggsave(file.path(base_dir, "/scratch/plt_log2CPM_skin_type.png"), plt_log2CPM_skin_type, width = 8, height = 8, units = "in")
 
 # Longitudinal CPM over time 
 plt_log2CPM_longit <- 
@@ -2020,7 +1979,7 @@ plt_global_chains <- df_chain_comp %>%
                alpha = 0.5) + 
     geom_boxplot(outlier.shape = NA)
 
-ggsave(paste0(base_dir, "/scratch/plt_global_chains.png"), plt_global_chains, width = 8, height = 8, units = "in")
+ggsave(file.path(base_dir, "/scratch/plt_global_chains.png"), plt_global_chains, width = 8, height = 8, units = "in")
 
 #Visualize Chain Composition 
 
@@ -2051,10 +2010,8 @@ plt_chaincomp <-
 
 
 
-ggsave(paste0(base_dir, "/scratch/plt_chaincomp.png"), plt_chaincomp, width = 8, height = 20, units = "in", bg = "white")
+ggsave(file.path(base_dir, "/scratch/plt_chaincomp.png"), plt_chaincomp, width = 8, height = 20, units = "in", bg = "white")
   
-
-
 ```
 
 Given the stratification of flare development trajectories (due in part to the 
@@ -2065,7 +2022,7 @@ assemble *CDR3* clone sequences of immune receptor chains from TCR/BCRs from
 the bulk RNA-sequencing data.
 
 As expected, only a minute percentage of reads 
-(`r paste0(mean(mixcr_qc$prcnt_aligned), " %")`) aligned to known 
+(`r file.path(mean(mixcr_qc$prcnt_aligned), " %")`) aligned to known 
 CDR3 regions. We first used mixed-effects modelling to model the number of reads 
 (CPM) mapping to TCR/BCRs as a factor of skin type and time for each study period. During both
 flare and treatment periods, we identified significantly higher CPMs for BCR/TCRs in LE skin  
@@ -2265,7 +2222,7 @@ ggplot(df_lipid_groups, aes(x = fct_reorder(lipid_group, desc(abund_prcnt)), y =
  geom_boxplot(outlier.shape = NA) +
  geom_jitter(width = 0.08, alpha = 0.05)
 
-ggsave(paste0(base_dir, "/scratch/plt_lipid_groups.png"), plt_lipid_groups , width = 8, height = 8, units = "in", bg = "white")
+ggsave(file.path(base_dir, "/scratch/plt_lipid_groups.png"), plt_lipid_groups , width = 8, height = 8, units = "in", bg = "white")
 
 # Total Lipid Over Time ---
 
@@ -2285,7 +2242,7 @@ plot_total_lipid_longit <-
   facet_grid(cols = vars(facet_group), scales = "free_x", space = "free") +  # Facet only SK separately
   theme_minimal()
   
-ggsave(paste0(base_dir, "/scratch/plt_lipid_longitudinal.png"), plot_total_lipid_longit, width = 10, height = 4, units = "in", bg = "white")
+ggsave(file.path(base_dir, "/scratch/plt_lipid_longitudinal.png"), plot_total_lipid_longit, width = 10, height = 4, units = "in", bg = "white")
 
 
 # Lipid Groups over time --- LE vs NL 
@@ -2299,7 +2256,7 @@ df_lipid_groups %>%
     facet_grid(rows = vars(lipid_group), cols = vars(study_period), scales = "free")+
     geom_smooth(aes(group = skin_type))
 
-ggsave(paste0(base_dir, "/scratch/test1.png"), test, width = 8, height = 16, units = "in", bg = "white")
+ggsave(file.path(base_dir, "/scratch/test1.png"), test, width = 8, height = 16, units = "in", bg = "white")
 
 
 # Lipid Groups over by group --- L2FC LE-NL per patient 
@@ -2319,7 +2276,7 @@ list_plt_lipid_groups <- lapply(unique(df_lipid_groups$lipid_group), function(li
       geom_hline(yintercept = 0, linetype = "dashed")+
       geom_smooth(aes(group = 1), color = "red")
   #Export single plot file 
-  ggsave(paste0(base_dir, "/scratch/plt_", lipid_name, "_diff_longit.png"), plt_lipid, width = 8, height = 4, units ="in")
+  ggsave(file.path(base_dir, "/scratch/plt_", lipid_name, "_diff_longit.png"), plt_lipid, width = 8, height = 4, units ="in")
   #Return plot for later 
   return(plt_lipid)
 })
@@ -2332,11 +2289,11 @@ using mass-spectrometry-based lipidomics. We analyzed `r nrow(lipid)` lipid spec
 tape-strip samples collected from the LE and NL skin during the flare and treatment periods. 
 The total amount (pmol) of lipids per tape-strip ranged between `r min(df_lipid_total$total_pmol)`
 and `r max(df_lipid_total$total_pmol)` pmol lipid per tape strip with a mean of 
-`r paste0(mean(df_lipid_total$total_pmol), " ± ", sd(df_lipid_total$total_pmol))`. 
+`r file.path(mean(df_lipid_total$total_pmol), " ± ", sd(df_lipid_total$total_pmol))`. 
 The observed lipid species were classified into `r length(unique(lipid_long$lipid_group))` lipid subtypes.
 Of these, Cholesteol (Chol), Triacylglycerols (TAGs), diacylglycerols (DAGs), and cholesterol esters (CE)
 were the most abundant lipid classes observed, with their combined abundance representing a mean of 
-`r paste0(top_lipid_stats$mean, " \u00B1 ", top_lipid_stats$sd, " %")` of the total lipid composition per 
+`r file.path(top_lipid_stats$mean, " \u00B1 ", top_lipid_stats$sd, " %")` of the total lipid composition per 
 tape strip.
 
 To we first evaluated longituindal effects on the total lipid concentrations. During the flare period, the total

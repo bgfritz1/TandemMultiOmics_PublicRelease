@@ -26,38 +26,38 @@
 rm(list = ls())
 
 # configure directories, load libraries and base functions
-source(paste0(here::here(), "/scripts/00_config.R"))
+source(file.path(here::here(), "/scripts/00_config.R"))
 
 ## -----------------------------------------------------------------------------
 
 # Import data ------------------------------------------------------------------
 
-rna <- read_delim(paste0(tab_dir, "01_rna_preprocessed.csv")) %>% 
+rna <- read_delim(file.path(tab_dir, "01_rna_preprocessed.csv")) %>% 
   column_to_rownames("gene")
 
 micro <-  
-  read_delim(paste0(tab_dir, "01_microbiome_preprocessed_otu_Genus.csv")) %>%
+  read_delim(file.path(tab_dir, "01_microbiome_preprocessed_otu_Genus.csv")) %>%
   column_to_rownames("sample") %>%
   t() #for clustering, columns should be samples
 
 lipid <- 
-  read_delim(paste0(tab_dir, "01_lipid_preprocessed.csv")) %>%
+  read_delim(file.path(tab_dir, "01_lipid_preprocessed.csv")) %>%
   column_to_rownames("feature") #Columns already samples
 
 nmf <- 
-  read_delim(paste0(tab_dir, "01_nmf_preprocessed.csv")) %>%
+  read_delim(file.path(tab_dir, "01_nmf_preprocessed.csv")) %>%
   column_to_rownames("Study_ID") %>%
   t() %>% data.frame()#for clustering, columns should be samples
 
-cyto <- read_delim(paste0(tab_dir, "01_cyto_preprocessed.csv")) %>%
+cyto <- read_delim(file.path(tab_dir, "01_cyto_preprocessed.csv")) %>%
   column_to_rownames("sample") %>%
   t() %>% data.frame()#for clustering, columns should be samples
 
-bracken <- read_delim(paste0(tab_dir, "01_bracken_preprocessed.csv")) %>%
+bracken <- read_delim(file.path(tab_dir, "01_bracken_preprocessed.csv")) %>%
   column_to_rownames("name")
 
 meta <- 
-  read_delim(paste0(tab_dir, "01_metadata_samples.csv")) %>%
+  read_delim(file.path(tab_dir, "01_metadata_samples.csv")) %>%
   column_to_rownames("sample")
 
 
@@ -318,27 +318,27 @@ df_sig_bracken_all <-
 # Export Results 
 #==========================
 
-write_csv(df_sig_rna, paste0(tab_dir, "02_SigFeatures_rna.csv"))
-write_csv(df_sig_micro, paste0(tab_dir, "02_SigFeatures_micro.csv"))
-write_csv(df_sig_cyto, paste0(tab_dir, "02_SigFeatures_cyto.csv"))
-write_csv(df_sig_nmf, paste0(tab_dir, "02_SigFeatures_nmf.csv"))
-write_csv(df_sig_lipid, paste0(tab_dir, "02_SigFeatures_lipid.csv"))
-write_csv(df_sig_lipidSpecies, paste0(tab_dir, "02_SigFeatures_lipidSpecies.csv"))
-write_csv(df_sig_bracken, paste0(tab_dir, "02_SigFeatures_bracken.csv"))
+write_csv(df_sig_rna, file.path(tab_dir, "02_SigFeatures_rna.csv"))
+write_csv(df_sig_micro, file.path(tab_dir, "02_SigFeatures_micro.csv"))
+write_csv(df_sig_cyto, file.path(tab_dir, "02_SigFeatures_cyto.csv"))
+write_csv(df_sig_nmf, file.path(tab_dir, "02_SigFeatures_nmf.csv"))
+write_csv(df_sig_lipid, file.path(tab_dir, "02_SigFeatures_lipid.csv"))
+write_csv(df_sig_lipidSpecies, file.path(tab_dir, "02_SigFeatures_lipidSpecies.csv"))
+write_csv(df_sig_bracken, file.path(tab_dir, "02_SigFeatures_bracken.csv"))
 
-write_csv(df_sig_rna_all, paste0(tab_dir, "02_SigFeatures_rna_all.csv"))
-write_csv(df_sig_micro_all, paste0(tab_dir, "02_SigFeatures_micro_all.csv"))
-write_csv(df_sig_cyto_all, paste0(tab_dir, "02_SigFeatures_cyto_all.csv"))
-write_csv(df_sig_nmf_all, paste0(tab_dir, "02_SigFeatures_nmf_all.csv"))
-write_csv(df_sig_lipid_all, paste0(tab_dir, "02_SigFeatures_lipid_all.csv"))
-write_csv(df_sig_lipidSpecies, paste0(tab_dir, "02_SigFeatures_lipidSpecies_all.csv"))
-write_csv(df_sig_bracken_all, paste0(tab_dir, "02_SigFeatures_bracken_all.csv"))
+write_csv(df_sig_rna_all, file.path(tab_dir, "02_SigFeatures_rna_all.csv"))
+write_csv(df_sig_micro_all, file.path(tab_dir, "02_SigFeatures_micro_all.csv"))
+write_csv(df_sig_cyto_all, file.path(tab_dir, "02_SigFeatures_cyto_all.csv"))
+write_csv(df_sig_nmf_all, file.path(tab_dir, "02_SigFeatures_nmf_all.csv"))
+write_csv(df_sig_lipid_all, file.path(tab_dir, "02_SigFeatures_lipid_all.csv"))
+write_csv(df_sig_lipidSpecies, file.path(tab_dir, "02_SigFeatures_lipidSpecies_all.csv"))
+write_csv(df_sig_bracken_all, file.path(tab_dir, "02_SigFeatures_bracken_all.csv"))
 
 #TEMP FIGURES 
 
-ggsave(paste0(fig_dir, "02_plt_venn_rna.png"), plt_venn_rna)
-ggsave(paste0(fig_dir, "02_plt_venn_micro.png"), plt_venn_micro)
-ggsave(paste0(fig_dir, "02_plt_venn_cyto.png"), plt_venn_cyto)
-ggsave(paste0(fig_dir, "02_plt_venn_nmf.png"), plt_venn_nmf)
-ggsave(paste0(fig_dir, "02_plt_venn_lipid.png"), plt_venn_lipid)
-ggsave(paste0(fig_dir, "02_plt_venn_bracken.png"), plt_venn_bracken)
+ggsave(file.path(fig_dir, "02_plt_venn_rna.png"), plt_venn_rna)
+ggsave(file.path(fig_dir, "02_plt_venn_micro.png"), plt_venn_micro)
+ggsave(file.path(fig_dir, "02_plt_venn_cyto.png"), plt_venn_cyto)
+ggsave(file.path(fig_dir, "02_plt_venn_nmf.png"), plt_venn_nmf)
+ggsave(file.path(fig_dir, "02_plt_venn_lipid.png"), plt_venn_lipid)
+ggsave(file.path(fig_dir, "02_plt_venn_bracken.png"), plt_venn_bracken)

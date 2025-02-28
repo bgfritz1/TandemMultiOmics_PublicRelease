@@ -19,12 +19,17 @@ cat("############ Running Enrichment Analysis\n")
 source(paste0(here::here(), "/scripts/03_LongitudinalEnrichment.R"), local = new.env())
 cat("############ Done with Enrichment Analysis\n")
 
+# Run Mixcr Analysis
+cat("############ Running Enrichment Analysis\n")
+source(paste0(here::here(), "/scripts/XX_MixcrAnalysis.R"), local = new.env())
+cat("############ Done with Enrichment Analysis\n")
+
+# Run Misc Analysis
+cat("############ Running Enrichment Analysis\n")
+source(paste0(here::here(), "/scripts/XX_MiscAnalyses.R"), local = new.env())
+cat("############ Done with Enrichment Analysis\n")
+
 # Make Figures
 cat("############ Making Figures")
 source(paste0(here::here(), "/scripts/04_MakeFigures.R"), local = new.env())
 cat("############ Done with Figures")
-
-
-
-
-

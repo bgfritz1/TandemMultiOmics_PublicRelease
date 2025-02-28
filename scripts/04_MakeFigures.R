@@ -22,7 +22,7 @@
 rm(list = ls())
 
 # Configure directories, load libraries and base functions
-source(paste0(here::here(), "/scripts/00_config.R"))
+source(file.path(here::here(), "/scripts/00_config.R"))
 
 # Check that output directories exist and create them if necessary
 checkOutputDir()
@@ -57,7 +57,7 @@ generate_heatmap <- function(data, column_title, name, cluster_cols = FALSE,
 
 
 save_plot_as_pdf <- function(plot, filename, width = 8, height = 5) {
-  pdf(paste0(fig_dir, filename), width = width, height = height)
+  pdf(file.path(fig_dir, filename), width = width, height = height)
   if (inherits(plot, "gg")) { #if ggplot
     print(plot)
   } else { #if heatmap 
@@ -85,15 +85,15 @@ generate_pca_plot <- function(pca_result, title, legend_labels, skin_type_colors
 }
 
 # Get metadata 
-df_meta <- read_delim(paste0(tab_dir, "01_metadata_samples.csv")) %>% column_to_rownames("sample")
+df_meta <- read_delim(file.path(tab_dir, "01_metadata_samples.csv")) %>% column_to_rownames("sample")
 
 #-------------------------------------------------------------------------------
 # Heatmaps ---------------------------------------------------------------------
 #-------------------------------------------------------------------------------
 
 # TLSS
-df_tlss_total <- read_delim(paste0(tab_dir, "01_df_tlss_total.csv")) %>% column_to_rownames("study_id")
-df_tlss_region <- read_delim(paste0(tab_dir, "01_df_tlss_region.csv")) %>% column_to_rownames("study_id")
+df_tlss_total <- read_delim(file.path(tab_dir, "01_df_tlss_total.csv")) %>% column_to_rownames("study_id")
+df_tlss_region <- read_delim(file.path(tab_dir, "01_df_tlss_region.csv")) %>% column_to_rownames("study_id")
 
 plt_hmap_tlss_region <- generate_heatmap(df_tlss_region, "TLSS Regions", "TLSS Region", cluster_rows = TRUE)
 plt_hmap_tlss_total <- generate_heatmap(df_tlss_total, "TLSS Total", "TLSS Total")
@@ -102,8 +102,8 @@ plt_hmap_tlss_final <- plt_hmap_tlss_region + plt_hmap_tlss_total
 save_plot_as_pdf(plt_hmap_tlss_final, "plt_hmap_tlss.pdf")
 
 # EASI
-df_easi_total <- read_delim(paste0(tab_dir, "01_df_easi_total.csv")) %>% column_to_rownames("study_id")
-df_easi_region <- read_delim(paste0(tab_dir, "01_df_easi_region.csv")) %>% column_to_rownames("study_id")
+df_easi_total <- read_delim(file.path(tab_dir, "01_df_easi_total.csv")) %>% column_to_rownames("study_id")
+df_easi_region <- read_delim(file.path(tab_dir, "01_df_easi_region.csv")) %>% column_to_rownames("study_id")
 
 plt_hmap_easi_region <- generate_heatmap(df_easi_region, "EASI Regions", "EASI Region Score", cluster_rows = TRUE,
                                          color_scheme = c("#295070", "#56B1F7","#FEE08B", "#F46D43", "#D73027", "#661916"))
@@ -115,12 +115,12 @@ plt_hmap_easi_final <- plt_hmap_easi_region + plt_hmap_easi_total
 save_plot_as_pdf(plt_hmap_easi_final, "plt_hmap_easi.pdf")
 
 # POEM
-df_poem <- read_delim(paste0(tab_dir, "01_df_poem.csv")) %>% column_to_rownames("study_id")
+df_poem <- read_delim(file.path(tab_dir, "01_df_poem.csv")) %>% column_to_rownames("study_id")
 plt_hmap_poem <- generate_heatmap(df_poem, "POEM", "POEM Score", cluster_rows = TRUE)
 save_plot_as_pdf(plt_hmap_poem, "plt_hmap_poem.pdf")
 
 #Itch
-df_itch <- read_delim(paste0(tab_dir, "01_df_itch.csv")) %>% column_to_rownames("study_id")
+df_itch <- read_delim(file.path(tab_dir, "01_df_itch.csv")) %>% column_to_rownames("study_id")
 plt_hmap_itch <- generate_heatmap(df_itch, "Itch", "Itch Score", cluster_rows = TRUE)
 save_plot_as_pdf(plt_hmap_itch, "plt_hmap_itch.pdf")
 
@@ -159,7 +159,7 @@ list_corr_severity <-
 
 # Export the plots 
 
-pdf(paste0(fig_dir, "plt_cor_severity_flare.pdf"), width = 5, height = 5)
+pdf(file.path(fig_dir, "plt_cor_severity_flare.pdf"), width = 5, height = 5)
 corrplot::corrplot(list_corr_severity[[1]], method = "circle", diag = T, type = "upper", title = "Correlation - Flare", tl.col = "black", 
                    addrect = 3, rect.col = "red", rect.lwd = 5,
                    mar=c(0,0,1,0),
@@ -167,7 +167,7 @@ corrplot::corrplot(list_corr_severity[[1]], method = "circle", diag = T, type = 
 )
 dev.off()
 
-pdf(paste0(fig_dir, "plt_cor_severity_treat.pdf"), width = 5, height = 5)
+pdf(file.path(fig_dir, "plt_cor_severity_treat.pdf"), width = 5, height = 5)
 corrplot::corrplot(list_corr_severity[[2]], method = "circle", diag = T, type = "upper", title = "Correlation - Treat", tl.col = "black", 
                    addrect = 3, rect.col = "red", rect.lwd = 5,
                    mar=c(0,0,1,0),
@@ -295,11 +295,11 @@ ggplot(data = melted_kappa, aes(x = Var1, y = Var2, fill = value)) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1),
         legend.position = "bottom")
 
-pdf(paste0(fig_dir, "plt_severity_groups.pdf"))
+pdf(file.path(fig_dir, "plt_severity_groups.pdf"))
 plt_corr_severitygroups
 dev.off()
 
-pdf(paste0(fig_dir, "plt_dendo_groups.pdf"), width = 5, height = 7)
+pdf(file.path(fig_dir, "plt_dendo_groups.pdf"), width = 5, height = 7)
 plt_dendo_groups
 dev.off()
 
@@ -313,7 +313,7 @@ legend_labels <- list(labels = c("LE" = "Lesional AD", "NL" = "Non-lesional AD",
 
 # RNA PCA ----------------------------------------------------------------------
 
-df_rna <- read_delim(paste0(tab_dir, "01_rna_preprocessed.csv"))
+df_rna <- read_delim(file.path(tab_dir, "01_rna_preprocessed.csv"))
 
 df_rna_vst <- DESeq2::varianceStabilizingTransformation(as.matrix(df_rna[,-1]))
 pca_rna <- PCAtools::pca(df_rna_vst, metadata = df_meta[colnames(df_rna_vst),])
@@ -323,7 +323,7 @@ save_plot_as_pdf(plt_pca_rna, "plt_pca_rna.pdf")
 
 # Microbiome PCA  --------------------------------------------------------------
 
-df_micro <- read_delim(paste0(tab_dir, "01_microbiome_preprocessed_otu.csv"))
+df_micro <- read_delim(file.path(tab_dir, "01_microbiome_preprocessed_otu.csv"))
 
 micro_rclr <- vegan::decostand(df_micro[,-1], method = "rclr")
 rownames(micro_rclr) <- df_micro$sample
@@ -334,7 +334,7 @@ save_plot_as_pdf(plt_pca_micro, "plt_pca_micro.pdf")
 
 # Lipid PCA --------------------------------------------------------------
 
-df_lipid <- read_delim(paste0(tab_dir, "01_lipid_preprocessed.csv"))
+df_lipid <- read_delim(file.path(tab_dir, "01_lipid_preprocessed.csv"))
 
 df_lipid_rclr <- vegan::decostand(t(df_lipid[,-1]), method = "rclr") %>% t()
 rownames(df_lipid_rclr) <- df_lipid$feature
@@ -345,7 +345,7 @@ save_plot_as_pdf(plt_pca_lipid, "plt_pca_lipid.pdf")
 
 # NMF PCA --------------------------------------------------------------
 
-df_nmf <- read_delim(paste0(tab_dir, "01_nmf_preprocessed.csv"))
+df_nmf <- read_delim(file.path(tab_dir, "01_nmf_preprocessed.csv"))
 
 df_nmf_scale <- scale(df_nmf[,-1])
 rownames(df_nmf_scale) <- df_nmf$Study_ID
@@ -356,7 +356,7 @@ save_plot_as_pdf(plt_pca_nmf, "plt_pca_nmf.pdf")
 
 # Cyto PCA ---------------------------------------
 
-df_cyto <- read_delim(paste0(tab_dir, "01_cyto_preprocessed.csv"))
+df_cyto <- read_delim(file.path(tab_dir, "01_cyto_preprocessed.csv"))
 
 df_cyto_scale <- scale(df_cyto[,-1])
 rownames(df_cyto_scale) <- df_cyto$sample
@@ -378,7 +378,7 @@ generate_venndiagram <- function(data, visits, label_size=2, set_size=2, name){
       pull(feature)
   })
   
-  names(feat_list) <- paste0("Day_", visits)
+  names(feat_list) <- file.path("Day_", visits)
   
   
   ggplotify::as.ggplot(ggVennDiagram(feat_list, label_size = label_size, 
@@ -391,7 +391,7 @@ generate_venndiagram <- function(data, visits, label_size=2, set_size=2, name){
 
 # RNA --------------------------------------------------------------------------
 
-de_rna <- read_delim(paste0(tab_dir, "02_SigFeatures_rna.csv"))
+de_rna <- read_delim(file.path(tab_dir, "02_SigFeatures_rna.csv"))
 
 venn_rna_flare <- generate_venndiagram(de_rna, c("01","03","05"), name = "RNA - Flare")
 venn_rna_treat <- generate_venndiagram(de_rna, c("06","08","10"), name = "RNA - Treat") 
@@ -401,7 +401,7 @@ save_plot_as_pdf(venn_rna_treat, "plt_venn_rna_treat.pdf")
 
 # Micro --------------------------------------------------------------------------
 
-de_micro <- read_delim(paste0(tab_dir, "02_SigFeatures_micro.csv"))
+de_micro <- read_delim(file.path(tab_dir, "02_SigFeatures_micro.csv"))
 
 venn_micro_flare <- generate_venndiagram(de_micro, c("01","03","05"), name = "Microbiome - Flare") 
 venn_micro_treat <- generate_venndiagram(de_micro, c("06","08","10"), name = "Microbiome - Treat") 
@@ -411,7 +411,7 @@ save_plot_as_pdf(venn_micro_treat, "plt_venn_micro_treat.pdf")
 
 # Lipid --------------------------------------------------------------------------
 
-de_lipid <- read_delim(paste0(tab_dir, "02_SigFeatures_lipid.csv"))
+de_lipid <- read_delim(file.path(tab_dir, "02_SigFeatures_lipid.csv"))
 
 venn_lipid_flare <- generate_venndiagram(de_lipid, c("01","03","05"), name = "Lipid - Flare") 
 venn_lipid_treat <- generate_venndiagram(de_lipid, c("06","08","10"), name = "Lipid - Treat") 
@@ -421,7 +421,7 @@ save_plot_as_pdf(venn_lipid_treat, "plt_venn_lipid_treat.pdf")
 
 # Cyto -------------------------------------------------------------------------
 
-de_cyto <- read_delim(paste0(tab_dir, "02_SigFeatures_cyto.csv"))
+de_cyto <- read_delim(file.path(tab_dir, "02_SigFeatures_cyto.csv"))
 
 venn_cyto_flare <- generate_venndiagram(de_cyto, c("01","03","05"), name = "Cytokine - Flare") 
 venn_cyto_treat <- generate_venndiagram(de_cyto, c("06","08","10"), name = "Cytokine - Treat") 
@@ -431,7 +431,7 @@ save_plot_as_pdf(venn_cyto_treat, "plt_venn_cyto_treat.pdf")
 
 # NMF- -------------------------------------------------------------------------
 
-de_nmf <- read_delim(paste0(tab_dir, "02_SigFeatures_nmf.csv"))
+de_nmf <- read_delim(file.path(tab_dir, "02_SigFeatures_nmf.csv"))
 
 venn_nmf_flare <- generate_venndiagram(de_nmf, c("01","03","05"), name = "NMF - Flare") 
 venn_nmf_treat <- generate_venndiagram(de_nmf, c("06","08","10"), name = "NMF - Treat") 
@@ -441,7 +441,7 @@ save_plot_as_pdf(venn_nmf_treat, "plt_venn_nmf_treat.pdf")
 
 # Bracken-----------------------------------------------------------------------
 
-de_bracken <- read_delim(paste0(tab_dir, "02_SigFeatures_bracken.csv"))
+de_bracken <- read_delim(file.path(tab_dir, "02_SigFeatures_bracken.csv"))
 
 venn_bracken_flare <- generate_venndiagram(de_bracken, c("01","03","05"), name = "Microbiome (Bracken) - Flare") 
 venn_bracken_treat <- generate_venndiagram(de_bracken, c("06","08","10"), name = "Microbiome (Bracken) - Treat") 
@@ -455,16 +455,16 @@ save_plot_as_pdf(venn_bracken_treat, "plt_venn_bracken_treat.pdf")
 #-------------------------------------------------------------------------------
 
 # Get longituindal group for each feature
-df_feature_groups <- read_delim(paste0(tab_dir, "03_LongitudinalFeatureGroups.csv"))
+df_feature_groups <- read_delim(file.path(tab_dir, "03_LongitudinalFeatureGroups.csv"))
 
 # Get DE data for log reduction
 list_feats <- list(
-  "rna" = read_delim(paste0(tab_dir, "02_SigFeatures_rna_all.csv")),
-  "micro"  = read_delim(paste0(tab_dir, "02_SigFeatures_micro_all.csv")),
-  "lipid" = read_delim(paste0(tab_dir, "02_SigFeatures_lipid_all.csv")),
-  "cytokine"  = read_delim(paste0(tab_dir, "02_SigFeatures_cyto_all.csv")),
-  "nmf" = read_delim(paste0(tab_dir, "02_SigFeatures_nmf_all.csv")),
-  "bracken" = read_delim(paste0(tab_dir, "02_SigFeatures_bracken_all.csv"))
+  "rna" = read_delim(file.path(tab_dir, "02_SigFeatures_rna_all.csv")),
+  "micro"  = read_delim(file.path(tab_dir, "02_SigFeatures_micro_all.csv")),
+  "lipid" = read_delim(file.path(tab_dir, "02_SigFeatures_lipid_all.csv")),
+  "cytokine"  = read_delim(file.path(tab_dir, "02_SigFeatures_cyto_all.csv")),
+  "nmf" = read_delim(file.path(tab_dir, "02_SigFeatures_nmf_all.csv")),
+  "bracken" = read_delim(file.path(tab_dir, "02_SigFeatures_bracken_all.csv"))
 )
 
 
@@ -477,7 +477,8 @@ df_list_feats <-
   group_by(visit, feature) %>% 
   left_join(df_feature_groups, by = c("feature"), relationship = "many-to-many")%>%
   filter(visit %in% c("01","03","05"))%>%
-  #####################
+
+#####################
 ##### REMOVING NAS FOR NOW BUT NEED TO FIX THE UNDERLYING PROBlem
 ##########################
 filter(!is.na(group)) #the removes 50 features
@@ -502,7 +503,7 @@ plt_flarepatterns<-
     
     plt_up = df_list_feats %>% 
       filter(group == x) %>%
-      mutate(visit = paste0("Visit ", visit))%>%
+      mutate(visit = file.path("Visit ", visit))%>%
       ggplot(aes(x=visit, y = estimate))+
       #geom_boxplot()+
       geom_smooth(method = "loess", se = TRUE, aes(group = dir, color = dir))+
@@ -532,7 +533,7 @@ plt_flarepatterns_all<-
                        "Transient\n(Late)"),
                      align = "vh")
 
-pdf(paste0(fig_dir,"plt_longitudinalpatterns.pdf"), width = 3.8, height = 7.75)
+pdf(file.path(fig_dir,"plt_longitudinalpatterns.pdf"), width = 3.8, height = 7.75)
 plt_flarepatterns_all
 dev.off()
 
@@ -576,11 +577,11 @@ enrich_plt_treat <- enrich_plots_treat %>%
   labs(title = "RNA - Enriched Pathways - Flare")
 
 
-pdf(paste0(fig_dir, "plt_GOTreat.pdf"), width = 15, height = 10)
+pdf(file.path(fig_dir, "plt_GOTreat.pdf"), width = 15, height = 10)
 enrich_plt_treat
 dev.off()
 
-pdf(paste0(fig_dir, "plt_GOFlare.pdf"),width = 15, height = 10)
+pdf(file.path(fig_dir, "plt_GOFlare.pdf"),width = 15, height = 10)
 enrich_plt_flare
 dev.off()
 
@@ -588,7 +589,7 @@ dev.off()
 # Cytokine Plots
 #-------------------------------------------------------------------------------
 
-df_cytokine <- read_delim(paste0(tab_dir, "02_SigFeatures_cyto_all.csv"))
+df_cytokine <- read_delim(file.path(tab_dir, "02_SigFeatures_cyto_all.csv"))
 
 plt_cyto_log2FC <- df_cytokine %>% 
   select(visit, feature, estimate, conf.low, conf.high, padj) %>% 
@@ -606,7 +607,7 @@ plt_cyto_log2FC <- df_cytokine %>%
        caption = "* represents significant difference in cytokine concentration between LE and NL skin") +
   theme(strip.text = element_text(size = 12, face = "bold"))
 
-pdf(paste0(fig_dir, "plt_cyto_log2FC.pdf"), width = 11, height = 8)
+pdf(file.path(fig_dir, "plt_cyto_log2FC.pdf"), width = 11, height = 8)
 plt_cyto_log2FC 
 dev.off()
 
@@ -625,7 +626,7 @@ plt_cyto_groups_flare <- df_cytokine  %>%
         title = element_markdown(size = 8)) 
 
 
-pdf(paste0(fig_dir, "plt_sig_cyto_flare.pdf"), width = 6, height = 4)
+pdf(file.path(fig_dir, "plt_sig_cyto_flare.pdf"), width = 6, height = 4)
 plt_cyto_groups_flare
 dev.off()
 
@@ -644,7 +645,7 @@ plt_cyto_groups_treat <- df_cytokine  %>%
         title = element_markdown(size = 8)) 
 
 
-pdf(paste0(fig_dir, "plt_sig_cyto_treat.pdf"), width = 6, height = 4)
+pdf(file.path(fig_dir, "plt_sig_cyto_treat.pdf"), width = 6, height = 4)
 plt_cyto_groups_treat
 dev.off()
 
@@ -652,7 +653,7 @@ dev.off()
 # Lipids 
 #-------------------------------------------------------------------------------
 
-df_lipid <- read_delim(paste0(tab_dir, "02_SigFeatures_lipidSpecies.csv"))
+df_lipid <- read_delim(file.path(tab_dir, "02_SigFeatures_lipidSpecies.csv"))
 
 # For easier interpretation - look at lipid types 
 
@@ -669,7 +670,7 @@ plt_LipidSpecies_groups_flare <- df_lipid %>%
        title = "Change in Lipid Species - Flare")
 
 
-ggsave(paste0(fig_dir, "plt_sig_LipidSpecies_Flare.pdf"), plt_LipidSpecies_groups_flare,  width = 6, height = 2)
+ggsave(file.path(fig_dir, "plt_sig_LipidSpecies_Flare.pdf"), plt_LipidSpecies_groups_flare,  width = 6, height = 2)
 
 plt_LipidSpecies_groups_treat <- df_lipid %>% 
   #left_join(df_feature_groups, by = c("dir", "feature")) %>%
@@ -683,7 +684,7 @@ plt_LipidSpecies_groups_treat <- df_lipid %>%
        title = "Change in Lipid Species - Treatment")
 
 
-ggsave(paste0(fig_dir, "plt_sig_LipidSpecies_Treat.pdf"), plt_LipidSpecies_groups_treat, width = 6, height = 2)
+ggsave(file.path(fig_dir, "plt_sig_LipidSpecies_Treat.pdf"), plt_LipidSpecies_groups_treat, width = 6, height = 2)
 
 
 
@@ -737,7 +738,7 @@ plt_lipid_ratios <-
                                 "CER[S]-(d17:1)/CER[S]-(d18:1)"))
 
 
-pdf(paste0(fig_dir, "plt_LipidRatios.pdf"), width = 8, height = 8)
+pdf(file.path(fig_dir, "plt_LipidRatios.pdf"), width = 8, height = 8)
 plt_lipid_ratios
 dev.off()    
 
@@ -745,7 +746,7 @@ dev.off()
 
 #======================= Export all plots to a single pdf for easier printing 
 
-pdf(paste0(fig_dir, "plt_AllPlots.pdf"))
+pdf(file.path(fig_dir, "plt_AllPlots.pdf"))
 plt_hmap_tlss_region
 plt_hmap_tlss_total
 plt_hmap_tlss_final

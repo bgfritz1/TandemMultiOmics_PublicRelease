@@ -194,50 +194,50 @@ meta_inclusion %>%
              "how_often_bath","last_bath")), ~ as.factor(.))
     ) 
 
-write_csv(tbl_general, paste0(tab_dir, "01_metadata_general.csv"))
+write_csv(tbl_general, file.path(tab_dir, "01_metadata_general.csv"))
 
 
 ## Export Cleaned Data ---------------------------------------------------------
 
 # Metadata
-write_csv(meta_inclusion, paste0(tab_dir, "01_meta_inclusion.csv"))
-write_csv(meta_sample, paste0(tab_dir, "01_metadata_samples.csv"))
+write_csv(meta_inclusion, file.path(tab_dir, "01_meta_inclusion.csv"))
+write_csv(meta_sample, file.path(tab_dir, "01_metadata_samples.csv"))
 
 #TLSS, EASI, POEM, ITCH
-write_csv(tlss_all, paste0(tab_dir, "01_df_tlss_region.csv"))
-write_csv(tlss_total, paste0(tab_dir, "01_df_tlss_total.csv"))
-write_csv(easi_all, paste0(tab_dir, "01_df_easi_all.csv"))
-write_csv(easi_regions, paste0(tab_dir, "01_df_easi_region.csv"))
-write_csv(easi_total, paste0(tab_dir, "01_df_easi_total.csv"))
-write_csv(df_poem, paste0(tab_dir, "01_df_poem.csv"))
-write_csv(df_itch, paste0(tab_dir, "01_df_itch.csv"))
+write_csv(tlss_all, file.path(tab_dir, "01_df_tlss_region.csv"))
+write_csv(tlss_total, file.path(tab_dir, "01_df_tlss_total.csv"))
+write_csv(easi_all, file.path(tab_dir, "01_df_easi_all.csv"))
+write_csv(easi_regions, file.path(tab_dir, "01_df_easi_region.csv"))
+write_csv(easi_total, file.path(tab_dir, "01_df_easi_total.csv"))
+write_csv(df_poem, file.path(tab_dir, "01_df_poem.csv"))
+write_csv(df_itch, file.path(tab_dir, "01_df_itch.csv"))
 
 #RNA-seq
-write_csv(rna, paste0(tab_dir, "01_rna_counts.csv"))
-write_csv(rna_preproc, paste0(tab_dir, "01_rna_preprocessed.csv"))
+write_csv(rna, file.path(tab_dir, "01_rna_counts.csv"))
+write_csv(rna_preproc, file.path(tab_dir, "01_rna_preprocessed.csv"))
 
 #Lipid
-write_csv(lipid, paste0(tab_dir, "01_lipid_pmol.csv"))
-write_csv(lipid_preproc, paste0(tab_dir, "01_lipid_preprocessed.csv"))
+write_csv(lipid, file.path(tab_dir, "01_lipid_pmol.csv"))
+write_csv(lipid_preproc, file.path(tab_dir, "01_lipid_preprocessed.csv"))
 
 #Microbiome
-write_rds(micro, paste0(tab_dir, "01_microbiome_raw.rds"))
-write_rds(micro_preproc, paste0(tab_dir, "01_microbiome_preprocessed.rds"))
-write_rds(micro_preproc_genus, paste0(tab_dir, "01_microbiome_preprocessed_genus.rds"))
-write_rds(micro_preproc_species, paste0(tab_dir, "01_microbiome_preprocessed_species.rds"))
-write_csv(micro_preproc_otu, paste0(tab_dir, "01_microbiome_preprocessed_otu.csv"))
-write_csv(micro_preproc_otu_genus, paste0(tab_dir, "01_microbiome_preprocessed_otu_Genus.csv"))
-write_csv(micro_preproc_otu_species, paste0(tab_dir, "01_microbiome_preprocessed_otu_Species.csv"))
-write_csv(data.frame(tax_table(micro)) %>% rownames_to_column("ASV"), paste0(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
+write_rds(micro, file.path(tab_dir, "01_microbiome_raw.rds"))
+write_rds(micro_preproc, file.path(tab_dir, "01_microbiome_preprocessed.rds"))
+write_rds(micro_preproc_genus, file.path(tab_dir, "01_microbiome_preprocessed_genus.rds"))
+write_rds(micro_preproc_species, file.path(tab_dir, "01_microbiome_preprocessed_species.rds"))
+write_csv(micro_preproc_otu, file.path(tab_dir, "01_microbiome_preprocessed_otu.csv"))
+write_csv(micro_preproc_otu_genus, file.path(tab_dir, "01_microbiome_preprocessed_otu_Genus.csv"))
+write_csv(micro_preproc_otu_species, file.path(tab_dir, "01_microbiome_preprocessed_otu_Species.csv"))
+write_csv(data.frame(tax_table(micro)) %>% rownames_to_column("ASV"), file.path(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
 
 #Bracken
-write_csv(bracken,  paste0(tab_dir, "01_bracken.csv"))
-write_csv(bracken_preproc,  paste0(tab_dir, "01_bracken_preprocessed.csv"))
+write_csv(bracken,  file.path(tab_dir, "01_bracken.csv"))
+write_csv(bracken_preproc,  file.path(tab_dir, "01_bracken_preprocessed.csv"))
 
 #Cytokines
-write_csv(cyto, paste0(tab_dir, "01_cyto.csv"))
-write_csv(cyto_preproc, paste0(tab_dir, "01_cyto_preprocessed.csv"))
+write_csv(cyto, file.path(tab_dir, "01_cyto.csv"))
+write_csv(cyto_preproc, file.path(tab_dir, "01_cyto_preprocessed.csv"))
 
 #NMF
-write_csv(nmf, paste0(tab_dir, "01_nmf.csv"))
-write_csv(nmf_preproc, paste0(tab_dir, "01_nmf_preprocessed.csv"))
+write_csv(nmf, file.path(tab_dir, "01_nmf.csv"))
+write_csv(nmf_preproc, file.path(tab_dir, "01_nmf_preprocessed.csv"))
