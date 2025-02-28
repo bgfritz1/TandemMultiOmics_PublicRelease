@@ -19,7 +19,7 @@
 
 rm(list=ls())
 
-#libraries
+#Load Required Libraries
 library(ggtext)
 library(ggbeeswarm)
 library(gridExtra)
@@ -47,13 +47,11 @@ project_seed <- 100
 #--------------------------------------------
 # Set Directories
 #--------------------------------------------
-base_dir = paste0(here::here())
-out_dir = paste0(here::here(), "/results_TEST_14102024/")
-
-
-fig_dir = paste0(out_dir, "generated_figures/")
-tab_dir = paste0(out_dir, "generated_data/")
-rds_dir = paste0(out_dir, "generated_rds/")
+base_dir = here::here()
+out_dir = file.path(here::here(), "/results_TEST_20250113/")
+fig_dir = file.path(out_dir, "generated_figures/")
+tab_dir = file.path(out_dir, "generated_data/")
+rds_dir = file.path(out_dir, "generated_rds/")
 
 meta_sample_path = paste0(tab_dir, "01_meta_samples.csv")
 
@@ -77,6 +75,8 @@ file_paths <- list(
   rna_pools = "./metadata/rna_index_pools.csv",
   micro_taxa = "./generated_data/dada2/taxa-sp.RDS",
   micro_counts = "./generated_data/dada2/seqTab.nochimeras.RDS",
+  mixcr_data = "./data/mixcr/df_mixcr_clones.csv",
+  mixcr_qc = "./data/mixcr/df_mixcr_qc.csv",
   cyto = "./data/cytokines/Kopi af Result file MSD_Cytokiner.xlsx",
   nmf = "./data/NMF/NMF_Rformatted_CORRECTED.tsv",
   bracken = "./data/bracken/bac_count_table.csv",
@@ -107,8 +107,8 @@ preprocessing_params <- list(
   ),
   "micro" = list(
     excl_samples = NULL, #Don't exclude any samples
-    min_thresh = 5, #Taxa must have > thresh counts in at least min_group samples
-    min_group = 20, #Genes must be present in at least 20 samples
+    min_thresh = 20, #Taxa must have > thresh counts in at least min_group samples
+    min_group = 5, #Genes must be present in at least 20 samples
     remove_outliers = T,
     outlier_pcs = 2,
     outlier_sd_thresh = 5
