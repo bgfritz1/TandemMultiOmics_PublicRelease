@@ -38,6 +38,7 @@ library(ggfortify)
 library(ggdendro)
 library(tidyverse)
 library(magick)
+library(immunarch)
 
 #--------------------------------------------
 # Set seed
@@ -48,7 +49,7 @@ project_seed <- 100
 # Set Directories
 #--------------------------------------------
 base_dir = paste0(here::here())
-out_dir = paste0(here::here(), "/results_TEST_14102024/")
+out_dir = paste0(here::here(), "/results/")
 
 
 fig_dir = paste0(out_dir, "generated_figures/")
@@ -70,18 +71,18 @@ for(dir in file.path(c(out_dir, fig_dir, tab_dir, rds_dir))){
 ## Set up File import
 
 file_paths <- list(
-  metadata_ad = "./metadata/TANDEMMikrobiom_DATA_2024-02-27_1329.csv",
-  metadata_ctrl = "./metadata/TANDEMMikrobiomRASKK-ClinicalDataControls_DATA_2024-04-17_1335.csv",
-  rna_counts = "./data/count_matrix.tsv",
-  rna_key = "./metadata/rna_sample_key.tsv",
-  rna_pools = "./metadata/rna_index_pools.csv",
-  micro_taxa = "./generated_data/dada2/taxa-sp.RDS",
-  micro_counts = "./generated_data/dada2/seqTab.nochimeras.RDS",
-  cyto = "./data/cytokines/Kopi af Result file MSD_Cytokiner.xlsx",
-  nmf = "./data/NMF/NMF_Rformatted_CORRECTED.tsv",
-  bracken = "./data/bracken/bac_count_table.csv",
-  lipid = "./data/lipid/A1_Data_Q-VP231011_861-1.xlsx",
-  gene_list = "./data/20240522_AllGenes.csv" # getEnsemblGenes(values = rna$gene) #If you want to generate the genes again
+  metadata_ad = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/metadata/TANDEMMikrobiom_DATA_2024-02-27_1329.csv",
+  metadata_ctrl = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/metadata/TANDEMMikrobiomRASKK-ClinicalDataControls_DATA_2024-04-17_1335.csv",
+  rna_counts = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/count_matrix.tsv",
+  rna_key = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/metadata/rna_sample_key.tsv",
+  rna_pools = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/metadata/rna_index_pools.csv",
+  micro_taxa = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/generated_data/dada2/taxa-sp.RDS",
+  micro_counts = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/generated_data/dada2/seqTab.nochimeras.RDS",
+  cyto = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/cytokines/Kopi af Result file MSD_Cytokiner.xlsx",
+  nmf = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/NMF/NMF_Rformatted_CORRECTED.tsv",
+  bracken = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/bracken/bac_count_table.csv",
+  lipid = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/lipid/A1_Data_Q-VP231011_861-1.xlsx",
+  gene_list = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/20240522_AllGenes.csv" # getEnsemblGenes(values = rna$gene) #If you want to generate the genes again
 )
 
 #--------------------------------------------
@@ -408,7 +409,7 @@ standardizeNames <- function(names, type, rna_key=NULL) {
   
   if (any(duplicated(key$clean_id))) {
     dups <- key$clean_id[duplicated(key$clean_id)]
-    warning("WARNING: Names contain duplicates, when they should probably be unique:\n", toupper(paste0(dups, "\n")))
+    warning("WARNING: Names contain duplicates, when they should probably be unique:/n", toupper(paste0(dups, "/n")))
   }
   
   return(lookup[names])
@@ -653,15 +654,15 @@ getMetadata <- function(sample_ids){
     print("All samples IDs found")
     if(any(duplicated(meta_samples))){
       dups <- meta_samples$sample[duplicated(meta_samples$sample)]
-      warning("WARNING: The following metadata lines are duplicated:\n", 
-              paste0(dups, "\n"),
+      warning("WARNING: The following metadata lines are duplicated:/n", 
+              paste0(dups, "/n"),
               "These will be collapsed.")
       meta_samples <- meta_samples %>% distinct()
     }
   } else {
     missing_metadata <- sample_ids[!(sample_ids %in% meta_samples$sample)]
-    warning("WARNING: The following samples are missing metadata:\n", 
-            paste0(missing_metadata, "\n"))
+    warning("WARNING: The following samples are missing metadata:/n", 
+            paste0(missing_metadata, "/n"))
   }
   
   meta_out <- 
@@ -895,7 +896,7 @@ calcDistances <- function(data, data_type){
 calculate_daily_means <- function(data) {
   # Extract day from sample names
   sample_names <- colnames(data)
-  day <- paste0("Day_", gsub(".*_(\\d+)_.*", "\\1", sample_names))
+  day <- paste0("Day_", gsub(".*_(/d+)_.*", "/1", sample_names))
   
   # Create a dataframe to store the results
   result <- data.frame(row.names = rownames(data))
@@ -920,7 +921,7 @@ findCompleteCases <- function(samples, methods, skin_types, time_points){
   
   complete_cases <- character(0) #Initialize output vector
   
-  for(patient_id in unique(sub("TM-(\\d+R*)-.*", "\\1", samples))){
+  for(patient_id in unique(sub("TM-(/d+R*)-.*", "/1", samples))){
     patient_samples <- character(0)
     print(paste0(patient_id, "-------------------------------------"))
     for (time_point in time_points){
@@ -1018,7 +1019,7 @@ combineAllData <- function(list, n_clust, remove_NS=T, complete_cases=F){
 orderSamplesbyDay <- function(df){
   #Note: Doesn't account for sample type (LE/NL/NS)
   samples <- colnames(df)
-  sample_day <- sub("([^_]+_){2}([^_]+)_.*", "\\2", samples)
+  sample_day <- sub("([^_]+_){2}([^_]+)_.*", "/2", samples)
   
   return(df[,samples[order(sample_day)]])
 }
@@ -1129,7 +1130,7 @@ preprocessRNAseq <- function(data, include_genes=NULL, thresh,
     outliers <- apply(pca$x[,1:outlier_pcs], 2, function(x) which( abs(x - mean(x)) > (outlier_sd_thresh * sd(x)) ))
     
     writeLines(paste0("Identified Outliers with PCA: ", names(unlist(outliers))))
-    outliers <- gsub("PC[0-9]+\\.", "", names(unlist(outliers)))
+    outliers <- gsub("PC[0-9]+/.", "", names(unlist(outliers)))
     
     df <- df[,!colnames(df) %in% outliers]
   }
@@ -1184,7 +1185,7 @@ preprocess16S <- function(data, taxa, thresh, min_group,
       otu_table(ps) <- t(tmp) #transpoe back so taxa are columns
       
       warning(paste0("Samples removed (Identified As outliers on PCA): ", 
-                     names(outliers), "\n"))
+                     names(outliers), "/n"))
     } 
   }
   
@@ -1229,7 +1230,7 @@ preprocessNMFCyto <- function(data, excl_samples=NULL,
     outliers <- apply(pca_res$x[,1:outlier_pcs], 2, function(x) which( abs(x - mean(x)) > (outlier_sd_thresh * sd(x)) ))
     outliers <- names(unlist(outliers))
     writeLines(paste0("Identified Outliers with PCA: ", outliers))
-    outliers <- gsub("PC[0-9]+\\.", "", outliers)
+    outliers <- gsub("PC[0-9]+/.", "", outliers)
     
     # Filter df based on identified outliers
     df <- df[!df[[id_colname]] %in% outliers,]
@@ -1280,7 +1281,7 @@ preprocessBracken <- function(data, thresh=0,
     if(length(outliers)>0){
       df <- df[,-outliers]
       warning(paste0("Samples removed (Identified As outliers on PCA): ", 
-                     names(outliers), "\n"))
+                     names(outliers), "/n"))
     } 
   }
   
@@ -1373,7 +1374,7 @@ plotGeneBiotypes <- function(ensembl_ids, gene_data, cutoff=5){
    ggplot(df, aes(x=gene_biotype, y = n))+
     geom_bar(stat="identity")+
      labs(x="Gene Biotype",
-          y = paste0("\\# of Genes (n = ", 
+          y = paste0("/# of Genes (n = ", 
                      format(n_genes, big.mark=","),")"),
           title = "Distribution of Genes by Ensembl Biotype",
           caption = paste0("*Biotypes with less than ", cutoff, " genes
@@ -1413,7 +1414,7 @@ preprocessLipids <- function(df, thresh=0, min_group=20, remove_outliers=F,
     outliers <- apply(pca$x[,c(1:outlier_pcs)], 2, function(x) which(abs(x - mean(x)) > (outlier_sd_thresh * sd(x)) ))
     
     writeLines(paste0("Identified Outliers with PCA: ", names(unlist(outliers))))
-    outliers <- gsub("PC[0-9]+\\.", "", names(unlist(outliers)))
+    outliers <- gsub("PC[0-9]+/.", "", names(unlist(outliers)))
     
     df <- df[,!colnames(df) %in% outliers] 
   }
@@ -1625,9 +1626,9 @@ getMsigDB <- function(category, subcategories, species = "Homo sapiens"){
   require(msigdbr)
   
   db = msigdbr::msigdbr(species, category)
-  message(paste0("Importing MsigDatabase: ", category), "\n")
+  message(paste0("Importing MsigDatabase: ", category), "/n")
   message("Possible Subcategories:")
-  message(paste0(capture.output(table(db$gs_subcat)), collapse = "\n"), "\n")
+  message(paste0(capture.output(table(db$gs_subcat)), collapse = "/n"), "/n")
   message("Selected subcategories: ", paste0(subcategories, collapse = ", "))
   
   ## Get Pathway DB of interest

@@ -692,8 +692,8 @@ ggsave(paste0(fig_dir, "plt_sig_LipidSpecies_Treat.pdf"), plt_LipidSpecies_group
 # Data
 
 
-lipid <- importLipid("./data/lipid/A1_Data_Q-VP231011_861-1.xlsx") %>% column_to_rownames("feature")
-lipid_classes <- readxl::read_excel("./data/lipid/A1_Data_Q-VP231011_861-1.xlsx", sheet="lipid data") 
+lipid <- importLipid(file_paths[["lipid"]]) %>% column_to_rownames("feature")
+lipid_classes <- readxl::read_excel(file_paths[["lipid"]], sheet="lipid data") 
 
 
 plt_lipidratios <- function(grepl_1, grepl_2){

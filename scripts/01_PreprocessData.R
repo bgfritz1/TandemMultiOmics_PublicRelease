@@ -199,9 +199,11 @@ write_csv(tbl_general, paste0(tab_dir, "01_metadata_general.csv"))
 
 ## Export Cleaned Data ---------------------------------------------------------
 
+# Metadata
 write_csv(meta_inclusion, paste0(tab_dir, "01_meta_inclusion.csv"))
 write_csv(meta_sample, paste0(tab_dir, "01_metadata_samples.csv"))
 
+#TLSS, EASI, POEM, ITCH
 write_csv(tlss_all, paste0(tab_dir, "01_df_tlss_region.csv"))
 write_csv(tlss_total, paste0(tab_dir, "01_df_tlss_total.csv"))
 write_csv(easi_all, paste0(tab_dir, "01_df_easi_all.csv"))
@@ -210,29 +212,32 @@ write_csv(easi_total, paste0(tab_dir, "01_df_easi_total.csv"))
 write_csv(df_poem, paste0(tab_dir, "01_df_poem.csv"))
 write_csv(df_itch, paste0(tab_dir, "01_df_itch.csv"))
 
+#RNA-seq
 write_csv(rna, paste0(tab_dir, "01_rna_counts.csv"))
 write_csv(rna_preproc, paste0(tab_dir, "01_rna_preprocessed.csv"))
 
+#Lipid
 write_csv(lipid, paste0(tab_dir, "01_lipid_pmol.csv"))
 write_csv(lipid_preproc, paste0(tab_dir, "01_lipid_preprocessed.csv"))
 
+#Microbiome
 write_rds(micro, paste0(tab_dir, "01_microbiome_raw.rds"))
 write_rds(micro_preproc, paste0(tab_dir, "01_microbiome_preprocessed.rds"))
 write_rds(micro_preproc_genus, paste0(tab_dir, "01_microbiome_preprocessed_genus.rds"))
 write_rds(micro_preproc_species, paste0(tab_dir, "01_microbiome_preprocessed_species.rds"))
-
-
 write_csv(micro_preproc_otu, paste0(tab_dir, "01_microbiome_preprocessed_otu.csv"))
 write_csv(micro_preproc_otu_genus, paste0(tab_dir, "01_microbiome_preprocessed_otu_Genus.csv"))
 write_csv(micro_preproc_otu_species, paste0(tab_dir, "01_microbiome_preprocessed_otu_Species.csv"))
+write_csv(data.frame(tax_table(micro)) %>% rownames_to_column("ASV"), paste0(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
 
+#Bracken
 write_csv(bracken,  paste0(tab_dir, "01_bracken.csv"))
 write_csv(bracken_preproc,  paste0(tab_dir, "01_bracken_preprocessed.csv"))
 
-write_csv(data.frame(tax_table(micro)) %>% rownames_to_column("ASV"), paste0(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
-
+#Cytokines
 write_csv(cyto, paste0(tab_dir, "01_cyto.csv"))
 write_csv(cyto_preproc, paste0(tab_dir, "01_cyto_preprocessed.csv"))
 
+#NMF
 write_csv(nmf, paste0(tab_dir, "01_nmf.csv"))
 write_csv(nmf_preproc, paste0(tab_dir, "01_nmf_preprocessed.csv"))
