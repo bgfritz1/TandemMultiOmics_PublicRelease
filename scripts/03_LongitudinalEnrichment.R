@@ -190,20 +190,14 @@ go_enrichment_flare <-
                  bg_genes = background_genes) %>%
   bind_rows()
 
-go_enrichment_flare <- 
-  run_enrichment(df_feature_groups %>% 
-                   filter(period == "flare"), 
-                 bg_genes = background_genes) %>%
-    bind_rows()
-
 go_enrichment_treat <- 
   run_enrichment(df_feature_groups %>% 
                    filter(period == "treat"), bg_genes = background_genes) %>%
     bind_rows()
 
 
-write_csv(go_enrichment_flare, paste(tab_dir, "03_rna_GOenrich_flare.csv"))
-write_csv(go_enrichment_treat, paste(tab_dir, "03_rna_GOenrich_treat.csv"))
+write_csv(go_enrichment_flare, file.path(tab_dir, "03_rna_GOenrich_flare.csv"))
+write_csv(go_enrichment_treat, file.path(tab_dir, "03_rna_GOenrich_treat.csv"))
 
 #-------------------------------------------------------------------------------
 # Microbiome - ########TO be moved sometime

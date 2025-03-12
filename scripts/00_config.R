@@ -454,22 +454,26 @@ preprocessMetadata <- function(meta, sample_list=NULL, type=c("samples", "inclus
                            delim = "_", 
                            names = c(NA, "study_id", "visit", "analysis", "skin_type"),
                            cols_remove =F) %>%
-      mutate("record_id" = str_extract(sample, "TM_[0-9]+R?_[0-9]+"),
-             "study_id" = str_pad(study_id, width = 2, pad = 0, side = "left"), 
-             "type" = case_when(
+      mutate(record_id = str_extract(sample, "TM_[0-9]+R?_[0-9]+"),
+             study_id = str_pad(study_id, width = 2, pad = 0, side = "left"), 
+             type = case_when(
                analysis == "RNA" ~ "biops",
                analysis == "16S" ~ "swab",
                analysis == "CYTO" ~ "tape",
                analysis == "NMF" ~ "tape"
              ),
-             "study_period" = case_when(
+             study_period = case_when(
                (skin_type %in% c("LE", "NL") & 
                   (visit %in% c("01", "02", "03", "04", "05"))) ~ "flare",
                (skin_type %in% c("LE", "NL")) & 
                  (visit %in% c("06", "07", "08", "09", ("10"))) ~ "treatment",
                skin_type %in% c("NS", "SK") ~ "control"
              ), 
-             visit_rel = as.numeric(visit)-1)  %>%
+             visit_rel = as.numeric(visit),
+             visit_rel = case_when(
+              visit_rel > 5 ~ visit_rel - 5,
+              TRUE ~ visit_rel)
+      )  %>%
       relocate(study_period, .before = type)
     
     df_location <- 

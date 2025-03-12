@@ -542,8 +542,8 @@ dev.off()
 # GO enrichment 
 #-------------------------------------------------------------------------------
 
-df_GOrna_flare <- read_delim(paste(tab_dir, "03_rna_GOenrich_flare.csv"))
-df_GOrna_treat <- read_delim(paste(tab_dir, "03_rna_GOenrich_treat.csv"))
+df_GOrna_flare <- read_delim(file.path(tab_dir, "03_rna_GOenrich_flare.csv"))
+df_GOrna_treat <- read_delim(file.path(tab_dir, "03_rna_GOenrich_treat.csv"))
 
 # Enrichment plots - Flare 
 
