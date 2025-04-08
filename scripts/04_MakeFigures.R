@@ -107,7 +107,7 @@ df_easi_region <- read_delim(file.path(tab_dir, "01_df_easi_region.csv")) %>% co
 
 plt_hmap_easi_region <- generate_heatmap(df_easi_region, "EASI Regions", "EASI Region Score", cluster_rows = TRUE,
                                          color_scheme = c("#295070", "#56B1F7","#FEE08B", "#F46D43", "#D73027", "#661916"))
-plt_hmap_easi_total <- generate_heatmap(df_easi_total, "EASI", "EASI total Score", 
+plt_hmap_easi_total <- generate_heatmap(df_easi_total, "EASI Region", "EASI Total", 
                                         cluster_rows = TRUE, split_rows = 3,
                                         color_scheme = c("#295070", "#56B1F7","#FEE08B", "#F46D43", "#D73027", "#661916"))
 
@@ -793,5 +793,41 @@ plt_lipid_ratios
 dev.off()
 
 
+# Make Figure 1 -------------------------
 
+# Plot Layout
+lay <- rbind(
+  c(1,1,3),
+  c(1,1,3),
+  c(1,1,4),
+  c(2,2,4),
+  c(2,2,5),
+  c(2,2,5)
+)
 
+#Default margins
+margin <- theme(plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm"))
+
+#Convert heatmaps to grobs 
+g <- list(
+  grid.grabExpr(draw(plt_hmap_easi_region + plt_hmap_easi_total)),
+  grid.grabExpr(draw(plt_hmap_tlss_region + plt_hmap_tlss_total)),
+  plt_tlss_time,
+  grid.grabExpr(draw(plt_hmap_itch)),
+  grid.grabExpr(draw(plt_hmap_poem))
+)
+
+#
+p.final <- arrangeGrob(grobs=g, layout_matrix = lay)
+
+p <- as_ggplot(p.final) +
+  cowplot::draw_plot_label(label = c(
+    "A", 
+    "B",
+    "C",
+    "D",
+    "E"
+  ))
+
+ggsave(filename = file.path(fig_dir, "Fig1_Final.png"),
+p, width = 10, height = 10, bg = "white")
