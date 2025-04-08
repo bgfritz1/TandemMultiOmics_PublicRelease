@@ -32,7 +32,7 @@ checkOutputDir()
 generate_heatmap <- function(data, column_title, name, cluster_cols = FALSE, 
                              cluster_rows = FALSE, row_clust_method = "ward.D2", 
                              fontsize = 8, color_scheme = c("#56B1F7", "#FEE08B", "#D73027"), 
-                             split_rows = NULL, num_breaks = 10) {
+                             split_rows = NULL, num_breaks = 10, show_heatmap_legend = TRUE) {
   max_value <- max(data, na.rm = TRUE)
   
   # Create evenly spaced breakpoints for better color resolution
@@ -51,9 +51,9 @@ generate_heatmap <- function(data, column_title, name, cluster_cols = FALSE,
                           row_names_gp = gpar(fontsize = fontsize), 
                           column_names_gp = gpar(fontsize = fontsize), 
                           col = color_function,
+                          show_heatmap_legend = show_heatmap_legend,
                           split = split_rows)
 }
-
 
 
 save_plot_as_pdf <- function(plot, filename, width = 8, height = 5) {
@@ -79,7 +79,7 @@ generate_pca_plot <- function(pca_result, title, legend_labels, skin_type_colors
           legend.margin = margin(), legend.spacing.x = unit(1.0, 'pt'),
           legend.text = element_markdown(size = 14), legend.title = element_text(size = 14, vjust = 1),
           plot.margin = margin(t = fig_padding / 5, l = fig_padding / 5, 
-                               r = fig_padding / 5, b = fig_padding / 5, unit = "pt")) + 
+                               r = fig_padding / 5, b = fig_padding / 5, unit = "pt")) +  
     guides(color = guide_legend(nrow = 6, override.aes = list(shape = NA), keywidth = unit(0, "pt")),
            shape = guide_legend(nrow = 3))
 }
@@ -88,43 +88,86 @@ generate_pca_plot <- function(pca_result, title, legend_labels, skin_type_colors
 df_meta <- read_delim(file.path(tab_dir, "01_metadata_samples.csv")) %>% column_to_rownames("sample")
 
 #-------------------------------------------------------------------------------
-# Heatmaps ---------------------------------------------------------------------
+#  Import Data -----------------------------------------------------------------
 #-------------------------------------------------------------------------------
 
-# TLSS
-df_tlss_total <- read_delim(file.path(tab_dir, "01_df_tlss_total.csv")) %>% column_to_rownames("study_id")
-df_tlss_region <- read_delim(file.path(tab_dir, "01_df_tlss_region.csv")) %>% column_to_rownames("study_id")
+df_easi_total = read_delim(file.path(tab_dir, "01_df_easi_total.csv")) %>% column_to_rownames("study_id")
+df_easi_region = read_delim(file.path(tab_dir, "01_df_easi_region.csv")) %>% column_to_rownames("study_id")
+df_tlss_total = read_delim(file.path(tab_dir, "01_df_tlss_total.csv")) %>% column_to_rownames("study_id")
+df_tlss_region = read_delim(file.path(tab_dir, "01_df_tlss_region.csv")) %>% column_to_rownames("study_id")
 
-plt_hmap_tlss_region <- generate_heatmap(df_tlss_region, "TLSS Regions", "TLSS Region", cluster_rows = TRUE)
-plt_hmap_tlss_total <- generate_heatmap(df_tlss_total, "TLSS Total", "TLSS Total")
 
-plt_hmap_tlss_final <- plt_hmap_tlss_region + plt_hmap_tlss_total
-save_plot_as_pdf(plt_hmap_tlss_final, "plt_hmap_tlss.pdf")
+#-------------------------------------------------------------------------------
+#  EASI and TLSS Heatmaps-------------------------------------------------------
+#-------------------------------------------------------------------------------
 
-# EASI
-df_easi_total <- read_delim(file.path(tab_dir, "01_df_easi_total.csv")) %>% column_to_rownames("study_id")
-df_easi_region <- read_delim(file.path(tab_dir, "01_df_easi_region.csv")) %>% column_to_rownames("study_id")
+generate_heatmaps <- function(metric, df_total, df_region) {
+  # Make total heatmap
+  total_hmap <- generate_heatmap(df_total, paste0(metric, " Total"), paste0(metric, " Total"))
 
-plt_hmap_easi_region <- generate_heatmap(df_easi_region, "EASI Regions", "EASI Region Score", cluster_rows = TRUE,
-                                         color_scheme = c("#295070", "#56B1F7","#FEE08B", "#F46D43", "#D73027", "#661916"))
-plt_hmap_easi_total <- generate_heatmap(df_easi_total, "EASI Region", "EASI Total", 
-                                        cluster_rows = TRUE, split_rows = 3,
-                                        color_scheme = c("#295070", "#56B1F7","#FEE08B", "#F46D43", "#D73027", "#661916"))
+  # Extract region names
+  groups <- unique(stringr::str_extract(colnames(df_region), "_\\w+_"))
 
-plt_hmap_easi_final <- plt_hmap_easi_region + plt_hmap_easi_total
-save_plot_as_pdf(plt_hmap_easi_final, "plt_hmap_easi.pdf")
+  # Calculate clustering from all regions
+  row_clusters <- dist(df_region)
+  row_hclust <- hclust(row_clusters, method = "ward.D2")
 
-# POEM
+  # Make a heatmap for each region
+  region_hmap_list <- lapply(groups, function(x) {
+    df <- df_region[, grepl(x, colnames(df_region))]
+    generate_heatmap(df, x, x, cluster_rows = as.dendrogram(row_hclust), split = 3, show_heatmap_legend = FALSE)
+  })
+
+  # Combine Regions into single heatmap
+  region_hmap <- Reduce("+", region_hmap_list)
+
+  # Make Combined, total + region heatmap 
+  combined_hmap <- region_hmap + total_hmap
+
+  #Return
+  out <- list("total" = total_hmap, "region" = region_hmap, "combined" = combined_hmap)
+}
+
+# Make the heatmaps 
+heatmaps <- list (
+  tlss  = generate_heatmaps("tlss", df_total = df_tlss_total, df_region = df_tlss_region),
+  easi = generate_heatmaps("easi", df_total = df_easi_total, df_region = df_easi_region)
+)
+
+# Save them to PDF ----------------------
+
+metrics <- c("tlss", "easi")
+categories <- c("total", "region", "combined")
+
+# Loop to save all plots
+for (metric in metrics) {
+  for (category in categories) {
+    save_plot_as_pdf(
+      heatmaps[[metric]][[category]], 
+      paste0("plt_hmap_", metric, "_", category, ".pdf")
+    )
+  }
+}
+
+#-------------------------------------------------------------------------------
+#  POEM Heatmaps ---------------------------------------------------------------
+#-------------------------------------------------------------------------------
+
 df_poem <- read_delim(file.path(tab_dir, "01_df_poem.csv")) %>% column_to_rownames("study_id")
 plt_hmap_poem <- generate_heatmap(df_poem, "POEM", "POEM Score", cluster_rows = TRUE)
 save_plot_as_pdf(plt_hmap_poem, "plt_hmap_poem.pdf")
 
-#Itch
+#-------------------------------------------------------------------------------
+#  Itch Heatmaps ---------------------------------------------------------------
+#-------------------------------------------------------------------------------
+
 df_itch <- read_delim(file.path(tab_dir, "01_df_itch.csv")) %>% column_to_rownames("study_id")
 plt_hmap_itch <- generate_heatmap(df_itch, "Itch", "Itch Score", cluster_rows = TRUE)
 save_plot_as_pdf(plt_hmap_itch, "plt_hmap_itch.pdf")
 
-# TLSS vs Time -----------------------------------------------------------------
+#-------------------------------------------------------------------------------
+#  TLSS vs. Time ---------------------------------------------------------------
+#-------------------------------------------------------------------------------
 
 plt_tlss_time <- df_tlss_total %>% 
   rownames_to_column("study_id") %>%
@@ -179,129 +222,129 @@ dev.off()
 # Overlap EASI/TLSS/POEM/ITCH
 #-------------------------------------------------------------------------------
 
-#Extract the dendograms from the heatmaps 
-hmap_dends <- lapply(list(
-  "tlss" = plt_hmap_tlss_region,
-  "easi" = plt_hmap_easi_region,
-  "poem" = plt_hmap_poem,
-  "itch" = plt_hmap_itch
-), function(x){
-  plt <- draw(x)
-  row_dend(plt)
-})
+# #Extract the dendograms from the heatmaps 
+# hmap_dends <- lapply(list(
+#   "tlss" = plt_hmap_tlss_regions,
+#   "easi" = plt_hmap_easi_regions,
+#   "poem" = plt_hmap_poem,
+#   "itch" = plt_hmap_itch
+# ), function(x){
+#   plt <- draw(x)
+#   row_dend(plt)
+# })
 
 
-dend_plots <- 
-lapply(seq_along(hmap_dends), function(x){
-  name <- names(hmap_dends)[x]
+# dend_plots <- 
+# lapply(seq_along(hmap_dends), function(x){
+#   name <- names(hmap_dends)[x]
   
-  factoextra::fviz_dend(x = hmap_dends[[x]], cex = 0.8, lwd = 0.8, k = 3,
-                        main = name,
-                        # Manually selected colors
-                        k_colors = c("red", "green3", "blue"),
-                        rect = TRUE, 
-                        rect_border = "gray", 
-                        rect_fill = FALSE)
-})
+#   factoextra::fviz_dend(x = hmap_dends[[x]], cex = 0.8, lwd = 0.8, k = 3,
+#                         main = name,
+#                         # Manually selected colors
+#                         k_colors = c("red", "green3", "blue"),
+#                         rect = TRUE, 
+#                         rect_border = "gray", 
+#                         rect_fill = FALSE)
+# })
 
-plt_dendo_groups <- 
-cowplot::plot_grid(plotlist = dend_plots, nrow = 4, ncol = 1)
-
-
-df_clusters <- lapply(hmap_dends, function(x){
-  hclusts <- as.hclust(x)
-  cutree_obj <- cutree(hclusts, k = 3)
-  return(tibble(
-    "study_id" = names(cutree_obj),
-    "cluster" = cutree_obj)
-  )
-}) %>% bind_rows(, .id = "type") %>%
-  pivot_wider(values_from = cluster, names_from = type) %>%
-  #From looking at the heatmaps, I'll specify the clusters 
-  #TLSS: 1: High Severity, 2: Medium severity, 3: Low severity
-  #EASI: 1: Medium Severity, 2: Low Severity, 3: High Severity 
-  #POEM: 1: Low, 2:Medium, 3: High Severity
-  #ITCH: 1: Severe, 2: Medium, 3: Low 
-  mutate(
-    tlss = case_match(tlss,
-       1 ~ 1,
-       2 ~ 2,
-       3 ~ 3
-    ),
-    easi = case_match(easi,
-       3 ~ 1,
-       1 ~ 2,
-       2 ~ 3
-    ),
-    poem = case_match(poem,
-       3 ~ 1,
-       2 ~ 2,
-       1 ~ 3
-    ),
-    itch = case_match(itch,
-       1 ~ 1,
-       2 ~ 2,
-       3 ~ 3)
-  )
+# plt_dendo_groups <- 
+# cowplot::plot_grid(plotlist = dend_plots, nrow = 4, ncol = 1)
 
 
-# Use coehens kappa to compare whether the clusters are consistent. 
-# For example: Is the "severe" TLSS cluster consistent with being in the "severe" 
-#              itch cluster, etc. 
+# df_clusters <- lapply(hmap_dends, function(x){
+#   hclusts <- as.hclust(x)
+#   cutree_obj <- cutree(hclusts, k = 3)
+#   return(tibble(
+#     "study_id" = names(cutree_obj),
+#     "cluster" = cutree_obj)
+#   )
+# }) %>% bind_rows(, .id = "type") %>%
+#   pivot_wider(values_from = cluster, names_from = type) %>%
+#   #From looking at the heatmaps, I'll specify the clusters 
+#   #TLSS: 1: High Severity, 2: Medium severity, 3: Low severity
+#   #EASI: 1: Medium Severity, 2: Low Severity, 3: High Severity 
+#   #POEM: 1: Low, 2:Medium, 3: High Severity
+#   #ITCH: 1: Severe, 2: Medium, 3: Low 
+#   mutate(
+#     tlss = case_match(tlss,
+#        1 ~ 1,
+#        2 ~ 2,
+#        3 ~ 3
+#     ),
+#     easi = case_match(easi,
+#        3 ~ 1,
+#        1 ~ 2,
+#        2 ~ 3
+#     ),
+#     poem = case_match(poem,
+#        3 ~ 1,
+#        2 ~ 2,
+#        1 ~ 3
+#     ),
+#     itch = case_match(itch,
+#        1 ~ 1,
+#        2 ~ 2,
+#        3 ~ 3)
+#   )
 
-library(psych)
 
-# Assuming your dataframe is called df with columns: tlss, easi, poem, itch
-metrics <- c("tlss", "easi", "poem", "itch")
+# # Use coehens kappa to compare whether the clusters are consistent. 
+# # For example: Is the "severe" TLSS cluster consistent with being in the "severe" 
+# #              itch cluster, etc. 
 
-# Initialize an empty matrix to store the kappa values
-kappa_matrix <- matrix(NA, ncol = length(metrics), nrow = length(metrics))
-colnames(kappa_matrix) <- metrics
-rownames(kappa_matrix) <- metrics
+# library(psych)
 
-# Loop through pairs of metrics and calculate Cohen's Kappa
-for(i in 1:length(metrics)) {
-  for(j in 1:length(metrics)) {
-    if (i != j) {
-      # Only calculate Kappa for different metrics
-      kappa_matrix[i, j] <- cohen.kappa(as.matrix(df_clusters[, c(metrics[i], metrics[j])]))$kappa
-    } else {
-      kappa_matrix[i, j] <- NA  # No need to calculate Kappa for the same metric
-    }
-  }
-}
+# # Assuming your dataframe is called df with columns: tlss, easi, poem, itch
+# metrics <- c("tlss", "easi", "poem", "itch")
 
-# Print the kappa matrix
-print(kappa_matrix)
+# # Initialize an empty matrix to store the kappa values
+# kappa_matrix <- matrix(NA, ncol = length(metrics), nrow = length(metrics))
+# colnames(kappa_matrix) <- metrics
+# rownames(kappa_matrix) <- metrics
+
+# # Loop through pairs of metrics and calculate Cohen's Kappa
+# for(i in 1:length(metrics)) {
+#   for(j in 1:length(metrics)) {
+#     if (i != j) {
+#       # Only calculate Kappa for different metrics
+#       kappa_matrix[i, j] <- cohen.kappa(as.matrix(df_clusters[, c(metrics[i], metrics[j])]))$kappa
+#     } else {
+#       kappa_matrix[i, j] <- NA  # No need to calculate Kappa for the same metric
+#     }
+#   }
+# }
+
+# # Print the kappa matrix
+# print(kappa_matrix)
 
 
-colnames(kappa_matrix) <- metrics
-rownames(kappa_matrix) <- metrics
+# colnames(kappa_matrix) <- metrics
+# rownames(kappa_matrix) <- metrics
 
-library(reshape2)
-# Reshape the kappa matrix for plotting
-melted_kappa <- melt(kappa_matrix)
+# library(reshape2)
+# # Reshape the kappa matrix for plotting
+# melted_kappa <- melt(kappa_matrix)
 
-# Plot the heatmap and add Kappa values as text
-plt_corr_severitygroups<-
-ggplot(data = melted_kappa, aes(x = Var1, y = Var2, fill = value)) +
-  geom_tile() +
-  scale_fill_gradient2(low = "blue", high = "red", mid = "white", midpoint = 0, 
-                       limit = c(-1, 1), space = "Lab", name="Cohen's Kappa") +
-  geom_text(aes(label = round(value, 2)), color = "black", size = 4) +  # Add Kappa values on the plot
-  theme_minimal() +
-  coord_fixed() +
-  labs(x = "Severity Metric", y = "Severity Metric") +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1),
-        legend.position = "bottom")
+# # Plot the heatmap and add Kappa values as text
+# plt_corr_severitygroups<-
+# ggplot(data = melted_kappa, aes(x = Var1, y = Var2, fill = value)) +
+#   geom_tile() +
+#   scale_fill_gradient2(low = "blue", high = "red", mid = "white", midpoint = 0, 
+#                        limit = c(-1, 1), space = "Lab", name="Cohen's Kappa") +
+#   geom_text(aes(label = round(value, 2)), color = "black", size = 4) +  # Add Kappa values on the plot
+#   theme_minimal() +
+#   coord_fixed() +
+#   labs(x = "Severity Metric", y = "Severity Metric") +
+#   theme(axis.text.x = element_text(angle = 45, hjust = 1),
+#         legend.position = "bottom")
 
-pdf(file.path(fig_dir, "plt_severity_groups.pdf"))
-plt_corr_severitygroups
-dev.off()
+# pdf(file.path(fig_dir, "plt_severity_groups.pdf"))
+# plt_corr_severitygroups
+# dev.off()
 
-pdf(file.path(fig_dir, "plt_dendo_groups.pdf"), width = 5, height = 7)
-plt_dendo_groups
-dev.off()
+# pdf(file.path(fig_dir, "plt_dendo_groups.pdf"), width = 5, height = 7)
+# plt_dendo_groups
+# dev.off()
 
 #-------------------------------------------------------------------------------
 # PCAs -------------------------------------------------------------------------
@@ -747,12 +790,12 @@ dev.off()
 #======================= Export all plots to a single pdf for easier printing 
 
 pdf(file.path(fig_dir, "plt_AllPlots.pdf"))
-plt_hmap_tlss_region
-plt_hmap_tlss_total
-plt_hmap_tlss_final
-plt_hmap_easi_region
-plt_hmap_easi_total
-plt_hmap_easi_final
+heatmaps[["tlss"]]$region
+heatmaps[["tlss"]]$total
+heatmaps[["tlss"]]$final
+heatmaps[["easi"]]$region
+heatmaps[["easi"]]$total
+heatmaps[["easi"]]$final
 plt_hmap_poem
 plt_hmap_itch
 corrplot::corrplot(list_corr_severity[[1]], method = "circle", diag = T, type = "upper", title = "Correlation - flare", tl.col = "black", 
@@ -810,8 +853,8 @@ margin <- theme(plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm"))
 
 #Convert heatmaps to grobs 
 g <- list(
-  grid.grabExpr(draw(plt_hmap_easi_region + plt_hmap_easi_total)),
-  grid.grabExpr(draw(plt_hmap_tlss_region + plt_hmap_tlss_total)),
+  grid.grabExpr(draw(heatmaps[["easi"]]$combined)),
+  grid.grabExpr(draw(heatmaps[["tlss"]]$combined)),
   plt_tlss_time,
   grid.grabExpr(draw(plt_hmap_itch)),
   grid.grabExpr(draw(plt_hmap_poem))
