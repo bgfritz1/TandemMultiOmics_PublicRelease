@@ -1161,7 +1161,7 @@ p.final <- arrangeGrob(grobs=lapply(g,"+",margin),
                            x = c(0.01, 0.5, 0.01, 0.5), 
                            y = c(0.965, 0.98, 0.5,0.47)))
 
-ggsave(file.path(fig_dir, "Figure4.png"), p, width = 13, height = 16, bg = "white")
+ggsave(file.path(fig_dir, "Fig4_Final.png"), p, width = 13, height = 16, bg = "white")
 
 
 #-------------------------------------

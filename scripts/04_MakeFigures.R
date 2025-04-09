@@ -125,7 +125,7 @@ generate_heatmaps <- function(metric, df_total, df_region) {
   combined_hmap <- region_hmap + total_hmap
 
   #Return
-  out <- list("total" = total_hmap, "region" = region_hmap, "combined" = combined_hmap)
+  out <- list("total" = total_hmap, "region" = region_hmap, "combined" = combined_hmap, "dend" = row_hclust)
 }
 
 # Make the heatmaps 
@@ -222,129 +222,133 @@ dev.off()
 # Overlap EASI/TLSS/POEM/ITCH
 #-------------------------------------------------------------------------------
 
-# #Extract the dendograms from the heatmaps 
-# hmap_dends <- lapply(list(
-#   "tlss" = plt_hmap_tlss_regions,
-#   "easi" = plt_hmap_easi_regions,
-#   "poem" = plt_hmap_poem,
-#   "itch" = plt_hmap_itch
-# ), function(x){
-#   plt <- draw(x)
-#   row_dend(plt)
-# })
+#Extract the dendograms from the heatmaps 
+hmap_dends <- lapply(list(
+  "tlss" = heatmaps[["tlss"]]$dend,
+  "easi" = heatmaps[["easi"]]$dend,
+  "poem" = plt_hmap_poem,
+  "itch" = plt_hmap_itch
+), function(x) { 
+  if(class(x) == "hclust"){ 
+    return(as.dendrogram(x))
+  } else if (inherits(x, "Heatmap")) {
+    plt <- draw(x)
+    return(row_dend(plt)) 
+    } 
+  })
 
 
-# dend_plots <- 
-# lapply(seq_along(hmap_dends), function(x){
-#   name <- names(hmap_dends)[x]
+dend_plots <- 
+lapply(seq_along(hmap_dends), function(x){
+  name <- names(hmap_dends)[x]
   
-#   factoextra::fviz_dend(x = hmap_dends[[x]], cex = 0.8, lwd = 0.8, k = 3,
-#                         main = name,
-#                         # Manually selected colors
-#                         k_colors = c("red", "green3", "blue"),
-#                         rect = TRUE, 
-#                         rect_border = "gray", 
-#                         rect_fill = FALSE)
-# })
+  factoextra::fviz_dend(x = hmap_dends[[x]], cex = 0.8, lwd = 0.8, k = 3,
+                        main = name,
+                        # Manually selected colors
+                        k_colors = c("red", "green3", "blue"),
+                        rect = TRUE, 
+                        rect_border = "gray", 
+                        rect_fill = FALSE)
+})
 
-# plt_dendo_groups <- 
-# cowplot::plot_grid(plotlist = dend_plots, nrow = 4, ncol = 1)
-
-
-# df_clusters <- lapply(hmap_dends, function(x){
-#   hclusts <- as.hclust(x)
-#   cutree_obj <- cutree(hclusts, k = 3)
-#   return(tibble(
-#     "study_id" = names(cutree_obj),
-#     "cluster" = cutree_obj)
-#   )
-# }) %>% bind_rows(, .id = "type") %>%
-#   pivot_wider(values_from = cluster, names_from = type) %>%
-#   #From looking at the heatmaps, I'll specify the clusters 
-#   #TLSS: 1: High Severity, 2: Medium severity, 3: Low severity
-#   #EASI: 1: Medium Severity, 2: Low Severity, 3: High Severity 
-#   #POEM: 1: Low, 2:Medium, 3: High Severity
-#   #ITCH: 1: Severe, 2: Medium, 3: Low 
-#   mutate(
-#     tlss = case_match(tlss,
-#        1 ~ 1,
-#        2 ~ 2,
-#        3 ~ 3
-#     ),
-#     easi = case_match(easi,
-#        3 ~ 1,
-#        1 ~ 2,
-#        2 ~ 3
-#     ),
-#     poem = case_match(poem,
-#        3 ~ 1,
-#        2 ~ 2,
-#        1 ~ 3
-#     ),
-#     itch = case_match(itch,
-#        1 ~ 1,
-#        2 ~ 2,
-#        3 ~ 3)
-#   )
+plt_dendo_groups <- 
+cowplot::plot_grid(plotlist = dend_plots, nrow = 4, ncol = 1)
 
 
-# # Use coehens kappa to compare whether the clusters are consistent. 
-# # For example: Is the "severe" TLSS cluster consistent with being in the "severe" 
-# #              itch cluster, etc. 
+df_clusters <- lapply(hmap_dends, function(x){
+  hclusts <- as.hclust(x)
+  cutree_obj <- cutree(hclusts, k = 3)
+  return(tibble(
+    "study_id" = names(cutree_obj),
+    "cluster" = cutree_obj)
+  )
+}) %>% bind_rows(, .id = "type") %>%
+  pivot_wider(values_from = cluster, names_from = type) %>%
+  #From looking at the heatmaps, I'll specify the clusters 
+  #TLSS: 1: High Severity, 2: Medium severity, 3: Low severity
+  #EASI: 1: Medium Severity, 2: Low Severity, 3: High Severity 
+  #POEM: 1: Low, 2:Medium, 3: High Severity
+  #ITCH: 1: Severe, 2: Medium, 3: Low 
+  mutate(
+    tlss = case_match(tlss,
+       1 ~ 1,
+       2 ~ 2,
+       3 ~ 3
+    ),
+    easi = case_match(easi,
+       3 ~ 1,
+       1 ~ 2,
+       2 ~ 3
+    ),
+    poem = case_match(poem,
+       3 ~ 1,
+       2 ~ 2,
+       1 ~ 3
+    ),
+    itch = case_match(itch,
+       1 ~ 1,
+       2 ~ 2,
+       3 ~ 3)
+  )
 
-# library(psych)
 
-# # Assuming your dataframe is called df with columns: tlss, easi, poem, itch
-# metrics <- c("tlss", "easi", "poem", "itch")
+# Use coehens kappa to compare whether the clusters are consistent. 
+# For example: Is the "severe" TLSS cluster consistent with being in the "severe" 
+#              itch cluster, etc. 
 
-# # Initialize an empty matrix to store the kappa values
-# kappa_matrix <- matrix(NA, ncol = length(metrics), nrow = length(metrics))
-# colnames(kappa_matrix) <- metrics
-# rownames(kappa_matrix) <- metrics
+library(psych)
 
-# # Loop through pairs of metrics and calculate Cohen's Kappa
-# for(i in 1:length(metrics)) {
-#   for(j in 1:length(metrics)) {
-#     if (i != j) {
-#       # Only calculate Kappa for different metrics
-#       kappa_matrix[i, j] <- cohen.kappa(as.matrix(df_clusters[, c(metrics[i], metrics[j])]))$kappa
-#     } else {
-#       kappa_matrix[i, j] <- NA  # No need to calculate Kappa for the same metric
-#     }
-#   }
-# }
+# Assuming your dataframe is called df with columns: tlss, easi, poem, itch
+metrics <- c("tlss", "easi", "poem", "itch")
 
-# # Print the kappa matrix
-# print(kappa_matrix)
+# Initialize an empty matrix to store the kappa values
+kappa_matrix <- matrix(NA, ncol = length(metrics), nrow = length(metrics))
+colnames(kappa_matrix) <- metrics
+rownames(kappa_matrix) <- metrics
+
+# Loop through pairs of metrics and calculate Cohen's Kappa
+for(i in 1:length(metrics)) {
+  for(j in 1:length(metrics)) {
+    if (i != j) {
+      # Only calculate Kappa for different metrics
+      kappa_matrix[i, j] <- cohen.kappa(as.matrix(df_clusters[, c(metrics[i], metrics[j])]))$kappa
+    } else {
+      kappa_matrix[i, j] <- NA  # No need to calculate Kappa for the same metric
+    }
+  }
+}
+
+# Print the kappa matrix
+print(kappa_matrix)
 
 
-# colnames(kappa_matrix) <- metrics
-# rownames(kappa_matrix) <- metrics
+colnames(kappa_matrix) <- metrics
+rownames(kappa_matrix) <- metrics
 
-# library(reshape2)
-# # Reshape the kappa matrix for plotting
-# melted_kappa <- melt(kappa_matrix)
+library(reshape2)
+# Reshape the kappa matrix for plotting
+melted_kappa <- melt(kappa_matrix)
 
-# # Plot the heatmap and add Kappa values as text
-# plt_corr_severitygroups<-
-# ggplot(data = melted_kappa, aes(x = Var1, y = Var2, fill = value)) +
-#   geom_tile() +
-#   scale_fill_gradient2(low = "blue", high = "red", mid = "white", midpoint = 0, 
-#                        limit = c(-1, 1), space = "Lab", name="Cohen's Kappa") +
-#   geom_text(aes(label = round(value, 2)), color = "black", size = 4) +  # Add Kappa values on the plot
-#   theme_minimal() +
-#   coord_fixed() +
-#   labs(x = "Severity Metric", y = "Severity Metric") +
-#   theme(axis.text.x = element_text(angle = 45, hjust = 1),
-#         legend.position = "bottom")
+# Plot the heatmap and add Kappa values as text
+plt_corr_severitygroups<-
+ggplot(data = melted_kappa, aes(x = Var1, y = Var2, fill = value)) +
+  geom_tile() +
+  scale_fill_gradient2(low = "blue", high = "red", mid = "white", midpoint = 0, 
+                       limit = c(-1, 1), space = "Lab", name="Cohen's Kappa") +
+  geom_text(aes(label = round(value, 2)), color = "black", size = 4) +  # Add Kappa values on the plot
+  theme_minimal() +
+  coord_fixed() +
+  labs(x = "Severity Metric", y = "Severity Metric") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.position = "bottom")
 
-# pdf(file.path(fig_dir, "plt_severity_groups.pdf"))
-# plt_corr_severitygroups
-# dev.off()
+pdf(file.path(fig_dir, "plt_severity_groups.pdf"))
+plt_corr_severitygroups
+dev.off()
 
-# pdf(file.path(fig_dir, "plt_dendo_groups.pdf"), width = 5, height = 7)
-# plt_dendo_groups
-# dev.off()
+pdf(file.path(fig_dir, "plt_dendo_groups.pdf"), width = 5, height = 7)
+plt_dendo_groups
+dev.off()
 
 #-------------------------------------------------------------------------------
 # PCAs -------------------------------------------------------------------------
@@ -836,7 +840,9 @@ plt_lipid_ratios
 dev.off()
 
 
-# Make Figure 1 -------------------------
+#-------------------------------------------------------------------------------
+#  Make Figure 1 ---------------------------------------------------------------
+#-------------------------------------------------------------------------------
 
 # Plot Layout
 lay <- rbind(
@@ -874,3 +880,15 @@ p <- as_ggplot(p.final) +
 
 ggsave(filename = file.path(fig_dir, "Fig1_Final.png"),
 p, width = 10, height = 10, bg = "white")
+
+
+
+
+
+
+
+
+
+
+
+
