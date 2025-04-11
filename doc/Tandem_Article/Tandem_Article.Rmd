@@ -490,12 +490,18 @@ We then investigated the longituindal effects of corticosteroid treatment on cyt
 IL-18, IL-1RA, IL-8, IP-10, MDC, TARC, and VEGF-A all demonstrated significant reduction in cytokine
 levels in LE skin following treatment, while levels in NL skin remained consistent. By the end of the 
 treatment period, levels of all cytokines except IL-1RA, and IL-1alpha were similar between LE and NL
-skin*****NEED TO EXPLICITLY TEST. (Figure \ref{fig:plt-cytokine}A)   
+skin*****NEED TO EXPLICITLY TEST. (Figure \ref{fig:plt-cytokine}A)
+
+We also performed a similar investigation on natural-moisturizing factor proteins: HIS, 
+PCA, UCA(trans-, cis-, total) as well as total NMF. We identified that levels of all 
+individual NMF factors as well as total-NMF were significantly lower in LE skin than 
+NL skin. We did not identify any significant longituindal changes in NMF protein levels 
+during the flare period. After 5 days of corticosteroid treatment, there was no significant 
+difference in levels of NMF-proteins between LE and NL skin (####STILL NEED TO TEST####)
 
 ```{r plt-cytokine,echo=FALSE,message=FALSE,fig.cap="Concentration of Measured Cytokines during Flare Period by Skin Type.",out.width="1.25\\linewidth"}
 knitr::include_graphics(file.path(fig_dir, "Fig6_Final.png"))
 ```
-
 
 ## Early acute inflammation precedes adaptive response during flare (RNA-seq) 
 
