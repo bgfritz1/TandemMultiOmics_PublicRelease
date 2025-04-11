@@ -15,7 +15,7 @@ classoptions:
   # - lineno        # Optional: Add line numbers
   # - iicol         # Optional: Double column layour
 
-title: Multi-omic analysis reveals longitudinal patterns in atopic dermatitis flare and treatment
+title: Microbiome-Driven Flare Dynamics and Corticosteroid Response Trajectories in Atopic Dermatitis identified with Longituindal Multi-Omics
 titlerunning: Longitudinal AD multi-omics
 authors: 
   - prefix: 
@@ -129,9 +129,8 @@ abstract: |
   establish a temporal understanding of interactions between host inflammation, skin microbiota, and the skin barrier.  
   This study followed followed atopic dermatitis (AD) patients (n = 41) for one week of flare development and one week of topical 
   treatment, with samples collected daily or bi-daily from lesional (LE) and non-lesional (NL) skin for RNA-sequencing, 
-  16S amplicon sequencing, shotgun lipidomics, cytokine quantification, NMF measurements, and collection of clinical metadata.
-  We find that the rate of flare development varied widely between patients, though the presence of *Staphylococcus* spp. 
-  was associated with increased rates of flare development and total flare severity. We identify that 
+  16S amplicon sequencing (n = XXX), shotgun lipidomics, cytokine quantification, NMF measurements, and collection of clinical metadata.
+    
     
   
 bibliography: References.bib
@@ -185,7 +184,7 @@ typeset article if it is accepted.
 
 # Results 
 
-## Study Cohort 
+## Baseline microbial composition determines rate TLSS score increase during flare
 
 ```{r cohort-info, include=F}
 meta_general <- read_delim(file.path(tab_dir, "01_metadata_general.csv"))
@@ -194,7 +193,7 @@ meta <- read_delim(file.path(tab_dir, "01_metadata_samples.csv"))
 
 This study included `r nrow(meta_general %>% filter(participant_type == "ad"))` AD and 
 `r nrow(meta_general %>% filter(participant_type == "control"))` matched control participants. Summary
-statistics for cohorts are presented in Table \ref{tab:cohort-stats}.
+statistics for cohorts are presented in Table \ref{tab:cohort-stats}. 
 
 ## Clinical parameters corroborate longitudinal changes in AD severity {#subsec2}
 
@@ -233,7 +232,7 @@ fig1_cap <- file.path(
 )
 ```
 ```{r fig-figure1, message=F, echo=F, fig.cap=fig1_cap, out.width="1.25\\linewidth"}
-#knitr::include_graphics(file.path(here::here(), "/results/generated_figures/Inkscape_Formatted/Figure1.png"))
+knitr::include_graphics(file.path(here::here(), "/results/generated_figures/Fig1_Final.png"))
 ```
 
 # Microbial Diversity increases over time during both flare and treatment
@@ -317,13 +316,13 @@ fig2_cap <- file.path(
 
 ```{r plt-alpha-composition, message=F, echo=F, fig.cap = fig2_cap, out.width="1.25\\linewidth"}
 
-#knitr::include_graphics(file.path(fig_dir, "Fig2_Final.png"))
+knitr::include_graphics(file.path(fig_dir, "Fig2_Final.png"))
 #knitr::include_graphics(file.path(base_dir, "/results_TEST_20241112/generated_figures/Fig2_Final.png"))
 
 ```
 
 
-# Microbiome - AD participants demonstrate a relateively stable flare microbiome, dominated either by *Staphylococcus*, *Cutibacterium*, or a diverse microbiome 
+# Microbiome - AD participants demonstrate a relatively stable flare microbiome, dominated either by *Staphylococcus*, *Cutibacterium*, or a diverse microbiome 
 
 To determine how the composition of the microbial community changes during 
 flare and treatment, we examined the beta diversity over time. To provide an overall
@@ -362,7 +361,7 @@ cap_plt_beta <- file.path(
 
 ```{r plt-beta, message=F, echo=F,fig.cap=cap_plt_beta, out.width="1.25\\linewidth" }
 
-#knitr::include_graphics(file.path(fig_diur, "Fig3_Final.png"))
+knitr::include_graphics(file.path(fig_dir, "Fig3_Final.png"))
 
 ```
 
@@ -436,14 +435,14 @@ cap_plt_staph_tlss <- file.path(
 ```
 
 ```{r plt-staph-tlss, message=F, echo=F, fig.cap=cap_plt_staph_tlss, out.width="1.25\\linewidth"}
-#knitr::include_graphics(file.path(file.path(base_dir, "/results_TEST_20241112/generated_figures/", "testfig4.png")))
+knitr::include_graphics(file.path(fig_dir, "Fig4_Final.png"))
+
 
 ```
 
-# Inflammatory cytokines mostly stable during flare, but tissue-type dependent 
+# Cytokine gradients between LE and NL skin during flare establish with cytokine-dependent timing 
 
 ```{r cytokine-lmer,echo=FALSE,message=FALSE,include=FALSE,results='hide'}
-
 
 # Import Cytokine Data 
 df_cyto <- read_delim(file.path(tab_dir, "01_cyto.csv")) %>% 
@@ -460,8 +459,11 @@ df_cyto <- read_delim(file.path(tab_dir, "01_cyto.csv")) %>%
     by = c("study_id", "visit", "skin_type")
   )
 
+#Cyto LE NL differences 
+df_cyto_diffLENL <- read_delim(file.path(tab_dir, "cytokine_LE_NL_effects.csv"))
+
 #Import lmer results from cytokines 
-df_cyto_lmer <- read_delim(file.path(tab_dir, "df_cyto_lmer.csv"))
+df_cyto_lmer <- read_delim(file.path(tab_dir, "cytokine_longitudinal_effects.csv"))
 
 ```
 
@@ -472,45 +474,28 @@ daily from the lesional and non-leasional skin of AD participants
 during the flare and treatment periods as well as 
 `r length(unique(df_cyto %>% filter(skin_type %in% c("SK")) %>% pull(sample)))` single tape-strips from healthy volunteers.
 
-During the flare period, we identified that the log2(concentration) of all measured 
-cytokines were significantly higher in LE samples than NL samples, with the exception of IL-1alpha, 
-which was significantly lower in LE than NL samples (Figure \ref{fig:plt-cytokine}). We then investigated
-whether the cytokine concentrations remained stable during the flare period. We identified
-that the concentration of 
-`r paste(df_cyto_lmer %>% 
-filter(study_period == "flare", estimate < 0, term == "visit_rel", padj < 0.05) %>% 
-pull(cytokine) %>% unique(), sep = ",")` 
-increased in both LE and NL skin during the flare period, while 
-`r paste(df_cyto_lmer %>% 
-filter(study_period == "flare", estimate > 0, term == "visit_rel", padj < 0.05) %>% 
-pull(cytokine) %>% unique(), sep = ",")` decreased during the flare period in LE skin, but not NL skin, 
-during flare (Figure \ref{fig:plt-cytokine-longit}). 
-The remaining cytokines showed no significant change in concentration during the flare period.
+During the flare period, we identified that the concentrations of all measured cytokines, 
+except for IL-22 and IL-1alpha, were significant elevated in LE skin. (Figure \ref{fig:plt-cytokine}B). 
+IL-1alpha was significantly reduced in LE skin, while there was no difference in IL-22 between LE and NL skin. 
+IL-18, IL1-RA, and IL-8 demonstrated the highest elevations in LE skin, with respective 
+average log2-fold increases of 15.8, 3.7, and 2.5 compared to NL, respectively. We then tested 
+whether the difference in cytokine concentration between LE and NL remained consistent 
+during the flare period using linear mixed effect models. We identified that levels of IL-18 and IL-31 
+increased significantly during the flare period. However, IL-18 increased only in LE skin, while IL-31 
+increased in both LE and NL skin. Levels of IL-1alpha decreased during the flare period, as well as 
+slight decreases in IL-8 and MDC. The remaining cytokines which were significantly different between 
+LE and NL did not show longituindal effects in the flare period.
 
-We additionally tested whether the concentrations of the cytokines were different 
-among the microbiome clusters observed. We identified that the expression of IL-8 in C1
-was signifantly higher than C3 and borderline significant compared to C2. However, this 
-may be a confounding effect (TODO: FIGURE). 
+We then investigated the longituindal effects of corticosteroid treatment on cytokine levels. 
+IL-18, IL-1RA, IL-8, IP-10, MDC, TARC, and VEGF-A all demonstrated significant reduction in cytokine
+levels in LE skin following treatment, while levels in NL skin remained consistent. By the end of the 
+treatment period, levels of all cytokines except IL-1RA, and IL-1alpha were similar between LE and NL
+skin*****NEED TO EXPLICITLY TEST. (Figure \ref{fig:plt-cytokine}A)   
 
 ```{r plt-cytokine,echo=FALSE,message=FALSE,fig.cap="Concentration of Measured Cytokines during Flare Period by Skin Type.",out.width="1.25\\linewidth"}
-#knitr::include_graphics(file.path(fig_dir, "plt_cytokine_skin.png"))
+knitr::include_graphics(file.path(fig_dir, "Fig6_Final.png"))
 ```
 
-```{r plt-cytokine-longit,echo=FALSE,message=FALSE,fig.cap="Concentration of Measured Cytokines during Flare Period by Visit.",out.width="1.25\\linewidth"}
-#knitr::include_graphics(file.path(fig_dir, "plt_cytokine_skin_longit.png"))
-```
-```{r plt-sig-flare-increase}
-
-# plt_cytokine_list_longit[13]
-# plt_cytokine_list_longit[["IL-1alpha"]] + theme(legend.position="right")
-  
-#   df <- df_cyto %>% 
-#     filter(study_period == "flare", cytokine == "IL-8") 
-#     mutate(skin_type = droplevels(skin_type)) %>% 
-#     ggplot(aes(x=kmeans_clust, y =log2_conc))+
-#     geom_boxplot()
-
-```
 
 ## Early acute inflammation precedes adaptive response during flare (RNA-seq) 
 
@@ -562,21 +547,20 @@ summary_go_treat <- df_rna_go_treat %>%
 
 ```
 
-To identify longitudinal patterns of gene expression during flare, we identified protein-coding 
-genes differentially expressed (DE) between LE and NL skin at each visit. Of these, 
+To identify longitudinal patterns of gene expression during flare, we first performed PCA analysis to examine how 
+variables such as study_period and skin type affected the overall gene-expression profiles. We identified that 
+skin type contributed a large effect to the gene expression profile and LE skin tended to cluster seperately 
+from NL and healthy skin (Figure \ref{fig:rna-figure}A).
+
+We then identified protein-coding genes differentially expressed (DE) between LE and NL skin at each visit using 
+DESeq2 (Figure \ref{fig:rna-figure}B). This identified 
 `r n_rna_DE[[1]]`,
 `r n_rna_DE[[3]]`, and 
-`r n_rna_DE[[5]]` differentially expressed genes on Visits 1, 3, and 5, respectively.
+`r n_rna_DE[[5]]` differentially expressed genes on Visits 1, 3, 5 during the flare period. 
 
-We first performed PCA analysis to examine how variables such as study_period and skin type affected the overall 
-gene-expression profiles. We identified that skin type contributed a large effect to the gene expression profile
-and LE skin tended to cluster seperately from NL and healthy skin (Figure \ref{fig:plt-rna-pca}).
-
-We then attempted to identify longitudinal patterns of gene expression (i.e. genes whose expression may depend on the flare or treatment day). 
-To accomplish this, we performed differential gene expression analysis between LE and NL skin on each study day.
+We then attempted to identify longitudinal patterns of gene expression (i.e. groups of genes whose expression depends on time). 
 The majority of these DE genes (n = `r n_shared_flare` genes) were differentially expressed across all flare days(i.e. a "persistent" effect) 
-(Figure \ref{fig:plt-venn-rna}, \ref{fig:plt-rna-longitgroups}). These genes represented significant activation 
-of leukocyte migration and chemotaxis (GPBP_LEUKOCYTE_CHEMOTAXIS, GOBP_NEUTROPHIL_MIGRATION, GPBP_RESPONSE_TO_CHEMOKINES),
+(Figure \ref{fig:rna-figure}C). These genes represented significant activation of leukocyte migration and chemotaxis (GPBP_LEUKOCYTE_CHEMOTAXIS, GOBP_NEUTROPHIL_MIGRATION, GPBP_RESPONSE_TO_CHEMOKINES),
 suggesting strong recruitment of immune cells to the flare region (Figure TODO:GO_FIGURE). There were also signs of persistent activation of the adaptive 
 immune response including activation, differentiation, and proliferation of T-cells (GOBP_T_CELL_ACTIVATION_INVOLVED_IN_IMMUNE_RESPONSE, 
 GOBP_CD4_POSITIVE_ALPHA_BETA_T_CELL_ACTIVATION, and GOBP_T_CELL_PROLIFERATION). Additonally, we identified persistent upregulation of 
@@ -588,7 +572,7 @@ significantly enriched from Visit 3 or Visit 5.
 In contrast to "persistent" effects, we also identify genes which demonstrate temporary up or down-regulation (i.e. "transient" effects). 
 This includes leukocyte chemotactic genes, which are only differentially expressed on Visit 1. Especially in the mid-flare period (Visit 3), 
 observed temporary up-regulation of regulatory pathways associated with t-cell activation and proliferation as well as cell killing 
-pathways mediated by natural killer cells, which were only significant in the mid-flare. Lastly, we also identify "late-transiend" inflammatory
+pathways mediated by natural killer cells, which were only significant in the mid-flare. Lastly, we also identify "late-transient" inflammatory
 genes associated with the pre-mentioned pathways, but which are sustained until the late flare (Visit 05) when they become insignificant. Interestingly, we 
 also observed the downregulation of fatty acid and lipid metabolitic processes until the late flare, when the expression increased towards NL levels. 
 
@@ -602,7 +586,7 @@ for each day of the treatment period (Visit 6, 8, and 10). We identified
 `r n_rna_DE[[8]]`, and 
 `r n_rna_DE[[10]]` differentially expressed genes on Visits 6, 8, and 10. Of these, 
 the majority of DE genes (n = 511, 60%) were identified on a single visit (Visit 6), while only 
-`r n_shared_treat` genes were shared across the three examined treatment visits (Figure \ref{fig:plt-venn-rna}). 
+`r n_shared_treat` genes were shared across the three examined treatment visits (Figure \ref{fig:rna-figure}D). 
 This suggested that, while not instantaneous, corticosteroids have an early and persistent effect on gene expression. To identify 
 which processes are effected, we performed enrichment analyses to identify persistent 
 and transient effects during the treatment period. Though detectable through the first day of corticosteroid treatment
@@ -613,7 +597,7 @@ subsequent days (See Figure). Genes associated with epidermal development and ka
 treatment period. Other genes associated skin development, cross-linking, and differention (incl. SPRR3, SPRR1, CNFN, KRT17, KRT76) showed a slower
 induction and were induced later in the treatment period.  
 
-## Differential responses to corticosteroid treatment in certain genes
+## Corticosteroid-tolerant factors persist between LE and NL skin despite treatment
 ```{r echo = F, message = F}
 
 
@@ -660,7 +644,7 @@ days and also showed no significant change in the magnitude of their log2FoldCha
 between Visit 5 (high flare) and Visit 10 (end of treatment). 
 We identified `r nrow(unresponsive)` genes matchine these criteria. These included 
 defensins (DEFB4A,B), S100A7-9,12 proteins, late cornified envelope proteins 3 (LCE3A,C,D,E), 
-keratins (KRT16,KRT9), IL36A, t-cell surface proteins CD1B. 
+keratins (KRT16,KRT9), IL36A, and T-cell surface proteins CD1B. 
 
 We further investigated the defensins and LCE3 proteins to see if certain 
 groups responded differently than others. Interestingly, we observed the LCE3
@@ -672,6 +656,8 @@ to reach NL levels. In terms of defensins, interestingly only DEF10AB and DEF4AB
 and were enriched in LE skin. However, while DEF10B decreased though the study period, apparently affected by
 steroid treatment, DEF4 was highly variable and did not show a significant decrease during the treatment period. 
 
+!!!!! ALSO SOME OF THE PERSISTENT FEATURES FROM FLARE AND WERE PUSHED DOWN BY CORTICO COME BACK 
+!!!!! BY DAY10... LOOK AT FULL (flare+treat) longituindal plots
 
 ```{r lce-subanalysis, echo = F, message = F}
 
@@ -688,21 +674,9 @@ ggplot(test, aes(x=as.numeric(visit), y = log2FoldChange, group = feature))+
 
 ```
 
-```{r plt-rna-pca,message=F, echo=F,fig.cap="PCA plot of RNA gene expression ",out.width="1.25\\linewidth"}
+```{r rna-figure,message=F, echo=F,fig.cap="PCA plot of RNA gene expression ",out.width="1.25\\linewidth"}
 
-#knitr::include_graphics(file.path(fig_dir, "plt_pca_rna.pdf"))
-
-```
-
-```{r plt-venn-rna, message=F, echo=F, fig.cap="Venndiagram of number of DE genes (LE vs NL) shared between flare (left) and treatment (right) on each day", out.width="1.25\\linewidth"}
-
-#knitr::include_graphics(file.path(fig_dir, "02_plt_venn_rna.png"))
-
-```
-
-```{r plt-rna-longitgroups,message=F, echo=F, fig.cap="Longituindal Clusters of RNA-seq gene expression. \\textit{Persistent} refers to genes which are either differentially expressed (DE) throughout the whole flare period or become differential expressed during the flare. \\textit{Transient} refers to genes which either begin as DE and become non-DE or genes which are only DE in the middle flare (Visit 3)", out.width="1.25\\linewidth"}
-
-#knitr::include_graphics(file.path(here::here(), "results/generated_figures/Figure2C_PersTrans.pdf"))
+knitr::include_graphics(file.path(fig_dir, "Fig5_Final.png"))
 
 ```
 

@@ -882,13 +882,356 @@ ggsave(filename = file.path(fig_dir, "Fig1_Final.png"),
 p, width = 10, height = 10, bg = "white")
 
 
+#-------------------------------------------------------------------------------
+#  Make Figure 5: RNA Longituindal Patterns ------------------------------------
+#-------------------------------------------------------------------------------
+
+# Plot of DE features per day 
+plt_rna_n_de <- 
+de_rna %>%
+  group_by(visit) %>%
+  mutate(period = case_when(
+    as.numeric(visit)<=5 ~ "flare",
+    as.numeric(visit)>5 ~ "treatment"
+    )) %>%  
+  ggplot(aes(x = visit, fill = period)) +
+    geom_bar() +
+    #facet_wrap(~period, scales = "free", ncol = 1) +
+    theme_minimal() +
+    theme(legend.position = "bottom") +
+    labs(x = "Visit", y = "# of DE Genes", title = " Number of DE features \n(LE vs. NL)") +
+    scale_fill_brewer(palette = "Set1") +
+    theme(axis.text.x = element_text(angle=65, vjust=0.6)) +
+    coord_flip()
+
+# Format the Longitudinal Patterns Plots 
+
+plt_flarepatterns_format <- lapply(plt_flarepatterns, function(x) {
+
+  x + theme( plot.margin = margin(0, 0, 0, 0, "cm"), 
+              legend.text=element_markdown(size=3),
+              legend.title = element_text(size = 3),
+              axis.text = element_markdown(size = 7, angle = 45),
+              axis.title = element_markdown(size = 7),
+              strip.text = element_text(size = 3))
+})
+
+# Set up Fig 5 layout 
+
+lay <- rbind(
+  c(1,1,4),
+  c(2,5,5),
+  c(3,5,5)
+)
+
+g  <- list(
+  plt_pca_rna + 
+    theme(plot.margin = margin(0, 100, 0, 25, unit = "pt"),
+          plot.title = element_blank(),
+          legend.position = "right", 
+          legend.title = element_text(size = 7),
+          legend.text = element_markdown(size = 7),
+          legend.box = "vertical",  # arrange legend in vertical order
+          #legend.direction = "vertical") # orientate items in the legend vertically
+          axis.text.x = element_text(size = 7),
+          axis.text.y = element_text(size = 7),
+          axis.title = element_text(size = 7),
+          strip.text = element_text(size = 7))+
+      guides(color = guide_legend(nrow = 6, override.aes = list(shape = NA), keywidth = unit(0, "pt")),
+      shape = guide_legend(override.aes = list(size = 4))),
+  venn_rna_flare, 
+  venn_rna_treat,
+  plt_rna_n_de,
+  cowplot::plot_grid(plotlist = plt_flarepatterns_format, ncol = 2)
+)
+
+
+p.final <- arrangeGrob(grobs=g, layout_matrix = lay)
+
+p <- as_ggplot(p.final) +
+  cowplot::draw_plot_label(label = c(
+    "A", 
+    "B",
+    "C",
+    "D",
+    "E"
+  ))
+
+ggsave(filename = file.path(fig_dir, "Fig5_Final.png"),
+p, width = 10, height = 10, bg = "white")
 
 
 
+#-------------------------------------------------------------------------------
+#  Make Figure 6: Cytokine and NMF Plots    ------------------------------------
+#-------------------------------------------------------------------------------
+
+# Cytokines --------------------------------------------------------------------
+
+#Cytokines by Skin Type 
+cyto_long <- read_delim(file.path(tab_dir, "01_cyto_preprocessed.csv")) %>% 
+  pivot_longer(!sample, names_to = "cytokine", values_to = "concentration") %>% 
+  left_join(df_meta %>% rownames_to_column("sample"), by = "sample")
+
+# Transform the 'cyto' data frame and calculate median and IQR
+cyto_summary <- cyto_long %>%
+  group_by(cytokine, visit, skin_type) %>%
+  summarize(
+    median = median(concentration),
+    lower = quantile(concentration, 0.25),
+    upper = quantile(concentration, 0.75),
+    .groups = "drop"
+  )
+
+# Plot the data with line and point plot
+plt_cytokines <- 
+ggplot(cyto_summary, aes(x = factor(visit), y = median, color = skin_type, group = skin_type)) +
+  # Highlight flare and treatment periods
+  annotate("rect", xmin = 0.5, xmax = 5.5, ymin = -Inf, ymax = Inf, fill = "red", alpha = 0.1) +
+  annotate("rect", xmin = 5.5, xmax = 10.5, ymin = -Inf, ymax = Inf, fill = "blue", alpha = 0.1) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3, shape = 21, fill = "white") +
+  geom_vline(xintercept = 5.5, linetype = "dashed")+
+  # Use IQR for error bars
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2, size = 0.5) +
+  facet_wrap(~ cytokine, scales = "free_y") +
+  scale_color_brewer(palette = "Set1") +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    strip.text = element_text(size = 12, face = "bold"),
+    legend.position = "top"
+  ) +
+  labs(
+    x = "Visit",
+    y = "Median Concentration",
+    color = "Skin Type",
+    title = "Cytokine Concentration Across Visits",
+    subtitle = "Visits 1-5 (Flare) and Visits 6-10 (Treatment)"
+  ) +
+  # Add custom annotation to identify the highlighted areas
+  geom_text(x = 1, y = Inf-1, label = "Flare", color = "red", size = 4, hjust = 0, vjust = 2, inherit.aes = FALSE, data = cyto_summary %>% filter(cytokine == "IL-18") %>% distinct(cytokine)) +
+  geom_text(x = 6, y = Inf-1, label = "Treatment", color = "blue", size = 4, hjust = 0, vjust = 2, inherit.aes = FALSE, data = cyto_summary %>% filter(cytokine == "IL-18") %>% distinct(cytokine))
 
 
 
+# Cytokine Expression Difference Heatmap  -----------------------
+
+# Calculate LE-NL paired differences for each patient, visit, and cytokine
+
+paired_diffs <- cytokine_long %>%
+  filter(skin_type %in% c("LE", "NL")) %>%
+  group_by(study_id, visit, cytokine) %>%
+  filter(n() == 2) %>% # Ensure both LE and NL samples exist
+  summarize(
+    diff_LE_NL = log2_conc[skin_type == "LE"] - log2_conc[skin_type == "NL"],
+    study_period = first(study_period),
+    .groups = "drop"
+  )
+
+# Function to create a summary heatmap of all cytokines
+create_cytokine_heatmap <- function() {
+  # Calculate mean log2 fold change for each cytokine and visit
+  heatmap_data <- paired_diffs %>%
+    group_by(cytokine, visit) %>%
+    summarize(
+      mean_diff = mean(diff_LE_NL, na.rm = TRUE),
+      .groups = "drop"
+    )
+  
+  # Create the heatmap
+  ggplot(heatmap_data, aes(x = factor(visit), y = cytokine, fill = mean_diff)) +
+    geom_tile() +
+    scale_fill_gradient2(
+      low = "blue", high = "red", mid = "white",
+      midpoint = 0, limit = c(-4, 4), space = "Lab",
+      name = "log2(LE/NL)"
+    ) +
+    geom_vline(xintercept = 5.5, linetype = "dashed") +
+    theme_minimal() +
+    labs(
+      title = "Cytokine Expression Differences (LE vs NL)",
+      x = "Visit",
+      y = "Cytokine"
+    ) +
+    theme(
+      axis.text.y = element_text(size = 10),
+      axis.text.x = element_text(angle = 45, hjust = 1)
+    )
+}
+
+plt_cytokine_heatmap <- create_cytokine_heatmap()
+
+# NMF -------------------------------------------------------------------------------
+
+# Create longitudinal NMF plot similar to plt_cytokines
+# First, reshape the data to long format for easier plotting
+
+# Reshape NMF data to long format
+nmf_long <- df_nmf %>%
+  # Extract visit and skin_type from Study_ID
+  separate_wider_delim(
+    Study_ID, 
+    delim = "_", 
+    names = c(NA, "study_id", "visit", NA, "skin_type")
+    ) %>%
+  # Convert visit to factor for proper ordering
+  mutate(
+    visit = factor(visit, levels = c("01", "02", "03", "04", "05", "06", "07", "08", "09", "10")),
+    visit_num = as.numeric(visit),
+    # Add period label for annotation
+    period_label = case_when(
+      visit_num <= 5 ~ "Flare",
+      visit_num > 5 ~ "Treatment"
+    ),
+    period_label = factor(period_label, levels = c("Flare", "Treatment"))
+  ) %>%
+  # Reshape data from wide to long format
+  pivot_longer(
+    cols = ends_with("_corrected"),
+    names_to = "nmf_component",
+    values_to = "concentration"
+  ) %>%
+  # Clean up component names for better labels
+  mutate(
+    nmf_component = str_replace(nmf_component, "_corrected", "")
+  )
+
+# Calculate summary statistics by group
+nmf_summary <- nmf_long %>%
+  group_by(nmf_component, visit, skin_type) %>%
+  summarize(
+    median = median(concentration, na.rm = TRUE),
+    lower = quantile(concentration, 0.25, na.rm = TRUE),
+    upper = quantile(concentration, 0.75, na.rm = TRUE),
+    mean = mean(concentration, na.rm = TRUE),
+    sd = sd(concentration, na.rm = TRUE),
+    se = sd / sqrt(n()),
+    n = n(),
+    .groups = "drop"
+  )
+
+# Create the plot
+plt_nmf <- ggplot(nmf_summary, aes(x = visit, y = median, color = skin_type, group = skin_type)) +
+  # Highlight flare and treatment periods with background colors
+  annotate("rect", xmin = 0.5, xmax = 5.5, ymin = -Inf, ymax = Inf, fill = "red", alpha = 0.1) +
+  annotate("rect", xmin = 5.5, xmax = 10.5, ymin = -Inf, ymax = Inf, fill = "blue", alpha = 0.1) +
+  # Add lines connecting medians
+  geom_line(size = 1) +
+  # Add points for medians
+  geom_point(size = 3, shape = 21, fill = "white") +
+  # Add error bars showing IQR
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2, size = 0.5) +
+  # Add vertical line separating flare and treatment
+  geom_vline(xintercept = 5.5, linetype = "dashed") +
+  # Create separate panel for each NMF component
+  facet_wrap(~ nmf_component, scales = "free_y", ncol = 2) +
+  # Use the same color scheme as your other plots
+  scale_color_manual(values = SkinTypeCols) +
+  # Apply consistent theme with your other plots
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    strip.text = element_text(size = 12, face = "bold"),
+    legend.position = "top",
+    panel.grid.minor = element_blank(),
+    panel.spacing = unit(1, "lines")
+  ) +
+  # Add informative labels
+  labs(
+    x = "Visit",
+    y = "Concentration (AU)",
+    color = "Skin Type",
+    title = "Natural Moisturizing Factor Components Across Visits",
+    subtitle = "Visits 1-5 (Flare) and Visits 6-10 (Treatment)",
+    caption = "Points represent median values; error bars show interquartile range (25th-75th percentile)"
+  ) +
+  # Add custom annotations to identify the highlighted areas
+  annotate("text", x = 2, y = Inf, label = "Flare Period", color = "red", 
+           vjust = 2, hjust = 0.5, size = 4, fontface = "bold") +
+  annotate("text", x = 8, y = Inf, label = "Treatment Period", color = "blue", 
+           vjust = 2, hjust = 0.5, size = 4, fontface = "bold")
+
+# Save the plot
+ggsave(file.path(fig_dir, "plt_nmf_longitudinal.pdf"), 
+       plt_nmf, width = 12, height = 8, dpi = 300)
+ggsave(file.path(fig_dir, "plt_nmf_longitudinal.png"), 
+       plt_nmf, width = 12, height = 8, dpi = 300)
 
 
+#NMF Heatmap
+
+nmf_paired <- nmf_long %>%
+  filter(skin_type %in% c("LE", "NL")) %>%
+  mutate(log2_conc = log2(concentration + .00001)) %>%
+  group_by(study_id, visit, nmf_component) %>% 
+  filter(n() == 2) %>% # Ensure both LE and NL samples exist
+  summarize(
+    diff_LE_NL = log2_conc[skin_type == "LE"] - log2_conc[skin_type == "NL"],
+    study_period = first(period_label),
+    .groups = "drop"
+  ) 
+
+create_nmf_heatmap <- function() {
+  # Calculate mean log2 fold change for each cytokine and visit
+  heatmap_data <- nmf_paired %>%
+    group_by(nmf_component, visit) %>%
+    summarize(
+      mean_diff = mean(diff_LE_NL, na.rm = TRUE),
+      .groups = "drop"
+    )
+  
+  # Create the heatmap
+  ggplot(heatmap_data, aes(x = visit, y = nmf_component, fill = mean_diff)) +
+    geom_tile() +
+    scale_fill_gradient2(
+      low = "blue", high = "red", mid = "white",
+      limit = c(-2,2),
+      midpoint = 0, space = "Lab",
+      name = "log2(LE/NL)"
+    ) +
+    geom_vline(xintercept = 5.5, linetype = "dashed") +
+    theme_minimal() +
+    labs(
+      title = "NMF Expression Differences (LE vs NL)",
+      x = "Visit",
+      y = "NMF"
+    ) +
+    theme(
+      axis.text.y = element_text(size = 10),
+      axis.text.x = element_text(angle = 45, hjust = 1)
+    )
+}
+
+plt_nmf_heatmap <- create_nmf_heatmap()
+
+# Make the figure ----------------------------------------------------------------
+
+lay <- rbind(
+  c(1,1,1,3,3),
+  c(1,1,1,3,3),
+  c(2,2,2,4,4)
+)
 
 
+g  <- list(
+  plt_cytokines,
+  plt_cytokine_heatmap + 
+   theme(plot.margin = margin(0,50,0,75)), 
+  plt_nmf, 
+  plt_nmf_heatmap
+)
+
+p.final <- arrangeGrob(grobs=g, layout_matrix = lay)
+
+p <- as_ggplot(p.final) +
+  cowplot::draw_plot_label(label = c(
+    "A", 
+    "B",
+    "C",
+    "D",
+    "E"
+  ))
+
+ggsave(filename = file.path(fig_dir, "Fig6_Final.png"),
+p, width = 14, height = 12, bg = "white")
