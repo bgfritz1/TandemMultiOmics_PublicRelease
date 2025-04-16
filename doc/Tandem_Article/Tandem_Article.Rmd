@@ -315,10 +315,7 @@ fig2_cap <- file.path(
 ```
 
 ```{r plt-alpha-composition, message=F, echo=F, fig.cap = fig2_cap, out.width="1.25\\linewidth"}
-
 knitr::include_graphics(file.path(fig_dir, "Fig2_Final.png"))
-#knitr::include_graphics(file.path(base_dir, "/results_TEST_20241112/generated_figures/Fig2_Final.png"))
-
 ```
 
 
@@ -421,7 +418,7 @@ and the cathelicidin antimicrobial peptide (CAMP) in the presence of ASV2. Prese
 several keratin-associated proteins (KRTAP1/3/9/4/11, etc..) as well as the the G-protein coupled receptor, ADGRG7. 
 
 ```{r cap-plt-staph-tlss}
-cap_plt_staph_tlss <- file.path(
+cap_plt_staph_tlss <- c(
   "\\textbf{A.} TLSS progression during flare period for each microbiome k-means cluster as modelled with a linear, mixed-effects model.",
   "\\textbf{B.} Species-level microbial composition for microbiome clusters. Species level taxonomic classifications were identified by only 
   including ASVs with 100\\%, exact matches to the V3-V4 region of the respective species. 
@@ -603,7 +600,29 @@ subsequent days (See Figure). Genes associated with epidermal development and ka
 treatment period. Other genes associated skin development, cross-linking, and differention (incl. SPRR3, SPRR1, CNFN, KRT17, KRT76) showed a slower
 induction and were induced later in the treatment period.  
 
-## Corticosteroid-tolerant factors persist between LE and NL skin despite treatment
+
+```{r cap-rna-figure}
+cap_rna_figure <- c(
+  "\\textbf{A.} TLSS progression during flare period for each microbiome k-means cluster as modelled with a linear, mixed-effects model.",
+  "\\textbf{B.} Species-level microbial composition for microbiome clusters. Species level taxonomic classifications were identified by only 
+  including ASVs with 100\\%, exact matches to the V3-V4 region of the respective species. 
+  \\textbf{C.} TLSS scores and for the high and log ASV2 concantration samples. 
+  For DEseq, the samples were divided into high-tlss (TLSS>5) or low-tlss(TLSS<=5) to avoid confounding presence of ASV2 and inflammation associated
+  with high TLSS scores.
+  \\textbf{D.} Volcano plot of differentially expressed genes between high and low ASV2 levels for low TLSS samples. Genes were considered differentially
+  expressed when the absolute log2FoldChange was greater than 1.5 and adjusted p-value was less than 0.05."
+)
+
+```
+
+```{r rna-figure, message=F, echo=F,fig.cap=cap_rna_figure, out.width="1.25\\linewidth" }
+
+knitr::include_graphics(file.path(fig_dir, "Fig5_Final.png"))
+
+```
+
+## Corticosteroid-tolerant during treatment
+
 ```{r echo = F, message = F}
 
 
@@ -633,24 +652,20 @@ df_rna_sig %>%
   filter(p.value > 0.1 & term == "visit") %>% 
   left_join(gene_info , by = c("feature" = "ensembl_gene_id"))
 
-
-# df_rna_sig %>%
-#   filter(feature %in% unresponsive$feature) %>% 
-#   ggplot(aes(x=visit, y=log2FoldChange, group = feature))+
-#     geom_line()
-
 ```
 
-
-Though corticosteroid treatment surpressed the expression of many genes, 
-we observed that several genes were differentially expressed throughout both the
-flare and treatment period, suggesting that they are not very affected by the corticosteroid 
-treatment. To characterize these genes, we identified genes which were significant on all study 
+We further investigated whether some genes remained differentially expressed 
+between lesional and non-lesional skin, despite corticosteroid treatment. 
+We observed that several genes were differentially expressed throughout both the
+flare and treatment period, suggesting that they are not very affected by the treatment. 
+To characterize these genes, we identified genes which were significant on all study 
 days and also showed no significant change in the magnitude of their log2FoldChange 
 between Visit 5 (high flare) and Visit 10 (end of treatment). 
 We identified `r nrow(unresponsive)` genes matchine these criteria. These included 
 defensins (DEFB4A,B), S100A7-9,12 proteins, late cornified envelope proteins 3 (LCE3A,C,D,E), 
-keratins (KRT16,KRT9), IL36A, and T-cell surface proteins CD1B. 
+keratins (KRT16,KRT9), IL36A, and T-cell surface proteins CD1B. In some cases, 
+such as KRT16, treatement appeared to reduce the levels in LE skin, 
+but there was still a significant difference between LE and NL (Figure \ref{fig:plt_unresponsive}). 
 
 We further investigated the defensins and LCE3 proteins to see if certain 
 groups responded differently than others. Interestingly, we observed the LCE3
@@ -662,59 +677,51 @@ to reach NL levels. In terms of defensins, interestingly only DEF10AB and DEF4AB
 and were enriched in LE skin. However, while DEF10B decreased though the study period, apparently affected by
 steroid treatment, DEF4 was highly variable and did not show a significant decrease during the treatment period. 
 
-!!!!! ALSO SOME OF THE PERSISTENT FEATURES FROM FLARE AND WERE PUSHED DOWN BY CORTICO COME BACK 
-!!!!! BY DAY10... LOOK AT FULL (flare+treat) longituindal plots
-
-```{r lce-subanalysis, echo = F, message = F}
-
-test <- 
-df_rna_all %>% 
-  left_join(gene_info, by = c("feature" = "ensembl_gene_id")) %>% 
-  filter(grepl("^DEF", external_gene_name))
-
-test <- 
-ggplot(test, aes(x=as.numeric(visit), y = log2FoldChange, group = feature))+
- geom_line()+
-   geom_text(data = test %>% dplyr::group_by(feature) %>% dplyr::slice_tail(n = 1), 
-            aes(label = external_gene_name), hjust = -0.1) 
+```{r cap_plt_unresponsive}
+cap_plt_unresponsive <- c(
+ "Genes tolerant to corticosteroid treatment."
+)
 
 ```
 
-```{r rna-figure,message=F, echo=F,fig.cap="PCA plot of RNA gene expression ",out.width="1.25\\linewidth"}
+```{r plt_unresponsive, message=F, echo=F,fig.cap=cap_plt_unresponsive, out.width="1.25\\linewidth" }
 
-knitr::include_graphics(file.path(fig_dir, "Fig5_Final.png"))
+knitr::include_graphics(file.path(fig_dir, "plt_unresponsive.png"))
 
 ```
 
+# Longitudinal Changes in T-Cell Repertoires
 
-# Longitudinal Changes in Immune Cell Repertoires
+We then examined whether the repitoire of T-cell receptors (TCRs) within the skin also demontrated
+longituindal changes during the flare- and treatment-period. We identified that the majority 
+of TCRs present were alpha/beta chains, which comprised an average of 90% of the TCR sequences (Figure \ref{fig:plt_immune}A,B). 
+The abundance of TCR sequences was higher in LE skin, during both the flare and treatment periods. 
+We did not observe any significant longitudinal changes in the proportion of TCR sequences during flare. 
+During treatment, we observed that the proportion of TCR sequences decreased at a rate of 0.9-fold 
+per treatment day (Figure \ref{fig:plt_immune}E). 
+
+We also examined the number of distinct clone types observed and observed that 
+the LE skin contained an increased number of unique T-cell clones compared to NL. 
+Further, we identified that the number of unique clone-types for both TCR-alpha 
+and TCR-beta chains decreased significantly, with a daily fold-decrease of 0.86 and 0.82 for 
+TCR-alpha and TCR-beta clones, respectively. We examined the Shannon diversity index 
+and identified that LE skin contains a more diverse TCR repitoire and NL (Figure \ref{fig:plt_immune}D). In addition, 
+the diversity of TCR sequences decreased slightly in both NL and LE skin during treatment. TCR 
+diversity in NL skin was similar between NL and non-AD controls, but NL was slightly more diverse during flare. 
 
 
-Given the stratification of flare development trajectories (due in part to the 
-presence of certain *Staphylococus* species), we decided to investigate whether
-certain T-cell and antibody repitoires could be linked to these differential 
-longituindal patterns. To accomplish this, we utilized *mixcr* to 
-assemble *CDR3* clone sequences of immune receptor chains from TCR/BCRs from 
-the bulk RNA-sequencing data.
+```{r cap_plt_immune}
+cap_plt_immune <- c(
+ "Immune Repitoire Analysis"
+)
 
-As expected, only a minute percentage of reads 
-(`r paste0("A REALLY LOW", "%")`) aligned to known 
-CDR3 regions. We first used mixed-effects modelling to model the number of reads 
-(CPM) mapping to TCR/BCRs as a factor of skin type and time for each study period. During both
-flare and treatment periods, we identified significantly higher CPMs for BCR/TCRs in LE skin  
-compared to NL skin (plotXXX). We also observed very slight, but significant decreases in CPMs 
-for BCRs and TCRs over time during treatment in both LE and NL skin. We also performed the 
-analysis, including microbiome cluster, in the model, but found no significant effects. 
+```
 
-Given that we observed only minor longitudinal and microbial effects on 
-total amounts of immune sequences (CPMs), we hypothesized that 
-the composition of chain and clone types may change more dynamically, 
-rather than the overall number of immune cells (Figure XXX). The majority 
-of TCR abundance was comprised of reads mapping to alpha- and beta- chains, 
-suggesting the presence of mainly αβ T-cells. We identified a singificantly higher 
-number of alpha and beta TCR clones in lesional skin compared with non-lesional. Further,
-we identified a longituinal decrease in the number of TCRA TCRB clones and their diversity
-during the treatment period.
+```{r plt_immune, message=F, echo=F,fig.cap=cap_plt_immune, out.width="1.25\\linewidth" }
+
+knitr::include_graphics(file.path(fig_dir, "mixcr", "Main_TCR_Analysis_Figure.png"))
+
+```
 
 # Lipidomics 
 
