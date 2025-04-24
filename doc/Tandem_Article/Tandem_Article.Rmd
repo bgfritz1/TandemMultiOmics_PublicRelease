@@ -124,18 +124,28 @@ keywords:
 
 
 abstract: |
-  Atopic dermatitis (AD) flares commonly follows a longitudinal, circular trajectory of flare initiation, severity increase, 
-  and conclusion by suppression with treatments such as topical corticosteroids. The objective of this study was to 
-  establish a temporal understanding of interactions between host inflammation, skin microbiota, and the skin barrier.  
-  This study followed followed atopic dermatitis (AD) patients (n = 41) for one week of flare development and one week of topical 
-  treatment, with samples collected daily or bi-daily from lesional (LE) and non-lesional (NL) skin for RNA-sequencing, 
-  16S amplicon sequencing (n = XXX), shotgun lipidomics, cytokine quantification, NMF measurements, and collection of clinical metadata.
+  Atopic dermatitis (AD) commonly follows a longitudinal, circular trajectory of 
+  flare development and recession - usually aided with the use of topical corticosteroids
+  and creams. The aim of this project was to examine the temporal changes in the microbiome and skin during flare and treatment
+  by combining a multi-omic (RNA-seq, 16S-seq, lipidomics) characterization with measurements of skin surface proteins 
+  and clinical metadata. This study followed forty-one AD patients for two weeks (Week 1: Flare Development, Week 2: Treatment)
+  with daily sampling of lesional (LE) and non-lesional (NL) skin. We identified that patients grouped into 
+  stable skin-microbiome clusters dominated by \\textit{Stapylococcus}, \\texit{Cutibacteria}, or a diverse microbiome, which were
+  greatly affected by treatment. Patients in the \\textit{Stapylococcus} cluster exhibited an increased rate of 
+  flare development and developed more severe flares. RNA-sequencing identified a rapids change in 
+  gene expression at the start of the flare period, as well as temporally-controlled activation of immune regulatory pathways later 
+  during flare development. Treatment with topical corticosteroid quickly suppressed inflammation, followed by activation of skin reparation processes. 
+  However, several factors, including expression of defensins, late cornified envelope proteins, S100A proteins, keratins, 
+  and other skin barrier genes were tolerant to corticosteroid treatment. In conclusion, we identify that AD flares quickly develop 
+  gradients at the microbiome, transcriptome, protein, lipid, and cytokine levels. While corticosteroid treatment effectively
+  reduces many of these gradients, several differential gradients between LE and NL skin exist - potentially providing a pressure for 
+  reoccurance of the flare.  
+         
     
-    
-  
 bibliography: References.bib
 
-#header-includes: 
+header-includes:
+  - \usepackage{tabularray}[=v2024] #2025 version of tabularray not compatable with rticles templates 
 
 output: 
   rticles::springer_article:
@@ -679,7 +689,9 @@ steroid treatment, DEF4 was highly variable and did not show a significant decre
 
 ```{r cap_plt_unresponsive}
 cap_plt_unresponsive <- c(
- "Genes tolerant to corticosteroid treatment."
+ "Gene expressive patterns unresponsive to corticosteroid treatment. This plot shows the log2 fold-change 
+ in expression between LE and NL skin for groups of genes containing genes which do not appear 
+ to respond to corticosteroid treatment."
 )
 
 ```
@@ -692,34 +704,53 @@ knitr::include_graphics(file.path(fig_dir, "plt_unresponsive.png"))
 
 # Longitudinal Changes in T-Cell Repertoires
 
-We then examined whether the repitoire of T-cell receptors (TCRs) within the skin also demontrated
-longituindal changes during the flare- and treatment-period. We identified that the majority 
-of TCRs present were alpha/beta chains, which comprised an average of 90% of the TCR sequences (Figure \ref{fig:plt_immune}A,B). 
-The abundance of TCR sequences was higher in LE skin, during both the flare and treatment periods. 
-We did not observe any significant longitudinal changes in the proportion of TCR sequences during flare. 
-During treatment, we observed that the proportion of TCR sequences decreased at a rate of 0.9-fold 
-per treatment day (Figure \ref{fig:plt_immune}E). 
+Given that AD is often driven by disregulation of T-cell responses, we investigate longituindal and 
+skin-type specific effects on the T-cell receptor (TCR) repitoire. Using Mixcr, we extracted TCR sequences 
+and clonotype information from our bulk RNA-seq data. Across all samples, the median proportion of reads mapping to 
+TCR regions was 0.0006 % of reads, corresponding to 764 reads per sample. Using linear-mixed effects models to control
+between-patient variability,we identified that LE skin demonstrated a small, but 
+significant increase number of TCR sequences compared to NL skin both flare 
+(0.59-fold, T statistic = 3.55, p.value = 4.91 x 10^-4) and treatment
+(0.66-fold, T statistic = 2.77, p.value = 6.08 x 10^-3) periods (Figure \ref{fig:plt_immune}A). Given that total 
+counts can be affected by sequencing depth, we also compared the proportion of T-cell sequences in all 
+sequenced reads. We identified that LE skin contained a ~7% higher proportion (estimate (logit) = 0.321, 
+T-statistic = 2.30, p-value = 0.23) of T-cell sequences than LE skin during the flare period. The 
+extracted TCR sequences were nearly exclusively associated (> 80% of TCR sequences) with $\alpha \beta$ (alpha beta) TCR chains. 
+Other T-cell chains, such as $\gamma \delta$, generally represented only a small proportion (<20%) of the observed TCR sequences 
+(Figure \ref{fig:plt_immune}B). We also investigated the clonal diversity of $\\alpha$ and $\\beta$ TCRs and identified 
+that LE skin during flare contained a significantly higher Shannon diversity of  $\alpha \beta$ TCR sequences than NL skin 
+during both flare and treatment periods((Figure \ref{fig:plt_immune}C)).  
 
-We also examined the number of distinct clone types observed and observed that 
-the LE skin contained an increased number of unique T-cell clones compared to NL. 
-Further, we identified that the number of unique clone-types for both TCR-alpha 
-and TCR-beta chains decreased significantly, with a daily fold-decrease of 0.86 and 0.82 for 
-TCR-alpha and TCR-beta clones, respectively. We examined the Shannon diversity index 
-and identified that LE skin contains a more diverse TCR repitoire and NL (Figure \ref{fig:plt_immune}D). In addition, 
-the diversity of TCR sequences decreased slightly in both NL and LE skin during treatment. TCR 
-diversity in NL skin was similar between NL and non-AD controls, but NL was slightly more diverse during flare. 
+Furthermore, we investigated whether the proportion and diversity of TCRs exhibited longitudinal 
+changes (i.e. increases or decreases) during flare or treatment. We did not identify any significant 
+differences in proportion or diversity of TCR sequences over time during the flare period. However, the 
+Shannon diversity of $\alpha$ and $\beta$ TCR sequences demonstrated a significant longituindal 
+decreases during the treatment period with an estimated daily decrease of -0.118 and -0.126 for
+$\alpha$ and $\beta$ TCR sequences respectively. 
+
 
 
 ```{r cap_plt_immune}
-cap_plt_immune <- c(
- "Immune Repitoire Analysis"
+
+ cap_plt_immune <- c("Results of immune cell repitoire analysis from bulk RNA-seq data using Mixcr.
+    \\textbf{A.} Total T-Cell receptor (TCR) counts by skin type for flare (Visit 1-5) and treatment (Visit 6-10) periods. 
+    TLSS progression during flare period for each microbiome k-means cluster as modelled with a linear, mixed-effects model.
+    \\textbf{B.} Proportion of TCR reads classified as $ \\alpha / \\beta $ or $ \\gamma / \\delta $ 
+    \\textbf{C.} Shannon Diversity of $ \\alpha / \\beta $ TCR clonotypes for LE and NL skin across the flare and treatment periods.
+    \\textbf{D.} Longitudinal changes in the Shannon Diversity for $ \\alpha / \\beta $ TCR clonotypes. Background lines represent connect
+    paired data points from a single individual through the study period. The solid line with error bars represents the smoothed
+    conditional mean of the Shannon Diversity for each day across all patients. 
+    \\textbf{E.} Summary of coefficients from linear mixed effects model of log2(total TCR counts). Bar and whisker plots represent 
+    the 95 percent confidence interval of the effect estimate. For example, the log2(TCR counts) for NL skin is expected to be 
+    0.8 lower than NL skin during the flare period. Asterisks represent whether the effect was significant."
 )
+
 
 ```
 
 ```{r plt_immune, message=F, echo=F,fig.cap=cap_plt_immune, out.width="1.25\\linewidth" }
 
-knitr::include_graphics(file.path(fig_dir, "mixcr", "Main_TCR_Analysis_Figure.png"))
+knitr::include_graphics(file.path(fig_dir, "mixcr", "Main_TCR_Analysis_Figure.png"), auto_pdf = FALSE)
 
 ```
 
@@ -1123,10 +1154,8 @@ Please refer to Journal-level guidance for any specific requirements.
 
 \bmhead{Acknowledgments}
 
-Acknowledgments are not compulsory. Where included they should be brief.
-Grant or contribution numbers may be acknowledged.
-
-Please refer to Journal-level guidance for any specific requirements.
+Funding for this work was provided by research grants from the 
+LEO Foundation
 
 # Declarations {.unnumbered}
 
@@ -1166,6 +1195,7 @@ Editorial Policies for:
 :::
 
 ::: {.appendices latex="true"}
+
 # Section title of first appendix {#secA1}
 
 An appendix contains supplementary information that is not an essential

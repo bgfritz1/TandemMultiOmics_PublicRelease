@@ -350,16 +350,38 @@ custom_theme <- theme_minimal() +
 skin_type_colors <- c("LE" = "#d01816", "NL" = "#13c0be", "SK" = "#5fc000")
 period_colors <- c("flare" = "#E64B35", "treatment" = "#4DBBD5")
 chain_colors <- c("TRA" = "#3C5488", "TRB" = "#00A087", "TRG" = "#F39B7F", "TRD" = "#8491B4", "TRAD" = "#91D1C2")
+chain_group_colors <- c("alpha/beta chains" = "#3C5488", "gamma/delta chains" = "#F39B7F")
 
 # 1. IMPROVED KEY FIGURE: TCR ABUNDANCE BY SKIN TYPE ------------------------
 
 # A. TCR Abundance by Skin Type (Improved)
+
+# Create position objects
+pd_points <- position_dodge(width = 0.3)
+pd_box <- position_dodge2(width = 0.75)
+
 plot_tcr_abundance <- df_qc %>%
   filter(skin_type %in% c("LE", "NL", "SK")) %>%
-  ggplot(aes(x = skin_type, y = log2(total_TCR + 1), fill = skin_type)) +
-  geom_boxplot(outlier.shape = NA, alpha = 0.8, width = 0.6) +
-  geom_jitter(width = 0.15, height = 0, alpha = 0.4, size = 1) +
-  facet_wrap(~study_period, scales = "free_x") +
+  ggplot(aes(x = skin_type, y = log2(total_TCR + 1), 
+             fill = skin_type, 
+             group = interaction(study_id, visit))) +
+  # Add boxplot first (at the bottom layer)
+  geom_boxplot(aes(group = skin_type), 
+               position = pd_box, 
+               alpha = 0.5,    # More transparent
+               outlier.shape = NA,  # Hide outliers since we're showing individual points
+              ) +
+  # Add lines
+  geom_line(position = pd_points, 
+            color = "gray40", 
+            alpha = 0.7) +
+  # Add points on top
+  geom_point(position = pd_points, 
+             size = 2.5, 
+             shape = 21, 
+             color = "black", 
+             stroke = 0.5) +
+  facet_grid(cols = vars(study_period), scales = "free_x", space = "free_x") +
   scale_fill_manual(values = skin_type_colors) +
   labs(
     title = "A. TCR Abundance by Skin Type",
@@ -367,47 +389,130 @@ plot_tcr_abundance <- df_qc %>%
     y = "log2(TCR Read Count + 1)",
     fill = "Skin Type"
   ) +
-  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1))) +
+  scale_y_continuous(limits = c(5,12)) +
   custom_theme +
   theme(legend.position = "right")
 
 # B. TCR Chain Composition (Improved)
-plot_tcr_chains <- df_chains %>%
-  filter(chain_type %in% tcr_chains[1:3], skin_type %in% c("LE", "NL")) %>%
-  mutate(chain_type = factor(chain_type, levels = c("TRA", "TRB", "TRG"))) %>%
-  ggplot(aes(x = skin_type, y = proportion, fill = chain_type)) +
-  geom_boxplot(outlier.shape = NA, alpha = 0.9, position = position_dodge(width = 0.75), width = 0.6) +
-  facet_wrap(~study_period, scales = "free_x") +
-  scale_fill_manual(values = chain_colors) +
-  labs(
-    title = "B. TCR Chain Distribution",
-    x = NULL,
-    y = "Proportion of Total TCR",
-    fill = "Chain Type"
-  ) +
-  scale_y_continuous(limits = c(0, 1), labels = scales::percent_format(accuracy = 1)) +
-  custom_theme
+plot_tcr_prop <-
+df_chains %>%
+  group_by(sample, study_period, study_id, visit, skin_type, chain_group) %>%
+  # Summarize proportions into alpha/beta, gamma/delta groups
+  summarize(sum_group = sum(proportion), .drop = TRUE) %>%
+  # FIXED: Added fill aesthetic properly in the main ggplot call
+  ggplot(aes(x = skin_type, y = sum_group, fill = chain_group)) +
 
-# C. Longitudinal TCR Abundance (Improved)
-plot_tcr_longitudinal <- df_qc %>%
-  filter(skin_type %in% c("LE", "NL")) %>%
-  ggplot(aes(x = visit_num, y = log2(total_TCR + 1), color = skin_type, group = interaction(study_id, skin_type))) +
-  geom_line(alpha = 0.15) +
-  geom_smooth(aes(group = skin_type), method = "loess", se = TRUE, linewidth = 1.2) +
-  geom_vline(xintercept = 5.5, linetype = "dashed", color = "gray40", linewidth = 0.7) +
-  annotate("rect", xmin = 0.5, xmax = 5.5, ymin = -Inf, ymax = Inf, fill = "#F8E7E7", alpha = 0.3) +
-  annotate("rect", xmin = 5.5, xmax = 10.5, ymin = -Inf, ymax = Inf, fill = "#E7EFF8", alpha = 0.3) +
-  annotate("text", x = 2.5, y = Inf, label = "Flare Period", vjust = 1.5, hjust = 0.5, size = 3.5) +
-  annotate("text", x = 8, y = Inf, label = "Treatment Period", vjust = 1.5, hjust = 0.5, size = 3.5) +
-  scale_color_manual(values = skin_type_colors) +
+  # Add boxplot first (at the bottom layer)
+  geom_boxplot(aes(group = interaction(skin_type, chain_group), color = chain_group),
+               position = position_dodge(width = 1),
+               alpha = 0.5,    # More transparent
+               outlier.shape = NA,  # Hide outliers since we're showing individual points
+               ) +
+  # Add points on top
+  geom_point(aes(group = interaction(skin_type, chain_group)),
+             position = position_jitterdodge(dodge.width = 1, jitter.width = 0.1),
+             size = 1,
+             shape = 21,
+             color = "black",
+             stroke = 0.5) +
+  facet_grid(cols = vars(study_period), scales = "free_x", space = "free_x") +
+  scale_fill_manual(values = chain_group_colors) +
+  scale_color_manual(values = chain_group_colors) +  # Added color scale to match
   labs(
-    title = "C. Longitudinal TCR Abundance",
-    x = "Visit Number",
-    y = "log₂(TCR Read Count + 1)",
-    color = "Skin Type"
+    title = "TCR Chain Group Proportions by Skin Type",  # Fixed title to match content
+    x = NULL,
+    y = "Proportion",  # Fixed y-axis label to reflect proportion data
+    fill = "Chain Group",
+    color = "Chain Group"
   ) +
-  scale_x_continuous(breaks = 1:10) +
-  custom_theme
+  scale_y_continuous(limits = c(0, 1)) +  # Adjusted for proportion data (assuming 0-1 range)
+  custom_theme +
+  theme(legend.position = "right")
+
+# C. Longituindal TCR Diversity 
+
+# Improved TCR diversity plot
+plot_tcr_longitudinal <- diversity_by_patient %>%
+  filter(CloneType %in% c("TRA", "TRB") & !study_period == "control") %>%
+  mutate(
+    # Create better labels for facets
+    CloneType = factor(CloneType, 
+                       levels = c("TRA", "TRB"),
+                       labels = c("TCR α chain", "TCR β chain")),
+    study_period = factor(study_period, 
+                        levels = c("flare", "treatment"),
+                        labels = c("Flare Period", "Treatment Period")),
+    skin_type = factor(skin_type,
+                      levels = c("LE", "NL"),
+                      labels = c("Lesional", "Non-lesional"))
+  ) %>%
+  ggplot(
+    aes(
+      x = visit_rel,
+      y = shannon_diversity,
+      color = skin_type,
+      fill = skin_type
+    )
+  ) +
+  # Add individual patient lines with transparency
+  geom_line(aes(group = interaction(study_id, skin_type)), 
+            alpha = 0.15, 
+            linewidth = 0.6) +
+  
+  # Add smoothed trend lines with confidence intervals
+  geom_smooth(aes(group = skin_type),
+              method = "loess", 
+              se = TRUE, 
+              linewidth = 1.2,
+              alpha = 0.15) +
+  
+  # Facet by clone type and study period
+  facet_grid(CloneType ~ study_period) +
+  
+  # Set y-axis limits
+  ylim(2, 4) +
+  
+  # Define a modern color palette for skin types
+  scale_color_manual(values = c("Lesional" = "#E63946", "Non-lesional" = "#457B9D")) +
+  scale_fill_manual(values = c("Lesional" = "#E63946", "Non-lesional" = "#457B9D")) +
+  
+  # Customize the theme
+  theme_minimal(base_size = 12) +
+  theme(
+    # Panel and background
+    panel.background = element_rect(fill = "white", color = NA),
+    panel.grid.major = element_line(color = "gray90", linewidth = 0.3),
+    panel.grid.minor = element_line(color = "gray95", linewidth = 0.2),
+    panel.border = element_rect(color = "gray80", fill = NA, linewidth = 0.5),
+    
+    # Facet appearance
+    strip.background = element_rect(fill = "gray95", color = "gray80"),
+    strip.text = element_text(face = "bold", size = 11, color = "gray20"),
+    
+    # Axis formatting
+    axis.title = element_text(face = "bold", size = 11),
+    axis.text = element_text(size = 10),
+    axis.ticks = element_line(color = "gray70"),
+    
+    # Legend
+    legend.position = "bottom",
+    legend.background = element_rect(fill = "white", color = NA),
+    legend.key = element_rect(fill = "white", color = NA),
+    legend.title = element_text(face = "bold"),
+    
+    # Plot title
+    plot.title = element_text(size = 14, face = "bold", hjust = 0.5),
+    plot.margin = margin(15, 15, 15, 15)
+  ) +
+  
+  # Labels
+  labs(
+    title = "T-Cell Receptor Diversity Over Time",
+    x = "Visit (relative timepoint)",
+    y = "Shannon Diversity Index",
+    color = "Skin Type",
+    fill = "Skin Type"
+  )
 
 # D. TCR Clonal Diversity (Improved)
 plot_tcr_diversity <- diversity_by_patient %>%
@@ -426,6 +531,27 @@ plot_tcr_diversity <- diversity_by_patient %>%
   custom_theme +
   theme(legend.position = "right")
 
+# # C. Longitudinal TCR Abundance (Improved)
+# plot_tcr_longitudinal <- df_qc %>%
+#   filter(skin_type %in% c("LE", "NL")) %>%
+#   ggplot(aes(x = visit_num, y = log2(total_TCR + 1), color = skin_type, group = interaction(study_id, skin_type))) +
+#   geom_line(alpha = 0.15) +
+#   geom_smooth(aes(group = skin_type), method = "loess", se = TRUE, linewidth = 1.2) +
+#   geom_vline(xintercept = 5.5, linetype = "dashed", color = "gray40", linewidth = 0.7) +
+#   annotate("rect", xmin = 0.5, xmax = 5.5, ymin = -Inf, ymax = Inf, fill = "#F8E7E7", alpha = 0.3) +
+#   annotate("rect", xmin = 5.5, xmax = 10.5, ymin = -Inf, ymax = Inf, fill = "#E7EFF8", alpha = 0.3) +
+#   annotate("text", x = 2.5, y = Inf, label = "Flare Period", vjust = 1.5, hjust = 0.5, size = 3.5) +
+#   annotate("text", x = 8, y = Inf, label = "Treatment Period", vjust = 1.5, hjust = 0.5, size = 3.5) +
+#   scale_color_manual(values = skin_type_colors) +
+#   labs(
+#     title = "C. Longitudinal TCR Abundance",
+#     x = "Visit Number",
+#     y = "log₂(TCR Read Count + 1)",
+#     color = "Skin Type"
+#   ) +
+#   scale_x_continuous(breaks = 1:10) +
+#   custom_theme
+
 # E. Model Effects (Improved)
 plot_model_effects <- tcr_model_results %>%
   filter(!term %in% c("(Intercept)")) %>%
@@ -434,7 +560,7 @@ plot_model_effects <- tcr_model_results %>%
     term_label = case_when(
       term == "visit_rel" ~ "Time Effect",
       term == "skin_typeNL" ~ "Skin Type (NL vs LE)",
-      term == "visit_rel:skin_typeNL" ~ "Time × Skin Type",
+      term == "visit_rel:skin_typeNL" ~ "Time x Skin Type",
       TRUE ~ as.character(term)
     )
   ) %>%
@@ -456,8 +582,8 @@ plot_model_effects <- tcr_model_results %>%
   custom_theme
 
 # COMBINED MAIN FIGURE: 5 key plots showing the most important TCR findings
-main_figure <- (plot_tcr_abundance | plot_tcr_chains) / 
-               (plot_tcr_longitudinal | plot_tcr_diversity) /
+main_figure <- (plot_tcr_abundance | plot_tcr_prop) / 
+               (plot_tcr_diversity | plot_tcr_longitudinal) /
                plot_model_effects +
   plot_layout(heights = c(1, 1, 0.8)) +
   plot_annotation(
@@ -475,7 +601,8 @@ ggsave(file.path(output_dir, "Main_TCR_Analysis_Figure.pdf"),
 ggsave(file.path(output_dir, "Main_TCR_Analysis_Figure.png"), 
        main_figure, width = 12, height = 14, units = "in", dpi = 300)
 
-# ADDITIONAL DETAILED FIGURES (kept for detailed analysis) -------------------
+
+# ADDITIONAL FIGURES (kept for detailed analysis) -------------------
 
 # 1. Detailed TCR Abundance Analysis
 detailed_abundance_figure <- (
