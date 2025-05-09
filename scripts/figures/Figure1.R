@@ -15,6 +15,15 @@ df_tlss_total <- read_delim(file.path(tab_dir, "01_df_tlss_total.csv")) %>% colu
 df_tlss_region <- read_delim(file.path(tab_dir, "01_df_tlss_region.csv")) %>% column_to_rownames("study_id")
 df_poem <- read_delim(file.path(tab_dir, "01_df_poem.csv")) %>% column_to_rownames("study_id")
 df_itch <- read_delim(file.path(tab_dir, "01_df_itch.csv")) %>% column_to_rownames("study_id")
+df_tlss_categories <- read_delim(file.path(tab_dir, "tlss", "df_tlss_response.csv"))
+
+#Import Study Design Figure
+project_image <- ggdraw() + 
+draw_image(
+  magick::image_read_pdf(
+    file.path(here::here(), "extra", "Tandem_Article_StudyDesign.pdf"), density = 600
+  )
+)
 
 # Make the heatmaps 
 heatmaps <- list(
@@ -35,15 +44,42 @@ tlss_long <- df_tlss_total %>%
   geom_vline(xintercept = 5.5, linetype = "dashed") +
   labs(title = "TLSS Distribution by Day", x = "Day", y = "Total TLSS")
 
+
+# TLSS Progression Categories: 
+
+plt_flare_categories <- df_tlss_categories %>%
+  group_by(flare_progression) %>%
+  summarize(
+    n_participants = n(),
+    .groups = "drop"
+  ) %>%
+  mutate(flare_progression = gsub("_", "\n", flare_progression)) %>%
+  ggplot(aes(x = flare_progression, y = n_participants, fill = flare_progression)) +
+    geom_bar(stat = "identity", width = 0.7, color = "black") +
+    geom_text(aes(label = n_participants), vjust = 1.3, size = 4, fontface = "bold") +
+    # scale_fill_manual(values = c("Hyper Responder" = "#E63946", 
+    #                             "Optimal Responder" = "#457B9D", 
+    #                             "Low Responder" = "#A8DADC")) +
+    labs(title = "Flare Progression Categories",
+         x = NULL,
+         y = "Number of Participants",
+         caption =  "Hyper: Initial TLSS >4, MaxTLSS >7\n• Optimal: Initial TLSS <4, MaxTLSS >7\n• Low: Minimal TLSS change") +
+    theme_minimal() +
+    theme(
+      plot.title = element_text(size = 10, face = "bold", hjust = 0.5),
+      axis.text.x = element_text(size = 9, face = "bold", angle = 25, hjust = 1),
+      panel.grid.major.x = element_blank(), 
+      legend.position = "none",
+      theme(plot.margin = unit(c(1,1,1,1), "cm"))
+    )
+
+
 # Combine into final Figure 1
 # Plot Layout
 lay <- rbind(
-  c(1,1,3),
-  c(1,1,3),
-  c(1,1,4),
-  c(2,2,4),
-  c(2,2,5),
-  c(2,2,5)
+  c(1,1,1),
+  c(2,2,3),
+  c(2,2,4)
 )
 
 #Default margins
@@ -51,11 +87,10 @@ margin <- theme(plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm"))
 
 #Convert heatmaps to grobs 
 g <- list(
-  grid.grabExpr(draw(heatmaps[["easi"]]$combined)),
+  project_image ,
   grid.grabExpr(draw(heatmaps[["tlss"]]$combined)),
   tlss_long,
-  grid.grabExpr(draw(heatmaps[["itch"]])),
-  grid.grabExpr(draw(heatmaps[["poem"]]))
+  plt_flare_categories
 )
 
 p.final <- arrangeGrob(grobs=g, layout_matrix = lay)
