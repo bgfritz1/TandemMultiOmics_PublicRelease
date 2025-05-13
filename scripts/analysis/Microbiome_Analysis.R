@@ -91,7 +91,7 @@ analyze_microbiome <- function(micro_ps,
 
   # 4. Calculate Beta Diversity -------------
 
-  beta_div <- as.matrix(vegdist(otu_table(micro) + 0.1, method = "aitchison"))
+  beta_div <- as.matrix(vegdist(otu_table(micro_ps) + 0.1, method = "aitchison"))
 
   results$beta$dist <- beta_div
 
@@ -179,6 +179,8 @@ analyze_microbiome <- function(micro_ps,
     alpha_models[["treatment"]]$var$summary
   )
 
+
+
   # Export Results 
   if (!is.null(out_dir)) {
     if (!dir.exists(out_dir)) {
@@ -217,4 +219,4 @@ output_optimal <- analyze_microbiome(
 
 #Output the results 
 write_rds(output, file.path(tab_dir, "micro", "microbiome_all.rds"))
-write_rds(output_optimal, file.path(tab_dir, "micro", "microbiome_optimal.rds"))
+write_rds(output_optimal, file.path(tab_dir, "micro_optimal", "microbiome_optimal.rds"))
