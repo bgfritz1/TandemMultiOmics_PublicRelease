@@ -67,7 +67,7 @@ project_seed <- 100
 #--------------------------------------------
 
 base_dir = here::here()
-out_dir = file.path(here::here(), "results_subsetOptimal")
+out_dir = file.path(here::here(), "results")
 fig_dir = file.path(out_dir, "generated_figures")
 tab_dir = file.path(out_dir, "generated_data")
 rds_dir = file.path(out_dir, "generated_rds")
