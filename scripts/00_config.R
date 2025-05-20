@@ -19,26 +19,43 @@
 
 rm(list=ls())
 
-#Load Required Libraries
-library(ggtext)
-library(ggbeeswarm)
-library(gridExtra)
-library(ggpubr)
-library(ggVennDiagram)
-library(DESeq2)
-library(PCAtools)
-library(phyloseq)
-library(ComplexHeatmap)
-library(compositions)
-library(vegan)
-library(circlize)
-library(scico)
-library(cowplot)
-library(ggfortify)
-library(ggdendro)
-library(tidyverse)
-library(magick)
-library(immunarch)
+load_packages <- function(){
+  required_packages <- c(
+    #Load Required Libraries
+    "ggtext",
+    "ggbeeswarm",
+    "gridExtra",
+    "ggpubr",
+    "ggVennDiagram",
+    "DESeq2",
+    "PCAtools",
+    "phyloseq",
+    "ComplexHeatmap",
+    "compositions",
+    "vegan",
+    "circlize",
+    "scico",
+    "cowplot",
+    "ggfortify",
+    "ggdendro",
+    "tidyverse",
+    "magick",
+    "immunarch")
+
+  for (pkg in required_packages) {
+    if (!requireNamespace(pkg, quietly = TRUE)) {
+      message(paste("Installing package:", pkg))
+      install.packages(pkg)
+    }
+    library(pkg, character.only = TRUE, quietly = TRUE)
+  }
+}
+
+# Only load packages if they haven't been loaded yet
+if (!exists("packages_loaded")) {
+  load_packages()
+  packages_loaded <- TRUE
+}
 
 #--------------------------------------------
 # Set seed
@@ -50,7 +67,7 @@ project_seed <- 100
 #--------------------------------------------
 
 base_dir = here::here()
-out_dir = file.path(here::here(), "results")
+out_dir = file.path(here::here(), "results_subsetOptimal")
 fig_dir = file.path(out_dir, "generated_figures")
 tab_dir = file.path(out_dir, "generated_data")
 rds_dir = file.path(out_dir, "generated_rds")
@@ -249,7 +266,6 @@ importBracken <- function(count_path, key_path) {
   colnames(brack) <- gsub("RNA", "BRACKEN", colnames(brack))
   return(brack)
 }
-
 
 import16S <- function(taxa, seqtab) {
   taxa <- read_rds(taxa)
@@ -1629,107 +1645,87 @@ getVennData <- function(gene_list){
   return(gene_groups)
 }
 
-getMsigDB <- function(category, subcategories, species = "Homo sapiens"){
+getMsigDB <- function(species = "Homo sapiens", collection = "C5", subcollections){
   require(msigdbr)
   
-  db = msigdbr::msigdbr(species, category)
-  message(paste0("Importing MsigDatabase: ", category), "/n")
+  db = msigdbr::msigdbr(species, collection, db_species = "HS")
+  message(paste0("Importing MsigDatabase: ", collection), "/n")
   message("Possible Subcategories:")
-  message(paste0(capture.output(table(db$gs_subcat)), collapse = "/n"), "/n")
-  message("Selected subcategories: ", paste0(subcategories, collapse = ", "))
+  message(paste0(capture.output(table(db$gs_subcollection)), collapse = "/n"), "/n")
+  message("Selected subcategories: ", paste0(subcollections, collapse = ", "))
   
   ## Get Pathway DB of interest
-  db = db[db$gs_subcat %in% subcategories,]
+  db = db[db$gs_subcollection %in% subcollections,]
   
 }
 
 msigdb_enrichment <- function(pathway_DB, pathways, background_genes, genes_of_interest,
-                              min_genes=25, max_genes=500, overlap_genes=5){
+                                       min_genes=25, max_genes=500, overlap_genes=5) {
+  # Pre-filter pathways by size
+  pathway_sizes <- tapply(pathway_DB$ensembl_gene, pathway_DB$gs_name, length)
+  valid_pathways <- names(pathway_sizes)[pathway_sizes >= min_genes & 
+                                        pathway_sizes <= max_genes]
+  pathways <- intersect(pathways, valid_pathways)
   
-  enrichment_list <- list()
+  # Pre-compute constants
+  k <- length(genes_of_interest)
+  total_background <- length(background_genes)
   
-  for(i in 1:length(pathways)){
-    
+  # Initialize results
+  results <- vector("list", length(pathways))
+  names(results) <- pathways
+  
+  for (i in seq_along(pathways)) {
     pathway <- pathways[i]
     
-    ## genes in this pathway
-    pathway_gene_set <- pathway_DB[pathway_DB$gs_name == pathway,]$human_ensembl_gene
-    length(pathway_gene_set) 
-    ## If the criteria for min and max #genes in a given pathway is not satified, 
-    ## skip testing the current pathway
-    if(length(pathway_gene_set) < min_genes || length(pathway_gene_set) > max_genes) next
+    # Get genes in pathway
+    pathway_gene_set <- pathway_DB$ensembl_gene[pathway_DB$gs_name == pathway]
     
-    ## The contingency table
-    ## Inspired by: https://www.pathwaycommons.org/guide/primers/statistics/fishers_exact_test/
-    ##                    genes_of_interest genes_NOT_of_interest  Total
-    ## In_pathway               x                 m - x              m
-    ## Not_in_pathway         k - x             n - (k - x)          n
-    ## Total                    k                 m + n - k          m + n
+    # Calculate intersections more efficiently
+    genes_in_path_and_BG <- intersect(background_genes, pathway_gene_set)
+    m <- length(genes_in_path_and_BG)
     
-    ## m, #overlapping genes in this pathway and background genes for IBS
-    m <- length(intersect(background_genes,pathway_gene_set))
-    m ## 11
+    genes_of_interest_in_pathway <- intersect(pathway_gene_set, genes_of_interest)
+    x <- length(genes_of_interest_in_pathway)
     
-    ## n, #genes in background but not in pathway 
-    n <- length(setdiff(background_genes,pathway_gene_set))
-    n #12502
+    # Skip if overlap is too small
+    if (x < overlap_genes) {
+      results[[i]] <- NULL
+      next
+    }
     
-    ## x, #genes of interest in pathway 
-    x <- length(intersect(pathway_gene_set,genes_of_interest))
-    x ## 1
-    ## If the overlap between genes of interest and the pathway is less than the overlap cut-off, 
-    ## then skip testing the current pathway
-    if(x < overlap_genes) next 
+    # Compute remaining values
+    n <- total_background - m
     
-    # if(x > 0){
-    #   gene_names_in_pathway = noquote(paste(intersect(pathway_gene_set,genes_of_interest), collapse = ","))
-    # } else {
-    #   gene_names_in_pathway = ""
-    # }
-    ## Extract list of genes in the genes of interest that are included in the pathway. 
-    gene_names_in_pathway = noquote(paste(intersect(pathway_gene_set,genes_of_interest), collapse = ","))
+    # Build contingency table and run Fisher's test
+    contingency_table <- matrix(c(x, k-x, m-x, n-(k-x)), nrow=2, byrow=TRUE)
+    fisher_result <- fisher.test(contingency_table, alternative="greater")
     
-    ## k, total #genes in genes list of interest
-    k <- length(genes_of_interest)
-    k #839
-    
-    ## Build the contigency table
-    contingency_table <- matrix(c(x, k-x, m-x, n-(k-x)), #matrix is filled along the column by default
-                                nrow = 2, ncol = 2, 
-                                dimnames = list(c("In_pathway","Not_in_pathway"),
-                                                c("Genes_of_interest","Genes_NOT_of_interest"))
+    # Create result
+    results[[i]] <- data.frame(
+      pathway = pathway,
+      BG_genes = total_background,
+      genes_in_pathway = length(pathway_gene_set),
+      genes_in_path_and_BG = m,
+      genes_of_interest = k,
+      genes_of_interest_in_pathway = x,
+      gene_names_in_pathway = paste(genes_of_interest_in_pathway, collapse=","),
+      cont_n1 = x,
+      cont_n2 = k-x,
+      cont_n3 = m-x,
+      cont_n4 = n-(k-x),
+      CI_95 = paste0(signif(fisher_result$conf.int[1],5),"-",signif(fisher_result$conf.int[2],5)),
+      odds_ratio = unname(fisher_result$estimate),
+      p_val = fisher_result$p.value
     )
-    
-    contingency_table
-    
-    
-    fisher_result <- fisher.test( contingency_table, alternative = "greater")
-    
-    ## save details in a dataframe
-    enrichment_result_df <- data.frame( pathway = pathway,
-                                        BG_genes = length(background_genes),
-                                        genes_in_pathway = length(pathway_gene_set),
-                                        genes_in_path_and_BG = m,
-                                        genes_of_interest = k,
-                                        genes_of_interest_in_pathway = x,
-                                        gene_names_in_pathway = gene_names_in_pathway,
-                                        ## fill in contingency table entries: x, k-x, m-x, n-(k-x) for z-score computation.
-                                        cont_n1 = x,
-                                        cont_n2 = k-x,
-                                        cont_n3 = m-x,
-                                        cont_n4 = n-(k-x),
-                                        CI_95 = paste0(signif(fisher_result$conf.int[1],5),"-",signif(fisher_result$conf.int[2],5)),
-                                        odds_ratio = unname(fisher_result$estimate),
-                                        p_val = fisher_result$p.value
-    )
-    
-    enrichment_list[[i]] <- enrichment_result_df
-    
   }
   
-  return(enrichment_list)
+  # Remove NULL entries
+  results <- results[!sapply(results, is.null)]
   
+  return(results)
 }
+
 
 ensemblIDstringToSymbol <- function(ensembl_ids_string, gene_info) {
   # Split the input string into individual Ensembl IDs
@@ -1744,6 +1740,97 @@ ensemblIDstringToSymbol <- function(ensembl_ids_string, gene_info) {
   gene_symbols_string <- paste(matching_genes, collapse = ",")
   
   return(gene_symbols_string)
+}
+
+
+getLongitFeatures <- function(data_df) {
+  # Create pattern definitions in a more structured way
+  flare_patterns <- tribble(
+    ~pattern_name,                 ~v1,  ~v3,  ~v5,
+    "Flare_PersistentEarly_Up",    1,    1,    1,
+    "Flare_PersistentEarly_Down",  -1,   -1,   -1,
+    "Flare_PersistentLate_Up",     0,    1,    1,
+    "Flare_PersistentLate_Up",     0,    0,    1,
+    "Flare_PersistentLate_Down",   0,    -1,   -1,
+    "Flare_PersistentLate_Down",   0,    0,    -1,
+    "Flare_TransientEarly_Up",     1,    1,    0,
+    "Flare_TransientEarly_Up",     1,    0,    0,
+    "Flare_TransientMid_Up",       0,    1,    0,
+    "Flare_TransientEarly_Down",   -1,   -1,   0,
+    "Flare_TransientEarly_Down",   -1,   0,    0,
+    "Flare_TransientMid_Down",     0,    -1,   0
+  )
+  
+  treat_patterns <- tribble(
+    ~pattern_name,            ~v5,  ~v6,  ~v8,  ~v10,
+    "Treat_SurpressedFast",    1,    0,    0,    0,
+    "Treat_SurpressedFast",   -1,    0,    0,    0,
+    "Treat_SurpressedSlow",    1,    1,    0,    0,
+    "Treat_SurpressedSlow",    1,    1,    1,    0,
+    "Treat_SurpressedSlow",   -1,   -1,    0,    0,
+    "Treat_SurpressedSlow",   -1,   -1,   -1,    0,
+    "Treat_ActivatedFast",     0,    1,    0,    0,
+    "Treat_ActivatedFast",     0,    1,    1,    0,
+    "Treat_ActivatedFast",     0,    1,    1,    1,
+    "Treat_ActivatedFast",     0,   -1,    0,    0,
+    "Treat_ActivatedFast",     0,   -1,   -1,    0,
+    "Treat_ActivatedFast",     0,   -1,   -1,   -1,
+    "Treat_ActivatedSlow",     0,    0,    1,    0,
+    "Treat_ActivatedSlow",     0,    0,    1,    1,
+    "Treat_ActivatedSlow",     0,    0,    0,    1,
+    "Treat_ActivatedSlow",     0,    0,   -1,    0,
+    "Treat_ActivatedSlow",     0,    0,   -1,   -1,
+    "Treat_Unaffected",    1,    1,    1,    1,
+    "Treat_Unaffected",   -1,   -1,   -1,   -1, 
+    "Treat_Recurring",    1,    0,    1,    1,
+    "Treat_Recurring",   -1,   0,   -1,   -1,
+    "Treat_Recurring",    1,    0,    0,    1,
+    "Treat_Recurring",   -1,   0,   0,   -1,
+  )
+  
+  # Function to match patterns using join operations
+  match_flare_patterns <- function(df) {
+    df %>%
+      select(feature, Visit_01, Visit_03, Visit_05) %>%
+      # Join with pattern definitions
+      left_join(
+        flare_patterns %>% rename(
+          Visit_01 = v1, 
+          Visit_03 = v3, 
+          Visit_05 = v5
+        ),
+        by = c("Visit_01", "Visit_03", "Visit_05")
+      ) %>%
+      select(feature, flare_group = pattern_name)
+  }
+  
+  match_treat_patterns <- function(df) {
+    df %>%
+      select(feature, Visit_05, Visit_06, Visit_08, Visit_10) %>%
+      # Join with pattern definitions
+      left_join(
+        treat_patterns %>% rename(
+          Visit_05 = v5,
+          Visit_06 = v6, 
+          Visit_08 = v8, 
+          Visit_10 = v10
+        ),
+        by = c("Visit_05", "Visit_06", "Visit_08", "Visit_10")
+      ) %>%
+      select(feature, treat_group = pattern_name)
+  }
+  
+  # Apply pattern matching and combine results
+  result <- data_df %>%
+    left_join(match_flare_patterns(data_df), by = "feature") %>%
+    left_join(match_treat_patterns(data_df), by = "feature") %>%
+    # Handle genes that don't match any pattern
+    mutate(
+      flare_group = if_else(is.na(flare_group), "Flare_Other", flare_group),
+      treat_group = if_else(is.na(treat_group), "Treat_Other", treat_group),
+    )
+  
+  return(result)
 }
 
 
