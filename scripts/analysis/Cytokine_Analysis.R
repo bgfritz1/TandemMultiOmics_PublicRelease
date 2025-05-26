@@ -58,7 +58,8 @@ importCytokine <- function(path) {
 preprocessCytokine2 <- function(cyto_data, remove_outliers, id_colname,
                                excl_samples=NULL,
                                outlier_pcs= 2, 
-                               outlier_sd_thresh=6) {
+                               outlier_sd_thresh=6, 
+                               out_dir = NULL) {
   df_cyto <- cyto_data
   
   #Remove if specified in excl_list
@@ -107,11 +108,21 @@ preprocessCytokine2 <- function(cyto_data, remove_outliers, id_colname,
       message("No cyto outliers identified with PCA..continuing")
       df_cyto
     }
+
   }
+      # Export Results 
+  if (!is.null(out_dir)) {
+    if (!dir.exists(out_dir)) dir.create(out_dir, recursive = TRUE)
+    
+    # Export long, preprocessed data
+    write_delim(df_cyto, file.path(out_dir, "cyto_preprocessed_long.csv"))
+  }
+
+  return(df_cyto)
 }
 
 
-analyzeCytokine <- function(cyto_data, meta, pseudocount = 0) {
+analyzeCytokine <- function(cyto_data, meta, pseudocount = 0, out_dir = NULL) {
   #initialize list for output 
   results <- list()
   
@@ -217,10 +228,23 @@ analyzeCytokine <- function(cyto_data, meta, pseudocount = 0) {
       group_by(term) %>% 
       mutate(
         padj = p.adjust(p.value, "fdr")
-      ) 
+      ) %>%
+      ungroup()
 
   results$models <- models
   results$model_results <- model_results
+
+    # Export Results 
+  if (!is.null(out_dir)) {
+    if (!dir.exists(out_dir)) dir.create(out_dir, recursive = TRUE)
+    
+    # Export key results
+    write_csv(results$sample_distribution, file.path(out_dir, "sample_distribution.csv"))
+    write_csv(results$cytokine_quality, file.path(out_dir, "cytokine_quality.csv"))
+    write_csv(results$model_results, file.path(out_dir, "model_results.csv"))
+    write_csv(results$model_results %>% filter(padj < 0.05), file.path(out_dir, "model_results_sig.csv"))
+    write_rds(results, file.path(out_dir, "cytokine_analysis.rds"))
+  }
 
   return(results)
 }
@@ -230,7 +254,12 @@ analyzeCytokine <- function(cyto_data, meta, pseudocount = 0) {
 #---------------------------
 cyto <- importCytokine(file_paths[["cyto"]])
 
-cyto_preproc <- preprocessCytokine2(cyto, remove_outliers = TRUE, id_colname = "sample")
+cyto_preproc <- preprocessCytokine2(cyto, 
+  remove_outliers = TRUE, 
+  id_colname = "sample", 
+  out_dir = file.path(tab_dir, "cyto"))
 
-cyto_res <- analyzeCytokine(cyto_preproc, meta, pseudocount = 0.001)
+cyto_res <- analyzeCytokine(cyto_preproc, meta, 
+  pseudocount = 0.001, 
+  out_dir = file.path(tab_dir, "cyto"))
 
