@@ -55,7 +55,7 @@ importCytokine <- function(path) {
     mutate(across(contains("Conc", ignore.case = TRUE), as.numeric))
 }
 
-preprocessCytokine2 <- function(cyto_data, remove_outliers, id_colname,
+preprocessCyto <- function(cyto_data, remove_outliers, id_colname,
                                excl_samples=NULL,
                                outlier_pcs= 2, 
                                outlier_sd_thresh=6, 
