@@ -23,6 +23,7 @@ generate_heatmap <- function(data, column_title, name, cluster_cols = FALSE,
                           cluster_rows = cluster_rows, 
                           clustering_method_rows = row_clust_method, 
                           row_names_gp = gpar(fontsize = fontsize), 
+                          column_names_rot = 75,
                           column_names_gp = gpar(fontsize = fontsize), 
                           col = color_function,
                           show_heatmap_legend = show_heatmap_legend,
@@ -58,12 +59,21 @@ generate_pca_plot <- function(pca_result, title, legend_labels, skin_type_colors
 }
 
 # Generate EASI and TLSS heatmaps
-generate_EASI_TLSS_heatmaps <- function(metric, df_total, df_region) {
+generate_EASI_TLSS_heatmaps <- function(metric, df_total, df_region, n_split = NULL) {
+  
+  #Relabel columns of total 
+  colnames(df_total) <- gsub(
+      paste0(metric, "_total"),
+      "Visit", 
+      colnames(df_total) 
+    )
+
   # Make total heatmap
-  total_hmap <- generate_heatmap(df_total, paste0(metric, " Total"), paste0(metric, " Total"))
+  total_hmap <- generate_heatmap(df_total, "Total", paste0(metric, " Total"))
 
   # Extract region names
   groups <- unique(stringr::str_extract(colnames(df_region), "_\\w+_"))
+  groups <- gsub("_", "", groups)
 
   # Calculate clustering from all regions
   row_clusters <- dist(df_region)
@@ -72,7 +82,17 @@ generate_EASI_TLSS_heatmaps <- function(metric, df_total, df_region) {
   # Make a heatmap for each region
   region_hmap_list <- lapply(groups, function(x) {
     df <- df_region[, grepl(x, colnames(df_region))]
-    generate_heatmap(df, x, x, cluster_rows = as.dendrogram(row_hclust), split = 3, show_heatmap_legend = FALSE)
+
+    #Remove the metric and group from the x-axis names
+    colnames(df) <- gsub(
+      paste0(metric, "_", x),
+      "Visit", 
+      colnames(df) 
+    )
+
+    generate_heatmap(df, stringr::str_to_title(x), x, 
+      cluster_rows = as.dendrogram(row_hclust), 
+      split_rows = n_split, show_heatmap_legend = FALSE)
   })
 
   # Combine Regions into single heatmap

@@ -27,7 +27,7 @@ draw_image(
 
 # Make the heatmaps 
 heatmaps <- list(
-  tlss = generate_EASI_TLSS_heatmaps("tlss", df_total = df_tlss_total, df_region = df_tlss_region),
+  tlss = generate_EASI_TLSS_heatmaps("tlss", df_total = df_tlss_total, df_region = df_tlss_region, n_split = 3),
   easi = generate_EASI_TLSS_heatmaps("easi", df_total = df_easi_total, df_region = df_easi_region), 
   itch = generate_heatmap(df_itch, "Itch", "Itch Score", cluster_rows = TRUE),
   poem = generate_heatmap(df_poem, "POEM", "POEM Score", cluster_rows = TRUE)
@@ -63,7 +63,7 @@ plt_flare_categories <- df_tlss_categories %>%
     labs(title = "Flare Progression Categories",
          x = NULL,
          y = "Number of Participants",
-         caption =  "Hyper: Initial TLSS >4, MaxTLSS >7\n• Optimal: Initial TLSS <4, MaxTLSS >7\n• Low: Minimal TLSS change") +
+         caption =  "Hyper: Initial TLSS >4, Max TLSS >7\n• Optimal: Initial TLSS <4, Max TLSS >7\n• Low: Minimal TLSS change") +
     theme_minimal() +
     theme(
       plot.title = element_text(size = 10, face = "bold", hjust = 0.5),
@@ -77,9 +77,9 @@ plt_flare_categories <- df_tlss_categories %>%
 # Combine into final Figure 1
 # Plot Layout
 lay <- rbind(
-  c(1,1,1),
-  c(2,2,3),
-  c(2,2,4)
+  c(1,1,1,1),
+  c(2,2,2,3),
+  c(2,2,2,4)
 )
 
 #Default margins
@@ -87,7 +87,7 @@ margin <- theme(plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm"))
 
 #Convert heatmaps to grobs 
 g <- list(
-  project_image ,
+  project_image,
   grid.grabExpr(draw(heatmaps[["tlss"]]$combined)),
   tlss_long,
   plt_flare_categories
@@ -96,13 +96,11 @@ g <- list(
 p.final <- arrangeGrob(grobs=g, layout_matrix = lay)
 
 p <- as_ggplot(p.final) +
-  cowplot::draw_plot_label(label = c(
-    "A", 
-    "B",
-    "C",
-    "D",
-    "E"
-  ))
+  cowplot::draw_plot_label(
+    label = c("A", "B", "C", "D"), 
+    x = c(0, 0, 0.72, 0.72), 
+    y = c(1, 0.70, 0.70, 0.35)
+  )
 
 ggsave(filename = file.path(fig_dir, "Fig1_Final.png"),
        p, width = 10, height = 10, bg = "white")
