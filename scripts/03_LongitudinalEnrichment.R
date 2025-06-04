@@ -105,7 +105,7 @@ get_feature_groups <- function(period){
 run_enrichment <- function(feature_list, bg_genes){
   
   # Get databases for enrichment and background genes
-  db_go <- getMsigDB(category = "C5", subcategories = "GO:BP") # GO Biological Processes
+  db_go <- getMsigDB(collection = "C5", subcollections = "GO:BP") # GO Biological Processes
   
   # Get RNA features
   df <- feature_list %>% filter(type == "rna")
