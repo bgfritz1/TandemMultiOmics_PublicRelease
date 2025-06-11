@@ -40,7 +40,9 @@ load_packages <- function(){
     "ggdendro",
     "tidyverse",
     "magick",
-    "immunarch")
+    "immunarch", 
+    "tidytext", 
+    "scales")
 
   for (pkg in required_packages) {
     if (!requireNamespace(pkg, quietly = TRUE)) {
@@ -239,6 +241,9 @@ names(TLSS_cols) <- paste0(seq(0,12))
 #TLSS_cluster_cols 
 TLSS_clust_cols <- c("1" = "#ea494b", "2" = "#295070", "3" = "#4dae4a")
 
+#Flare Progression Colors
+flare_progression_cols <- c("optimal" = "#1A9850", "hyper_responder" = "#D73027", "low_responder" = "#FDCB58")
+
 #Store these in a vector c("var_name" = Color Palette)
 colors <- list("skin_type" = c(SkinTypeCols), 
                "visit" = c(VisitCols))
@@ -425,12 +430,7 @@ standardizeNames <- function(names, type, rna_key=NULL) {
   } else {
     stop("Invalid type specified.")
   }
-  
-  if (any(duplicated(key$clean_id))) {
-    dups <- key$clean_id[duplicated(key$clean_id)]
-    warning("WARNING: Names contain duplicates, when they should probably be unique:/n", toupper(paste0(dups, "/n")))
-  }
-  
+ 
   return(lookup[names])
   
 }

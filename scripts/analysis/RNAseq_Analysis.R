@@ -18,7 +18,7 @@ meta <- read_delim(file.path(tab_dir, "01_metadata_samples.csv")) %>%
 
 #Write a function to run the analysis 
 
-analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5) {
+analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5, out_dir = NULL) {
 
   #Initialize list to store results 
   results <- list()
@@ -160,9 +160,26 @@ analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5) {
   results$res_enrich <- 
     tibble(bind_rows(results_enrich, .id = "group_name"))
   
+
+  #export the results 
+  if (!is.null(out_dir)) {
+    if (!dir.exists(out_dir)) {
+      dir.create(out_dir)
+    }
+
+    #Export the results
+    write_csv(results[["res_enrich"]], file.path(out_dir, "enrichment_results.csv"))
+    write_csv(as.data.frame(counts(dds, normalized = TRUE)), file.path(out_dir, "rna_normalized.csv"))
+    write_csv(results[["res_LEvsNL"]], file.path(out_dir, "DESeq_LEvsNL_all.csv"))
+    write_csv(results[["res_LEvsNL_sig"]], file.path(out_dir, "DESeq_LEvsNL_sig.csv"))
+    write_csv(results[["df_summary"]], file.path(out_dir, "DESeq_summary.csv"))
+    write_csv(results[["df_longit_features"]], file.path(out_dir, "df_longit_features.csv"))
+    write_rds(dds, file.path(out_dir, "DESeq_LEvsNL.rds"))
+
+  }
   return(results)
 }
 
 
-rna_results <- analyzeRNAseq(rna, meta, lfc_thresh = 1)
+rna_results <- analyzeRNAseq(rna, meta, lfc_thresh = 1, out_dir = file.path(tab_dir, "rna_seq"))
 

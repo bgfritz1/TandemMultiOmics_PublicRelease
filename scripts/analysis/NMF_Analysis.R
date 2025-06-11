@@ -26,6 +26,27 @@ importNMF <- function(nmf_path) {
       conc_corrected = as.numeric(conc_corrected)
       ) %>%
     rename(sample = Study_ID)
+
+  # Impute 0 values with min_positive/2 for each feature
+  nmf_long <- nmf_long %>%
+    group_by(feature) %>%
+    mutate(
+      # Calculate min positive concentration for the current feature, ignoring NAs.
+      # If all non-NA values are 0 or less, min_positive_conc will be Inf.
+      min_positive_conc = min(conc_corrected[conc_corrected > 0 & !is.na(conc_corrected)], na.rm = TRUE),
+      below_LOD = ifelse(conc_corrected < min_positive_conc, TRUE, FALSE),
+    ) %>%
+    # Perform imputation for 0 values only if a finite positive minimum was found.
+    # Otherwise, original values (including 0s if no positive min was found) are kept.
+    mutate(
+      conc_corrected = ifelse(conc_corrected == 0 & is.finite(min_positive_conc), 
+                              min_positive_conc / 2, 
+                              conc_corrected), 
+    ) %>%
+    ungroup() %>%
+    select(-min_positive_conc) # Remove the temporary helper column
+  
+  return(nmf_long)
 }
 
 preprocessNMF <- function(nmf_data, remove_outliers, id_colname,
@@ -103,7 +124,6 @@ preprocessNMF <- function(nmf_data, remove_outliers, id_colname,
 #' 
 #' @param nmf_data Long-format NMF data with columns: sample, feature, conc_corrected
 #' @param meta Sample metadata with study_id, visit, skin_type, study_period, etc.
-#' @param pseudocount Small value added to concentrations before log transformation (default: 0.001)
 #' @param out_dir Output directory to save results (optional)
 #' @return List containing analysis results and statistical models
 #' 
@@ -119,7 +139,7 @@ preprocessNMF <- function(nmf_data, remove_outliers, id_colname,
 #' All components are derived from filaggrin protein breakdown and are critical
 #' for skin barrier function, hydration, and pH maintenance.
 
-analyzeNMF <- function(nmf_data, meta, pseudocount = 0.001, out_dir = NULL) {
+analyzeNMF <- function(nmf_data, meta, out_dir = NULL) {
   
   # Initialize list for output 
   results <- list()
@@ -130,7 +150,8 @@ analyzeNMF <- function(nmf_data, meta, pseudocount = 0.001, out_dir = NULL) {
     filter(skin_type %in% c("LE", "NL")) %>%
     # Add pseudocount and log-transform for modeling
     mutate(
-      conc_log = log(conc_corrected + pseudocount),
+      conc_corrected_for_log = ifelse(conc_corrected <= 0, NA_real_, conc_corrected),
+      conc_log = log(conc_corrected_for_log),
       visit_rel = as.numeric(visit),
       visit_rel = case_when(
         visit_rel > 5 ~ visit_rel - 5,
@@ -205,8 +226,8 @@ analyzeNMF <- function(nmf_data, meta, pseudocount = 0.001, out_dir = NULL) {
     group_by(feature, skin_type) %>%
     summarise(
       total_measurements = n(),
-      detected_values = sum(!is.na(conc_corrected) & conc_corrected > 0),
-      missing_values = sum(is.na(conc_corrected)),
+      detected_values = sum(!is.na(conc_corrected) & below_LOD == FALSE),
+      missing_values = sum(is.na(conc_corrected) | below_LOD == TRUE),
       zero_values = sum(conc_corrected == 0, na.rm = TRUE),
       detection_rate_percent = round(detected_values / total_measurements * 100, 1),
       mean_concentration = round(mean(conc_corrected, na.rm = TRUE), 3),
@@ -258,11 +279,11 @@ analyzeNMF <- function(nmf_data, meta, pseudocount = 0.001, out_dir = NULL) {
   models <- list()
   
   for (nmf_component in unique(df_long$feature)) {
-    cat("Fitting model for", nmf_component, "\n")
+    cat("Fitting model for", nmf_component, "\\n")
     
     # Subset data for this component
     nmf_subset <- df_long %>% 
-      filter(feature == nmf_component, !is.na(conc_corrected))
+      filter(feature == nmf_component, !is.na(conc_log), below_LOD == FALSE)
     
     # Skip if insufficient data
     if (nrow(nmf_subset) < 20) {

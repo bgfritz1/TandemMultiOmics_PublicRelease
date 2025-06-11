@@ -108,7 +108,7 @@ write_csv(df_tlss_stats, file.path(tab_dir, "XX_df_tlss_stats.csv"))
 #2. Describe the longituindal changes per patients
 #   - Does the alpha diversity and beta diversity change over time?
 #      - Use Time 1 as reference
-#   - Do in
+
 
 
 #Import Data 
@@ -236,9 +236,7 @@ df_alpha <-
 # Create models
 alpha_models_lmer <- lapply(alpha_metrics, function(x) {
   model <- lmerTest::lmer(
-    formula = value ~ skin_type + visit_rel + study_period + 
-              visit_rel * study_period + visit_rel * skin_type + 
-              (1 + visit_rel | study_id),
+    formula = value ~ skin_type + visit_rel + study_period + visit_rel * skin_type + (1 + visit_rel | study_id),
     data = df_alpha %>% filter(metric == !!x & skin_type %in% c("LE", "NL"))
   )
 })
@@ -283,6 +281,7 @@ ps_ad_ord <- ordinate(ps_ad_relabund, method = "PCoA", distance = "bray")
 
 #Get K-means of ordination 
 optimal_clust <- factoextra::fviz_nbclust(ps_ad_ord$vectors[,1:2], kmeans, method = "wss", k.max = 8)
+
 #k = 3 is optimal 
 kmeans_clust <- kmeans(ps_ad_ord$vectors[,1:2], centers = 3)
 

@@ -49,42 +49,80 @@ generateCytokineFigures <- function(cyto_results,
   figures <- list()
   
   # --------------------------------------------------------------------------
-  # 1. Sample Distribution Overview
+  # 1. PCA Analysis of Cytokine Profiles (Panel A)
   # --------------------------------------------------------------------------
   
-  # Sample distribution by visit, skin type, and study period
-  fig_sample_dist <- cyto_results$sample_distribution %>%
-    mutate(
-      visit = factor(visit, levels = c("01", "02", "03", "04", "05", 
-                                       "06", "07", "08", "09", "10")),
-      skin_type = factor(skin_type, levels = c("LE", "NL"))
+  # Prepare data for PCA
+  cyto_wide_pca <- cyto %>%
+    left_join(meta, by = "sample") %>%
+    filter(skin_type %in% c("LE", "NL"), !is.na(conc)) %>%
+    select(sample, feature, conc, skin_type, study_period, visit, study_id, total_tlss) %>%
+    # Log transform and add pseudocount
+    mutate(log_conc = log10(conc + 0.001)) %>%
+    select(-conc) %>%
+    pivot_wider(names_from = feature, values_from = log_conc, values_fill = NA)
+  
+  if (nrow(cyto_wide_pca) > 10) {  # Need minimum samples for PCA
+    # Prepare matrix for PCA (samples as rows, cytokines as columns)
+    pca_matrix <- cyto_wide_pca %>%
+      select(-sample, -skin_type, -study_period, -visit, -study_id, -total_tlss) %>%
+      as.matrix()
+    
+    rownames(pca_matrix) <- cyto_wide_pca$sample
+    
+    # Run PCA
+    pca_result <- prcomp(pca_matrix, center = TRUE, scale. = TRUE)
+    
+    # Extract variance explained
+    var_explained <- summary(pca_result)$importance[2, 1:2] * 100
+    
+    # Create PCA plot data
+    pca_data <- data.frame(
+      sample = rownames(pca_result$x),
+      PC1 = pca_result$x[, 1],
+      PC2 = pca_result$x[, 2]
     ) %>%
-    ggplot(aes(x = visit, y = n_samples, fill = skin_type)) +
-    geom_bar(stat = "identity", position = "dodge", alpha = 0.8) +
-    geom_text(aes(label = n_samples), position = position_dodge(width = 0.9), 
-              vjust = -0.3, size = 3) +
-    facet_wrap(~ study_period, scales = "free_x", nrow = 1) +
-    scale_fill_manual(values = SkinTypeCols, labels = SkinTypeLabels) +
-    labs(
-      title = "Cytokine Sample Distribution",
-      subtitle = "Number of samples by visit, skin type, and study period",
-      x = "Visit",
-      y = "Number of Samples",
-      fill = "Skin Type"
-    ) +
-    theme_minimal(base_size = 11) +
-    theme(
-      plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
-      plot.subtitle = element_text(size = 10, hjust = 0.5),
-      legend.position = "bottom",
-      strip.text = element_text(size = 10, face = "bold"),
-      axis.text.x = element_text(angle = 45, hjust = 1)
-    )
-  
-  figures$sample_distribution <- fig_sample_dist
+      left_join(cyto_wide_pca %>% select(sample, skin_type, study_period, visit), by = "sample") %>%
+      mutate(
+        skin_type = factor(skin_type, levels = c("LE", "NL")),
+        study_period = factor(study_period, levels = c("flare", "treatment"))
+      )
+      # Create PCA plot
+    fig_pca <- ggplot(pca_data, aes(x = PC1, y = PC2, color = skin_type, shape = study_period)) +
+      geom_point(size = 3, alpha = 0.8, stroke = 1.2) +
+      scale_color_manual(values = SkinTypeCols, labels = SkinTypeLabels) +
+      scale_shape_manual(values = c("flare" = 21, "treatment" = 24), 
+                        labels = c("flare" = "Flare", "treatment" = "Treatment")) +
+      labs(
+        title = "Cytokine Profile PCA",
+        subtitle = "Principal component analysis of log-transformed cytokine concentrations",
+        x = paste0("PC1 (", round(var_explained[1], 1), "% variance)"),
+        y = paste0("PC2 (", round(var_explained[2], 1), "% variance)"),
+        color = "Skin Type",
+        shape = "Study Period"
+      ) +
+      theme_minimal(base_size = 11) +
+      theme(
+        plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
+        plot.subtitle = element_text(size = 10, hjust = 0.5),
+        legend.position = "bottom",
+        legend.box = "horizontal"
+      ) +
+      guides(
+        color = guide_legend(override.aes = list(shape = 16)),
+        shape = guide_legend(override.aes = list(color = "black"))
+      )
+    
+    figures$pca_analysis <- fig_pca
+  } else {
+    # Fallback if insufficient data
+    figures$pca_analysis <- ggplot() + 
+      annotate("text", x = 0, y = 0, label = "Insufficient data for PCA", size = 6) +
+      theme_void()
+  }
   
   # --------------------------------------------------------------------------
-  # 2. Cytokine Quality Metrics
+  # 2. Cytokine Quality Metrics (Panel B)
   # --------------------------------------------------------------------------
   
   # Detection rates by cytokine and skin type
@@ -116,6 +154,10 @@ generateCytokineFigures <- function(cyto_results,
   
   figures$detection_rates <- fig_detection
   
+  # --------------------------------------------------------------------------
+  # 3. Concentration Ranges (Panel C)
+  # --------------------------------------------------------------------------
+  
   # Concentration ranges by cytokine
   fig_concentrations <- cyto_results$cytokine_quality %>%
     filter(skin_type == "LE") %>%  # Show one skin type to avoid redundancy
@@ -143,10 +185,9 @@ generateCytokineFigures <- function(cyto_results,
   figures$concentrations <- fig_concentrations
   
   # --------------------------------------------------------------------------
-  # 3. Mixed Effects Model Results
+  # 4. Mixed Effects Model Results (Panel D)
   # --------------------------------------------------------------------------
-  
-  # Prepare model results for visualization
+    # Prepare model results for visualization
   model_summary <- cyto_results$model_results %>%
     filter(term != "(Intercept)") %>%
     mutate(
@@ -157,10 +198,14 @@ generateCytokineFigures <- function(cyto_results,
         term == "study_periodtreatment" ~ "Period (Treatment vs Flare)",
         grepl(":", term) ~ gsub(":", " × ", term),
         TRUE ~ term
-      )
+      ),
+      # Add text wrapping for long labels
+      term_wrapped = ifelse(nchar(term_clean) > 15, 
+                           gsub("(.{1,15})(\\s|$)", "\\1\n", term_clean),
+                           term_clean),
+      term_wrapped = gsub("\n$", "", term_wrapped)  # Remove trailing newline
     )
-  
-  # Forest plot of significant effects
+    # Forest plot of significant effects
   fig_forest <- model_summary %>%
     filter(padj < 0.05) %>%
     mutate(
@@ -168,12 +213,12 @@ generateCytokineFigures <- function(cyto_results,
       lower_ci = estimate - 1.96 * std.error,
       upper_ci = estimate + 1.96 * std.error
     ) %>%
-    ggplot(aes(x = estimate, y = feature, color = term_clean)) +
+    ggplot(aes(x = estimate, y = feature, color = term_wrapped)) +
     geom_point(size = 2.5, position = position_dodge(width = 0.5)) +
     geom_errorbarh(aes(xmin = lower_ci, xmax = upper_ci), 
                    height = 0.2, position = position_dodge(width = 0.5)) +
     geom_vline(xintercept = 0, linetype = "dashed", color = "gray50") +
-    facet_wrap(~ term_clean, scales = "free_x") +
+    facet_wrap(~ term_wrapped, scales = "free_x") +
     labs(
       title = "Significant Cytokine Model Effects",
       subtitle = "Fixed effects estimates with 95% confidence intervals (FDR < 0.05)",
@@ -192,38 +237,15 @@ generateCytokineFigures <- function(cyto_results,
   
   figures$model_effects <- fig_forest
   
-  # Heatmap of p-values for all effects
-  pval_matrix <- model_summary %>%
-    ungroup() %>%
-    select(feature, term_clean, padj) %>%
-    pivot_wider(names_from = term_clean, values_from = padj, values_fill = 1) %>%
-    column_to_rownames("feature") %>%
-    as.matrix()
-  
-  # Transform p-values for better visualization (-log10)
-  pval_log <- -log10(pval_matrix)
-  
-  fig_pval_heatmap <- generate_heatmap(
-    pval_log,
-    column_title = "Mixed Effects Model Significance",
-    name = "-log10(FDR)",
-    cluster_rows = TRUE,
-    cluster_cols = FALSE,
-    color_scheme = c("white", "yellow", "red"),
-    num_breaks = 10
-  )
-  
-  figures$pvalue_heatmap <- fig_pval_heatmap
-  
   # --------------------------------------------------------------------------
-  # 4. Longitudinal Profiles of Key Cytokines
+  # 5. Longitudinal Profiles (Panel E)
   # --------------------------------------------------------------------------
   
   # Get top significant cytokines based on effect sizes
   top_cytokines <- model_summary %>%
     filter(padj < 0.05) %>%
     group_by(feature) %>%
-    summarize(max_effect = max(abs(estimate))) %>%
+    summarize(max_effect = max(abs(estimate)), .groups = "drop") %>%
     arrange(desc(max_effect)) %>%
     head(6) %>%
     pull(feature)
@@ -267,57 +289,120 @@ generateCytokineFigures <- function(cyto_results,
   figures$longitudinal_profiles <- fig_profiles
   
   # --------------------------------------------------------------------------
-  # 5. Patient Completeness Overview
+  # 6. Correlation with Clinical Severity (Panel F)
   # --------------------------------------------------------------------------
   
-  # Simple summary of data completeness
-  completeness_summary <- data.frame(
-    Metric = c("Patients with any paired visits", 
-               "Patients with all paired visits",
-               "Mean paired visits per patient",
-               "Overall visit pairing rate (%)"),
-    Value = c(
-      cyto_results$patient_completeness$patients_with_any_paired_visits,
-      cyto_results$patient_completeness$patients_with_all_paired_visits,
-      cyto_results$patient_completeness$mean_paired_visits_per_patient,
-      cyto_results$patient_completeness$overall_visit_pairing_rate
-    )
-  )
+  # Prepare data for clinical correlation
+  cyto_clinical <- cyto %>%
+    left_join(meta, by = "sample") %>%
+    filter(skin_type == "LE", !is.na(total_tlss), !is.na(conc)) %>%  # Focus on lesional skin with TLSS data
+    mutate(log_conc = log10(conc + 0.001))
   
-  fig_completeness <- ggplot(completeness_summary, aes(x = reorder(Metric, Value), y = Value)) +
-    geom_bar(stat = "identity", fill = "#457B9D", alpha = 0.8) +
-    geom_text(aes(label = Value), hjust = -0.1, size = 4) +
-    coord_flip() +
-    labs(
-      title = "Data Completeness Summary",
-      subtitle = "Paired sample availability across visits",
-      x = NULL,
-      y = "Count / Percentage"
-    ) +
-    theme_minimal(base_size = 11) +
-    theme(
-      plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
-      plot.subtitle = element_text(size = 10, hjust = 0.5)
-    )
+  # Calculate correlations between cytokines and TLSS
+  clinical_correlations <- cyto_clinical %>%
+    group_by(feature) %>%
+    do({
+      data <- .
+      if (nrow(data) > 10 && var(data$total_tlss) > 0) {  # Need variation in TLSS
+        cor_test <- cor.test(data$log_conc, data$total_tlss, method = "spearman")
+        tibble(
+          correlation = cor_test$estimate,
+          p_value = cor_test$p.value,
+          n_samples = nrow(data)
+        )
+      } else {
+        tibble(
+          correlation = NA_real_,
+          p_value = NA_real_,
+          n_samples = nrow(data)
+        )
+      }
+    }) %>%
+    ungroup() %>%
+    filter(!is.na(correlation)) %>%
+    mutate(
+      padj = p.adjust(p_value, "fdr"),
+      significant = padj < 0.05
+    ) %>%
+    arrange(desc(abs(correlation)))
   
-  figures$data_completeness <- fig_completeness
+  # Get top correlating cytokines for detailed scatter plots
+  top_corr_cytokines <- clinical_correlations %>%
+    filter(significant) %>%
+    head(4) %>%
+    pull(feature)
+  
+  if (length(top_corr_cytokines) > 0) {
+    # Create scatter plots for top correlating cytokines
+    cyto_scatter_data <- cyto_clinical %>%
+      filter(feature %in% top_corr_cytokines) %>%
+      left_join(clinical_correlations %>% 
+                select(feature, correlation, padj), by = "feature") %>%
+      mutate(
+        feature_label = paste0(feature, "\nr = ", round(correlation, 2), 
+                              ", FDR = ", format.pval(padj, digits = 2))
+      )
+    
+    fig_clinical_corr <- ggplot(cyto_scatter_data, aes(x = total_tlss, y = log_conc)) +
+      geom_point(alpha = 0.6, size = 1.5, color = SkinTypeCols["LE"]) +
+      geom_smooth(method = "lm", se = TRUE, color = "darkred", alpha = 0.3) +
+      facet_wrap(~ feature_label, scales = "free_y", nrow = 2) +
+      labs(
+        title = "Cytokine-Clinical Severity Correlations",
+        subtitle = "Spearman correlations between cytokine levels and TLSS (lesional skin)",
+        x = "Total TLSS Score",
+        y = "log10(Cytokine Concentration)",
+        caption = "Only significant correlations shown (FDR < 0.05)"
+      ) +
+      theme_minimal(base_size = 11) +
+      theme(
+        plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
+        plot.subtitle = element_text(size = 10, hjust = 0.5),
+        strip.text = element_text(size = 9, face = "bold")
+      )
+  } else {
+    # Fallback: show all correlations as a bar plot
+    fig_clinical_corr <- clinical_correlations %>%
+      head(8) %>%  # Top 8 correlations
+      mutate(feature = reorder(feature, abs(correlation))) %>%
+      ggplot(aes(x = feature, y = correlation, fill = significant)) +
+      geom_bar(stat = "identity", alpha = 0.8) +
+      coord_flip() +
+      scale_fill_manual(values = c("TRUE" = "#d01816", "FALSE" = "gray70"),
+                       labels = c("TRUE" = "Significant", "FALSE" = "Not Significant")) +
+      labs(
+        title = "Cytokine-TLSS Correlations",
+        subtitle = "Spearman correlations with clinical severity",
+        x = "Cytokine",
+        y = "Correlation with TLSS",
+        fill = "Significance"
+      ) +
+      theme_minimal(base_size = 11) +
+      theme(
+        plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
+        plot.subtitle = element_text(size = 10, hjust = 0.5),
+        legend.position = "bottom"
+      )
+  }
+  
+  figures$clinical_correlation <- fig_clinical_corr
   
   # --------------------------------------------------------------------------
-  # 6. Create Main Composite Figure
+  # 7. Create Main Composite Figure
   # --------------------------------------------------------------------------
   
   message("Creating composite cytokine figure...")
   
   # Layout design for main figure (2x3 grid)
-  # Top row: Sample distribution, Detection rates, Concentrations
-  # Bottom row: Model effects, Longitudinal profiles, Data completeness
-  
+  # Top row: PCA, Detection rates, Concentrations
+  # Bottom row: Model effects, Longitudinal profiles, Clinical correlations
+
   top_row <- plot_grid(
-    fig_sample_dist,
-    fig_detection,
     fig_concentrations,
+    fig_detection,
+    figures$pca_analysis,
     nrow = 1,
-    rel_widths = c(1.2, 1, 1),
+    rel_widths = c(1, 1, 1),
     labels = c("A", "B", "C"),
     label_size = 14
   )
@@ -325,9 +410,9 @@ generateCytokineFigures <- function(cyto_results,
   bottom_row <- plot_grid(
     fig_forest,
     fig_profiles,
-    fig_completeness,
+    figures$clinical_correlation,
     nrow = 1,
-    rel_widths = c(1.2, 1.2, 0.8),
+    rel_widths = c(1.2, 1.2, 1),
     labels = c("D", "E", "F"),
     label_size = 14
   )
@@ -350,8 +435,8 @@ generateCytokineFigures <- function(cyto_results,
   )
   
   # Save individual components
-  ggsave(file.path(out_dir, "cytokine_sample_distribution.png"), fig_sample_dist, 
-         width = 8, height = 5, dpi = dpi)
+  ggsave(file.path(out_dir, "cytokine_pca_analysis.png"), figures$pca_analysis, 
+         width = 6, height = 5, dpi = dpi)
   ggsave(file.path(out_dir, "cytokine_detection_rates.png"), fig_detection, 
          width = 7, height = 6, dpi = dpi)
   ggsave(file.path(out_dir, "cytokine_concentrations.png"), fig_concentrations, 
@@ -360,11 +445,8 @@ generateCytokineFigures <- function(cyto_results,
          width = 10, height = 6, dpi = dpi)
   ggsave(file.path(out_dir, "cytokine_longitudinal_profiles.png"), fig_profiles, 
          width = 10, height = 7, dpi = dpi)
-  ggsave(file.path(out_dir, "cytokine_data_completeness.png"), fig_completeness, 
-         width = 6, height = 4, dpi = dpi)
-  
-  # Save heatmap separately
-  save_plot_as_pdf(fig_pval_heatmap, "cytokine_pvalue_heatmap.pdf", width = 8, height = 6)
+  ggsave(file.path(out_dir, "cytokine_clinical_correlation.png"), figures$clinical_correlation, 
+         width = 8, height = 6, dpi = dpi)
   
   message("Cytokine figures saved to: ", out_dir)
   
@@ -415,7 +497,7 @@ createCytokineCorrelationAnalysis <- function(cyto_data, meta,
         # Save individual correlation heatmap
         save_plot_as_pdf(
           fig_cor, 
-          file.path(out_dir,"cytokine_correlation_", st, "_", period, ".pdf"),
+          paste0("cytokine_correlation_", st, "_", period, ".pdf"),
           width = 7, height = 6
         )
       }

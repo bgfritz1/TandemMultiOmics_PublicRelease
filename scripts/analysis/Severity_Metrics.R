@@ -21,8 +21,7 @@ meta <- read_delim(file.path(tab_dir, "01_metadata_samples.csv"))
 # Action: We will impute using Last Observation 
 # Carried Forward
 
-
-analyze_TLSS <- function(meta, n_clust_tlss = 3, imputeID9and23=FALSE) {
+analyze_TLSS <- function(meta, n_clust_tlss = 3, imputeID9and23=FALSE, out_dir = NULL) {
   # Initialize Results 
   results <- list()
 
@@ -149,13 +148,13 @@ analyze_TLSS <- function(meta, n_clust_tlss = 3, imputeID9and23=FALSE) {
       # Categorize initial severity (visit 1)
       initial_severity = case_when(
         `1` < 4 ~ "mild",
-        `1` < 7 ~ "moderate",
+        `1` < 9 ~ "moderate",
         TRUE ~ "severe"
       ),
       # Categorize max flare severity (visit 5)
       max_severity = case_when(
         `5` < 4 ~ "mild",
-        `5` < 7 ~ "moderate",
+        `5` < 9 ~ "moderate",
         TRUE ~ "severe"
       ),
       #Categorize flare progression
@@ -169,32 +168,34 @@ analyze_TLSS <- function(meta, n_clust_tlss = 3, imputeID9and23=FALSE) {
       ),
       # Categorize treatment response (visit 10 vs visit 6)
       treatment_response = case_when(
-        (`6` - `10`)/`6` > 0.5 ~ "good_response",
-        (`6` - `10`)/`6` > 0.2 ~ "moderate_response",
-        TRUE ~ "poor_response"
+        `10` <= 3  ~ "good_response",
+        `10` > 3 ~ "poor_response",
       )
     )
+
+  if (!is.null(out_dir)) {
+    if (!dir.exists(out_dir)) dir.create(out_dir, recursive = TRUE)
+    #Export tlss results
+    lapply(names(results), function(x) {
+      write_csv(results[[x]], 
+      file.path(out_dir, paste0(x, ".csv")))
+    })
+    #Export the rds
+     write_rds(results, file.path(out_dir, "tlss.rds"))
+  }
+
   return(results)
 }
 
 
-tlss_results <- analyze_TLSS(meta, imputeID9and23 = TRUE)
+analyze_EASI <- function(meta){
+ #pull the easi data from the metadata 
+ easi_all <- get_EASI_TLSS_data(meta_sample, visits = 1:10, type = "easi")
+ easi_regions <- get_EASI_TLSS_data(meta_sample, visits = 1:10, type = "easi_region")
+ easi_total <- get_EASI_TLSS_data(meta_sample, visits = 1:10, type = "easi_total")
 
-#Export the results ---------------- 
-
-# write rds to rds output
-write_rds(tlss_results, file.path(rds_dir, "severity_analysis.rds"))
-
-#create new folder for tlss tables
-tlss_out_dir <- file.path(tab_dir, "tlss")
-
-if (!dir.exists(tlss_out_dir)) {
-  dir.create(tlss_out_dir, recursive = T)
 }
 
-#export all tables 
-lapply(names(tlss_results), function(x){
-  write_csv(tlss_results[[x]], 
-    file.path(tlss_out_dir, paste0(x, ".csv"))
-  )
-})
+#Main -------------------------------------------------------------
+tlss_results <- analyze_TLSS(meta, imputeID9and23 = TRUE, out_dir = file.path(tab_dir, "tlss"))
+

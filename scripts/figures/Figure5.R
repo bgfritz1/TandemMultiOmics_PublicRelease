@@ -53,42 +53,135 @@ generateNMFFigures <- function(nmf_results,
   )
   
   # --------------------------------------------------------------------------
-  # 1. Sample Distribution Overview
+  # 1. Flare vs Treatment Period NMF Dynamics (Panel A)
   # --------------------------------------------------------------------------
   
-  # Sample distribution by visit, skin type, and study period
-  fig_sample_dist <- nmf_results$sample_distribution %>%
-    mutate(
+  # Prepare data for period-specific analysis
+  nmf_long <- nmf %>%
+    dplyr::left_join(meta, by = "sample") %>%
+    dplyr::filter(skin_type %in% c("LE", "NL", "Control")) %>% 
+    dplyr::mutate(
       visit = factor(visit, levels = c("01", "02", "03", "04", "05", 
                                        "06", "07", "08", "09", "10")),
-      skin_type = factor(skin_type, levels = c("LE", "NL"))
-    ) %>%
-    ggplot(aes(x = visit, y = n_samples, fill = skin_type)) +
-    geom_bar(stat = "identity", position = "dodge", alpha = 0.8) +
-    geom_text(aes(label = n_samples), position = position_dodge(width = 0.9), 
-              vjust = -0.3, size = 3) +
-    facet_wrap(~ study_period, scales = "free_x", nrow = 1) +
-    scale_fill_manual(values = SkinTypeCols, labels = SkinTypeLabels) +
-    labs(
-      title = "NMF Sample Distribution",
-      subtitle = "Number of samples by visit, skin type, and study period",
-      x = "Visit",
-      y = "Number of Samples",
-      fill = "Skin Type"
-    ) +
-    theme_minimal(base_size = 11) +
-    theme(
-      plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
-      plot.subtitle = element_text(size = 10, hjust = 0.5),
-      legend.position = "bottom",
-      strip.text = element_text(size = 10, face = "bold"),
-      axis.text.x = element_text(angle = 45, hjust = 1)
+      skin_type = factor(skin_type, levels = c("LE", "NL", "Control")), 
+      feature = factor(feature, levels = names(nmf_colors)),
+      conc_for_log = ifelse(conc_corrected > 0 & !is.na(conc_corrected), conc_corrected, NA_real_),
+      log_conc = log(conc_for_log), # Natural log; NA for non-positive or NA conc_corrected
+      visit_numeric = as.numeric(as.character(visit))
     )
   
-  figures$sample_distribution <- fig_sample_dist
+  # Calculate slopes for flare and treatment periods -- THIS ENTIRE BLOCK IS REPLACED
+  # period_slopes <- nmf_long %>%
+  #   dplyr::filter(!is.na(conc_corrected) & below_LOD == FALSE) %>%
+  #   dplyr::group_by(study_id, skin_type, feature) %>%
+  #   dplyr::do({
+  #     data <- .
+  #       # Flare period slope (visits 1-5)
+  #     flare_data <- data %>% dplyr::filter(visit_numeric <= 5, !is.na(log_conc))
+  #     flare_slope <- if(nrow(flare_data) >= 3) {
+  #       stats::coef(stats::lm(log_conc ~ visit_numeric, data = flare_data))[2]
+  #     } else { NA_real_ }
+  #     
+  #     # Treatment period slope (visits 6-10)
+  #     treat_data <- data %>% dplyr::filter(visit_numeric >= 6, !is.na(log_conc))
+  #     treat_slope <- if(nrow(treat_data) >= 3) {
+  #       stats::coef(stats::lm(log_conc ~ visit_numeric, data = treat_data))[2]
+  #     } else { NA_real_ }
+  #     
+  #     tibble::tibble(
+  #       flare_slope = flare_slope,
+  #       treatment_slope = treat_slope
+  #     )
+  #   }) %>%
+  #   dplyr::ungroup()
+  
+  # Create the flare vs treatment dynamics plot -- THIS ENTIRE GGPLOT BLOCK IS REPLACED
+  # fig_flare_treatment_dynamics <- period_slopes %>%
+  #   dplyr::filter(!is.na(flare_slope), !is.na(treatment_slope)) %>%
+  #   tidyr::pivot_longer(cols = c(flare_slope, treatment_slope), 
+  #                names_to = "period", values_to = "slope") %>%
+  #   dplyr::mutate(
+  #     period = factor(dplyr::case_when(
+  #       period == "flare_slope" ~ "Flare Period\\n(Visits 1-5)",
+  #       period == "treatment_slope" ~ "Treatment Period\\n(Visits 6-10)"
+  #     ), levels = c("Flare Period\\n(Visits 1-5)", "Treatment Period\\n(Visits 6-10)"))
+  #   ) %>%
+  #   ggplot2::ggplot(ggplot2::aes(x = period, y = slope, fill = skin_type)) +
+  #   ggplot2::geom_boxplot(alpha = 0.7, outlier.shape = NA) +
+  #   ggplot2::geom_jitter(width = 0.3, alpha = 0.5, size = 0.8) +
+  #   ggplot2::geom_hline(yintercept = 0, linetype = "dashed", color = "gray50") +
+  #   ggplot2::facet_wrap(~ feature, scales = "free_y", nrow = 2) +
+  #   ggplot2::scale_fill_manual(values = SkinTypeCols, labels = SkinTypeLabels) +
+  #   ggplot2::labs(
+  #     title = "NMF Dynamics: Flare vs Treatment Periods",
+  #     subtitle = "Rate of change (slope) in NMF levels during disease progression and recovery",
+  #     x = "Study Period",
+  #     y = "Rate of Change (ln concentration/visit)",
+  #     fill = "Skin Type",
+  #     caption = "Positive slopes indicate increasing NMF levels; negative slopes indicate decreasing levels"
+  #   ) +
+  #   ggplot2::theme_minimal(base_size = 11) +
+  #   ggplot2::theme(
+  #     plot.title = ggplot2::element_text(size = 13, face = "bold", hjust = 0.5),
+  #     plot.subtitle = ggplot2::element_text(size = 10, hjust = 0.5),
+  #     legend.position = "bottom",
+  #     strip.text = ggplot2::element_text(size = 9, face = "bold"),
+  #     axis.text.x = ggplot2::element_text(size = 9)
+  #   )
+
+  # --- NEW PANEL A: Stacked Bar Plot of NMF Concentrations ---
+  nmf_features_for_panel_a <- c("HIS", "PCA", "transUCA", "cisUCA")
+
+  plot_data_panel_a_stacked <- nmf_long %>%
+    dplyr::filter(feature %in% nmf_features_for_panel_a) %>%
+    dplyr::mutate(
+      study_period_label = factor(dplyr::case_when(
+        visit_numeric <= 5 ~ "Flare Period\\n(Visits 1-5)",
+        visit_numeric >= 6 ~ "Treatment Period\\n(Visits 6-10)",
+        TRUE ~ NA_character_ 
+      ), levels = c("Flare Period\\n(Visits 1-5)", "Treatment Period\\n(Visits 6-10)"))
+    ) %>%
+    dplyr::filter(!is.na(study_period_label) & !is.na(conc_corrected) & 
+           !is.na(skin_type) & !is.na(feature)) %>%
+    dplyr::group_by(skin_type, study_period_label, feature) %>%
+    dplyr::summarise(mean_conc = mean(conc_corrected, na.rm = TRUE), .groups = 'drop') %>%
+    dplyr::mutate(feature = factor(feature, levels = nmf_features_for_panel_a))
+
+  fig_flare_treatment_dynamics <- ggplot2::ggplot(plot_data_panel_a_stacked,
+                                         ggplot2::aes(x = skin_type, y = mean_conc, fill = feature)) +
+    ggplot2::geom_col(position = "stack", alpha = 0.8, width = 0.7) + 
+    ggplot2::facet_wrap(~ study_period_label, scales = "free_y") + 
+    ggplot2::scale_fill_manual(
+      values = nmf_colors, 
+      name = "NMF Component"
+    ) +
+    ggplot2::labs(
+      title = "NMF Component Mean Concentrations",
+      subtitle = "HIS, PCA, transUCA, and cisUCA by skin type and study period",
+      x = "Skin Type",
+      y = "Mean Concentration", 
+      caption = "Bars show mean concentrations. 'Control' skin type included."
+    ) +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(
+      plot.title = ggplot2::element_text(size = ggplot2::rel(1.15), face = "bold", hjust = 0.5, margin = ggplot2::margin(b = 3)),
+      plot.subtitle = ggplot2::element_text(size = ggplot2::rel(0.95), hjust = 0.5, margin = ggplot2::margin(b = 8)),
+      legend.position = "bottom",
+      legend.title = ggplot2::element_text(size = ggplot2::rel(0.9), face = "bold"),
+      legend.text = ggplot2::element_text(size = ggplot2::rel(0.85)),
+      strip.text = ggplot2::element_text(size = ggplot2::rel(0.95), face = "bold", margin = ggplot2::margin(t = 4, b = 4)),
+      axis.title.x = ggplot2::element_text(size = ggplot2::rel(1.0), face = "bold", margin = ggplot2::margin(t = 8)),
+      axis.title.y = ggplot2::element_text(size = ggplot2::rel(1.0), face = "bold", margin = ggplot2::margin(r = 8)),
+      axis.text.x = ggplot2::element_text(size = ggplot2::rel(0.9), hjust = 0.5), 
+      axis.text.y = ggplot2::element_text(size = ggplot2::rel(0.9)),
+      panel.spacing = grid::unit(1, "lines") # Added grid:: for unit
+    )
+  # --- END OF NEW PANEL A ---
+  
+  figures$flare_treatment_dynamics <- fig_flare_treatment_dynamics
   
   # --------------------------------------------------------------------------
-  # 2. NMF Component Quality Metrics
+  # 2. NMF Component Quality Metrics (Panel B)
   # --------------------------------------------------------------------------
   
   # Detection rates by NMF component and skin type
@@ -121,36 +214,8 @@ generateNMFFigures <- function(nmf_results,
   
   figures$detection_rates <- fig_detection
   
-  # Concentration ranges by NMF component
-  fig_concentrations <- nmf_results$nmf_quality %>%
-    filter(skin_type == "LE") %>%  # Show one skin type to avoid redundancy
-    mutate(feature = factor(feature, levels = names(nmf_colors))) %>%
-    ggplot(aes(x = feature, y = median_concentration, fill = feature)) +
-    geom_bar(stat = "identity", alpha = 0.8) +
-    geom_errorbar(aes(ymin = mean_concentration - (mean_concentration * coefficient_variation/100),
-                      ymax = mean_concentration + (mean_concentration * coefficient_variation/100)),
-                  width = 0.3, color = "black") +
-    scale_fill_manual(values = nmf_colors) +
-    scale_y_log10() +
-    labs(
-      title = "NMF Component Concentration Ranges",
-      subtitle = "Median concentration with coefficient of variation (Lesional skin)",
-      x = "NMF Component",
-      y = "Concentration (μg/mg protein, log scale)",
-      caption = "Error bars represent CV around the mean"
-    ) +
-    theme_minimal(base_size = 11) +
-    theme(
-      plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
-      plot.subtitle = element_text(size = 10, hjust = 0.5),
-      legend.position = "none",
-      axis.text.x = element_text(angle = 45, hjust = 1)
-    )
-  
-  figures$concentrations <- fig_concentrations
-  
   # --------------------------------------------------------------------------
-  # 3. Component Relationship Validation
+  # 3. Component Relationship Validation (Panel C)
   # --------------------------------------------------------------------------
   
   # Create a summary of component relationships
@@ -199,7 +264,7 @@ generateNMFFigures <- function(nmf_results,
   figures$component_relationships <- fig_relationships
   
   # --------------------------------------------------------------------------
-  # 4. Mixed Effects Model Results
+  # 4. Mixed Effects Model Results (Panel D)
   # --------------------------------------------------------------------------
   
   # Prepare model results for visualization
@@ -218,14 +283,51 @@ generateNMFFigures <- function(nmf_results,
   
   # Forest plot of significant effects
   if (nrow(model_summary %>% filter(padj < 0.05)) > 0) {
-    fig_forest <- model_summary %>%
+    
+    # Prepare data for the forest plot
+    plot_data_main <- model_summary %>%
       filter(padj < 0.05) %>%
       mutate(
         feature = factor(feature, levels = names(nmf_colors)),
         lower_ci = estimate - 1.96 * std.error,
         upper_ci = estimate + 1.96 * std.error
-      ) %>%
-      ggplot(aes(x = estimate, y = feature, color = feature)) +
+      )
+
+    # Data for expanding limits symmetrically per facet
+    # This ensures that if plot_data_main is empty, limit_expansion_data is also empty with correct structure
+    if (nrow(plot_data_main) > 0) {
+      limit_expansion_data <- plot_data_main %>%
+        group_by(term_clean) %>%
+        summarise(
+          # Calculate the range of data for x-axis within this group
+          min_x_val = min(lower_ci, na.rm = TRUE),
+          max_x_val = max(upper_ci, na.rm = TRUE),
+          .groups = 'drop'
+        ) %>%
+        # Determine the largest absolute value to make limits symmetric around 0
+        mutate(
+          # pmax propagates NA if any input is NA. abs(Inf) is Inf.
+          symmetric_bound = pmax(abs(min_x_val), abs(max_x_val), na.rm = FALSE) 
+        ) %>%
+        # Filter out groups where symmetric_bound could not be calculated (e.g., all NA/Inf CIs)
+        filter(!is.na(symmetric_bound) & is.finite(symmetric_bound)) %>%
+        # Create two rows for each term_clean: one for -symmetric_bound, one for +symmetric_bound
+        reframe(
+          # term_clean is implicitly carried over by reframe from the grouping
+          feature = factor(names(nmf_colors)[1], levels = names(nmf_colors)), # Dummy feature for y-aesthetic
+          x_for_blank = c(-symmetric_bound, symmetric_bound)
+        )
+    } else {
+      limit_expansion_data <- tibble(
+        term_clean = character(), 
+        feature = factor(levels = names(nmf_colors)), 
+        x_for_blank = numeric()
+      )
+    }
+
+    fig_forest <- ggplot(plot_data_main, aes(x = estimate, y = feature, color = feature)) +
+      # Add geom_blank to enforce symmetric limits per facet, only if limit_expansion_data has rows
+      { if (nrow(limit_expansion_data) > 0) geom_blank(data = limit_expansion_data, aes(x = x_for_blank, y = feature)) } +
       geom_point(size = 2.5, position = position_dodge(width = 0.5)) +
       geom_errorbarh(aes(xmin = lower_ci, xmax = upper_ci), 
                      height = 0.2, position = position_dodge(width = 0.5)) +
@@ -264,49 +366,12 @@ generateNMFFigures <- function(nmf_results,
   
   figures$model_effects <- fig_forest
   
-  # Heatmap of p-values for all effects
-  if (nrow(model_summary) > 0) {
-    pval_matrix <- model_summary %>%
-      ungroup() %>%
-      select(feature, term_clean, padj) %>%
-      pivot_wider(names_from = term_clean, values_from = padj, values_fill = 1) %>%
-      column_to_rownames("feature") %>%
-      as.matrix()
-    
-    # Transform p-values for better visualization (-log10)
-    pval_log <- -log10(pval_matrix)
-    
-    fig_pval_heatmap <- generate_heatmap(
-      pval_log,
-      column_title = "Mixed Effects Model Significance",
-      name = "-log10(FDR)",
-      cluster_rows = TRUE,
-      cluster_cols = FALSE,
-      color_scheme = c("white", "yellow", "red"),
-      num_breaks = 10
-    )
-    
-    figures$pvalue_heatmap <- fig_pval_heatmap
-  }
-  
   # --------------------------------------------------------------------------
-  # 5. Longitudinal Profiles of NMF Components
+  # 5. Longitudinal Profiles of NMF Components (Panel E)
   # --------------------------------------------------------------------------
-  
-  # Prepare data for longitudinal plotting
-  nmf_long <- nmf %>%
-    left_join(meta, by = "sample") %>%
-    filter(skin_type %in% c("LE", "NL")) %>%
-    mutate(
-      visit = factor(visit, levels = c("01", "02", "03", "04", "05", 
-                                       "06", "07", "08", "09", "10")),
-      skin_type = factor(skin_type, levels = c("LE", "NL")),
-      feature = factor(feature, levels = names(nmf_colors)),
-      log_conc = log10(conc_corrected + 0.001)  # Add small pseudocount
-    )
-  
-  # Longitudinal profiles for all components
-  fig_profiles <- ggplot(nmf_long, aes(x = visit, y = log_conc, color = skin_type)) +
+    # Longitudinal profiles for all components
+  fig_profiles <- ggplot(nmf_long %>% filter(!is.na(log_conc) & below_LOD == FALSE), 
+      aes(x = visit, y = log_conc, color = skin_type)) +
     geom_point(alpha = 0.3, size = 0.8, position = position_jitter(width = 0.2)) +
     geom_smooth(aes(group = skin_type), method = "loess", se = TRUE, alpha = 0.3, span = 0.8) +
     facet_wrap(~ feature, scales = "free_y", nrow = 2) +
@@ -316,7 +381,7 @@ generateNMFFigures <- function(nmf_results,
       title = "Longitudinal NMF Component Profiles",
       subtitle = "Natural moisturizing factors over time by skin type",
       x = "Visit",
-      y = "log10(Concentration + 0.001)",
+      y = "ln(Concentration)",
       color = "Skin Type",
       caption = "Dashed line separates flare (visits 1-5) and treatment (visits 6-10) periods"
     ) +
@@ -332,40 +397,62 @@ generateNMFFigures <- function(nmf_results,
   figures$longitudinal_profiles <- fig_profiles
   
   # --------------------------------------------------------------------------
-  # 6. Patient Completeness Overview
+  # 6. Trans/cis UCA Ratio Evolution (Panel F)
   # --------------------------------------------------------------------------
   
-  # Simple summary of data completeness
-  completeness_summary <- data.frame(
-    Metric = c("Patients with any paired visits", 
-               "Patients with all paired visits",
-               "Mean paired visits per patient",
-               "Overall visit pairing rate (%)"),
-    Value = c(
-      nmf_results$patient_completeness$patients_with_any_paired_visits,
-      nmf_results$patient_completeness$patients_with_all_paired_visits,
-      nmf_results$patient_completeness$mean_paired_visits_per_patient,
-      nmf_results$patient_completeness$overall_visit_pairing_rate
+  # Calculate trans/cis UCA ratio over time
+  ratio_data <- nmf_long %>%
+    filter(feature %in% c("transUCA", "cisUCA")) %>%
+    select(sample, study_id, visit, skin_type, study_period, feature, conc_corrected) %>%
+    pivot_wider(names_from = feature, values_from = conc_corrected) %>%
+    filter(!is.na(transUCA), !is.na(cisUCA)) %>% # Keep NA rows for now, handle ratio later
+    mutate(
+      trans_cis_ratio = ifelse(cisUCA > 0, transUCA / cisUCA, NA_real_), # Avoid division by zero, result NA if cisUCA is not positive
+      log_ratio = ifelse(trans_cis_ratio > 0 & !is.na(trans_cis_ratio), log(trans_cis_ratio), NA_real_) # Natural log; NA for non-positive or NA ratios
     )
-  )
   
-  fig_completeness <- ggplot(completeness_summary, aes(x = reorder(Metric, Value), y = Value)) +
-    geom_bar(stat = "identity", fill = "#B15928", alpha = 0.8) +
-    geom_text(aes(label = Value), hjust = -0.1, size = 4) +
-    coord_flip() +
+  # Create the trans/cis ratio evolution plot
+  # Filter out NA log_ratio values before plotting if geom_smooth has issues, though it should handle NAs by default
+  fig_trans_cis_ratio <- ratio_data %>%
+    filter(!is.na(log_ratio)) %>% # Explicitly remove NA log_ratios before plotting
+    ggplot(aes(x = visit, y = log_ratio, color = skin_type)) +
+    geom_point(alpha = 0.4, size = 1, position = position_jitter(width = 0.2)) +
+    geom_smooth(aes(group = skin_type), method = "loess", se = TRUE, alpha = 0.3, span = 0.8) +
+    geom_hline(yintercept = 0, linetype = "dotted", color = "gray50", alpha = 0.8) +
+    geom_vline(xintercept = 5.5, linetype = "dashed", color = "gray60", alpha = 0.7) +
+    scale_color_manual(values = SkinTypeCols, labels = SkinTypeLabels) +
     labs(
-      title = "Data Completeness Summary",
-      subtitle = "Paired sample availability across visits",
-      x = NULL,
-      y = "Count / Percentage"
+      title = "trans/cis Urocanic Acid Ratio Evolution",
+      subtitle = "Functional barrier marker over time (higher ratios indicate better barrier function)",
+      x = "Visit",
+      y = "ln(trans-UCA / cis-UCA Ratio)",
+      color = "Skin Type",
+      caption = "Ratio >1 (log ratio >0) indicates predominantly trans-UCA, suggesting intact barrier function"
     ) +
     theme_minimal(base_size = 11) +
     theme(
       plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
-      plot.subtitle = element_text(size = 10, hjust = 0.5)
+      plot.subtitle = element_text(size = 10, hjust = 0.5),
+      legend.position = "bottom",
+      axis.text.x = element_text(angle = 45, hjust = 1)
     )
   
-  figures$data_completeness <- fig_completeness
+  # Add summary statistics annotation
+  ratio_summary <- ratio_data %>%
+    group_by(skin_type) %>%
+    summarize(
+      median_ratio = median(trans_cis_ratio, na.rm = TRUE),
+      .groups = "drop"
+    )
+  
+  # Add text annotation to the plot
+  fig_trans_cis_ratio <- fig_trans_cis_ratio +
+    annotate("text", x = 2, y = max(ratio_data$log_ratio, na.rm = TRUE) * 0.9, 
+             label = paste0("Median ratios:\nLE: ", round(ratio_summary$median_ratio[1], 2),
+                           "\nNL: ", round(ratio_summary$median_ratio[2], 2)),
+             size = 3, hjust = 0, vjust = 1, color = "gray30")
+  
+  figures$trans_cis_ratio <- fig_trans_cis_ratio
   
   # --------------------------------------------------------------------------
   # 7. Create Main Composite Figure
@@ -374,15 +461,15 @@ generateNMFFigures <- function(nmf_results,
   message("Creating composite NMF figure...")
   
   # Layout design for main figure (2x3 grid)
-  # Top row: Sample distribution, Detection rates, Component relationships
-  # Bottom row: Model effects, Longitudinal profiles, Data completeness
+  # Top row: Flare vs Treatment dynamics, Detection rates, Component relationships
+  # Bottom row: Model effects, Longitudinal profiles, Trans/cis ratio evolution
   
   top_row <- plot_grid(
-    fig_sample_dist,
+    fig_flare_treatment_dynamics,
     fig_detection,
     fig_relationships,
     nrow = 1,
-    rel_widths = c(1.2, 1, 1.1),
+    rel_widths = c(1.3, 1, 1.1),
     labels = c("A", "B", "C"),
     label_size = 14
   )
@@ -390,9 +477,9 @@ generateNMFFigures <- function(nmf_results,
   bottom_row <- plot_grid(
     fig_forest,
     fig_profiles,
-    fig_completeness,
+    fig_trans_cis_ratio,
     nrow = 1,
-    rel_widths = c(1.2, 1.2, 0.8),
+    rel_widths = c(1.2, 1.2, 1),
     labels = c("D", "E", "F"),
     label_size = 14
   )
@@ -415,11 +502,9 @@ generateNMFFigures <- function(nmf_results,
   )
   
   # Save individual components
-  ggsave(file.path(out_dir, "nmf_sample_distribution.png"), fig_sample_dist, 
-         width = 8, height = 5, dpi = dpi)
+  ggsave(file.path(out_dir, "nmf_flare_treatment_dynamics.png"), fig_flare_treatment_dynamics, 
+         width = 8, height = 6, dpi = dpi)
   ggsave(file.path(out_dir, "nmf_detection_rates.png"), fig_detection, 
-         width = 7, height = 6, dpi = dpi)
-  ggsave(file.path(out_dir, "nmf_concentrations.png"), fig_concentrations, 
          width = 7, height = 6, dpi = dpi)
   ggsave(file.path(out_dir, "nmf_component_relationships.png"), fig_relationships, 
          width = 8, height = 5, dpi = dpi)
@@ -427,13 +512,8 @@ generateNMFFigures <- function(nmf_results,
          width = 10, height = 6, dpi = dpi)
   ggsave(file.path(out_dir, "nmf_longitudinal_profiles.png"), fig_profiles, 
          width = 10, height = 7, dpi = dpi)
-  ggsave(file.path(out_dir, "nmf_data_completeness.png"), fig_completeness, 
-         width = 6, height = 4, dpi = dpi)
-  
-  # Save heatmap separately if it exists
-  if (exists("fig_pval_heatmap")) {
-    save_plot_as_pdf(fig_pval_heatmap, "nmf_pvalue_heatmap.pdf", width = 8, height = 6)
-  }
+  ggsave(file.path(out_dir, "nmf_trans_cis_ratio.png"), fig_trans_cis_ratio, 
+         width = 8, height = 6, dpi = dpi)
   
   message("NMF figures saved to: ", out_dir)
   
@@ -478,9 +558,9 @@ createNMFSupplementaryAnalysis <- function(nmf_data, meta,
           color_scheme = c("blue", "white", "red"),
           num_breaks = 11
         )
-        
+
         correlation_results[[paste(st, period, sep = "_")]] <- fig_cor
-        
+
         # Save individual correlation heatmap
         save_plot_as_pdf(
           fig_cor, 
@@ -489,36 +569,6 @@ createNMFSupplementaryAnalysis <- function(nmf_data, meta,
         )
       }
     }
-  }
-  
-  # Create trans/cis UCA ratio analysis
-  ratio_data <- nmf_wide %>%
-    filter(!is.na(transUCA), !is.na(cisUCA), cisUCA > 0) %>%
-    mutate(trans_cis_ratio = transUCA / cisUCA) %>%
-    rownames_to_column("sample") %>%
-    #left_join(meta, by = "sample") %>%
-    filter(skin_type %in% c("LE", "NL"))
-  
-  if (nrow(ratio_data) > 10) {
-    fig_ratio <- ggplot(ratio_data, aes(x = skin_type, y = trans_cis_ratio, fill = skin_type)) +
-      geom_boxplot(alpha = 0.7) +
-      geom_jitter(width = 0.2, alpha = 0.5) +
-      scale_fill_manual(values = SkinTypeCols) +
-      scale_y_log10() +
-      labs(
-        title = "trans/cis Urocanic Acid Ratio",
-        subtitle = "Ratio indicative of UV exposure and skin barrier function",
-        x = "Skin Type",
-        y = "trans-UCA / cis-UCA Ratio (log scale)",
-        caption = "Higher ratios indicate less UV-induced isomerization"
-      ) +
-      theme_minimal() +
-      theme(legend.position = "none")
-    
-    ggsave(file.path(out_dir, "nmf_trans_cis_ratio.png"), fig_ratio, 
-           width = 6, height = 5, dpi = 300)
-    
-    correlation_results$trans_cis_ratio <- fig_ratio
   }
   
   return(correlation_results)

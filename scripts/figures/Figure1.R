@@ -17,6 +17,13 @@ df_poem <- read_delim(file.path(tab_dir, "01_df_poem.csv")) %>% column_to_rownam
 df_itch <- read_delim(file.path(tab_dir, "01_df_itch.csv")) %>% column_to_rownames("study_id")
 df_tlss_categories <- read_delim(file.path(tab_dir, "tlss", "df_tlss_response.csv"))
 
+out_dir = file.path(fig_dir, "tlss")
+
+# Create output directory if it doesn't exist
+if (!dir.exists(out_dir)) {
+  dir.create(out_dir, recursive = TRUE)
+}
+
 #Import Study Design Figure
 project_image <- ggdraw() + 
 draw_image(
@@ -102,7 +109,7 @@ p <- as_ggplot(p.final) +
     y = c(1, 0.70, 0.70, 0.35)
   )
 
-ggsave(filename = file.path(fig_dir, "Fig1_Final.png"),
+ggsave(filename = file.path(out_dir, "Fig1_Final.png"),
        p, width = 10, height = 10, bg = "white")
 
 # Save individual components for reuse if needed
