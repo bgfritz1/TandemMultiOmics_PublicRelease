@@ -23,7 +23,7 @@ authors:
     particle: G. 
     lastname: Fritz
     degrees: PhD
-    affiliation: [1,2]
+    affiliation: 1
     equalcont: These authors contributed equally to this work.
   - prefix: Dr.
     firstname: Iben
@@ -34,7 +34,7 @@ authors:
     firstname: Lene
     lastname: Bay
     degrees: PhD
-    affiliation: 2
+    affiliation: [1,2]
   - prefix: Dr.
     firstname: Amalie
     lastname: Thorsti Møller Rønnstad
@@ -43,27 +43,33 @@ authors:
     firstname: Sanja
     lastname: Kezic
     degrees: PhD
-    affiliation: 2
+    affiliation: 3
   - prefix: 
     firstname: Lars
     lastname: Juhl Jensen
     degrees: PhD
-    affiliation: 2
+    affiliation: 4
   - prefix: 
     firstname: Søren
     lastname: Brunak
     degrees: PhD
-    affiliation: 2
+    affiliation: 5
+  - prefix: 
+    firstname: Sine 
+    lastname: Reker Hadrup
+    degrees: PhD
+    affiliation: 8
   - prefix: Dr.
     firstname: Jacob
     lastname: Pontoppidan Thyssen
     degrees: PhD
-    affiliation: 2
+    affiliation: [2,6]
+    corresponding: TRUE
   - prefix:
     firstname: Thomas
     lastname: Bjarnsholt
     degrees: PhD, DMSc
-    affiliation: 2
+    affiliation: [1,7]
     corresponding: TRUE
 
 affiliations:
@@ -85,35 +91,50 @@ affiliations:
         country: Denmark
   - number: 3
     info:
-        orgdiv: Novo Nordisk Center for Protein Research
+        orgdiv: Department of Public and Occupational Health
+        orgname: Amsterdam Public Research Health Institute
+    address:
+        city: Amsterdam
+        postcode: 1105
+        country: the Netherlands		
+  - number: 4
+    info:
+        orgname: ZS Associates
+    address:
+        city: Kongens Lyngby
+        postcode: 2800
+        country: Denmark
+  - number: 5
+    info:
+        orgdiv: Novo Nordisk Center for Protein Research 
         orgname: University of Copenhagen
     address:
         city: Copenhagen
         postcode: 2200
-        country: Denmark		
-  - number: 4
+        country: Denmark
+  - number: 6
     info:
+        orgname: Leo Pharma
+    address:
+        city: Copenhagen
+        postcode: 2750
+        country: Denmark
+  - number: 7
+    info: 
         orgdiv: Department of Clinical Microbiology
-        orgname: Rigshospitalet
+        orgname: University of Copenhagen
     address:
         city: Copenhagen
         postcode: 2200
         country: Denmark
-  - number: 5
+  - number: 8
     info:
-        orgname: Leo Pharma A/S
-    address:
-        city: Ballerup
-        postcode: 2750
-        country: Denmark
-  - number: 6
-    info:
-        orgdiv: Department of Public and Occupational Health
-        orgname: Amsterdam UMC, University of Amsterdam
-    address:
-        city: Amsterdam
-        postcode: 
-        country: Netherlands 
+        orgdiv: Department of Health Technology
+        orgname: Technical University of Denmark
+    address: 
+        city: Kongens Lyngby 
+        postcode: 2800
+        country: Denmark   
 
 keywords:
   - atopic dermatitis
@@ -125,18 +146,20 @@ keywords:
 
 abstract: |
   Atopic dermatitis (AD) commonly follows a longitudinal, circular trajectory of 
-  flare development and recession - usually aided with the use of topical corticosteroids
+  flare development and recession - usually aided by the use of topical corticosteroids
   and creams. The aim of this project was to examine the temporal changes in the microbiome and skin during flare and treatment
   by combining a multi-omic (RNA-seq, 16S-seq, lipidomics) characterization with measurements of skin surface proteins 
-  and clinical metadata. This study followed forty-one AD patients for two weeks (Week 1: Flare Development, Week 2: Treatment)
-  with daily sampling of lesional (LE) and non-lesional (NL) skin. We identified that patients grouped into   stable skin-microbiome clusters dominated by \\textit{Staphylococcus}, \\textit{Cutibacterium}, or a diverse microbiome, which were
-  greatly affected by treatment. Patients in the \\textit{Staphylococcus} cluster exhibited an increased rate of
+  and clinical metadata. This study followed forty-one AD patients for two weeks (week 1: Flare Development, week 2: Treatment)
+  with daily sampling of lesional (LE) and non-lesional (NL) skin. We identified that patients grouped into 
+  stable skin-microbiome clusters dominated by \\textit{Staphylococcus}, \\textit{Cutibacterium}, or a diverse microbiome, with group-specific
+  flare and treatment responses. Patients in the \\textit{Staphylococcus} cluster exhibited an increased rate of
   flare development and developed more severe flares. RNA-sequencing identified a rapid change in 
   gene expression at the start of the flare period, as well as temporally-controlled activation of immune regulatory pathways later 
-  during flare development. Treatment with topical corticosteroid quickly suppressed inflammation, followed by activation of skin reparation processes. 
+  in the flare. Treatment with topical corticosteroid quickly suppressed inflammation, followed by activation of skin reparation pathways. 
   However, several factors, including expression of defensins, late cornified envelope proteins, S100A proteins, keratins, 
   and other skin barrier genes were tolerant to corticosteroid treatment. In conclusion, we identify that AD flares quickly develop 
-  gradients at the microbiome, transcriptome, protein, lipid, and cytokine levels. While corticosteroid treatment effectively  reduces many of these gradients, several differential gradients between LE and NL skin exist - potentially providing a pressure for 
+  gradients at the microbiome, transcriptome, protein, lipid, and cytokine levels. While corticosteroid treatment effectively  reduces many of 
+  these gradients, several differential gradients between LE and NL skin exist - potentially providing a pressure for 
   recurrence of the flare.
          
     
@@ -147,12 +170,14 @@ header-includes:
   - \usepackage{geometry}
   - \geometry{margin=1in}
 
+always_allow_html: true
+  
 output: 
   rticles::springer_article:
     latex_engine: xelatex
     keep_tex: true
-  #bookdown::word_document2: 
-  #  toc: false
+  bookdown::word_document2: 
+    toc: false
 
 editor_options: 
   markdown: 
@@ -180,6 +205,14 @@ options(digits = 2,
 
 ```
 
+```{r git-commit, echo=FALSE}
+commit_hash <- system("git rev-parse HEAD", intern = TRUE)
+if (length(commit_hash) > 0 && !inherits(commit_hash, "try-error")) {
+  cat("Latest Git Commit:", commit_hash)
+} else {
+  cat("Git commit hash not available.")
+}
+```
 
 # Introduction 
 
@@ -233,8 +266,9 @@ meta <- read_delim(file.path(tab_dir, "01_metadata_samples.csv"))
 ```
 
 This study included `r nrow(meta_general %>% filter(participant_type == "ad"))` AD and 
-`r nrow(meta_general %>% filter(participant_type == "control"))` matched control participants. Summary
-statistics for cohorts are presented in Table \ref{tab:cohort-stats}. 
+`r nrow(meta_general %>% filter(participant_type == "control"))` matched control participants. A summary of 
+the study design is presented in Figure \ref{fig:fig-severity}A. Summary
+statistics for cohorts are presented in Table \ref{tab:cohort-stats}.
 
 ## Clinical parameters corroborate longitudinal changes in AD severity {#subsec2}
 
@@ -246,25 +280,26 @@ df_tlss_change <- read_delim(file.path(tab_dir, "tlss", "df_tlss_change.csv"))
 ```
 
 To monitor the rate and magnitude of AD flare development, we recorded and analyzed TLSS, ITCH, and POEM measurements 
-throughout the course of the study. The mean TLSS score at Visits 1 and 5 
+throughout the course of the study (Figure \ref{fig:fig-severity}B,C). The mean TLSS score at Visits 1 and 5 
 was 
 `r df_tlss_stats$mean[df_tlss_stats$visit == 1]` +/- `r df_tlss_stats$sd[df_tlss_stats$visit == 1]` 
 and
 `r df_tlss_stats$mean[df_tlss_stats$visit == 5]` +/- `r df_tlss_stats$sd[df_tlss_stats$visit == 5]`, respectively.
 We observed that majority of participants (n = `r sum(df_tlss_responses$flare_progression == "optimal")`) demonstrated 
-"optimal" flare progression, starting with a TLSS < 4 and progressing to a TLSS > 7. We also observed 
+"optimal" flare progression, starting with a TLSS < 4 and progressing to a TLSS > 7  (Figure \ref{fig:fig-severity}D). We also observed 
 `r sum(df_tlss_responses$flare_progression == "hyper_responder")` participants 
 which demonstrated a moderate-severe flare TLSS < 4 already at the start of the study and who progressed to a TLSS > 7, which 
 we defined as "hyper-responders". Contrarily, we observed a small group of participants 
 (n = `r sum(df_tlss_responses$flare_progression == "low_responder")`) whose flare did not change in severity during the flare
 period, termed "low responders". Throughout the treatment period, all participants except for one hyper-responder demonstrated 
-good response to treatment and ended the study with a TLSS <= 3. The mean change in TLSS severity across all response groups 
-was `r mean(df_tlss_change$treat_pct_change, na.rm = T)` +/- `r sd(df_tlss_change$treat_pct_change, na.rm = T)`. 
+good response to treatment and ended the study with a TLSS <= 3. The mean percentage change in TLSS severity across all response groups 
+was `r mean(df_tlss_change$treat_pct_change, na.rm = T)` +/- `r sd(df_tlss_change$treat_pct_change, na.rm = T)` %. 
 
 
 ```{r fig-severity-cap}
 fig_severity_cap <- c(
-"\\textbf{(A.)} Diagram of Study Design.
+"Summary of study design and clinical severity measures. 
+\\textbf{(A.)} Diagram of Study Design.
 \\textbf{(B.)} Heatmap of Total Lesion Severity Score (TLSS) by subcategory: Erythema (redness), Induration (thickening/hardness), Lichenification (leathering)
 scaling, and crusting. The 'Total' group represents the Total TLSS score and is the sum of each subcategory. 
 Each row represents a participant and each column represents a visit (1 to 10)
@@ -352,19 +387,19 @@ to filtering, which was reduced to `r comma(median(rowSums(otu_table(micro))))` 
 We first examined whether the alpha diversity of the skin microbiome changed during the flare period and/or skin type. To test this, we fitted 
 linear, mixed-effects models to model the daily change in alpha diversity during the flare and treatment periods. 
 Alpha diversity appeared generally stable during the flare period. 
-When applied to the entire data set during flare, there appeared to be a slightly lower alpha 
+There appeared to be a slightly lower alpha 
 diversity in LE skin (Figure \ref{fig:fig-microbiome}A), 
 but this was not significant (p = `r round(alpha_models$p.value[alpha_models$period == "flare" & alpha_models$term == "visit_centered:skin_typeNL" & alpha_models$model == "var"], 3)`). 
-For the treatment period, we identified that the alpha diversity 
+During treatment, the alpha diversity 
 of NL skin remained stable, but LE skin demonstrated a slight, marginally significant increase in alpha diversity 
 (slope = `r scales::comma(alpha_models$estimate[alpha_models$period == "treatment" & alpha_models$term == "visit_centered" & alpha_models$model == "var"], accuracy = 0.001)`, 
 p = `r round(alpha_models$p.value[alpha_models$period == "treatment" & alpha_models$term == "visit_centered" & alpha_models$model == "var"], 3)`). 
 
-In these models, only a very low proportion of variability was explained by skin type or study visit, while the main source 
+Only a very low proportion of variability was explained by skin type or study visit, while the main source 
 of variability was between patients. Given this and the observed stratification in the patients' TLSS flare response (Figure \ref{fig:fig-severity}A), we 
 hypothesized that the patients may stratify into distinct microbiome groups and that these groups may correlate to the flare progression 
-groups observed. Using k-means clustering of samples with similar microbial compositions, we identified that the samples grouped into three 
-distinct clusters (Figure \ref{fig:fig-microbiome}B). These clusters demonstrated highly significant correlations to 
+groups observed. Using k-means clustering of samples with similar microbial compositions, we identified three 
+distinct clusters (Figure \ref{fig:fig-microbiome}B) of samples. These clusters demonstrated highly significant correlations to 
 study id 
 (p = `r format(cluster_associations$p_value[cluster_associations$variable == "study_id"], scientific = TRUE, digits = 3)`, chi-square test) and 
 flare progression group 
@@ -375,7 +410,7 @@ study_period
 (p = `r format(cluster_associations$p_value[cluster_associations$variable == "study_period"], scientific = TRUE, digits = 3)`), 
 and total_tlss score 
 (p = `r format(cluster_associations$p_value[cluster_associations$variable == "total_tlss"], scientific = TRUE, digits = 3)`) (Figure \ref{fig:fig-microbiome}C). 
-The study participants were generally quite stable within each cluster, with a median of 
+The study participants were generally stable within each cluster, with a median of 
 `r scales::comma(median(cluster_stability$stability[cluster_stability$skin_type == "LE"]) * 100, accuracy = 0.1)`% of LE and 
 `r scales::comma(median(cluster_stability$stability[cluster_stability$skin_type == "NL"]) * 100, accuracy = 0.1)`% of NL of each patients' samples 
 remaining in the same cluster throughout both the flare and treatment periods (Figure \ref{fig:fig-microbiome}D). 
@@ -470,22 +505,22 @@ several keratin-associated proteins (KRTAP1/3/9/4/11, etc.) as well as the G-pro
 
 ```{r cap-plt-staph-tlss}
 cap_plt_staph_tlss <- c(
-  "\\textbf{A.} TLSS progression during flare period for each microbiome k-means cluster as modelled with a linear, mixed-effects model.",
-  "\\textbf{B.} Species-level microbial composition for microbiome clusters. Species level taxonomic classifications were identified by only 
-  including ASVs with 100\\%, exact matches to the V3-V4 region of the respective species. 
-  \\textbf{C.} TLSS scores for the high and low ASV2 concentration samples.
-  For DEseq, the samples were divided into high-tlss (TLSS>5) or low-tlss(TLSS<=5) to avoid confounding presence of ASV2 and inflammation associated
-  with high TLSS scores.
-  \\textbf{D.} Volcano plot of differentially expressed genes between high and low ASV2 levels for low TLSS samples. Genes were considered differentially
-  expressed when the absolute log2FoldChange was greater than 1.5 and adjusted p-value was less than 0.05." 
+"
+\\textbf{A.} TLSS progression during flare period for each microbiome k-means cluster as modelled with a linear, mixed-effects model.
+\\textbf{B.} Species-level microbial composition for microbiome clusters. Species level taxonomic classifications were identified by only 
+including ASVs with 100\\%, exact matches to the V3-V4 region of the respective species. 
+\\textbf{C.} TLSS scores for the high and low ASV2 concentration samples.
+For DEseq, the samples were divided into high-tlss (TLSS>5) or low-tlss(TLSS<=5) to avoid confounding presence of ASV2 and inflammation associated
+with high TLSS scores.
+\\textbf{D.} Volcano plot of differentially expressed genes between high and low ASV2 levels for low TLSS samples. Genes were considered differentially
+expressed when the absolute log2FoldChange was greater than 1.5 and adjusted p-value was less than 0.05.
+" 
 )
 
 ```
 
 ```{r plt-staph-tlss, message=F, echo=F, fig.cap=cap_plt_staph_tlss, out.width="1\\linewidth"}
 knitr::include_graphics(file.path(fig_dir, "Fig4_Final.png"))
-
-
 ```
 
 # Cytokine gradients between LE and NL skin during flare establish with cytokine-dependent timing 
@@ -543,8 +578,8 @@ and IL-1RA (padj = `r format(model_results$padj[model_results$feature=="IL-1RA" 
 cap_plt_cyto <- c(
 "
 Analysis of cytokine profiles in atopic dermatitis skin during flare and treatment periods.
-\\textbf{(A)} Concentration ranges of cytokines in lesional skin displayed as median log2 concentrations with coefficient of variation error bars. 
-\\textbf{(B)} Detection rates of cytokines in lesional (LE) and non-lesional (NL) skin showing the percentage of samples with detectable levels for each cytokine. 
+\\textbf{(A)} Detection rates of cytokines in lesional (LE) and non-lesional (NL) skin showing the percentage of samples with detectable levels for each cytokine. 
+\\textbf{(B)} Concentration ranges of cytokines in lesional skin displayed as median log2 concentrations with coefficient of variation error bars. 
 \\textbf{(C)} Principal component analysis (PCA) of log-transformed cytokine concentrations colored by skin type (LE: red, NL:aqua) and shaped by study period (flare:circle; treatment:triangle).
 \\textbf{(D)} Forest plot showing significant fixed effects estimates from mixed-effects models, faceted by model terms (FDR-adjusted p < 0.05). Effects included temporal changes (Visit), skin type differences (NL vs LE), treatment period effects, and their interactions. 
 \\textbf{(E)} Longitudinal profiles of the six most significantly affected cytokines over the study period. The dashed vertical line differentiated flare (Visit 1 to 5) and treatment (Visit 6 to 10) periods. 
@@ -590,12 +625,12 @@ p = `r format(nmf_model_results$p.value[nmf_model_results$feature=="totalNMF" & 
 cap_plt_nmf <- c(
 "
 Analysis of NMF profiles in atopic dermatitis skin during flare and treatment periods.
-\\textbf{(A)} 
-\\textbf{(B)} 
-\\textbf{(C)} 
-\\textbf{(D)} 
-\\textbf{(E)} 
-\\textbf{(F)} 
+\\textbf{(A)} Mean Concentrations of NMF components (HIS, PCA, transUCA, and cisUCA) by skin type and study period.
+\\textbf{(B)} Percentage of samples with detectable levels of specific NMF components.
+\\textbf{(C)} NMF Component Relationship Validation: Biochemical relationships between NMF components.
+\\textbf{(D)} Significant NMF Model Effects: Fixed effects estimates with 95% confidence intervals (FDR < 0.05).
+\\textbf{(E)} Longitudinal NMF Component Profiles: Natural moisturizing factors over time by skin type.
+\\textbf{(F)} Longitudinal Urocanic Acid Ratio (trans/cis) over time. Higher ratios generally suggest higher barrier function. 
 "
 )
 
@@ -708,14 +743,14 @@ induction and were induced later in the treatment period.
 
 ```{r cap-rna-figure}
 cap_rna_figure <- c(
-  "\\textbf{A.} TLSS progression during flare period for each microbiome k-means cluster as modelled with a linear, mixed-effects model.",
-  "\\textbf{B.} Species-level microbial composition for microbiome clusters. Species level taxonomic classifications were identified by only 
-  including ASVs with 100\\%, exact matches to the V3-V4 region of the respective species. 
-  \\textbf{C.} TLSS scores and for the high and log ASV2 concantration samples. 
-  For DEseq, the samples were divided into high-tlss (TLSS>5) or low-tlss(TLSS<=5) to avoid confounding presence of ASV2 and inflammation associated
-  with high TLSS scores.
-  \\textbf{D.} Volcano plot of differentially expressed genes between high and low ASV2 levels for low TLSS samples. Genes were considered differentially
-  expressed when the absolute log2FoldChange was greater than 1.5 and adjusted p-value was less than 0.05."
+" Summary of RNA-sequencing data and identification of longitudinal trends.
+\\textbf{A.} PCA plot of RNA-seq samples for LE, NL, and control skin. 
+\\textbf{B.} Number of differentially expressed (DE) genes between LE and NL skin for each study visit. 
+\\textbf{C.} Venn diagrams illustrating overlap of DE genes between study days for flare (top) and treatment (bottom) periods. 
+\\textbf{D.} Longitudinal patterns of gene expression during the flare period. Lines represent the loess-fitted regression lines for normalized 
+expression for genes within each group. 'Persistent' represents genes that become (or start out) DE, while 'transient' represents
+genes which are DE at some point, but then become non-DE.
+"
 )
 
 ```
@@ -827,7 +862,6 @@ $\alpha$ and $\beta$ TCR sequences respectively.
 
  cap_plt_immune <- c("Results of immune cell repitoire analysis from bulk RNA-seq data using Mixcr.
     \\textbf{A.} Total T-Cell receptor (TCR) counts by skin type for flare (Visit 1-5) and treatment (Visit 6-10) periods. 
-    TLSS progression during flare period for each microbiome k-means cluster as modelled with a linear, mixed-effects model.
     \\textbf{B.} Proportion of TCR reads classified as $ \\alpha / \\beta $ or $ \\gamma / \\delta $ 
     \\textbf{C.} Shannon Diversity of $ \\alpha / \\beta $ TCR clonotypes for LE and NL skin across the flare and treatment periods.
     \\textbf{D.} Longitudinal changes in the Shannon Diversity for $ \\alpha / \\beta $ TCR clonotypes. Background lines represent connect
