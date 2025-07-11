@@ -154,7 +154,7 @@ preprocessing_params <- list(
     excl_samples = NULL, #Don't exclude any samples
     remove_outliers = T,
     outlier_pcs = 2,
-    outlier_sd_thresh =5
+    outlier_sd_thresh = 5
   ),
   "lipid" = list(
     excl_samples = c(
@@ -163,7 +163,7 @@ preprocessing_params <- list(
     min_group = 41,
     remove_outliers = T,
     outlier_pcs = 2,
-    outlier_sd_thresh =5
+    outlier_sd_thresh = 5
   ),
   "metadata" = list(
     excl_samples = c("TM_12_03_RNA_NL") # This listed in both pool3 and 7. Need to figure out before including

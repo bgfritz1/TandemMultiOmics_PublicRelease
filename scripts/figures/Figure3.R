@@ -7,6 +7,7 @@ rm(list = ls()) #Clear the environment
 
 # configure directories, load libraries and base functions
 source(paste0(here::here(), "/scripts/00_config.R"))
+source(paste0(here::here(), "/scripts/figures/FigureFunctions.R"))
 #------------------------------------------------------------------------------
 
 # Plotting Functions -----------------------------------------------------------

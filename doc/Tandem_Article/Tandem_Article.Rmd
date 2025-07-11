@@ -515,7 +515,7 @@ knitr::include_graphics(file.path(fig_dir, "microbiome", "Figure2_Microbiome_Clu
 # Staphylococcus elicits immune response in early/low severity flares 
 
 ```{r tlss-asv2-deseq, message=F, echo=F}
-df_sig_genes_ASV2 <- read_delim(file.path(tab_dir, "df_deseq_asv2_tlss.csv"))
+df_sig_genes_ASV2 <- read_delim(file.path(tab_dir, "micro", "ASV2_DESeq_res_sig.csv"))
 ```
 
 Given that participants with a majority of LE samples in the *Staph* 
@@ -534,9 +534,9 @@ the high/low ASV2 groups. We then performed differential gene expression analysi
 between the high and low ASV2 group for each TLSS group. 
 
 In the high and low TLSS groups, we identified 
-`r nrow(df_sig_genes_ASV2 %>% filter(tlss == "high_tlss"))` and
-`r nrow(df_sig_genes_ASV2 %>% filter(tlss == "low_tlss"))` DE genes associated with the presence of 
-ASV2, respectively. While the `r nrow(df_sig_genes_ASV2 %>% filter(tlss == "high_tlss"))` DE genes in the high TLSS 
+`r nrow(df_sig_genes_ASV2 %>% filter(tlss_group == "high_tlss"))` and
+`r nrow(df_sig_genes_ASV2 %>% filter(tlss_group == "low_tlss"))` DE genes associated with the presence of 
+ASV2, respectively. While the `r nrow(df_sig_genes_ASV2 %>% filter(tlss_group == "high_tlss"))` DE genes in the high TLSS 
 group did not appear relevant for AD, the low TLSS group demonstrated a clear signal of inflammation associated 
 with the presence of ASV2. This included the increased expression of cytokines (CXCL1, CXCL9, CXCL10, CXCL11, DEFB4A/B), defensins (DEFB4A/B),
 and the cathelicidin antimicrobial peptide (CAMP) in the presence of ASV2. Presence of ASV2 was associated with decreased expression of 
@@ -559,7 +559,7 @@ expressed when the absolute log2FoldChange was greater than 1.5 and adjusted p-v
 ```
 
 ```{r plt-staph-tlss, message=F, echo=F, fig.cap=cap_plt_staph_tlss, out.width="1\\linewidth"}
-knitr::include_graphics(file.path(fig_dir, "Fig4_Final.png"))
+knitr::include_graphics(file.path(fig_dir, "Fig6_Final.png"))
 ```
 
 # Cytokine gradients between LE and NL skin during flare establish with cytokine-dependent timing 
@@ -685,47 +685,54 @@ knitr::include_graphics(file.path(fig_dir, "nmf", "Figure5_NMF_Main.png"))
 
 #Import Data 
 
-df_rna_sig <- read_delim(file.path(tab_dir, "02_SigFeatures_rna.csv"))
-df_rna_all <- read_delim(file.path(tab_dir, "02_SigFeatures_rna_all.csv"))
-df_rna_go_flare <- read_delim(file.path(tab_dir, "03_rna_GOenrich_flare.csv"))
-df_rna_go_treat <- read_delim(file.path(tab_dir, "03_rna_GOenrich_treat.csv"))
+df_rna_sig <- read_delim(file.path(tab_dir, "rna_seq", "DESeq_LEvsNL_sig.csv"))
+df_rna_all <- read_delim(file.path(tab_dir, "rna_seq", "DESeq_LEvsNL_all.csv"))
+df_rna_summary <- read_delim(file.path(tab_dir, "rna_seq", "DESeq_summary.csv"))
+df_enrichment <- read_delim(file.path(tab_dir, "rna_seq", "enrichment_results.csv")) %>% 
+  mutate(period = case_when(
+    grepl("Flare", group_name) ~ "Flare", 
+    grepl("Treat", group_name) ~ "Treat", 
+    TRUE ~ NA
+  ))
+
 gene_info <- read_delim(file.path(file_paths[["gene_list"]]))
 
-# Number of DE genes per visit 
-
-n_rna_DE <- lapply(VisitLabels, function(visit) length(unique(df_rna_sig$feature)[df_rna_sig$visit == visit]))
 
 # Shared Genes
 
-shared_flare <- Reduce(intersect, lapply(c("01","03","05"), function(x) {df_rna_sig$feature[df_rna_sig$visit==x]}))
+shared_flare <- Reduce(intersect, lapply(c("Visit_01","Visit_03","Visit_05"), function(x) {df_rna_sig$feature[df_rna_sig$visit==x]}))
 n_shared_flare <- length(shared_flare)
 
-shared_treat <- Reduce(intersect, lapply(c("06","08","10"), function(x) {df_rna_sig$feature[df_rna_sig$visit==x]}))
+shared_treat <- Reduce(intersect, lapply(c("Visit_06","Visit_08","Visit_10"), function(x) {df_rna_sig$feature[df_rna_sig$visit==x]}))
 n_shared_treat <- length(shared_treat)
 
 
 ### Maybe want to remove redundant terms at some point
 
 # Gene-Set Enrichment 
-summary_go_flare <- df_rna_go_flare %>% 
-  group_by(direction, group) %>% 
-  mutate(padj = p.adjust(p_val)) %>%
-  arrange(group, direction, padj) %>% 
-  filter(padj < 0.05) %>% 
-  slice_head(n = 5) %>% 
+summary_go_flare <- df_enrichment %>%
+  filter(period == "Flare") %>%
+  group_by(group_name) %>%
+  arrange(p_val) %>% 
+  filter(p_val < 0.05) %>% 
   rowwise() %>% 
   mutate(gene_symbols_in_pathway = ensemblIDstringToSymbol(gene_names_in_pathway, gene_info)) %>%
-  dplyr::select(pathway, gene_symbols_in_pathway) 
+  dplyr::select(group_name, pathway, gene_symbols_in_pathway, p_val) %>% 
+  ungroup() %>% 
+  group_by(group_name) %>%
+  slice_min(p_val, n = 5)
 
-summary_go_treat <- df_rna_go_treat %>% 
-  group_by(direction, group) %>% 
-  mutate(padj = p.adjust(p_val)) %>%
-  arrange(group, direction, padj) %>% 
-  filter(padj < 0.05) %>% 
-  slice_head(n = 5) %>% 
+summary_go_treat <- df_enrichment %>%
+  filter(period == "Treat") %>%
+  group_by(group_name) %>%
+  arrange(p_val) %>% 
+  filter(p_val < 0.05) %>% 
   rowwise() %>% 
   mutate(gene_symbols_in_pathway = ensemblIDstringToSymbol(gene_names_in_pathway, gene_info)) %>%
-  dplyr::select(pathway, gene_symbols_in_pathway) 
+  dplyr::select(group_name, pathway, gene_symbols_in_pathway, p_val) %>% 
+  ungroup() %>% 
+  group_by(group_name) %>%
+  slice_min(p_val, n = 5)
 
 ```
 
@@ -736,9 +743,9 @@ from NL and healthy skin (Figure \ref{fig:rna-figure}A).
 
 We then identified protein-coding genes differentially expressed (DE) between LE and NL skin at each visit using 
 DESeq2 (Figure \ref{fig:rna-figure}B). This identified 
-`r n_rna_DE[[1]]`,
-`r n_rna_DE[[3]]`, and 
-`r n_rna_DE[[5]]` differentially expressed genes on Visits 1, 3, 5 during the flare period. 
+`r df_rna_summary %>% filter(comparison == "Visit_01") %>% pull(n_total)`,
+`r df_rna_summary %>% filter(comparison == "Visit_03") %>% pull(n_total)`, and 
+`r df_rna_summary %>% filter(comparison == "Visit_05") %>% pull(n_total)` differentially expressed genes on Visits 1, 3, 5 during the flare period. 
 
 We then attempted to identify longitudinal patterns of gene expression (i.e. groups of genes whose expression depended on time). 
 The majority of these DE genes (n = `r n_shared_flare` genes) were differentially expressed across all flare days(i.e. a "persistent" effect) 
@@ -764,9 +771,9 @@ We then hypothesized that application of treatment, such as topical corticostero
 wold also induce longitudinal gene-expression changes in the skin. As in the previous 
 section, we performed differential gene-expression analysis between LE and NL skin 
 for each day of the treatment period (Visit 6, 8, and 10). We identified 
-`r n_rna_DE[[6]]`,
-`r n_rna_DE[[8]]`, and 
-`r n_rna_DE[[10]]` differentially expressed genes on Visits 6, 8, and 10. Of these, 
+`r df_rna_summary %>% filter(comparison == "Visit_06") %>% pull(n_total)`,
+`r df_rna_summary %>% filter(comparison == "Visit_08") %>% pull(n_total)`, and 
+`r df_rna_summary %>% filter(comparison == "Visit_10") %>% pull(n_total)` differentially expressed genes on Visits 6, 8, and 10. Of these, 
 the majority of DE genes (n = 511, 60%) were identified on a single visit (Visit 6), while only 
 `r n_shared_treat` genes were shared across the three examined treatment visits (Figure \ref{fig:rna-figure}D). 
 This suggested that, while not instantaneous, corticosteroids have an early and persistent effect on gene expression. To identify 
@@ -778,7 +785,6 @@ subsequent days (See Figure). Genes associated with epidermal development and ka
 (incl. S100A7, LCE3, SPRR2, HRNR, KLRT16), also became DE on Visit 6 but, unlike the adaptive immune genes, were consistently DE through the 
 treatment period. Other genes associated skin development, cross-linking, and differention (incl. SPRR3, SPRR1, CNFN, KRT17, KRT76) showed a slower
 induction and were induced later in the treatment period.  
-
 
 ```{r cap-rna-figure}
 cap_rna_figure <- c(
@@ -796,40 +802,15 @@ genes which are DE at some point, but then become non-DE.
 
 ```{r rna-figure, message=F, echo=F,fig.cap=cap_rna_figure, out.width="1\\linewidth" }
 
-knitr::include_graphics(file.path(fig_dir, "Fig5_Final.png"))
+knitr::include_graphics(file.path(fig_dir, "rna", "summary", "main_figure_rna.png"))
 
 ```
 
 ## Topical corticosteroid-tolerance during treatment
 
-```{r echo = F, message = F}
+```{r unresponsive_genes, echo = F, message = F}
 
-
-# I would like to identify genes which are significant across the entire flare
-# and entire treatment period (suggesting that they don't respond to treatment)
-
-potential_unresponsive <- df_rna_sig %>% 
-  group_by(feature) %>% 
-  tally() %>%  
-  filter(n==6) %>% pull(feature)
-
-library(broom)
-
-unresponsive <- 
-df_rna_sig %>% 
-  filter(feature %in% potential_unresponsive) %>% 
-  mutate(visit = as.numeric(visit)) %>% 
-  filter(visit>=5) %>%
-  group_by(feature) %>% 
-  nest() %>% 
-  mutate(
-    model = map(data, ~ lm(log2FoldChange ~ visit, data = .x)),  # Fit model
-    tidied = map(model, tidy)  # Extract coefficients
-  ) %>%
-  select(feature, tidied) %>%
-  unnest(tidied) %>% 
-  filter(p.value > 0.1 & term == "visit") %>% 
-  left_join(gene_info , by = c("feature" = "ensembl_gene_id"))
+unresponsive <- read_delim(file.path(tab_dir, "rna_seq", "unresponsive.csv"))
 
 ```
 
@@ -867,7 +848,8 @@ cap_plt_unresponsive <- c(
 
 ```{r plt_unresponsive, message=F, echo=F,fig.cap=cap_plt_unresponsive, out.width="1\\linewidth" }
 
-knitr::include_graphics(file.path(fig_dir, "plt_unresponsive.png"))
+# Plot of Unresponsive RNA features ------------------------------------
+knitr::include_graphics(file.path(fig_dir, "rna", "plt_unresponsive.png"))
 
 ```
 
@@ -923,57 +905,31 @@ knitr::include_graphics(file.path(fig_dir, "mixcr", "Main_TCR_Analysis_Figure.pn
 # Lipidomics 
 
 ```{r lipid, echo=F, message=F, warning=F, results='hide'}
-
 lipid <- read_delim(file.path(tab_dir, "01_lipid_preprocessed.csv"))
 df_lipid_total <- read_delim(file.path(tab_dir, "df_lipid_total.csv"))
 df_top_lipid_stats <- read_delim(file.path(tab_dir, "df_top_lipid_stats.csv"))
 df_lipid_models <- read_delim(file.path(tab_dir, "df_total_lipid_models.csv"))
-
 lipid_groups <- unique(str_extract(lipid$feature, "^[A-z]+"))
 ```
 
-We then compared total and specific lipid concentrations from tape strips collected from LE, NL, and non-AD skin 
-using mass-spectrometry-based lipidomics. We analyzed `r nrow(lipid)` lipid species from `r ncol(lipid)`
-tape-strip samples collected from the LE and NL skin during the flare and treatment periods. 
-The total amount (pmol) of lipids per tape-strip ranged between `r min(df_lipid_total$total_pmol)`
-and `r max(df_lipid_total$total_pmol)` pmol lipid per tape strip with a mean of 
-`r paste0(mean(df_lipid_total$total_pmol), " ± ", sd(df_lipid_total$total_pmol))`. 
-The observed lipid species were classified into `r length(lipid_groups)` lipid subtypes.
-Of these, Cholesteol (Chol), Triacylglycerols (TAGs), diacylglycerols (DAGs), and cholesterol esters (CE)
-were the most abundant lipid classes observed, with their combined abundance representing a mean of 
-`r paste0(df_top_lipid_stats$mean, " ± ", df_top_lipid_stats$sd, " %")` of the total lipid composition per 
+```{r fig_lipidomics, echo=F, message=F, fig.cap="Combined lipidomics analysis: (A) Total lipid over time, (B) Lipid groups over time, (C) Total lipid by group, (D) LE-NL difference for a representative group.", out.width="1\\linewidth"}
+knitr::include_graphics(file.path(fig_dir, "Figure7_combined.png"), auto_pdf = TRUE)
+```
+
+We then compared total and specific lipid concentrations from tape strips collected from LE, NL, and non-AD skin using mass-spectrometry-based lipidomics. We analyzed `r nrow(lipid)` 
+lipid species from `r ncol(lipid)` tape-strip samples collected from the LE and NL skin during the flare and treatment periods. The total amount (pmol) of lipids per
+ tape-strip ranged between `r min(df_lipid_total$total_pmol)` and `r max(df_lipid_total$total_pmol)` pmol lipid per tape strip with a mean of 
+ `r paste0(round(mean(df_lipid_total$total_pmol),1), " ± ", round(sd(df_lipid_total$total_pmol),1))`. The observed lipid species were classified into `r length(lipid_groups)` lipid 
+ subtypes. Of these, Cholesteol (Chol), Triacylglycerols (TAGs), diacylglycerols (DAGs), and cholesterol esters (CE) were the most abundant lipid classes observed, with their 
+ combined abundance representing a mean of `r paste0(round(df_top_lipid_stats$mean,1), " ± ", round(df_top_lipid_stats$sd,1), " %")` of the total lipid composition per 
 tape strip.
 
 We first evaluated longitudinal effects on the total lipid concentrations. During the flare period, the total
-lipids (pmol) collected by tape-stripping was 
-`r df_lipid_models %>% filter(model_name=="Flare" & term=="skin_typeNL") %>% pull(estimate) %>% {2^(.)*100}` % 
-higher in LE and NL skin 
-(t-value = 
-`r df_lipid_models %>% filter(model_name=="Flare" & term=="skin_typeNL") %>% pull(statistic)`; 
-p-value = 
-`r df_lipid_models %>% filter(model_name=="Flare" & term=="skin_typeNL") %>% pull(p.value)`
-), 
-which remained consistent throught the flare period. Contrarily, the amount 
-lipids collected from LE skin decreased by 
-`r df_lipid_models %>% filter(model_name=="Treatment_LE" & term=="as.numeric(visit)") %>% pull(estimate) %>% {1-2^(.)*100}` % 
-daily during the treatment period. 
-(t-value = 
-`r df_lipid_models %>% filter(model_name=="Treatment_LE" & term=="as.numeric(visit)") %>% pull(statistic)`; 
-p-value = 
-`r df_lipid_models %>% filter(model_name=="Treatment_LE" & term=="as.numeric(visit)") %>% pull(p.value)`
-). By the end of the treatment period, the total amount of lipids on LE skin was comparable both NL and non-AD control 
-samples. 
+lipids (pmol) collected by tape-stripping was `r df_lipid_models %>% filter(model_name=="Flare" & term=="skin_typeNL") %>% pull(estimate) %>% {round(2^(.)*100,1)}` % 
+higher in LE and NL skin (t-value = `r df_lipid_models %>% filter(model_name=="Flare" & term=="skin_typeNL") %>% pull(statistic)`; p-value = `r df_lipid_models %>% filter(model_name=="Flare" & term=="skin_typeNL") %>% pull(p.value)`). This remained consistent throughout the flare period. Contrarily, the amount of lipids collected from LE skin decreased by `r df_lipid_models %>% filter(model_name=="Treatment_LE" & term=="as.numeric(visit)") %>% pull(estimate) %>% {round((1-2^(.)*100),1)}` % 
+daily during the treatment period (t-value = `r df_lipid_models %>% filter(model_name=="Treatment_LE" & term=="as.numeric(visit)") %>% pull(statistic)`; p-value = `r df_lipid_models %>% filter(model_name=="Treatment_LE" & term=="as.numeric(visit)") %>% pull(p.value)`). By the end of the treatment period, the total amount of lipids on LE skin was comparable to both NL and non-AD control samples.
 
-We then investigated the effects of time and skin-type on concentrations of each lipid sub-group 
-during the flare and treatment periods. Considering the most abundant lipids, 
-only the levels of Chol and CE were higher in LE skin during the flare period. 
-Several other lipid subtypes demonstrated increased concentrations in LE skin during flare 
-including AH, AS, EOs(???remove outliers prob not sig), NH, NS, and NDS. EOS and EOH were 
-higher in NL skin during flare. We did not identify strong longitudinal trends during the flare
-period, with the exception of Chol, which increased slightly in LE skin through the flare period.
-Longitudinal trends were much more apparent during the treatment period. All lipid sub-types, except for    
-omegahydroxy-sphingosines (EOH/EOS/EOP) demonstrated significant reductions during the treatment 
-period in LE skin, with Chol, CE, and NS demonstrating the most significant reductions. 
+We then investigated the effects of time and skin-type on concentrations of each lipid sub-group during the flare and treatment periods. Considering the most abundant lipids, only the levels of Chol and CE were higher in LE skin during the flare period. Several other lipid subtypes demonstrated increased concentrations in LE skin during flare including AH, AS, EOs, NH, NS, and NDS. EOS and EOH were higher in NL skin during flare. We did not identify strong longitudinal trends during the flare period, with the exception of Chol, which increased slightly in LE skin through the flare period. Longitudinal trends were much more apparent during the treatment period. All lipid sub-types, except for omegahydroxy-sphingosines (EOH/EOS/EOP), demonstrated significant reductions during the treatment period in LE skin, with Chol, CE, and NS demonstrating the most significant reductions.
 
 # Discussion 
 
@@ -1310,18 +1266,6 @@ summary_go_flare %>%
 
 \newpage
 
-```{r, echo = FALSE, message = F}
-
-alpha_models_lmer <- read_rds(file.path(tab_dir, "micro_alpha_models.rds"))
-
-parameters::compare_parameters(
-  alpha_models_lmer[[1]],
-  alpha_models_lmer[[2]],
-  alpha_models_lmer[[3]],
-  drop = "^\\(Intercept"
-) %>% print_md()
-
-```
 
 
 # Ethical Approvals

@@ -20,22 +20,29 @@ meta <- read_delim(file.path(tab_dir, "01_metadata_samples.csv")) %>%
 
 analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5, out_dir = NULL) {
 
+  cat("[INFO] Starting RNA-seq analysis...\n")
+  
   #Initialize list to store results 
   results <- list()
 
   # DEseq analysis -------------------------------------
+  cat("[INFO] Importing RNA-seq and metadata...\n")
   # Import metadata and set up DEseq object
   meta <- meta[colnames(rna),] %>% 
     filter(skin_type %in% c("LE", "NL")) %>% 
     mutate(type_visit = paste0(skin_type, "_", visit))
 
   # Set up DESeq object 
+  cat("[INFO] Setting up DESeq object and importing metadata...\n")
   dds <- DESeq2::DESeqDataSetFromMatrix(
     countData = rna[,row.names(meta)],
     colData = meta, 
-    design  = ~ study_id + type_visit) 
+    design  = ~ study_id + type_visit)  
 
-  #dds <- DESeq(dds)
+  library("BiocParallel")
+  register(SnowParam(6))
+
+  #dds <- DESeq(dds, parallel = TRUE)
   #Export and cache for troubleshooting
   #write_rds(dds, file.path("scratch/temp.rds"))
   dds <- read_rds("scratch/temp.rds")
@@ -45,6 +52,7 @@ analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5, out_dir 
   res_LEvsNL <- list()
 
   for (visit in c("01", "03", "05", "06", "08", "10")) {
+    cat(paste0("[INFO] Extracting DESeq results for each visit ", visit, "...\n"))
     #Extract the results
     dds_res <- results(dds, contrast = c("type_visit", 
         paste0("LE_", visit), 
@@ -63,6 +71,7 @@ analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5, out_dir 
     res_LEvsNL[[paste0("Visit_", visit)]] <- dds_res
   }
 
+  cat("[INFO] Filtering significant genes...\n")
   # Filter by significant genes 
 
   res_LEvsNL_sig <- list()
@@ -76,6 +85,7 @@ analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5, out_dir 
     res_LEvsNL_sig[[name]] <- df
   }
 
+  cat("[INFO] Summarizing DESeq results...\n")
   # Summarize the number of gene
 
   summary_df <- lapply(names(res_LEvsNL_sig), function(name) {
@@ -104,6 +114,7 @@ analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5, out_dir 
   results$res_LEvsNL <- res_LEvsNL %>% bind_rows(.id = "visit")
   results$res_LEvsNL_sig <- res_LEvsNL_sig %>% bind_rows(.id = "visit")
 
+  cat("[INFO] Identifying and characterizing longitudinal groups...\n")
   # Identify and Characterize Longituindal Groups --------------------------------
  
   # binary matrix with -1 if significant and neg LFC and +1 if sig and positive LFC
@@ -123,10 +134,11 @@ analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5, out_dir 
   df_longit_features <- getLongitFeatures(df) 
   results$df_longit_features <- df_longit_features
 
+  cat("[INFO] Performing GO enrichment on longitudinal groups...\n")
   #-------------------------------------------------------------------------------
   # Perform GO enrichment on the longituindal groups -----------------------------
   #-------------------------------------------------------------------------------
-
+  cat("[INFO] Running Enrichment...\n")
   # Get databases for enrichment and background genes
   db_go <- getMsigDB(collection = "C5", subcollections = "GO:BP") # GO Biological Processes
   bg_genes <- rownames(rna)
@@ -160,7 +172,7 @@ analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5, out_dir 
   results$res_enrich <- 
     tibble(bind_rows(results_enrich, .id = "group_name"))
   
-
+  cat("[INFO] Exporting results to output directory...\n")
   #export the results 
   if (!is.null(out_dir)) {
     if (!dir.exists(out_dir)) {
@@ -169,7 +181,7 @@ analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5, out_dir 
 
     #Export the results
     write_csv(results[["res_enrich"]], file.path(out_dir, "enrichment_results.csv"))
-    write_csv(as.data.frame(counts(dds, normalized = TRUE)), file.path(out_dir, "rna_normalized.csv"))
+    write_csv(as.data.frame(counts(dds, normalized = TRUE)) %>% rownames_to_column("gene"), file.path(out_dir, "rna_normalized.csv"))
     write_csv(results[["res_LEvsNL"]], file.path(out_dir, "DESeq_LEvsNL_all.csv"))
     write_csv(results[["res_LEvsNL_sig"]], file.path(out_dir, "DESeq_LEvsNL_sig.csv"))
     write_csv(results[["df_summary"]], file.path(out_dir, "DESeq_summary.csv"))
@@ -177,9 +189,76 @@ analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5, out_dir 
     write_rds(dds, file.path(out_dir, "DESeq_LEvsNL.rds"))
 
   }
+  cat("[INFO] RNA-seq analysis complete.\n")
   return(results)
 }
 
+analyze_ASV_DE <- function(rna, meta, asv_data, asv_list, asv_threshold = 0.2, tlss_threshold = 4) {
+  # Standardize sample names in 16S data to match RNAseq sample names
+  asv_data <- asv_data %>%
+    mutate(sample = str_replace(sample, "_16S_", "_RNA_")) %>%  # Replace "_16S_" with "_RNA_"
+    filter(sample %in% colnames(rna))  # Exclude 16S samples without matching RNA samples
 
-rna_results <- analyzeRNAseq(rna, meta, lfc_thresh = 1, out_dir = file.path(tab_dir, "rna_seq"))
+  # Filter for relevant ASVs and classify abundance groups
+  asv_data <- asv_data %>%
+    select(sample, all_of(asv_list)) %>%
+    pivot_longer(cols = -sample, names_to = "asv", values_to = "abundance") %>%
+    mutate(asv_group = ifelse(abundance > asv_threshold, "high", "low"))
+
+  # Merge ASV data with metadata
+  meta <- meta %>%
+    rownames_to_column("sample") %>%
+    filter(sample %in% asv_data$sample) %>%  # Ensure metadata matches filtered ASV samples
+    filter(!is.na(total_tlss)) %>%  # Exclude samples with missing TLSS scores
+    left_join(asv_data, by = "sample") %>%
+    mutate(
+      tlss_group = ifelse(total_tlss > tlss_threshold, "high_tlss", "low_tlss")
+    ) %>%
+    filter(skin_type == "LE")  # Focus on LE skin
+
+  # Run DESeq2 analysis for each ASV and TLSS group
+  results <- lapply(unique(meta$asv), function(asv) {
+    lapply(unique(meta$tlss_group), function(tlss) {
+      dds <- DESeq2::DESeqDataSetFromMatrix(
+        countData = rna[, meta$sample[meta$asv == asv & meta$tlss_group == tlss]],
+        colData = meta[meta$asv == asv & meta$tlss_group == tlss, ],
+        design = ~ asv_group
+      )
+      dds <- DESeq2::DESeq(dds)
+      res <- DESeq2::results(dds, contrast = c("asv_group", "high", "low"))
+      res <- as.data.frame(res) %>%
+        rownames_to_column("gene") %>%
+        filter(padj < 0.05 & abs(log2FoldChange) > 1.5) %>% 
+        arrange(padj)
+      
+      if (nrow(res) == 0) {
+        return(NULL)  # Return NULL if no DE genes are found
+      }
+      
+      res$asv <- asv
+      res$tlss_group <- tlss
+      return(res)
+    }) %>% bind_rows()
+  }) %>% bind_rows()
+
+  # Return combined results or an empty tibble if no results
+  if (is.null(results) || nrow(results) == 0) {
+    cat("[INFO] No differentially expressed genes found.\n")
+    return(tibble())
+  }
+
+  return(results)
+}
+
+# Main -------------------------
+
+# Analyze LE and NL skin 
+#rna_results <- analyzeRNAseq(rna, meta, lfc_thresh = 1, out_dir = file.path(tab_dir, "rna_seq"))
+
+# Analyze ASV2 vs TLSS DE genes
+asv_list <- c("ASV2")  # List of ASVs to test
+asv_data <- read_delim(file.path(tab_dir, "micro", "micro_relabund.csv"))
+asv2_de_results <- analyze_ASV_DE(rna, meta, asv_data, asv_list = c("ASV2"))
+write_csv(asv2_de_results, file.path(tab_dir, "micro", "ASV2_DESeq_res_sig.csv"))
+
 

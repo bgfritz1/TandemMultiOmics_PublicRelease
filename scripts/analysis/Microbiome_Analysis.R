@@ -556,6 +556,7 @@ analyze_microbiome <- function(micro_ps,
       dir.create(out_dir)
     }
     write_csv(df_basic_stats, file.path(out_dir, "basic_stats.csv"))
+    write_csv(data.frame(otu_table(micro_ps_relabund)) %>% rownames_to_column("sample"), file.path(out_dir, "micro_relabund.csv"))
     write_csv(results$stats_per_patient, file.path(out_dir, "basic_stats_patients.csv"))
     write_csv(results$alpha$df_alpha_meta, file.path(out_dir, "df_alpha_diversity_inclmeta.csv"))
     write_csv(results$alpha$model_summary, file.path(out_dir, "alpha_model_summary.csv"))

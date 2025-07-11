@@ -254,7 +254,7 @@ analyzeCytokine <- function(cyto_data, meta, pseudocount = 0, out_dir = NULL) {
 #---------------------------
 cyto <- importCytokine(file_paths[["cyto"]])
 
-cyto_preproc <- preprocessCytokine2(cyto, 
+cyto_preproc <- preprocessCyto(cyto, 
   remove_outliers = TRUE, 
   id_colname = "sample", 
   out_dir = file.path(tab_dir, "cyto"))
