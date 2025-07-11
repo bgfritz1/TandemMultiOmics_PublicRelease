@@ -738,6 +738,11 @@ makeVolcanoPlots <- function(deseq_results,
 generateVenndiagram <- function(de_res, visits, out_dir, out_name, label_size=2, set_size=2, name="", 
                          colors=NULL, fill_alpha=0.5, stroke_size=0.5,
                          width = 3, height = 4, dpi = 300) {
+
+    if (!dir.exists(out_dir)) {
+    dir.create(out_dir, recursive = TRUE)
+  }
+  
   # Filter the data frame for specified visits
   # Group by visit and create a list of features for each visit
   # Convert to a named list using deframe()

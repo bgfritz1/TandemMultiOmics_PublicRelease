@@ -12,6 +12,18 @@ source(paste0(here::here(), "/scripts/00_config.R"))
 lipid <- read_delim(file.path(tab_dir, "01_lipid_preprocessed.csv"))
 meta <- read_delim(file.path(tab_dir, "01_metadata_samples.csv"))
 
+if (!is.null(file.path(tab_dir, "lipid"))) {
+  if (!dir.exists(file.path(tab_dir, "lipid"))) {
+    dir.create(file.path(tab_dir, "lipid"))
+  }
+}
+
+if (!is.null(file.path(fig_dir, "lipid"))) {
+  if (!dir.exists(file.path(fig_dir, "lipid"))) {
+    dir.create(file.path(fig_dir, "lipid"))
+  }
+}
+
 #-----MOVE TO CONFIG 
 
 # Function to extract model summaries

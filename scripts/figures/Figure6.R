@@ -24,6 +24,7 @@ library(cowplot)
 
 # Source configuration file to get paths
 source(file.path(here::here(), "/scripts/00_config.R"))
+source(file.path(here::here(), "/scripts/figures/FigureFunctions.R"))
 
 # Set up paths for input data and output figures
 output_dir <- file.path(here::here(), "results/generated_figures")

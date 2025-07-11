@@ -42,10 +42,10 @@ analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5, out_dir 
   library("BiocParallel")
   register(SnowParam(6))
 
-  #dds <- DESeq(dds, parallel = TRUE)
+  dds <- DESeq(dds, parallel = TRUE)
   #Export and cache for troubleshooting
-  #write_rds(dds, file.path("scratch/temp.rds"))
-  dds <- read_rds("scratch/temp.rds")
+  #write_rds(dds, file.path(tab_dir, "rna_seq", "deseq_dds.rds"))
+  #dds <- read_rds("scratch/temp.rds")
 
   # Extract DE seq results for each visit
 
@@ -176,7 +176,7 @@ analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5, out_dir 
   #export the results 
   if (!is.null(out_dir)) {
     if (!dir.exists(out_dir)) {
-      dir.create(out_dir)
+      dir.create(out_dir, recursive = TRUE)
     }
 
     #Export the results
@@ -253,7 +253,7 @@ analyze_ASV_DE <- function(rna, meta, asv_data, asv_list, asv_threshold = 0.2, t
 # Main -------------------------
 
 # Analyze LE and NL skin 
-#rna_results <- analyzeRNAseq(rna, meta, lfc_thresh = 1, out_dir = file.path(tab_dir, "rna_seq"))
+rna_results <- analyzeRNAseq(rna, meta, lfc_thresh = 1, out_dir = file.path(tab_dir, "rna_seq"))
 
 # Analyze ASV2 vs TLSS DE genes
 asv_list <- c("ASV2")  # List of ASVs to test
