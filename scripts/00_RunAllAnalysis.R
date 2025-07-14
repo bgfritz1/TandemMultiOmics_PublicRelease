@@ -7,45 +7,45 @@ cat('---\nStarting full analysis pipeline for Tandem_Article\n---\n')
 # 1. Load configuration
 
 cat(sprintf('[%s] Sourcing 00_config.R...\n', Sys.time()))
-#source('scripts/00_config.R')
+source('scripts/00_config.R')
 
 # 2. Preprocess data
 cat(sprintf('[%s] Running 01_PreprocessData.R...\n', Sys.time()))
-#source('scripts/01_PreprocessData.R')
+source('scripts/01_PreprocessData.R')
 
 # 3. Analyze Severity Metrics
 cat(sprintf('[%s] Running analysis/Severity_Metrics.R...\n', Sys.time()))
-#source('scripts/analysis/Severity_Metrics.R')
+source('scripts/analysis/Severity_Metrics.R')
 
 # 4. Analyze Microbiome
 cat(sprintf('[%s] Running analysis/Microbiome_Analysis.R...\n', Sys.time()))
-#source('scripts/analysis/Microbiome_Analysis.R')
+source('scripts/analysis/Microbiome_Analysis.R')
 
 # 5. Analyze Cytokine
 cat(sprintf('[%s] Running analysis/Cytokine_Analysis.R...\n', Sys.time()))
-#source('scripts/analysis/Cytokine_Analysis.R')
+source('scripts/analysis/Cytokine_Analysis.R')
 
 # 6. Analyze NMF
 cat(sprintf('[%s] Running analysis/NMF_Analysis.R...\n', Sys.time()))
-#source('scripts/analysis/NMF_Analysis.R')
+source('scripts/analysis/NMF_Analysis.R')
 
-# 7. Analyze RNA 
+# 8. Analyze RNA 
 cat(sprintf('[%s] Running analysis/RNAseq_Analysis.R...\n', Sys.time()))
-#source('scripts/analysis/RNAseq_Analysis.R')
+source('scripts/analysis/RNAseq_Analysis.R')
 
-# 7. Analyze TCRs
+# 9. Analyze TCRs
 cat(sprintf('[%s] Running analysis/MiXCR_Analysis.R...\n', Sys.time()))
-#source('scripts/analysis/MiXCR_Analysis.R')
+source('scripts/analysis/MiXCR_Analysis.R')
 
-# 7. Analyze Lipid
+# 10. Analyze Lipid
 cat(sprintf('[%s] Running analysis/Lipid_Analysis.R...\n', Sys.time()))
-#source('scripts/analysis/Lipid_Analysis.R')
+source('scripts/analysis/Lipid_Analysis.R')
 
 # Make Figures 
-#for (i in 1:8){
-#  cat(sprintf('[%s] Generating Figure %d...\n', Sys.time(), i))
-#  source(paste0('scripts/figures/Figure', i, '.R'))
-#}
+for (i in 1:8){
+  cat(sprintf('[%s] Generating Figure %d...\n', Sys.time(), i))
+  source(paste0('scripts/figures/Figure', i, '.R'))
+}
 
 # 6. Render the final R Markdown article
 cat(sprintf('[%s] Rendering Tandem_Article.Rmd...\n', Sys.time()))

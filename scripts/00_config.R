@@ -90,21 +90,21 @@ for(dir in file.path(c(out_dir, fig_dir, tab_dir, rds_dir))){
 ## Set up File import
 
 file_paths <- list(
-  metadata_ad = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/metadata/TANDEMMikrobiom_DATA_2024-02-27_1329.csv",
-  metadata_ctrl = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/metadata/TANDEMMikrobiomRASKK-ClinicalDataControls_DATA_2024-04-17_1335.csv",
-  rna_counts = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/count_matrix.tsv",
-  rna_key = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/metadata/rna_sample_key.tsv",
-  rna_pools = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/metadata/rna_index_pools.csv",
-  micro_taxa = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/generated_data/dada2/taxa-sp.RDS",
-  micro_counts = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/generated_data/dada2/seqTab.nochimeras.RDS",
-  mixcr_base = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/mixcr",
-  mixcr_data = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/mixcr/df_mixcr_clones.csv",
-  mixcr_qc = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/mixcr/df_mixcr_qc.csv",
-  cyto = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/cytokines/Kopi af Result file MSD_Cytokiner.xlsx",
-  nmf = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/NMF/NMF_Rformatted_CORRECTED.tsv",
-  bracken = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/bracken/bac_count_table.csv",
-  lipid = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/lipid/A1_Data_Q-VP231011_861-1.xlsx",
-  gene_list = "H:/From_SUND/Backups/KU_Biofilm_ongoing_backup/KU_Biofilm/Projects/Tandem_AD/Tandem_Eurobiofilms/data/20240522_AllGenes.csv" # getEnsemblGenes(values = rna$gene) #If you want to generate the genes again
+  metadata_ad = "data/TANDEMMikrobiom_DATA_2024-02-27_1329.csv",
+  metadata_ctrl = "data/TANDEMMikrobiomRASKK-ClinicalDataControls_DATA_2024-04-17_1335.csv",
+  rna_counts = "data/count_matrix.tsv",
+  rna_key = "data/rna_sample_key.tsv",
+  rna_pools = "data/rna_index_pools.csv",
+  micro_taxa = "data/taxa-sp.RDS",
+  micro_counts = "data/seqTab.nochimeras.RDS",
+  mixcr_base = "data/mixcr",
+  mixcr_data = "data/mixcr/df_mixcr_clones.csv",
+  mixcr_qc = "data/mixcr/df_mixcr_qc.csv",
+  cyto = "data/Kopi af Result file MSD_Cytokiner.xlsx",
+  nmf = "data/NMF_Rformatted_CORRECTED.tsv",
+  bracken = "data/bac_count_table.csv",
+  lipid = "data/A1_Data_Q-VP231011_861-1.xlsx",
+  gene_list = "data/20240522_AllGenes.csv" # getEnsemblGenes(values = rna$gene) #If you want to generate the genes again
 )
 
 #--------------------------------------------

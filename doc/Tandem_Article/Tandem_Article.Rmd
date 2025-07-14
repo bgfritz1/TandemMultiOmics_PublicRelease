@@ -695,8 +695,7 @@ df_enrichment <- read_delim(file.path(tab_dir, "rna_seq", "enrichment_results.cs
     TRUE ~ NA
   ))
 
-gene_info <- read_delim(file.path(file_paths[["gene_list"]]))
-
+gene_info <- read_delim(file.path(here::here(), file_paths[["gene_list"]]))
 
 # Shared Genes
 

@@ -588,14 +588,14 @@ optimal_patients <-
   read_delim(file.path(tab_dir, "tlss", "df_tlss_response.csv")) %>% 
   filter(flare_progression == "optimal") %>% pull(study_id)
 
-control_patients <- grep("R", unique(meta$study_id), value = TRUE)
-
-output_optimal <- analyze_microbiome(
-  microViz::ps_filter(micro, study_id %in% c(optimal_patients, control_patients)), 
-  out_dir = file.path(tab_dir, "micro_optimal/")
-)
-
+#control_patients <- grep("R", unique(meta$study_id), value = TRUE)
+#
+#output_optimal <- analyze_microbiome(
+#  microViz::ps_filter(micro, study_id %in% c(optimal_patients, control_patients)), 
+#  out_dir = file.path(tab_dir, "micro_optimal/")
+#)
+#
 
 #Output the results 
 write_rds(output, file.path(tab_dir, "micro", "microbiome_all.rds"))
-write_rds(output_optimal, file.path(tab_dir, "micro_optimal", "microbiome_optimal.rds"))
+#write_rds(output_optimal, file.path(tab_dir, "micro_optimal", "microbiome_optimal.rds"))

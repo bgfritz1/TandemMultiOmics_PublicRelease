@@ -8,7 +8,7 @@ rm(list = ls()) #Clear the environment
 
 # configure directories, load libraries and base functions
 source(paste0(here::here(), "/scripts/00_config.R"))
-source(paste0(here::here(), "/scripts/figures/FigureFunctions.R"))
+
 #------------------------------------------------------------------------------
 
 # Import required data
@@ -24,6 +24,8 @@ if (!file.exists(file.path(rds_dir, "cytokine_results.rds"))) {
 }
 
 # Define plotting functions ---------------------------------------------------
+#Import a few functions
+source(paste0(here::here(), "/scripts/figures/FigureFunctions.R"))
 
 #' Generate comprehensive cytokine analysis figures
 #' 

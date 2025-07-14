@@ -19,6 +19,7 @@ rm(list = ls()) #Clear the environment
 
 # Configure directories, load libraries and base functions
 source(paste0(here::here(), "/scripts/00_config.R"))
+source(paste0(here::here(), "/scripts/figures/FigureFunctions.R"))
 
 library(ggpubr)
 library(cowplot)
@@ -596,8 +597,8 @@ main_figure <- (plot_tcr_abundance | plot_tcr_prop) /
   )
 
 # Save the consolidated main figure
-ggsave(file.path(output_dir, "Main_TCR_Analysis_Figure.pdf"), 
-       main_figure, width = 12, height = 14, units = "in", dpi = 300)
+#ggsave(file.path(output_dir, "Main_TCR_Analysis_Figure.pdf"), 
+#       main_figure, width = 12, height = 14, units = "in", dpi = 300)
 ggsave(file.path(output_dir, "Main_TCR_Analysis_Figure.png"), 
        main_figure, width = 12, height = 14, units = "in", dpi = 300)
 
