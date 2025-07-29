@@ -10,9 +10,9 @@
 #   default:         Default
 classoptions: 
   - sn-nature      
-  - Numbered      # Optional: Use numbered references instead of namedate references (only for sn-nature, sn-basic, sn-vancouver, sn-chicago, sn-mathphys or sn-nature)
+  - numbered      # Optional: Use numbered references instead of namedate references (only for sn-nature, sn-basic, sn-vancouver, sn-chicago, sn-mathphys or sn-nature)
   # - referee       # Optional: Use double line spacing 
-  # - lineno        # Optional: Add line numbers
+  #- lineno        # Optional: Add line numbers
   # - iicol         # Optional: Double column layout
 
 title: Insights in Atopic Dermatitis Exacerbation and Improvement with Longitudinal Multi-omics
@@ -181,7 +181,7 @@ keywords:
   - fillagrin
   - flare
   - multi-omics
-  - staphylococcud
+  - staphylococcus
 
 abstract: |
   Most patients with atopic dermatitis (AD) experience recurring episodes of worsening and improving itch and eczema.
@@ -216,6 +216,7 @@ output:
   rticles::springer_article:
     latex_engine: xelatex
     keep_tex: true
+
   bookdown::word_document2: 
     toc: false
 
@@ -260,34 +261,47 @@ if (length(commit_hash) > 0 && !inherits(commit_hash, "try-error")) {
 Atopic dermatitis (AD) is a common, inflammatory skin disorder characterized by 
 recurrent eczematous lesions and intense itch. AD is prevalent in 
 both developed and developing countries - affecting up to 
-20% of children and 10% of adults(https://www.jacionline.org/action/showPdf?pii=S0091-6749%2809%2901535-8, 
-https://www.sciencedirect.com/science/article/pii/S0022202X25002970?via%3Dihub, https://pubmed.ncbi.nlm.nih.gov/24094544/).
-AD imposes broad physical (e.g. chronic itch, loss of sleep, increased risk of infection), 
-psychological (e.g. depression, anxiety, low self-esteem, low quality of life, etc.), and societal 
-(e.g. healthcare costs, absenteeism, loss-of-productivity) burdens. AD often first occurs 
-during childhood and can persist into adulthood.
+20% of children and 10% of adults[@RN233;@RN234;@RN235].
+AD imposes broad physical (e.g. chronic itch[@RN236], loss of sleep[@RN237], increased risk of infection[@RN238]), 
+psychological (e.g. depression, anxiety, low self-esteem, low quality of life, etc.)[@RN239;@RN242;@RN243], and societal 
+(e.g. healthcare costs, absenteeism, loss-of-productivity)[@RN240;@RN241] burdens. AD often first occurs 
+during childhood and can persist into adulthood. [@RN245]
 
 AD pathogenesis is complex, multifactorial, and driven by a combination of 
 genetic predispositions, environmental factors, and dysfunctional physiological mechanisms.  
-Many studies support that dysfunction of both skin barrier and T-cells are foundational characteristics of AD. 
-(https://www.sciencedirect.com/science/article/pii/S1323893015001951). 
-Loss-of-function mutations in the FLG gene, encoding a protein essential for maintaining barrier function, is a
-strong genetic predictor of AD in European and Asian descendants. Immunologically, the role of Th-2 inflammation is apparent
-and blocking T-cells with cyclosporine, JAK inhibitors, or specific monoclonal antibodies against 
-Th2-related cytokines (IL-4, IL-13, IL-31, etc.) has proven to be an effective treatment. Patients with AD are 
-highly prone to skin infections with *Staphylococcus aureus*, which is linked to increased flare severity.
+Many studies support that dysfunction of both skin barrier and T-cells are 
+foundational characteristics of AD. Loss-of-function mutations in the FLG gene, 
+encoding a protein essential for maintaining barrier function, is a
+strong genetic predictor of AD in European and Asian descendants.[@RN246] Immunologically, 
+the role of Th-2 inflammation is apparent, as
+blocking T-cells with cyclosporine [@RN427], 
+JAK inhibitors [@RN248], or specific monoclonal antibodies against 
+Th2-related cytokines such as IL-4/IL-13 [@RN249;@RN250;@RN251;@RN252] and IL-31 [@RN253] has proven to be an 
+effective treatment. Patients with AD are 
+highly prone to skin infections with *Staphylococcus aureus*, which is linked to increased flare 
+severity.[@RN254] Lastly, 
+*Stapylococcus aureus* colonization is frequently observed
+during flares and associated with increased flare severity - 
+though it is unclear when the flare becomes colonized.[@RN255]
 
 The exact definition of a flare and the underlying causative mechanisms are subject to continued debate. 
 A flare is generally defined as an acute episode of skin inflammation, characterized by erythema, edema,
 pruritus, induration, excoriation, and scaling, and often requiring treatment. Various scoring systems, including 
-the Eczema Area and Severity Index (EASI) and Total Lesion Severity Score (TLSS) are utilized to quantify flare severity, based 
-on grading of various clinical features. It is still unclear whether flares are primarily initiated by 
-breakdown of the skin barrier, overactivation of the immune system, or microbial factors (e.g. *Staphylococcus aureus* colonization). 
-A defective skin barrier is common in both lesional and non-lesional skin, supported by increased transepidermal water loss (TEWL), 
-genetic mutations (e.g. FLG), and reduced natural moisturizing factors (NMF) are common. Some studies observe heightened Th2 
-immune responses are also observed in non-lesional skin before flare and allergen-based triggering of a flare - suggesting an 
-primarily immunologic mechanism. Lastly, *Stapylococcus aureus* colonization is frequently observed
-during flares and associated with increased flare severity - though it is unclear when the flare becomes colonized. 
+the Eczema Area and Severity Index (EASI)[@RN256],
+the SCORing Atopic Dermatitis (SCORAD) index[@RN257],
+total lesion severity score (TLSS)[REFERENCES FOR TLSS?????] 
+and the Patient-Oriented Eczema Measure (POEM)[@RN258] are 
+utilized to quantify flare severity, based on grading of various clinical features. 
+A defective skin barrier is common in both lesional and non-lesional skin in 
+AD. The is is supported by increased transepidermal water loss (TEWL)[@RN260] in AD skin and association
+between genetic mutations (FLG), reduced natural moisturizing factors (NMF), and AD severity/occurance [@RN261;@RN262]. 
+It is still unclear whether flares are primarily initiated by breakdown of the skin barrier, 
+overactivation of the immune system, or microbial factors 
+(e.g. *Staphylococcus aureus* colonization). Some studies observe heightened Th2 
+immune responses in non-lesional skin before flare and allergen-based triggering of a flare - suggesting an 
+primarily immunologic mechanism. However, *Stapylococcus aureus* 
+colonization is frequently in flares and associated with increased flare severity - 
+though it is unclear when the flare becomes colonized.[@RN255;@RN263] 
 
 This study investigated the temporal, molecular dynamics of inflammation, microbial composition, 
 and skin barrier function during AD flare development and treatment with topical corticosteroids. Utilizing a 
@@ -299,7 +313,7 @@ interplay between skin barrier alterations, inflammation, and microbial dysbiosi
 
 # Results 
 
-## Clinical parameters corroborate longitudinal changes in AD severity {#subsec2}
+## Study group displayed optimal flare progression and resolution with topical corticosteroid treatment
 
 ```{r cohort-info, include=F}
 meta_general <- read_delim(file.path(tab_dir, "01_metadata_general.csv"))
@@ -334,7 +348,6 @@ period, termed "low responders". Throughout the treatment period, all participan
 good response to treatment and ended the study with a TLSS <= 3. The mean percentage change in TLSS severity across all response groups 
 was `r mean(df_tlss_change$treat_pct_change, na.rm = T)` +/- `r sd(df_tlss_change$treat_pct_change, na.rm = T)` %. 
 
-
 ```{r fig-severity-cap}
 fig_severity_cap <- c(
 "Summary of study design and clinical severity measures. 
@@ -349,6 +362,271 @@ where Visit 1-5 were during flare development and 6-10 were with corticosteroid 
 ```
 ```{r fig-severity, message=F, echo=F, fig.cap=fig_severity_cap, out.width="1\\linewidth"}
 knitr::include_graphics(file.path(here::here(), "/results/generated_figures/tlss/Fig1_Final.png"))
+```
+
+# Longitudinal changes in the structure of the skin barrier during flare and treatment 
+```{r barrier}
+
+lipid_paired <- read_delim(file.path(here::here(), "results/generated_data/lipid", "df_paired_visit_ttest.csv"))
+
+#NMF
+nmf_means <- read_delim(file.path(here::here(), "results/generated_data/nmf/nmf_longitudinal_trends.csv"))
+nmf_relabund_means <- read_delim(file.path(here::here(), "results/generated_data/nmf/nmf_rel_abund.csv")) %>% 
+  left_join(meta) %>% 
+  group_by(feature, study_period, skin_type) %>% 
+  summarize(mean_relabund = mean(rel_abund), sd_relabund = sd(rel_abund))
+
+```
+
+### Patterns of gene expression in the skin barrier
+
+To identify longituindal changes in the skin barrier, we first investigated gene-expression changes 
+of 90 genes associated with the skin barrier, cornified envelope, tight junctions, and epidermal differentiation complex based on a literature search. 
+We first performed differential gene expression to identify whether these genes demonstrated increased expression in LE skin as compared 
+to NL. Of these 90 genes, 28 (28.6%) were significantly differentially expressed between LE and N during the flare period. All but two of 
+the DE genes were associated with the cornified envelope. Genes with increased expressin in the cornified envelope of LE skin included S100A proteins (S100A78/9/12/), 
+late cornified envelope proteins (LCE3A/D/E/C), small proline rich proteins (SPRR1B, SPRR2A/B), hornerin (HRNR), transglutaminases (TGM1/2),
+and Desmoglein 3 (DSG3). A few genes proteins associated with tight junctions, connexins (GJA5 and GJB2), and the general skin barrier, aquaporin 3 (AQP3), were 
+also significant enriched in LE skin during flare. Contrarily, the cornified envelope proteins LCE5, LCE1D, SPRR4 showed significant downregulation in LE skin. 
+All significant genes (except GJA5, SPRR4, and LCE1D) were significant increased in LE skin already on Day 1 of flare and persisted through the entire flare 
+period and often into the treatment period. These genes differed in the speed of their response to topical corticosteroid treatment. Topical corticosteroid treatment 
+effectively surpressed levels of most cornified envelope proteins down by treatment day 5. However, the effect was not immediate and several genes persisted to be significantly 
+enriched in LE skin until treatment day 3 or 5. Additionally, several genes including HRNR, LCE3A, S100A8/9 showed little or no response to corticosteroid treatment and remained
+enriched in LE skin.
+
+### Lipid composition in the skin barrier 
+
+Given that lipid composition also plays a role in integrity of the skin barrier, we examined longitudinal changes in the total concentration 
+of lipids in the skin barrier (Figure \ref{fig:fig-barrier}B). On the first flare day, the mean total 
+concentration lipid concentration per tape-strip was 
+5.11 +/- 2.7 nmol for lesional skin, 
+2.69 +/- 2.7 for non-lesional skin, and 2.66 +/- 1.2 for non-AD controls. Lesional skin 
+tape-strips contained a mean of 2.42 +/- 2.9 nmol more total lipids then non-lesional
+and this difference increased to 3.30 +/- 3.2 nmol by flare day 5, though this increase not statistically significant. Treatment
+significantly reduced the difference between lesional skin and no significant difference in total lipid levels was
+detected after 4 treatment days. Interestingly, while treatment resulted in a significant decrease in total lipids for lesional skin, 
+treatment increased lipid levels in non-lesional skin.
+So, lipid levels after 5 days of treatment were still higher in lesional skin than untreated nonlesional, or non-AD controls. 
+
+Additionally, we investigated longituindal alterations lipid composition of the skin barrier during 
+flare and treatment (Figure \ref{fig:fig-barrier}C). On flare day 1, 
+lesional skin already displayed a markedly different lipid composition compared to non-lesional. 
+Lesional skin was dominated by cholesterol and triacylglycerols, 
+which comprised XXX and XXX percent of the total measured lipids, respectively. Llevels of cholesterol (30%) and 
+triacylglycerol (30%) species were balanced in non-lesional skin. Lipid levels remained stable throughout the flare period, 
+though the abundance of cholesterol increased slightly in lesional skin. At the start of the treatment 
+period, concentrations di- and tri-acylglycerol increased in both non-lesional skin, with peak levels on treatment day 2. 
+Levels of cholesterol and cholesterol esters were already reduced from top flare levels on the treatment day 1. 
+
+### Natural Moisturising Factor
+
+We then examined the levels of natural moisturizing factor in the skin barrier (Figure \ref{fig:fig-barrier}D). Levels of NMF remained stable and were 
+significantly lower in lesional skin throughout the full flare period. On the first flare day, the levels of total NMF protein in lesional skin were 
+`r nmf_means %>% filter(feature == "totalNMF" & visit == "01" & skin_type == "LE") %>% pull(mean_conc)` +/- 
+`r nmf_means %>% filter(feature == "totalNMF" & visit == "01" & skin_type == "LE") %>% pull(sd_conc)` nmol/mL in lesional skin 
+and
+`r nmf_means %>% filter(feature == "totalNMF" & visit == "01" & skin_type == "NL") %>% pull(mean_conc)` +/-
+`r nmf_means %>% filter(feature == "totalNMF" & visit == "01" & skin_type == "NL") %>% pull(sd_conc)` in non-lesional skin. Across all samples,  
+PCA was the dominant NMF component 
+(`r nmf_relabund_means %>% filter(feature == "PCA" & skin_type == "LE") %>% pull(mean_relabund)` % LE, 
+`r nmf_relabund_means %>% filter(feature == "PCA" & skin_type == "NL") %>% pull(mean_relabund)` % NL), followed by HIS 
+(`r nmf_relabund_means %>% filter(feature == "HIS" & skin_type == "LE") %>% pull(mean_relabund)` % LE, 
+`r nmf_relabund_means %>% filter(feature == "HIS" & skin_type == "NL") %>% pull(mean_relabund)` % NL), trans-UCA 
+(`r nmf_relabund_means %>% filter(feature == "transUCA" & skin_type == "LE") %>% pull(mean_relabund)` % LE, 
+`r nmf_relabund_means %>% filter(feature == "transUCA" & skin_type == "NL") %>% pull(mean_relabund)` % NL), and cis-UCA 
+(`r nmf_relabund_means %>% filter(feature == "cisUCA" & skin_type == "LE") %>% pull(mean_relabund)` % LE, 
+`r nmf_relabund_means %>% filter(feature == "cisUCA" & skin_type == "NL") %>% pull(mean_relabund)` % NL) (Supplementary Figures). Levels 
+of PCA were slightly, but significantly lower in lesional skin than non-lesional during the flare. Treatment 
+affected both lesional and non-lesional skin, significantly reducing total NMF in non-lesional skin and increasing the levels on lesional skin.
+After the first treatment day, there was no significant difference in total NMF levels between lesional and non-lesional skin.   
+
+```{r fig-barrier-cap}
+fig_barrier_cap <- c(
+"Results of RNA-seq, lipidomic, and NMF protein analysis of the skin barrier during flare and treatment. 
+\\textbf{(A.)} Heatmap of skin-barrier, cornified envelope, and tight-junction associated genes. The cells of the heatmap display log2FoldChange.
+\\textbf{(B.)} Heatmap of Total Lesion Severity Score (TLSS) by subcategory: Erythema (redness), Induration (thickening/hardness), Lichenification (leathering)
+scaling, and crusting. The 'Total' group represents the Total TLSS score and is the sum of each subcategory. 
+Each row represents a participant and each column represents a visit (1 to 10)
+where Visit 1-5 were during flare development and 6-10 were with corticosteroid treatment.
+\\textbf{(C.)} TLSS distribution across all patients by visit. The dotted horizontal line represents the beginning of the treatment period.
+\\textbf{(D.)} Distribution of participants by flare progression ('hyper-responder', 'optimal', or 'low-responder'), based on change in total TLSS score from visits 1 to 5.
+")
+```
+
+```{r fig-barrier, message=F, echo=F, fig.cap=fig_barrier_cap, out.width="1\\linewidth"}
+knitr::include_graphics(file.path(here::here(), "/results/generated_figures/skin_barrier_figure.png"))
+```
+
+## Early acute inflammation precedes adaptive response during flare 
+
+```{r rna-seq, echo = F, message = F}
+
+#Import Data 
+
+df_rna_sig <- read_delim(file.path(tab_dir, "rna_seq", "DESeq_LEvsNL_sig.csv"))
+df_rna_all <- read_delim(file.path(tab_dir, "rna_seq", "DESeq_LEvsNL_all.csv"))
+df_rna_summary <- read_delim(file.path(tab_dir, "rna_seq", "DESeq_summary.csv"))
+df_enrichment <- read_delim(file.path(tab_dir, "rna_seq", "enrichment_results.csv")) %>% 
+  mutate(period = case_when(
+    grepl("Flare", group_name) ~ "Flare", 
+    grepl("Treat", group_name) ~ "Treat", 
+    TRUE ~ NA
+  ))
+
+df_longit_features <- read_delim(file.path(tab_dir, "rna_seq", "df_longit_features.csv"))
+
+gene_info <- read_delim(file.path(here::here(), file_paths[["gene_list"]]))
+
+# Shared Genes
+
+shared_flare <- Reduce(intersect, lapply(c("Visit_01","Visit_03","Visit_05"), function(x) {df_rna_sig$feature[df_rna_sig$visit==x]}))
+n_shared_flare <- length(shared_flare)
+
+shared_treat <- Reduce(intersect, lapply(c("Visit_06","Visit_08","Visit_10"), function(x) {df_rna_sig$feature[df_rna_sig$visit==x]}))
+n_shared_treat <- length(shared_treat)
+
+
+### Maybe want to remove redundant terms at some point
+
+# Gene-Set Enrichment 
+summary_go_flare <- df_enrichment %>%
+  filter(period == "Flare") %>%
+  group_by(group_name) %>%
+  arrange(p_val) %>% 
+  filter(p_val < 0.05) %>% 
+  rowwise() %>% 
+  mutate(gene_symbols_in_pathway = ensemblIDstringToSymbol(gene_names_in_pathway, gene_info)) %>%
+  dplyr::select(group_name, pathway, gene_symbols_in_pathway, p_val) %>% 
+  ungroup() %>% 
+  group_by(group_name) %>%
+  slice_min(p_val, n = 5)
+
+summary_go_treat <- df_enrichment %>%
+  filter(period == "Treat") %>%
+  group_by(group_name) %>%
+  arrange(p_val) %>% 
+  filter(p_val < 0.05) %>% 
+  rowwise() %>% 
+  mutate(gene_symbols_in_pathway = ensemblIDstringToSymbol(gene_names_in_pathway, gene_info)) %>%
+  dplyr::select(group_name, pathway, gene_symbols_in_pathway, p_val) %>% 
+  ungroup() %>% 
+  group_by(group_name) %>%
+  slice_min(p_val, n = 5)
+
+```
+
+### Temporal Changes in Inflammatory Gene Expression during flare
+
+To explore temporal patterns in the immunologic landscape during flares, we examined RNA-sequencing data, 
+cytokine protein measurements, and T-cell receptor composition from the lesional, non-lesional, and non-AD skin. 
+
+For RNA-sequencing, we performed differential gene-expression analysis between lesional and non-lesional 
+skin on visits 1, 3, and 5 during the flare and identified temporal patterns, based on when genes were differentially 
+expressed (Figure ). We identified 
+`r df_rna_summary %>% filter(comparison == "Visit_01") %>% pull(n_total)`,
+`r df_rna_summary %>% filter(comparison == "Visit_03") %>% pull(n_total)`, and 
+`r df_rna_summary %>% filter(comparison == "Visit_05") %>% pull(n_total)` differentially expressed genes on 
+each of these visits, respectively. The majority of these (n = `r n_shared_flare` genes) were differentially 
+expressed across all flare days, which we termed an "early-persistent" effect (Figure \ref{fig:fig-rnago}A). Genes that became differentially
+expressed on visit 3 were termed "middle-persistent" (n = `r nrow(df_longit_features %>% filter(grepl("Flare_PersistentMid", flare_group)))`), and those 
+visit 5 were termed "late-persistent" (n = `r nrow(df_longit_features %>% filter(grepl("Flare_PersistentLate", flare_group)))`).
+We also identified "transient" genes, i.e. genes differentially expressed - but not throughout the entire flare period. These included 
+genes only DE on Visits 1 (Early Transient, n = `r nrow(df_longit_features %>% filter(grepl("Flare_TransientEarly", flare_group)))`), 
+Visit 3 (Middle Transient, n = `r nrow(df_longit_features %>% filter(grepl("Flare_TransientMid", flare_group)))`), 
+or Visits 1+3 (Late Transient, n = `r nrow(df_longit_features %>% filter(grepl("Flare_TransientLate", flare_group)))`). 
+
+To identify biological processes associated with persistent and transient longituindal patterns of gene 
+expression during flare, we performed gene-set enrichment analysis. We identified persistent enrichment of
+genes associated with microbial response (CXCL8, S100A8/9, CAMP), chemokine response/recruitment of Th2 cells (CCL17/22/10/9), 
+humoral immunity(IL-1B, IL6), and cell chemotaxis (IL-10, CCL17, CXCL19, CXCL9) pathways through the full flare period (Figure \ref{fig:fig-barrier}B). 
+When considering "transient" pathways, genes in pathways associated with regulation of immune cells
+became expressed during the mid-late periods of flare, including activation of a/b-t cells (IL23A, IL23R,TBX21, IL27), 
+response to pathogens (LBP, MMP26, CD96, CLEC6A, CLEC4D). 
+
+
+
+```{r fig-rnago-cap}
+fig_rnago_cap <- c(
+"Longituindal patterns of gene expression and pathway enrichment analysis during flare. 
+\\textbf{(A.)}
+\\textbf{(B.)} 
+\\textbf{(C.)} 
+\\textbf{(D.)}
+")
+```
+
+```{r fig-rnago, message=F, echo=F, fig.cap=fig_rnago_cap, out.width="1\\linewidth"}
+knitr::include_graphics(file.path(here::here(), "scratch/test.png"))
+```
+
+### Temporal changes in cytokine levels
+
+```{r cytokine, echo=FALSE, message=FALSE, include=FALSE, results='hide'}
+
+# Import Cytokine Data 
+
+df_cyto <- read_delim(file.path(tab_dir, "cyto", "cyto_preprocessed_long.csv"))
+df_cyto_qual <- read_delim(file.path(tab_dir, "cyto", "cytokine_quality.csv"))
+model_results <- read_delim(file.path(tab_dir, "cyto", "model_results.csv"))
+
+n_cytotapes_ad <- length(grep("TM_[0-9]+_[0-9]+_CYTO_(LE)|(NL)", unique(df_cyto$sample)))
+n_cytotapes_control <- length(grep("TM_[0-9]+_[0-9]+_CYTO_SK", unique(df_cyto$sample)))
+
+```
+
+Given tht gene expression levels may not respect true protein levels in the skin, we further examined
+levels of inflammatory cytokine protein within the skin barrier. We examined the concentrations of 
+`r length(unique(df_cyto %>% pull(feature)))` cytokines in `r n_cytotapes_ad` tape-strips collected 
+daily from the lesional and non-lesional skin of AD participants during the flare and treatment periods as well as 
+`r n_cytotapes_control` tape-strips from healthy volunteers. The data was highly complete and only one visit 
+from one study period was not sampled. Measured cytokine concentrations varied by cytokine, with IL-1RA, IL-18 and IL-1$\alpha$ 
+present in the highest concentrations and IP-10, IL-33, and IL-22 measured at the lowest concentrations (Figure \ref{fig:plt-cytokine}A). The majority of
+cytokiens were detectable in all samples - especially in lesional skin. However, cytokines present in very small concentrations, 
+such as IL-31, MIP-3$\alpha$, IP-10, and MDC often fell below the limit of detection in NL skin (Figure \ref{fig:plt-cytokine}B).   
+
+At flare baseline (Visit 1), nearly all measured cytokines, except for IL-22 and IL-1$\alpha$, 
+were significantly elevated in LE skin.  In particular, IL-18 
+(`r model_results$estimate[model_results$feature=="IL-18" & model_results$term=="skin_typeNL"]` log\textsubscript{2}-fold higher in LE, 
+p = `r format(model_results$p.value[model_results$feature=="IL-18" & model_results$term=="skin_typeNL"], scientific=TRUE, digits=2)`) 
+and IL-1RA 
+(`r model_results$estimate[model_results$feature=="IL-1RA" & model_results$term=="skin_typeNL"]` log\textsubscript{2}-fold higher in LE, 
+p = `r format(model_results$p.value[model_results$feature=="IL-1RA" & model_results$term=="skin_typeNL"], scientific=TRUE, digits=2)`) 
+demonstrated the largest differences.  Over the flare period, IL-18 increased by 
+`r format(model_results$estimate[model_results$feature=="IL-18" & model_results$term=="visit_rel"], digits=3)` log\textsubscript{2}-fold per day 
+(p = `r format(model_results$p.value[model_results$feature=="IL-18" & model_results$term=="visit_rel"], scientific=TRUE, digits=2)`), 
+while IL-31 rose very slightly by `r format(model_results$estimate[model_results$feature=="IL-31" & model_results$term=="visit_rel"], digits=2)` 
+log\textsubscript{2}-fold per day (p = `r format(model_results$p.value[model_results$feature=="IL-31" & model_results$term=="visit_rel"], scientific=TRUE, digits=2)`). 
+Interestingly, the concentration of IL-8 actually slightly decreased in LE skin during flare 
+`r format(model_results$estimate[model_results$feature=="IL-8" & model_results$term=="visit_rel"], digits=2)` log\textsubscript{2}-fold per day 
+(p = `r format(model_results$p.value[model_results$feature=="IL-8" & model_results$term=="visit_rel"], scientific=TRUE, digits=2)`). Other cytokines 
+did not display significant longitudinal changes during flare.
+
+Corticosteroid treatment significant altered the longitudinal 
+trajectories for IL-18, IL-8, IP-10, MDC, TARC and VEGF-A, which all began to 
+significantly decrease in LE skin during treatment. In the opposite direction, sorticosteroid treatment increased levels of IL-1$\alpha$ in LE skin. 
+Several cytokines did not display any significant response to corticosteroid treatment in LE skin during the treatment period:
+IL-31 (padj = `r format(model_results$padj[model_results$feature=="IL-31" & model_results$term=="study_periodtreatment"], digits=2)`), 
+IL-33 (padj = `r format(model_results$padj[model_results$feature=="IL-33" & model_results$term=="study_periodtreatment"], digits=2)`), 
+MIP-3α (padj = `r format(model_results$padj[model_results$feature=="MIP-3alpha" & model_results$term=="study_periodtreatment"], digits=2)`), 
+and IL-1RA (padj = `r format(model_results$padj[model_results$feature=="IL-1RA" & model_results$term=="study_periodtreatment"], digits=2)`).  
+
+```{r cap-plt-cyto}
+cap_plt_cyto <- c(
+"
+Analysis of cytokine profiles in atopic dermatitis skin during flare and treatment periods.
+\\textbf{(A)} Detection rates of cytokines in lesional (LE) and non-lesional (NL) skin showing the percentage of samples with detectable levels for each cytokine. 
+\\textbf{(B)} Concentration ranges of cytokines in lesional skin displayed as median log2 concentrations with coefficient of variation error bars. 
+\\textbf{(C)} Principal component analysis (PCA) of log-transformed cytokine concentrations colored by skin type (LE: red, NL:aqua) and shaped by study period (flare:circle; treatment:triangle).
+\\textbf{(D)} Forest plot showing significant fixed effects estimates from mixed-effects models, faceted by model terms (FDR-adjusted p < 0.05). Effects included temporal changes (Visit), skin type differences (NL vs LE), treatment period effects, and their interactions. 
+\\textbf{(E)} Longitudinal profiles of the six most significantly affected cytokines over the study period. The dashed vertical line differentiated flare (Visit 1 to 5) and treatment (Visit 6 to 10) periods. 
+\\textbf{(F)} Cytokines demonstrating significant correlation with TLSS score. Individual panels display Spearman correlation coefficients (r) and FDR-adjusted p-values.
+"
+)
+
+```
+
+```{r plt-cytokine,echo=FALSE,message=FALSE,fig.cap=cap_plt_cyto,out.width="1\\linewidth"}
+knitr::include_graphics(file.path(fig_dir, "cytokines", "Figure4_Cytokines_Main.png"))
 ```
 
 # AD patients stratify by distinct microbial profiles, which correlate to flare progression
@@ -562,208 +840,6 @@ expressed when the absolute log2FoldChange was greater than 1.5 and adjusted p-v
 knitr::include_graphics(file.path(fig_dir, "Fig6_Final.png"))
 ```
 
-# Cytokine gradients between LE and NL skin during flare establish with cytokine-dependent timing 
-
-```{r cytokine, echo=FALSE, message=FALSE, include=FALSE, results='hide'}
-
-# Import Cytokine Data 
-
-df_cyto <- read_delim(file.path(tab_dir, "cyto", "cyto_preprocessed_long.csv"))
-df_cyto_qual <- read_delim(file.path(tab_dir, "cyto", "cytokine_quality.csv"))
-model_results <- read_delim(file.path(tab_dir, "cyto", "model_results.csv"))
-
-n_cytotapes_ad <- length(grep("TM_[0-9]+_[0-9]+_CYTO_(LE)|(NL)", unique(df_cyto$sample)))
-n_cytotapes_control <- length(grep("TM_[0-9]+_[0-9]+_CYTO_SK", unique(df_cyto$sample)))
-
-```
-
-We examined the concentrations of 
-`r length(unique(df_cyto %>% pull(feature)))` cytokines in 
-`r n_cytotapes_ad` tape-strips collected 
-daily from the lesional and non-lesional skin of AD participants during the flare and treatment periods as well as 
-`r n_cytotapes_control` tape-strips from healthy volunteers. The data was highly complete and only one visit 
-from one study period was not sampled. Measured cytokine concentrations varied by cytokine, with IL-1RA, IL-18 and IL-1$\alpha$ 
-present in the highest concentrations and IP-10, IL-33, and IL-22 measured at the lowest concentrations (Figure \ref{fig:plt-cytokine}A). The majority of
-cytokiens were detectable in all samples - especially in lesional skin. However, cytokines present in very small concentrations, 
-such as IL-31, MIP-3$\alpha$, IP-10, and MDC often fell below the limit of detection in NL skin (Figure \ref{fig:plt-cytokine}B). 
-
-At flare baseline (Visit 1), nearly all measured cytokines, except for IL-22 and IL-1$\alpha$, 
-were significantly elevated in LE skin.  In particular, IL-18 
-(`r model_results$estimate[model_results$feature=="IL-18" & model_results$term=="skin_typeNL"]` log\textsubscript{2}-fold higher in LE, 
-p = `r format(model_results$p.value[model_results$feature=="IL-18" & model_results$term=="skin_typeNL"], scientific=TRUE, digits=2)`) 
-and IL-1RA 
-(`r model_results$estimate[model_results$feature=="IL-1RA" & model_results$term=="skin_typeNL"]` log\textsubscript{2}-fold higher in LE, 
-p = `r format(model_results$p.value[model_results$feature=="IL-1RA" & model_results$term=="skin_typeNL"], scientific=TRUE, digits=2)`) 
-demonstrated the largest differences.  Over the flare period, IL-18 increased by 
-`r format(model_results$estimate[model_results$feature=="IL-18" & model_results$term=="visit_rel"], digits=3)` log\textsubscript{2}-fold per day 
-(p = `r format(model_results$p.value[model_results$feature=="IL-18" & model_results$term=="visit_rel"], scientific=TRUE, digits=2)`), 
-while IL-31 rose very slightly by `r format(model_results$estimate[model_results$feature=="IL-31" & model_results$term=="visit_rel"], digits=2)` 
-log\textsubscript{2}-fold per day (p = `r format(model_results$p.value[model_results$feature=="IL-31" & model_results$term=="visit_rel"], scientific=TRUE, digits=2)`). 
-Interestingly, the concentration of IL-8 actually slightly decreased in LE skin during flare 
-`r format(model_results$estimate[model_results$feature=="IL-8" & model_results$term=="visit_rel"], digits=2)` log\textsubscript{2}-fold per day 
-(p = `r format(model_results$p.value[model_results$feature=="IL-8" & model_results$term=="visit_rel"], scientific=TRUE, digits=2)`). Other cytokines 
-did not display significant longitudinal changes during flare. 
-
-Corticosteroid treatment significant altered the longitudinal 
-trajectories for IL-18, IL-8, IP-10, MDC, TARC and VEGF-A, which all began to 
-significantly decrease in LE skin during treatment. In the opposite direction, sorticosteroid treatment increased levels of IL-1$\alpha$ in LE skin. 
-Several cytokines did not display any significant response to corticosteroid treatment in LE skin during the treatment period:
-IL-31 (padj = `r format(model_results$padj[model_results$feature=="IL-31" & model_results$term=="study_periodtreatment"], digits=2)`), 
-IL-33 (padj = `r format(model_results$padj[model_results$feature=="IL-33" & model_results$term=="study_periodtreatment"], digits=2)`), 
-MIP-3α (padj = `r format(model_results$padj[model_results$feature=="MIP-3alpha" & model_results$term=="study_periodtreatment"], digits=2)`), 
-and IL-1RA (padj = `r format(model_results$padj[model_results$feature=="IL-1RA" & model_results$term=="study_periodtreatment"], digits=2)`).  
-
-```{r cap-plt-cyto}
-cap_plt_cyto <- c(
-"
-Analysis of cytokine profiles in atopic dermatitis skin during flare and treatment periods.
-\\textbf{(A)} Detection rates of cytokines in lesional (LE) and non-lesional (NL) skin showing the percentage of samples with detectable levels for each cytokine. 
-\\textbf{(B)} Concentration ranges of cytokines in lesional skin displayed as median log2 concentrations with coefficient of variation error bars. 
-\\textbf{(C)} Principal component analysis (PCA) of log-transformed cytokine concentrations colored by skin type (LE: red, NL:aqua) and shaped by study period (flare:circle; treatment:triangle).
-\\textbf{(D)} Forest plot showing significant fixed effects estimates from mixed-effects models, faceted by model terms (FDR-adjusted p < 0.05). Effects included temporal changes (Visit), skin type differences (NL vs LE), treatment period effects, and their interactions. 
-\\textbf{(E)} Longitudinal profiles of the six most significantly affected cytokines over the study period. The dashed vertical line differentiated flare (Visit 1 to 5) and treatment (Visit 6 to 10) periods. 
-\\textbf{(F)} Cytokines demonstrating significant correlation with TLSS score. Individual panels display Spearman correlation coefficients (r) and FDR-adjusted p-values.
-"
-)
-
-```
-```{r plt-cytokine,echo=FALSE,message=FALSE,fig.cap=cap_plt_cyto,out.width="1\\linewidth"}
-knitr::include_graphics(file.path(fig_dir, "cytokines", "Figure4_Cytokines_Main.png"))
-```
-
-# Natural moisturising factor NMF gradients during flare and resolved by corticosteroid treatment
-
-```{r nmf,echo=FALSE, message=FALSE, include=FALSE, results='hide'}
-nmf_overview <- read_delim(file.path(tab_dir, "nmf", "nmf_dataset_overview.csv"))
-nmf_model_results <- read_delim(file.path(tab_dir, "nmf", "nmf_mixed_effects_results.csv"))
-```
-
-We then analyzed longitudinal and skin-type dependent patterns in 
-the levels of natural mousturizing factor (NMF), which included histidine (HIS), 
-pyrrolidone carboxylic acid (PCA), trans-urocanic acid (transUCA), 
-cis-urocanic acid (cisUCA), total UCA (transUCA + cisUCA), and total NMF (HIS + PCA + total UCA) from 
-`r nmf_overview$total_samples` tape-strips collected daily 
-from our 41  AD participants. We were able to reliably most NMF components in a high rate (~98%) 
-of sample tape-strips, though cisUCA was below our limit of detection in 60 % of samples (Figure \ref{fig:plt-nmf}B).
-
-At the baseline of the flare (Visit 1), levels of total NMF already were significantly higher 
-in lesional skin 
-(estimate = `r format(nmf_model_results$estimate[nmf_model_results$feature=="totalNMF" & nmf_model_results$term=="skin_typeNL"], digits=2)` log-concentration,
- p = `r format(nmf_model_results$p.value[nmf_model_results$feature=="totalNMF" & nmf_model_results$term=="skin_typeNL"], scientific=TRUE, digits=3)`
-) than NL (Figure \ref{fig:plt-nmf}A,D). The total levels of NMF remained stable during the flare period and did not significantly change 
-(estimate = `r format(nmf_model_results$estimate[nmf_model_results$feature=="totalNMF" & nmf_model_results$term=="visit_rel"], digits=2)` log-concentration,
- p = `r format(nmf_model_results$p.value[nmf_model_results$feature=="totalNMF" & nmf_model_results$term=="visit_rel"], scientific=TRUE, digits=3)`
-) during the flare. Topical corticosteroid treatment significantly reduced the levels of total NMF in lesional skin already on the first visit after treatment 
-(
-p = `r format(nmf_model_results$p.value[nmf_model_results$feature=="totalNMF" & nmf_model_results$term=="skin_typeNL:study_periodtreatment"], scientific=TRUE, digits=2)`
-). When considering longitudinal changes of individual NMF degradation products, HIS showed a significant reduction compared to baseline of the flare 
-(p = `r format(nmf_model_results$p.value[nmf_model_results$feature=="HIS" & nmf_model_results$term=="skin_typeNL:study_periodtreatment"], scientific=TRUE, digits=2)`
-), while UCA and PCA were not significantly different from baseline flare on the first day of treatment, but reached NL-like levels by Day 5. 
-
-```{r cap-plt-nmf}
-cap_plt_nmf <- c(
-"
-Analysis of NMF profiles in atopic dermatitis skin during flare and treatment periods.
-\\textbf{(A)} Mean Concentrations of NMF components (HIS, PCA, transUCA, and cisUCA) by skin type and study period.
-\\textbf{(B)} Percentage of samples with detectable levels of specific NMF components.
-\\textbf{(C)} NMF Component Relationship Validation: Biochemical relationships between NMF components.
-\\textbf{(D)} Significant NMF Model Effects: Fixed effects estimates with 95% confidence intervals (FDR < 0.05).
-\\textbf{(E)} Longitudinal NMF Component Profiles: Natural moisturizing factors over time by skin type.
-\\textbf{(F)} Longitudinal Urocanic Acid Ratio (trans/cis) over time. Higher ratios generally suggest higher barrier function. 
-"
-)
-
-```
-```{r plt-nmf,echo=FALSE,message=FALSE,fig.cap=cap_plt_nmf,out.width="1\\linewidth"}
-knitr::include_graphics(file.path(fig_dir, "nmf", "Figure5_NMF_Main.png"))
-```
-
-
-## Early acute inflammation precedes adaptive response during flare (RNA-seq) 
-
-```{r rna-seq, echo = F, message = F}
-
-#Import Data 
-
-df_rna_sig <- read_delim(file.path(tab_dir, "rna_seq", "DESeq_LEvsNL_sig.csv"))
-df_rna_all <- read_delim(file.path(tab_dir, "rna_seq", "DESeq_LEvsNL_all.csv"))
-df_rna_summary <- read_delim(file.path(tab_dir, "rna_seq", "DESeq_summary.csv"))
-df_enrichment <- read_delim(file.path(tab_dir, "rna_seq", "enrichment_results.csv")) %>% 
-  mutate(period = case_when(
-    grepl("Flare", group_name) ~ "Flare", 
-    grepl("Treat", group_name) ~ "Treat", 
-    TRUE ~ NA
-  ))
-
-gene_info <- read_delim(file.path(here::here(), file_paths[["gene_list"]]))
-
-# Shared Genes
-
-shared_flare <- Reduce(intersect, lapply(c("Visit_01","Visit_03","Visit_05"), function(x) {df_rna_sig$feature[df_rna_sig$visit==x]}))
-n_shared_flare <- length(shared_flare)
-
-shared_treat <- Reduce(intersect, lapply(c("Visit_06","Visit_08","Visit_10"), function(x) {df_rna_sig$feature[df_rna_sig$visit==x]}))
-n_shared_treat <- length(shared_treat)
-
-
-### Maybe want to remove redundant terms at some point
-
-# Gene-Set Enrichment 
-summary_go_flare <- df_enrichment %>%
-  filter(period == "Flare") %>%
-  group_by(group_name) %>%
-  arrange(p_val) %>% 
-  filter(p_val < 0.05) %>% 
-  rowwise() %>% 
-  mutate(gene_symbols_in_pathway = ensemblIDstringToSymbol(gene_names_in_pathway, gene_info)) %>%
-  dplyr::select(group_name, pathway, gene_symbols_in_pathway, p_val) %>% 
-  ungroup() %>% 
-  group_by(group_name) %>%
-  slice_min(p_val, n = 5)
-
-summary_go_treat <- df_enrichment %>%
-  filter(period == "Treat") %>%
-  group_by(group_name) %>%
-  arrange(p_val) %>% 
-  filter(p_val < 0.05) %>% 
-  rowwise() %>% 
-  mutate(gene_symbols_in_pathway = ensemblIDstringToSymbol(gene_names_in_pathway, gene_info)) %>%
-  dplyr::select(group_name, pathway, gene_symbols_in_pathway, p_val) %>% 
-  ungroup() %>% 
-  group_by(group_name) %>%
-  slice_min(p_val, n = 5)
-
-```
-
-To identify longitudinal patterns of gene expression during flare, we first performed PCA analysis to examine how 
-variables such as study day and skin type affected the overall gene-expression profiles. We identified that 
-skin type contributed a large effect to the gene expression profile and LE skin tended to cluster seperately 
-from NL and healthy skin (Figure \ref{fig:rna-figure}A).
-
-We then identified protein-coding genes differentially expressed (DE) between LE and NL skin at each visit using 
-DESeq2 (Figure \ref{fig:rna-figure}B). This identified 
-`r df_rna_summary %>% filter(comparison == "Visit_01") %>% pull(n_total)`,
-`r df_rna_summary %>% filter(comparison == "Visit_03") %>% pull(n_total)`, and 
-`r df_rna_summary %>% filter(comparison == "Visit_05") %>% pull(n_total)` differentially expressed genes on Visits 1, 3, 5 during the flare period. 
-
-We then attempted to identify longitudinal patterns of gene expression (i.e. groups of genes whose expression depended on time). 
-The majority of these DE genes (n = `r n_shared_flare` genes) were differentially expressed across all flare days(i.e. a "persistent" effect) 
-(Figure \ref{fig:rna-figure}C). These genes represented significant activation of leukocyte migration and chemotaxis (GPBP_LEUKOCYTE_CHEMOTAXIS, GOBP_NEUTROPHIL_MIGRATION, GPBP_RESPONSE_TO_CHEMOKINES),
-suggesting strong recruitment of immune cells to the flare region (Figure TODO:GO_FIGURE). There were also signs of persistent activation of the adaptive 
-immune response including activation, differentiation, and proliferation of T-cells (GOBP_T_CELL_ACTIVATION_INVOLVED_IN_IMMUNE_RESPONSE, 
-GOBP_CD4_POSITIVE_ALPHA_BETA_T_CELL_ACTIVATION, and GOBP_T_CELL_PROLIFERATION). Additonally, we identified persistent upregulation of 
-genes associated to host-bacterial defense responses (GOBP_RESPONSE_TO_MOLECULE_OF_BACTERIAL_ORIGIN). While these "persistent" effects 
-arise on or before Visit 1, we also identified inflammatory and skin barrier genes, which become up-regulated in flares 
-later during the flare period. For example, several genes associate with T-cell proliferation/activation as well as skin organization (MMPs) first became 
-significantly enriched from Visit 3 or Visit 5. 
-
-In contrast to "persistent" effects, we also identify genes which demonstrate temporary up or down-regulation (i.e. "transient" effects). 
-This includes leukocyte chemotactic genes, which are only differentially expressed on Visit 1. Especially in the mid-flare period (Visit 3), 
-observed temporary up-regulation of regulatory pathways associated with t-cell activation and proliferation as well as cell killing 
-pathways mediated by natural killer cells, which were only significant in the mid-flare. Lastly, we also identify "late-transient" inflammatory
-genes associated with the pre-mentioned pathways, but which are sustained until the late flare (Visit 05) when they become insignificant. Interestingly, we 
-also observed the downregulation of fatty acid and lipid metabolitic processes until the late flare, when the expression increased towards NL levels. 
-
 ## Topical corticosteroid treatment supresses inflammation and leads to activation of skin repair
 
 We then hypothesized that application of treatment, such as topical corticosteroids, 
@@ -905,9 +981,9 @@ knitr::include_graphics(file.path(fig_dir, "mixcr", "Main_TCR_Analysis_Figure.pn
 
 ```{r lipid, echo=F, message=F, warning=F, results='hide'}
 lipid <- read_delim(file.path(tab_dir, "01_lipid_preprocessed.csv"))
-df_lipid_total <- read_delim(file.path(tab_dir, "df_lipid_total.csv"))
-df_top_lipid_stats <- read_delim(file.path(tab_dir, "df_top_lipid_stats.csv"))
-df_lipid_models <- read_delim(file.path(tab_dir, "df_total_lipid_models.csv"))
+df_lipid_total <- read_delim(file.path(tab_dir, "lipid", "df_lipid_total.csv"))
+df_top_lipid_stats <- read_delim(file.path(tab_dir, "lipid", "df_top_lipid_stats.csv"))
+df_lipid_models <- read_delim(file.path(tab_dir, "lipid", "df_total_lipid_models.csv"))
 lipid_groups <- unique(str_extract(lipid$feature, "^[A-z]+"))
 ```
 

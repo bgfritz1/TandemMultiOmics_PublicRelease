@@ -266,6 +266,19 @@ analyzeNMF <- function(nmf_data, meta, out_dir = NULL) {
       .groups = "drop"
     )
   
+  # Calculate relative abundance for each feature per sample
+  results$nmf_rel_abund <- df_long %>%
+    filter(grepl("(trans|cis)UCA|PCA|HIS", feature)) %>%
+    group_by(sample) %>%
+    mutate(
+      total_conc = sum(conc_corrected, na.rm = TRUE),
+      rel_abund = ifelse(!is.na(conc_corrected) & total_conc > 0,
+                             conc_corrected / total_conc,
+                             NA)
+    ) %>%
+    ungroup() %>% 
+    dplyr::select(sample, feature, conc_corrected, rel_abund)
+
   cat("Dataset overview complete.\n")
   
   #---------------------------------------------
@@ -518,6 +531,8 @@ results$skin_type_comparisons <- df_long %>%
               file.path(out_dir, "nmf_patient_changes.csv"))
     write_csv(results$skin_type_comparisons, 
               file.path(out_dir, "nmf_skin_type_comparisons.csv"))
+    write_csv(results$nmf_rel_abund, 
+              file.path(out_dir, "nmf_rel_abund.csv"))          
     
     # Save the complete results object
     write_rds(results, file.path(out_dir, "nmf_analysis_complete.rds"))

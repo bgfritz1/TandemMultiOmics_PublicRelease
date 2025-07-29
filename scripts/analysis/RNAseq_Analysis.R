@@ -25,6 +25,8 @@ analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5, out_dir 
   #Initialize list to store results 
   results <- list()
 
+  if (!dir.exists(out_dir)) dir.create(out_dir, recursive = TRUE)
+
   # DEseq analysis -------------------------------------
   cat("[INFO] Importing RNA-seq and metadata...\n")
   # Import metadata and set up DEseq object
@@ -44,8 +46,8 @@ analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5, out_dir 
 
   dds <- DESeq(dds, parallel = TRUE)
   #Export and cache for troubleshooting
-  #write_rds(dds, file.path(tab_dir, "rna_seq", "deseq_dds.rds"))
-  #dds <- read_rds("scratch/temp.rds")
+  #write_rds(dds, file.path(tab_dir, "rna_seq", "DESeq_LEvsNL.rds"))
+  #dds <- read_rds(file.path(tab_dir, "rna_seq", "DESeq_LEvsNL.rds"))
 
   # Extract DE seq results for each visit
 
@@ -109,6 +111,11 @@ analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5, out_dir 
   }) %>% bind_rows()
 
   results$df_summary <- summary_df
+
+  # Get the vst transformed counts for later 
+  vst_mat <- assay(vst(dds, blind = TRUE))
+  results$rna_vst <- as.data.frame(vst_mat)
+
 
   # Collapse lists and store in results  
   results$res_LEvsNL <- res_LEvsNL %>% bind_rows(.id = "visit")
@@ -181,7 +188,7 @@ analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5, out_dir 
 
     #Export the results
     write_csv(results[["res_enrich"]], file.path(out_dir, "enrichment_results.csv"))
-    write_csv(as.data.frame(counts(dds, normalized = TRUE)) %>% rownames_to_column("gene"), file.path(out_dir, "rna_normalized.csv"))
+    write_csv(results[["rna_vst"]] %>% rownames_to_column("gene"), file.path(out_dir, "rna_normalized.csv"))
     write_csv(results[["res_LEvsNL"]], file.path(out_dir, "DESeq_LEvsNL_all.csv"))
     write_csv(results[["res_LEvsNL_sig"]], file.path(out_dir, "DESeq_LEvsNL_sig.csv"))
     write_csv(results[["df_summary"]], file.path(out_dir, "DESeq_summary.csv"))

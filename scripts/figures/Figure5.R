@@ -369,31 +369,98 @@ generateNMFFigures <- function(nmf_results,
   # --------------------------------------------------------------------------
   # 5. Longitudinal Profiles of NMF Components (Panel E)
   # --------------------------------------------------------------------------
-    # Longitudinal profiles for all components
-  fig_profiles <- ggplot(nmf_long %>% filter(!is.na(log_conc) & below_LOD == FALSE), 
-      aes(x = visit, y = log_conc, color = skin_type)) +
-    geom_point(alpha = 0.3, size = 0.8, position = position_jitter(width = 0.2)) +
-    geom_smooth(aes(group = skin_type), method = "loess", se = TRUE, alpha = 0.3, span = 0.8) +
-    facet_wrap(~ feature, scales = "free_y", nrow = 2) +
-    geom_vline(xintercept = 5.5, linetype = "dashed", color = "gray60", alpha = 0.7) +
-    scale_color_manual(values = SkinTypeCols, labels = SkinTypeLabels) +
-    labs(
-      title = "Longitudinal NMF Component Profiles",
-      subtitle = "Natural moisturizing factors over time by skin type",
-      x = "Visit",
-      y = "ln(Concentration)",
-      color = "Skin Type",
-      caption = "Dashed line separates flare (visits 1-5) and treatment (visits 6-10) periods"
-    ) +
-    theme_minimal(base_size = 11) +
-    theme(
-      plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
-      plot.subtitle = element_text(size = 10, hjust = 0.5),
-      legend.position = "bottom",
-      strip.text = element_text(size = 9, face = "bold"),
-      axis.text.x = element_text(angle = 45, hjust = 1)
-    )
   
+  # Filter data for plotting
+  nmf_plot_data <- nmf_long %>% 
+    filter(!is.na(log_conc) & below_LOD == FALSE)
+  
+  # Create total TLSS plot (top)
+  fig_total_tlss <- nmf_plot_data %>%
+    filter(feature == "totalNMF") %>%
+    ggplot(aes(x = visit, y = log_conc, color = skin_type)) +
+    geom_vline(xintercept = 5.5, linetype = "dashed", color = "gray80", alpha = 0.7) +
+    geom_point(alpha = 0.4, size = 1.5, position = position_jitter(width = 0.2, seed = 123)) +
+    geom_smooth(aes(group = skin_type), method = "loess", se = TRUE, alpha = 0.2, span = 0.8, linewidth = 1.2) +
+    scale_color_manual(values = SkinTypeCols, labels = SkinTypeLabels) +
+    scale_x_discrete(expand = expansion(add = 0.7)) +
+    labs(
+      title = "Total Natural Moisturizing Factor (NMF)",
+      x = "Study Visit",
+      y = "ln(Total NMF Concentration)",
+      color = "Skin Type"
+    ) +
+    theme_minimal(base_size = 10) +
+    theme(
+      plot.title = element_text(size = 11, face = "bold", hjust = 0.5, margin = margin(b = 15)),
+      axis.title = element_text(size = 11, face = "bold"),
+      axis.text = element_text(size = 11),
+      axis.text.x = element_text(angle = 45, hjust = 1),
+      legend.position = c(0.9,0.3),
+      legend.title = element_text(size = 10, face = "bold"),
+      legend.text = element_text(size = 9),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "gray90"),
+      plot.margin = margin(t = 10, r = 20, b = 10, l = 20)
+    )
+    
+  # Create individual component plots
+  individual_components <- c("PCA", "HIS", "transUCA", "cisUCA")
+  component_plots <- list()
+  
+  for(comp in individual_components) {
+    component_plots[[comp]] <- nmf_plot_data %>%
+      filter(feature == comp) %>%
+      ggplot(aes(x = visit, y = log_conc, color = skin_type)) +
+      geom_vline(xintercept = 5.5, linetype = "dashed", color = "gray80", alpha = 0.7) +
+      geom_point(alpha = 0.4, size = 1.2, position = position_jitter(width = 0.2, seed = 123)) +
+      geom_smooth(aes(group = skin_type), method = "loess", se = TRUE, alpha = 0.2, span = 0.8, linewidth = 1) +
+      scale_color_manual(values = SkinTypeCols, labels = SkinTypeLabels) +
+      scale_x_discrete(expand = expansion(add = 0.5)) +
+      ylim(-7, 0.3) +
+      labs(
+        title = comp,
+        x = "Study Visit",
+        y = "ln(Concentration)"
+      ) +
+      theme_minimal(base_size = 9) +
+      theme(
+        plot.title = element_text(size = 13, face = "bold", hjust = 0.5, margin = margin(b = 10)),
+        axis.title = element_text(size = 12, face = "bold"),
+        axis.text = element_text(size = 10),
+        axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.position = "none",
+        panel.grid.minor = element_blank(),
+        panel.grid.major = element_line(color = "gray90"),
+        plot.margin = margin(t = 5, r = 15, b = 5, l = 15)
+      )
+  }
+  
+  lay <- rbind(
+    c(1,1,1,1),
+    c(2,3,4,5)
+  )
+
+  #Default margins
+  margin <- theme(plot.margin = unit(c(0.3, 0.3, 0.3, 0.3), "cm"))
+
+  #define the plots 
+  g <- list(
+    fig_total_tlss, 
+    component_plots[["PCA"]],
+    component_plots[["HIS"]] + 
+      theme(axis.text.y = element_blank(), 
+            axis.title.y = element_blank()),
+    component_plots[["transUCA"]] + 
+      theme(axis.text.y = element_blank(), 
+            axis.title.y = element_blank()),
+    component_plots[["cisUCA"]] + 
+      theme(axis.text.y = element_blank(), 
+            axis.title.y = element_blank()))
+
+  p.final <- arrangeGrob(grobs = lapply(g, "+", margin), layout_matrix = lay)
+
+  fig_profiles <- as_ggplot(p.final) 
+
   figures$longitudinal_profiles <- fig_profiles
   
   # --------------------------------------------------------------------------
@@ -453,7 +520,49 @@ generateNMFFigures <- function(nmf_results,
              size = 3, hjust = 0, vjust = 1, color = "gray30")
   
   figures$trans_cis_ratio <- fig_trans_cis_ratio
+
+  # --------------------------------------------------------------------------
+  # XX. NMF Relative Abundance 
+  # --------------------------------------------------------------------------
   
+  fig_nmf_relabund <-  read_delim(file.path(tab_dir, "nmf", "nmf_rel_abund.csv")) %>% 
+    left_join(meta, by = "sample") %>%
+    ggplot(aes(x = visit, y = rel_abund, group = interaction(feature, study_id), color = feature, fill = feature)) +
+    geom_line(size = 1.8, alpha = 0.05) +
+    geom_point(size = 2.5, alpha = 0.05, shape = 21, stroke = 0.5) +
+    geom_smooth(aes(group = feature))+
+    facet_wrap(~ skin_type, nrow = 1, labeller = label_both) +
+    # scale_color_manual(values = nmf_colors, name = "NMF Component") +
+    # scale_fill_manual(values = nmf_colors, name = "NMF Component") +
+    labs(
+      title = "Mean Relative Abundance of NMF Components Over Visits",
+      subtitle = "Longitudinal trends for HIS, PCA, transUCA, and cisUCA by skin type",
+      x = "Visit",
+      y = "Mean Relative Abundance",
+      color = "NMF Component",
+      fill = "NMF Component",
+      caption = "Shaded ribbons show ±1 SE. Each panel: skin type."
+    ) +
+    theme_minimal(base_size = 14) +
+    theme(
+      plot.title = element_text(face = "bold", size = 16, hjust = 0.5, margin = margin(b = 6)),
+      plot.subtitle = element_text(size = 13, hjust = 0.5, margin = margin(b = 10)),
+      legend.position = "bottom",
+      legend.title = element_text(face = "bold", size = 12),
+      legend.text = element_text(size = 11),
+      axis.title.x = element_text(face = "bold", size = 13, margin = margin(t = 8)),
+      axis.title.y = element_text(face = "bold", size = 13, margin = margin(r = 8)),
+      axis.text.x = element_text(size = 12, angle = 0, hjust = 0.5),
+      axis.text.y = element_text(size = 12),
+      strip.text = element_text(face = "bold", size = 13, margin = margin(t = 6, b = 6)),
+      panel.spacing = grid::unit(1.2, "lines")
+    )
+
+  # Save publication-quality figure
+  ggsave(file.path(out_dir, "nmf_relative_abundance.png"), fig_nmf_relabund, width = 12, height = 6, dpi = dpi, bg = "white")
+
+  figures$nmf_relative_abundance <- fig_nmf_relabund
+
   # --------------------------------------------------------------------------
   # 7. Create Main Composite Figure
   # --------------------------------------------------------------------------
@@ -499,6 +608,18 @@ generateNMFFigures <- function(nmf_results,
     height = height,
     dpi = dpi,
     bg = "white"
+  )
+
+  #Save RDS list with NMF figures 
+  write_rds(
+    x = list(
+      "fig_flare_treatment_dynamics" = fig_flare_treatment_dynamics,
+      "fig_detection" = fig_detection,
+      "fig_relationships" = fig_relationships,
+      "fig_forest" = fig_forest,
+      "fig_profiles" = fig_profiles,
+      "fig_trans_cis_ratio" = fig_trans_cis_ratio), 
+    file = file.path(out_dir, "all_nmf_figures.rds")
   )
   
   # Save individual components

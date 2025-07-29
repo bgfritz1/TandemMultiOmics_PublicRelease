@@ -44,8 +44,12 @@ source('scripts/analysis/Lipid_Analysis.R')
 # Make Figures 
 for (i in 1:8){
   cat(sprintf('[%s] Generating Figure %d...\n', Sys.time(), i))
-  source(paste0('scripts/figures/Figure', i, '.R'))
+   source(paste0('scripts/figures/Figure', i, '.R'))
 }
+
+ source("scripts/analysis/SkinBarrierFocusedv2.R")
+
+ source("scripts/analysis/InflammationAnalysis.R")
 
 # 6. Render the final R Markdown article
 cat(sprintf('[%s] Rendering Tandem_Article.Rmd...\n', Sys.time()))

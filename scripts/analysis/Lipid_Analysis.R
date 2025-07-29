@@ -60,7 +60,7 @@ df_lipid_total <-
     summarize(total_pmol = sum(concentration)) %>% 
     left_join(meta, by = "sample") 
 
-write_delim(df_lipid_total, file.path(tab_dir, "df_lipid_total.csv"))
+write_delim(df_lipid_total, file.path(tab_dir, "lipid", "df_lipid_total.csv"))
 
 # Lipid Groups 
 df_lipid_groups <-   
@@ -85,7 +85,37 @@ df_lipid_groups %>%
     sd = sd(sum)
     )
 
-write_delim(top_lipid_stats, file.path(tab_dir, "df_top_lipid_stats.csv"))
+write_delim(top_lipid_stats, file.path(tab_dir, "lipid", "df_top_lipid_stats.csv"))
+
+# Calculate paired difference in total lipids per day
+df_total_lipid_daily_mean <- 
+  df_lipid_total %>% 
+    group_by(visit, skin_type) %>% 
+    summarize(
+      mean_pmol = mean(total_pmol),
+      sd_pmol = sd(total_pmol)
+    ) %>% 
+    pivot_wider(names_from = skin_type, values_from = c(mean_pmol, sd_pmol))
+
+df_paired_totallipid_diff <- 
+  df_lipid_total %>% 
+    mutate(total_pmol = total_pmol) %>%
+    pivot_wider(id_cols = c(study_id, visit), names_from = skin_type, values_from = total_pmol) %>% 
+    select(study_id, visit, LE, NL) %>%
+    mutate(diff_LEminusNL = LE - NL) %>%
+    na.omit() %>% #Remove study_ids if LE or NL is missing
+    group_by(visit) %>%
+    summarize(
+      mean_diff_LEvsNL = mean(diff_LEminusNL),
+      sd_diff_LEvsNL = sd(diff_LEminusNL),
+      ttest = list(t.test(diff_LEminusNL, alternative = "greater")),
+      p_value = ttest[[1]]$p.value,
+      t_stat = ttest[[1]]$statistic
+    ) %>%
+    select(-ttest) %>% 
+    left_join(df_total_lipid_daily_mean, by = "visit")
+  
+write_delim(df_paired_totallipid_diff, file.path(tab_dir, "lipid", "df_paired_visit_ttest.csv"))
 
 # Does total pmol of lipids change over time? -------------------------------------------------
 
@@ -126,7 +156,7 @@ df_total_lipid_res <- models %>%
     )
   )
 
-write_delim(df_total_lipid_res, file.path(tab_dir, "df_total_lipid_models.csv"))
+write_delim(df_total_lipid_res, file.path(tab_dir, "lipid", "df_total_lipid_models.csv"))
 # Check the residuals 
 
 # par(mfrow = c(2,2), mar = c(3, 3, 2, 1)) 

@@ -1749,16 +1749,17 @@ getLongitFeatures <- function(data_df) {
     ~pattern_name,                 ~v1,  ~v3,  ~v5,
     "Flare_PersistentEarly_Up",    1,    1,    1,
     "Flare_PersistentEarly_Down",  -1,   -1,   -1,
-    "Flare_PersistentLate_Up",     0,    1,    1,
-    "Flare_PersistentLate_Up",     0,    0,    1,
-    "Flare_PersistentLate_Down",   0,    -1,   -1,
+    "Flare_PersistentMid_Up",     0,    1,    1,
+    "Flare_PersistentMid_Down",     0,    -1,    -1,
+    "Flare_PersistentLate_Up",   0,    0,   1,
     "Flare_PersistentLate_Down",   0,    0,    -1,
-    "Flare_TransientEarly_Up",     1,    1,    0,
     "Flare_TransientEarly_Up",     1,    0,    0,
+    "Flare_TransientEarly_Down",   -1,   0,   0,
     "Flare_TransientMid_Up",       0,    1,    0,
-    "Flare_TransientEarly_Down",   -1,   -1,   0,
-    "Flare_TransientEarly_Down",   -1,   0,    0,
-    "Flare_TransientMid_Down",     0,    -1,   0
+    "Flare_TransientMid_Down",     0,    -1,   0, 
+    "Flare_TransientLate_Up",       1,    1,    0,
+    "Flare_TransientLate_Down",     -1,    -1,   0
+
   )
   
   treat_patterns <- tribble(
