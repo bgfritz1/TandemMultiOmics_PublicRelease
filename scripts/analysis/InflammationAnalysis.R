@@ -83,132 +83,7 @@ rna <- read_delim(file.path(tab_dir, "01_rna_counts.csv"))
 rna_vst <- read_delim(file.path(tab_dir, "rna_seq", "rna_normalized.csv"))
 meta <- read_delim(file.path(tab_dir, "01_metadata_samples.csv"))
 
-#---------------------------------------------------------------------
-
-# Figure of longitudinal Patterns. 
-
-# Prepare groupings
-df_longitudinal <- 
-  rna_de_all %>% 
-    left_join(df_longit_groups %>% select(!contains("Visit"))) %>% 
-    filter(!is.na(flare_group), !grepl("Other", flare_group)) %>% 
-    select(feature, visit, flare_group, log2FoldChange) %>% 
-    pivot_wider(names_from = visit, values_from = log2FoldChange) %>% 
-    mutate(
-      flare_group = factor(flare_group, 
-        levels = unique(c(grep("Persistent", flare_group, value = T), grep("Transient", flare_group, value = T)))
-      )
-    )
-
-
-# Extract effect type and direction
-df_longitudinal <- df_longitudinal %>%
-  mutate(
-    effect_type = case_when(
-      grepl("Persistent", flare_group) ~ "Persistent",
-      grepl("Transient", flare_group) ~ "Transient",
-      TRUE ~ NA_character_
-    ),
-    direction = case_when(
-      grepl("Up", flare_group) ~ "Up",
-      grepl("Down", flare_group) ~ "Down",
-      TRUE ~ NA_character_
-    ), 
-  )
-
-# Scale each gene (row)
-df_longitudinal_scale <- df_longitudinal %>%
-  rowwise() %>%
-  mutate(across(starts_with("Visit_"),
-                ~ (.-mean(c_across(starts_with("Visit_")), na.rm=TRUE)) / 
-                  sd(c_across(starts_with("Visit_")), na.rm=TRUE))) %>%
-  ungroup()
-
-# Pivot longer for plotting
-df_longitudinal_scale_long <- df_longitudinal %>%
-  pivot_longer(cols = starts_with("Visit_"), names_to = "visit", values_to = "l2fc_scaled") %>% 
-  # Clean up visit labels (optional: order)
-  mutate(
-    visit = factor(visit, levels = sort(unique(visit)))
-  ) %>% filter(visit %in% c(paste0("Visit_", c("01","03","05"))))
-
-
-# Plot: Up and Down in same facet, summary by specific flare_group
-plt_longit <- ggplot(df_longitudinal_scale_long %>% 
-mutate(flare_group = gsub("_(Up|Down)", "", flare_group)), aes(x = visit, y = l2fc_scaled, group = feature, color = flare_group)) +
-  geom_line(alpha = 0.08, size = 0.5) +
-  #stat_summary(aes(group = flare_group), fun = mean, geom = "line", size = 1.2, alpha = 0.9) +
-  geom_smooth(aes(group = interaction(flare_group, direction)), method = "loess", se = TRUE)+
-  facet_wrap(~ flare_group, ncol = 1, scales = "free_y") +
-  #scale_color_brewer(palette = "Dark2") +
-  labs(
-    title = "Scaled longitudinal gene expression patterns by effect type",
-    x = "Visit",
-    y = "Scaled log2FC",
-    color = "Flare group"
-  ) +
-  ylim(-3, 3) + 
-  geom_hline(yintercept = 0, linetype = "dashed",  color = "black") +
-  theme_bw(base_size = 14) +
-  theme(
-    axis.text.x = element_text(angle = 45, hjust = 1),
-    panel.grid.minor = element_blank(),
-    legend.position = "none",
-    strip.background = element_rect(fill = "#f7f7f7"),
-    plot.title = element_text(face = "bold", hjust = 0.5)
-  )
-
-ggsave("scratch/plt_longit_pub.png", plt_longit, width = 8, height = 5, dpi = 300)
-
-
-# Heatmap of AD relevant cytokine expression: 
-
-cyto_list <- read_delim(file.path("scratch", "ADinflammatorygenes.txt"))
-
-df_cyto <- 
-rna_de_all %>% 
-  filter(feature %in% cyto_list$'ENSEMBL Gene ID') %>% 
-  select(visit, feature, log2FoldChange) %>%
-  pivot_wider(id_cols = feature, names_from = visit, values_from = log2FoldChange) %>% 
-  left_join(gene_ids, by = c("feature" = "ensembl_gene_id")) %>% 
-  left_join(df_longit_groups[,c("feature", "flare_group")], by = "feature")
-
-cyto_hm <- as.matrix(df_cyto[,grepl("Visit", colnames(df_cyto))])
-row.names(cyto_hm) <- df_cyto$external_gene_name
-
-cyto_ha <- rowAnnotation(
-  df = df_cyto %>% select(flare_group)
-)
-
-col_fun <- colorRamp2(
-  c(-2,0,2),
-  c("blue", "white","red")
-)
-
-ht <- Heatmap(
-  cyto_hm,
-  name = "Scaled_Expression",
-  show_row_names = TRUE,
-  show_column_names = TRUE,
-  row_title = "Genes",
-  #column_title = "Visit",
-  right_annotation = cyto_ha,
-  #top_annotation = col_ha,
-  cluster_rows = TRUE,
-  cluster_columns = FALSE,
-  row_names_gp = gpar(fontsize = 9),
-  col = col_fun,
-  show_row_dend = FALSE,
-  row_names_side = "left",
-  column_names_gp = gpar(fontsize = 10),
-  heatmap_legend_param = list(title = "L2FC", legend_height = unit(4, "cm"), direction = "horizontal")
-)
-
-
-# GO Enrichment Figure - Flare 
-
-# Reduce Redundant GO terms 
-
+# Reduce Redundant GO Terms 
 go_reduced <- lapply(unique(go_results$group_name), function(x) {
   message("Reducing redundant go terms for group: ", x)
   df <- go_results %>% filter(group_name == x)
@@ -221,126 +96,227 @@ go_reduced <- lapply(unique(go_results$group_name), function(x) {
   }
 }) %>% bind_rows()
 
-# Set Up the data  
-go_plot_data <- go_reduced %>%
-  #filter(grepl("Flare.*Up", group_name)) %>%
-  filter(grepl("Flare", group_name)) %>%
-  group_by(group_name) %>%
-  slice_min(p_val, n = 5) %>%
-  ungroup() %>% 
-  mutate(
-    pathway = gsub("GOBP|_", " ", pathway), 
-    direction = case_when(
-      grepl("Up", group_name) ~ "Up",
-      grepl("Down", group_name) ~ "Down",
-      TRUE ~ NA_character_) 
-  ) %>% 
-  #Clean up group names 
-  mutate(
-    group_name = gsub("^Flare_(.*?)_(Up|Down)$", "\\1", group_name)
-  )
+#---------------------------------------------------------------------
 
-#Make the Plot 
+# Figure of longitudinal Patterns 
 
-go_plots <- lapply(c("Up", "Down"), function(x){
-  plt_go <- ggplot(go_plot_data %>% filter(direction == x), aes(y = odds_ratio, x = pathway, fill = -log10(p_val))) +
-  geom_point(aes(color = -log10(p_val), size = genes_of_interest_in_pathway)) +
-  geom_bar(width = 0.1, stat = "identity", aes(fill = -log10(p_val)))+
-  scale_x_discrete(labels = function(x) str_wrap(x, width = 30)) +
-  scale_color_viridis_c(option = "plasma", direction = -1, name = "-log10(p-value)") +
-  scale_fill_viridis_c(option = "plasma", direction = -1, name = "-log10(p-value)") +
-  scale_size_continuous(name = "# Genes") +
-  coord_flip() + 
-  facet_grid(rows = vars(group_name), cols = vars(direction), scales = "free_y", switch = "y", space = "free_y") +
-  labs(
-    title = "Top GO Enrichment for Flare Up Groups",
-    x = "Pathway",
-    y = "Odds Ratio"
-  ) +
-  theme_bw(base_size = 10) +
-  theme(
-    axis.text.x = element_text(angle = 0, hjust = 0.5),
-    axis.text.y = element_text(size = 9),
-    strip.text = element_text(face = "bold", size = 13),
-    plot.title = element_text(face = "bold", hjust = 0.5),
-    legend.position = "bottom",
-    panel.grid.minor = element_blank(),
-    panel.grid.major.y = element_blank(),
-    panel.grid.major.x = element_line(color = "#e0e0e0")
-  )
 
-  ggsave(paste0("scratch/test_goplot", x, ".png"), plt_go, bg = "white", width = 12, height = 12, units = "in", dpi = 300)
-
-  return(plt_go)
-})
+# Function to plot longitudinal patterns for a given group and visits
+plot_longitudinal_patterns <- function(df_de, df_groups, group_type = c("flare", "treatment"), visit_nums = c("01", "03", "05"), output_path = NULL) {
   
-############
+  if(group_type == "flare"){
+    df_groups <- df_groups %>% 
+      mutate(term_group = flare_group)
+    
+    group_levels = unique(c(grep("Persistent", df_groups$flare_group, value = TRUE), grep("Transient", df_groups$flare_group, value = TRUE)))
 
-ad_genes <- read_delim(file.path("scratch/ADinflammatorygenes.txt"))
+  } else if(group_type == "treatment"){
+    df_groups <- df_groups %>% 
+      mutate(term_group = treat_group)
 
-go_reduced_long <- go_reduced %>% 
-  mutate(gene = str_split(gene_names_in_pathway, ",")) %>% 
-  unnest(gene)
+    group_levels <- unique(
+      c(grep("Surpressed", df_groups$term_group, value = TRUE), 
+      grep("Activated", df_groups$term_group, value = TRUE), 
+      grep("Unaffected", df_groups$term_group, value = TRUE), 
+      grep("Recurring", df_groups$term_group, value = TRUE), 
+      grep("Other", df_groups$term_group, value = TRUE)))
+    
+  }
 
-# test <- ad_genes %>% 
-#   left_join(go_reduced_long, by = c("Ensembl_Gene_ID" = "gene")) %>%
+  # Prepare groupings
+  df_longitudinal <- 
+    df_de %>% 
+      left_join(df_groups %>% select(!contains("Visit"))) %>% 
+      filter(!is.na(term_group), !grepl("Other", term_group)) %>% 
+      select(feature, visit, term_group, log2FoldChange) %>% 
+      pivot_wider(names_from = visit, values_from = log2FoldChange) %>% 
+      mutate(
+        term_group = factor(term_group, 
+          levels = group_levels)
+        )
+
+  # Extract effect type and direction
+  df_longitudinal <- df_longitudinal %>%
+    mutate(
+      direction = case_when(
+        grepl("Up", term_group) ~ "Up",
+        grepl("Down", term_group) ~ "Down",
+        TRUE ~ NA_character_
+      )
+    )
+
+  # Scale each gene (row)
+  df_longitudinal_scale <- df_longitudinal %>%
+    rowwise() %>%
+    mutate(across(starts_with("Visit_"),
+                  ~ (.-mean(c_across(starts_with("Visit_")), na.rm=TRUE)) / 
+                    sd(c_across(starts_with("Visit_")), na.rm=TRUE))) %>%
+    ungroup()
+
+  # Pivot longer for plotting
+  df_longitudinal_scale_long <- df_longitudinal %>%
+    pivot_longer(cols = starts_with("Visit_"), names_to = "visit", values_to = "l2fc_scaled") %>% 
+    mutate(
+      visit = factor(visit, levels = sort(unique(visit)))
+    ) %>% filter(visit %in% paste0("Visit_", visit_nums))
+
+  # Plot: Up and Down in same facet, summary by specific term_group
+  plt_longit <- ggplot(df_longitudinal_scale_long %>% 
+    mutate(term_group = gsub("_(Up|Down)", "", term_group)), aes(x = visit, y = l2fc_scaled, group = feature, color = term_group)) +
+    geom_line(alpha = 0.08, size = 0.5) +
+    geom_smooth(aes(group = interaction(term_group, direction)), method = "loess", se = TRUE) +
+    facet_wrap(~ term_group, ncol = 1, scales = "free_y") +
+    labs(
+      title = paste("Longituindal \nExpression \nPatterns (", group_type, ")"),
+      x = "Visit",
+      y = "Scaled log2FC",
+      color = "Flare group"
+    ) +
+    ylim(-3, 3) + 
+    geom_hline(yintercept = 0, linetype = "dashed",  color = "black") +
+    theme_bw(base_size = 14) +
+    theme(
+      axis.text.x = element_text(angle = 45, hjust = 1),
+      panel.grid.minor = element_blank(),
+      legend.position = "none",
+      strip.background = element_rect(fill = "#f7f7f7"),
+      plot.title = element_text(face = "bold", hjust = 0.5)
+    )
 
 
-test <- go_reduced %>% 
-  mutate(gene = str_split(gene_names_in_pathway, ",")) %>% 
-  unnest(gene) %>% 
-  #filter(gene %in% ad_genes$Ensembl_Gene_ID) %>% 
-  select(group_name, pathway, gene) %>% 
-  distinct() %>%
-  left_join(rna_de_all %>% select(feature, visit, log2FoldChange), by = c("gene" = "feature")) %>% 
-  pivot_wider(names_from = "visit", values_from = "log2FoldChange") %>% 
-  left_join(gene_ids, by = c("gene" = "ensembl_gene_id")) %>% 
-  mutate(value = 1) %>%
-  pivot_wider(names_from = group_name, values_from = value, values_fill = 0)
+  cyto_list <- read_delim(file.path("scratch", "ADinflammatorygenes.txt"))
 
+  df_cyto <- 
+    df_de %>% 
+      filter(feature %in% cyto_list$'Ensembl_Gene_ID') %>% 
+      select(visit, feature, log2FoldChange) %>%
+      pivot_wider(id_cols = feature, names_from = visit, values_from = log2FoldChange) %>% 
+      left_join(gene_ids, by = c("feature" = "ensembl_gene_id")) %>% 
+      left_join(df_groups[,c("feature", "term_group")], by = "feature")
+  
+  
+  cyto_hm <- as.matrix(df_cyto[,grepl("Visit", colnames(df_cyto))])
+  row.names(cyto_hm) <- df_cyto$external_gene_name
 
+  cyto_ha <- rowAnnotation(
+    df = df_cyto %>% select(term_group)
+  )
 
-mat_hm <- as.matrix(test[,grepl("Visit", colnames(test))])
-row.names(mat_hm) <- test$external_gene_name
-mat_ha <- rowAnnotation(
-  df = test %>% select(starts_with("Flare"), starts_with("Treat")), 
-  show_legend = FALSE)
+  col_fun <- colorRamp2(
+    c(-2,0,2),
+    c("blue", "white","red")
+  )
 
-col_fun <- colorRamp2(
-  c(-4,-2,0,2,4),
-  c("blue","purple", "white", "yellow", "red")
+  ht <- Heatmap(
+    cyto_hm,
+    name = "Scaled_Expression",
+    show_row_names = TRUE,
+    show_column_names = TRUE,
+    row_title = "Genes",
+    #column_title = "Visit",
+    right_annotation = cyto_ha,
+    #top_annotation = col_ha,
+    cluster_rows = TRUE,
+    cluster_columns = FALSE,
+    row_names_gp = gpar(fontsize = 9),
+    col = col_fun,
+    show_row_dend = FALSE,
+    row_names_side = "left",
+    column_names_gp = gpar(fontsize = 10),
+    heatmap_legend_param = list(title = "L2FC", legend_height = unit(4, "cm"), direction = "horizontal")
+  )
+
+  # Analysis of GO terms 
+  # Set Up the data  
+  go_group <- ifelse(group_type == "treatment", "Treat", "Flare")
+
+  go_plot_data <- go_reduced %>%
+    #filter(grepl("Flare.*Up", group_name)) %>%
+    filter(grepl(go_group, group_name, ignore.case = TRUE)) %>%
+    group_by(group_name) %>%
+    slice_min(p_val, n = 5) %>%
+    ungroup() %>% 
+    mutate(
+      pathway = gsub("GOBP|_", " ", pathway), 
+      direction = case_when(
+        grepl("Up", group_name) ~ "Up",
+        grepl("Down", group_name) ~ "Down",
+        TRUE ~ NA_character_) 
+    ) %>% 
+    #Clean up group names 
+    mutate(
+      group_name = gsub(paste0("^",go_group,"_(.*?)_(Up|Down)$"), "\\1", group_name)
+    )
+
+  #Make the Plot 
+  go_plots <- lapply(c("Up", "Down"), function(x){
+    plt_go <- ggplot(go_plot_data %>% filter(direction == x), aes(y = odds_ratio, x = pathway, fill = -log10(p_val))) +
+    geom_point(aes(color = -log10(p_val), size = genes_of_interest_in_pathway)) +
+    geom_bar(width = 0.1, stat = "identity", aes(fill = -log10(p_val)))+
+    scale_x_discrete(labels = function(x) str_wrap(x, width = 30)) +
+    scale_color_viridis_c(option = "plasma", direction = -1, name = "-log10(p-value)") +
+    scale_fill_viridis_c(option = "plasma", direction = -1, name = "-log10(p-value)") +
+    scale_size_continuous(name = "# Genes") +
+    coord_flip() + 
+    facet_grid(rows = vars(group_name), cols = vars(direction), scales = "free_y", switch = "y", space = "free_y") +
+    labs(
+      title = paste0("Go Enrichment: ", group_type, "\n(",x,"-regulated)"),
+      x = "Pathway",
+      y = "Odds Ratio"
+    ) +
+    theme_bw(base_size = 10) +
+    theme(
+      axis.text.x = element_text(angle = 0, hjust = 0.5),
+      axis.text.y = element_text(size = 9),
+      strip.text = element_text(face = "bold", size = 13),
+      plot.title = element_text(face = "bold", hjust = 0.5),
+      legend.position = "bottom",
+      panel.grid.minor = element_blank(),
+      panel.grid.major.y = element_blank(),
+      panel.grid.major.x = element_line(color = "#e0e0e0")
+    )
+
+    ggsave(paste0("scratch/test_goplot", x, "_", go_group, ".png"), plt_go, bg = "white", width = 12, height = 12, units = "in", dpi = 300)
+
+    return(plt_go)
+  })
+
+  # Save plot if output_path is provided
+  if (!is.null(output_path)) {
+    ggsave(output_path, plt_longit, width = 8, height = 5, dpi = 300)
+  }
+  
+  #Output plot list 
+  out <- list(
+    "longit_patterns" = plt_longit, 
+    "cyto_plot" = ht, 
+    "go_plots" = go_plots
+  )
+
+  return(out)
+}
+
+res <- list(
+# Plot for flare group (visits 1,3,5)
+plt_go_flare = plot_longitudinal_patterns(rna_de_all, df_longit_groups, group_type = "flare", visit_nums = c("01", "03", "05"), output_path = "scratch/plt_longit_flare.png"), 
+
+# Plot for treatment group (visits 6,8,10)
+plt_go_treatment = plot_longitudinal_patterns(rna_de_all, df_longit_groups, group_type = "treatment", visit_nums = c("06", "08", "10"), output_path = "scratch/plt_longit_treatment.png")
 )
 
-# Plot heatmap
-ht_inf <- Heatmap(
-  mat_hm,
-  name = "Log2FoldChange",
-  show_row_names = TRUE,
-  show_column_names = TRUE,
-  row_title = "Genes",
-  #column_title = "Visit",
-  right_annotation = mat_ha,
-  #top_annotation = col_ha,
-  cluster_rows = TRUE,
-  cluster_columns = FALSE,
-  row_names_gp = gpar(fontsize = 9),
-  col = col_fun,
-  show_row_dend = FALSE, 
-  row_names_side = "left",
-  column_names_gp = gpar(fontsize = 10),
-  heatmap_legend_param = list(title = "L2FC", legend_height = unit(4, "cm"), direction = "horizontal")
-)
 
-png("./scratch/hm.png", height = 8, width = 8, units = "in", res = 300)
-draw(ht_inf, heatmap_legend_side = "bottom", annotation_legend_side = "bottom")
-dev.off()
+#----------------------
+# Plot Final Figures
+#----------------------
 
-### Final Figure 
 
-# Final Figure -------
+lapply(seq_along(res), function(x){
+
+go_res <- res[[x]]
 
 # Plot Layout
 lay <- rbind(
+  c(1,1,2,2,2,3,3,3), 
   c(1,1,2,2,2,3,3,3), 
   c(1,1,2,2,2,3,3,3), 
   c(1,1,2,2,2,4,4,4)
@@ -351,10 +327,165 @@ margin <- theme(plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm"))
 
 #Convert heatmaps to grobs 
 g <- list(
-  plt_longit,
-  go_plots[[1]], 
-  go_plots[[2]], 
-  grid.grabExpr(draw(ht_inf, heatmap_legend_side = "bottom", annotation_legend_side = "bottom"))
+  go_res$longit_patterns,
+  go_res$go_plots[[1]], 
+  go_res$go_plots[[2]], 
+  grid::rectGrob(gp = grid::gpar(col = NA)) # empty space instead of plot 4
+)
+
+p.final <- arrangeGrob(grobs = g, layout_matrix = lay)
+
+p <- as_ggplot(p.final) +
+  cowplot::draw_plot_label(
+    label = c("A", "B", "C"), 
+    x = c(0, 0.3, 0.63), 
+    y = c(1, 1, 1)
+  )
+
+ggsave(filename = file.path("scratch/", paste0(names(res)[x], "fig.png")),
+       p, width = 12, height = 12, bg = "white")
+
+})
+
+# Analyze Longituindal Groups During Treatment 
+
+df_longit_groups %>%
+  filter(grepl("Surpressed", treat_group)) %>%
+  left_join(gene_ids, by = c("feature" = "ensembl_gene_id")) %>%
+  select(feature, flare_group, treat_group, external_gene_name) %>%
+  left_join(rna_de_all, by = "feature") %>%
+  filter(baseMean>10) %>%
+  pivot_wider(id_cols = c(feature, external_gene_name, treat_group), names_from = visit, values_from = log2FoldChange) %>%
+  filter(external_gene_name %in% inflammatory_genes$Gene)
+
+test2 <- 
+df_longit_groups %>%
+  filter(grepl("Surpressed.*Down", treat_group)) %>%
+  left_join(gene_ids, by = c("feature" = "ensembl_gene_id")) %>%
+  select(feature, flare_group, treat_group, external_gene_name) %>%
+  left_join(rna_de_all, by = "feature") %>%
+  filter(baseMean>10) %>%
+  pivot_wider(id_cols = c(feature, external_gene_name, treat_group), names_from = visit, values_from = log2FoldChange) %>% 
+  mutate(
+    mean_l2fc = rowMeans(select(., Visit_01, Visit_03, Visit_05), na.rm = TRUE) -
+                rowMeans(select(., Visit_06, Visit_08, Visit_10), na.rm = TRUE)
+  ) %>% 
+  group_by(treat_group) %>% 
+  arrange(desc(mean_l2fc))
+
+write_csv(test2, "scratch/surpressed_genes.csv")
+
+
+test3 <- 
+df_longit_groups %>%
+ # filter(grepl("Other", treat_group)) %>%
+  left_join(gene_ids, by = c("feature" = "ensembl_gene_id")) %>%
+  select(feature, flare_group, treat_group, external_gene_name) %>%
+  left_join(rna_de_all, by = "feature") %>%
+  filter(baseMean>10) %>%
+  pivot_wider(id_cols = c(feature, external_gene_name, treat_group), names_from = visit, values_from = log2FoldChange) %>% 
+  mutate(
+    mean_l2fc = rowMeans(select(., Visit_01, Visit_03, Visit_05), na.rm = TRUE) -
+                rowMeans(select(., Visit_06, Visit_08, Visit_10), na.rm = TRUE)
+  ) %>% 
+  group_by(treat_group) %>% 
+  arrange(desc(mean_l2fc))
+
+# New Main RNA Figure 
+
+# Heatmap of Relevant Inflammatory Genes 
+
+interesting_genes <- list(
+  th2_inflammation         = c("IL1RL1", "IL4", "IL5", "IL13", "IL31", "IL33", "TSLP", "CCL17", "CCL22", "STAT6", "PTGDR2"),
+  th22_cytokines           = c("IL22"),
+  th1_cytokines            = c("IFNG"),
+  th17_cytokines           = c("IL17B", "IL17D", "IL17RB", "IL17RD"),
+  chemokines               = c("CXCL9", "CXCL10", "CXCL11"),
+  transcription_factors    = c("STAT1", "STAT3", "STAT5A", "STAT5B", "GATA3", "TBX21", "RORC", "AHR", "IRF4", "KLF4", "OVOL1", "ZNF750", "TP63", "NFKB1", "RELA"),
+  basal_keratins           = c("KRT5", "KRT14"),
+  differentiation_keratins = c("KRT1", "KRT10", "KRT2"),
+  hyperproliferative_keratins = c("KRT6A", "KRT6B", "KRT6C", "KRT16", "KRT17"),
+  metalloproteases         = c("ADAM8", "MMP1", "MMP2", "MMP3", "MMP9", "MMP12"),
+  antimicrobial_peptides   = c("DEFB4A", "DEFB4B", "CAMP"),
+  s100_alarmins            = c("S100A7", "S100A8", "S100A9")
+) 
+
+# Convert into data frame
+gene_df <- interesting_genes %>%
+  lapply(function(x) tibble(gene = x)) %>%
+  bind_rows(.id = "group") %>% 
+  left_join(gene_ids, by = c("gene" = "external_gene_name")) %>%
+  na.omit()
+
+
+#Add Longituindal groups 
+gene_df <- gene_df %>% 
+  left_join(df_longit_groups, by = c("ensembl_gene_id" = "feature"))
+
+
+# Make matrix 
+df_mat <- gene_df  %>%
+  #Get DE values 
+  left_join(rna_de_all, by = c("ensembl_gene_id" = "feature")) %>% 
+  pivot_wider(id_cols = c(gene,group, flare_group, treat_group), names_from = visit, values_from = log2FoldChange)
+
+
+# Heatmap 
+
+inf_hm <- as.matrix(df_mat[,grepl("Visit", colnames(df_mat))])
+row.names(inf_hm) <- df_mat$gene
+
+inf_ha <- rowAnnotation(
+  df = df_mat %>% select(group, flare_group, treat_group)
+)
+
+col_fun <- colorRamp2(
+  c(-4,-2,0,2,4),
+  c("blue","purple", "white", "orange", "red")
+)
+
+ht <- Heatmap(
+  inf_hm,
+  name = "Scaled_Expression",
+  show_row_names = TRUE,
+  show_column_names = TRUE,
+  row_title = "Genes",
+  column_title = "Log2FoldChange (LE-NL) of \nSelect Inflammatory Genes",
+  right_annotation = inf_ha,
+  #top_annotation = col_ha,
+  cluster_rows = TRUE,
+  cluster_columns = FALSE,
+  row_names_gp = gpar(fontsize = 9),
+  col = col_fun,
+  show_row_dend = FALSE,
+  row_names_side = "left",
+  column_names_gp = gpar(fontsize = 10),
+  heatmap_legend_param = list(title = "L2FC", legend_height = unit(4, "cm"), direction = "horizontal")
+)
+
+# Get other RNA figs 
+
+rna_figs <- read_rds(file.path(fig_dir, "rna", "all_figs.rds"))
+
+# Put the Figure Together -------------------------------------- 
+
+lay <- rbind(
+  c(4,4,1,1),
+  c(2,3,1,1),
+  c(5,6,1,1)
+)
+
+#Default margins
+margin <- theme(plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm"))
+
+#Convert heatmaps to grobs 
+g <- list(
+  grid.grabExpr(draw(ht, heatmap_legend_side = "bottom", annotation_legend_side = "bottom")),
+  rna_figs[["rna_venn_flare"]], 
+  rna_figs[["rna_venn_treat"]], 
+  rna_figs$rna_seq_figs$de_updown, 
+  rna_figs$rna_seq_figs$pca_skin + theme(legend.position = "bottom") + labs(title = "PCA: \nSkin Type"),
+  rna_figs$rna_seq_figs$pca_period + theme(legend.position = "bottom")  + labs(title = "PCA: \nStudy_Period")
 )
 
 p.final <- arrangeGrob(grobs = g, layout_matrix = lay)
@@ -362,9 +493,18 @@ p.final <- arrangeGrob(grobs = g, layout_matrix = lay)
 p <- as_ggplot(p.final) +
   cowplot::draw_plot_label(
     label = c("A", "B", "C", "D"), 
-    x = c(0, 0, 0.72, 0.72), 
-    y = c(1, 0.70, 0.70, 0.35)
+    x = c(0, 0.5, 0.5, 0.5), 
+    y = c(1, 1, 0.70, 0.35)
   )
 
-ggsave(filename = file.path("scratch/test.png"),
-       p, width = 12, height = 12, bg = "white")
+ggsave(filename = file.path("scratch/", "rna_fig.png"),
+       p, width = 14, height = 14, bg = "white")
+
+
+
+
+
+
+
+
+

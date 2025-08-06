@@ -46,8 +46,8 @@ analyzeRNAseq <- function(rna, meta, p_thresh = 0.05, lfc_thresh = 1.5, out_dir 
 
   dds <- DESeq(dds, parallel = TRUE)
   #Export and cache for troubleshooting
-  #write_rds(dds, file.path(tab_dir, "rna_seq", "DESeq_LEvsNL.rds"))
-  #dds <- read_rds(file.path(tab_dir, "rna_seq", "DESeq_LEvsNL.rds"))
+  write_rds(dds, file.path(tab_dir, "rna_seq", "DESeq_LEvsNL.rds"))
+  dds <- read_rds(file.path(tab_dir, "rna_seq", "DESeq_LEvsNL.rds"))
 
   # Extract DE seq results for each visit
 

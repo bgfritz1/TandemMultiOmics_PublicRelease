@@ -264,7 +264,49 @@ generateCytokineFigures <- function(cyto_results,
       log_conc = log10(conc + 0.001)  # Add small pseudocount
     )
   
-  # Longitudinal profiles
+  #Individual Longituindal Profiles 
+  figs_individual_profiles <- lapply(unique(cyto$feature), function(x) {
+
+    df_cyto = cyto %>%
+    filter(feature == x) %>%
+    left_join(meta, by = "sample") %>%
+    filter(skin_type %in% c("LE", "NL")) %>%
+    mutate(
+      visit = factor(visit, levels = c("01", "02", "03", "04", "05", 
+                                       "06", "07", "08", "09", "10")),
+      skin_type = factor(skin_type, levels = c("LE", "NL")),
+      log_conc = log10(conc + 0.001)  # Add small pseudocount
+    )
+
+    out <- ggplot(df_cyto, aes(x = visit, y = log_conc, color = skin_type)) +
+      geom_point(alpha = 0.3, size = 0.8, position = position_jitter(width = 0.2)) +
+      geom_smooth(aes(group = skin_type), method = "loess", se = TRUE, alpha = 0.3) +
+      #facet_wrap(~ feature, scales = "free_y", nrow = 2) +
+      geom_vline(xintercept = 5.5, linetype = "dashed", color = "gray60", alpha = 0.7) +
+      scale_color_manual(values = SkinTypeCols, labels = SkinTypeLabels) +
+      labs(
+        title = x,
+        x = "Visit",
+        y = "log10(Concentration + 0.001)",
+        color = "Skin Type"
+      ) +
+      theme_minimal(base_size = 11) +
+      theme(
+        plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
+        plot.subtitle = element_text(size = 10, hjust = 0.5),
+        legend.position = "bottom",
+        strip.text = element_text(size = 9, face = "bold"),
+        axis.text.x = element_text(angle = 45, hjust = 1)
+      )
+
+    return(out)
+  })
+
+  names(figs_individual_profiles) <- unique(cyto$feature)
+
+  figures$individual_cyto_profiles <- figs_individual_profiles
+
+  # Longitudinal profiles - combined 
   fig_profiles <- ggplot(cyto_long, aes(x = visit, y = log_conc, color = skin_type)) +
     geom_point(alpha = 0.3, size = 0.8, position = position_jitter(width = 0.2)) +
     geom_smooth(aes(group = skin_type), method = "loess", se = TRUE, alpha = 0.3) +
@@ -516,6 +558,9 @@ cytokine_figures <- generateCytokineFigures(cyto_res, width = 14)
 
 # Generate supplementary correlation analysis
 cytokine_correlations <- createCytokineCorrelationAnalysis(cyto, meta)
+
+write_rds(cytokine_figures, file.path(fig_dir, "cytokines", "cyto_figs.rds"))
+write_rds(cytokine_correlations, file.path(fig_dir, "cytokines", "cyto_corr_figs.rds"))
 
 # Summary message
 message("Figure 4 (Cytokine Analysis) generation complete!")

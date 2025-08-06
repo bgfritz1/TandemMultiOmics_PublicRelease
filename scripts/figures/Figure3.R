@@ -846,6 +846,18 @@ rna_venn_treat <- generateVenndiagram(
   out_name = "rna_Venn_Treat.png")
 
 
+# Export RNA figures as RDS
+
+rna_figs_out <- list(
+  rna_venn_flare = rna_venn_flare,
+  rna_venn_treat = rna_venn_treat, 
+  volcano_plots = volcano_plots, 
+  rna_longit_figs = rna_longit_figs,
+  rna_seq_figs = rna_figures 
+)
+
+write_rds(rna_figs_out, file.path(fig_dir, "rna", "all_figs.rds"))
+
 
 
 

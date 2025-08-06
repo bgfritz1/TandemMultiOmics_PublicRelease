@@ -1,6 +1,9 @@
 #-----------------------------------------------------------------------
 # Figure 7. RNA-features tolerant to treatment with corticosteroids
 #------------------------------------------------------------------------
+# configure directories, load libraries and base functions
+source(file.path(here::here(), "/scripts/00_config.R"))
+
 
 df_rna_all <- read_delim(file.path(tab_dir, "rna_seq", "DESeq_LEvsNL_all.csv"))
 df_rna_sig <- read_delim(file.path(tab_dir, "rna_seq", "DESeq_LEvsNL_sig.csv"))
@@ -62,7 +65,7 @@ df_rna_all %>%
     # Flag unresponsive genes
     unresponsive = feature %in% unresponsive$feature,
     # Create a variable for x-position of labels (only for the last point)
-    is_last_point = as.numeric(visit) == 10
+    is_last_point = (visit == "Visit_10")
   ) %>%
   # Filter to only include unresponsive genes or genes in specific groups
   filter(unresponsive == TRUE | gene_group != "Other") %>%

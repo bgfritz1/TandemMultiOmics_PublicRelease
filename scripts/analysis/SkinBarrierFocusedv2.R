@@ -57,20 +57,19 @@ barrier_gene_names <- c(
 
 # Define cornified envelope protein genes
 ce_gene_names <- c(
-  "LOR", "IVL", 
+"LOR", "IVL", 
 "SPRR1A","SPRR1B","SPRR2A","SPRR2B","SPRR2C","SPRR2D","SPRR2E","SPRR2F","SPRR3",
 "LCE1A","LCE1B","LCE1C","LCE1D","LCE1E","LCE2A","LCE2B","LCE2C",
 "LCE2D","LCE2E","LCE3A","LCE3B","LCE3C","LCE3D","LCE3E","LCE4A",
 "LCE5A",
-
-"EVPL", "PPL", "TGM1", "TGM3", "TGM5", "CNFN", "S100A7", "S100A8", "S100A9", 
-  "S100A7",
+"EVPL", "PPL", "TGM1", "TGM3", "TGM5", "CNFN",
+"S100A7",
 "S100A8",
 "S100A9",
 "S100A10",
 "S100A11",
 "S100A12","RPTN", "FLG", "FLG2",
-  "HRNR", "CSTA", "DSG1", "DSG3", "DSC1", "CASP14", 
+"HRNR", "CSTA", "DSG1", "DSG3", "DSC1", "CASP14", 
 "RPTN",
 "CNFN"
 )
@@ -118,7 +117,7 @@ rna_interesting <-
   rna_de_genes_all %>% 
     pivot_wider(
       names_from = "visit", values_from = log2FoldChange, 
-      names_prefix = "Visit_", id_cols = "feature") %>% 
+      id_cols = "feature") %>% 
     filter(feature %in% gene_group_map$ensembl_gene_id) %>%
     left_join(gene_group_map, by = c("feature" = "ensembl_gene_id")) %>%
     arrange(group) %>% 
@@ -182,9 +181,9 @@ ht <- Heatmap(
   show_row_names = TRUE,
   show_column_names = TRUE,
   row_title = "Genes",
-  #column_title = "Visit",
+  column_title = "Log2FoldChange (LE-NL) of \nSelect Skin-Barrier Genes",
   right_annotation = row_ha,
-  top_annotation = col_ha,
+  #top_annotation = col_ha,
   cluster_rows = FALSE,
   cluster_columns = FALSE,
   row_names_gp = gpar(fontsize = 9),
@@ -232,6 +231,8 @@ lipid_ra <- df_lipid_classes %>%
          rel_abund = (class_pmol / total_pmol) * 100) %>%
   ungroup()
 
+write_csv(lipid_ra, file.path(tab_dir, "lipid", "df_lipid_relabund.csv"))
+
 # Statistical Model model of lipid groups 
 
 # Publication-quality plot: lipid class compositional abundance
@@ -247,7 +248,7 @@ plt_lipid_class_relabund <- lipid_ra %>%
       x = "Visit",
       y = "Compositional Abundance (%)",
       color = "Lipid Class",
-      title = "C. Longitudinal Lipid Class Abundance in Lesional Skin"
+      title = "Longitudinal Lipid Class Abundance in Lesional Skin"
     ) +
     theme_classic(base_size = 9) +
     theme(
@@ -346,6 +347,120 @@ plt_total_lipid <- plt_total_lipid_data %>%
 
 nmf_figures <- read_rds(file.path(fig_dir, "nmf", "all_nmf_figures.rds"))
 
+#-------------------------------------------------
+# Fillagrin and NMF relationship
+#-------------------------------------------------
+flg_genes <- c("ENSG00000143631")
+
+# Import Data
+rna_preprocessed <- read_delim(file.path(tab_dir, "01_rna_preprocessed.csv"))
+flare_progression <- read_delim(file.path(tab_dir, "tlss", "df_tlss_response.csv"))
+
+#Extract fillagrin mutation status 
+flg_status <- read_delim(file.path(tab_dir, "01_meta_inclusion.csv")) %>% 
+  select(study_id, participant_type, diag.flg) %>% 
+  mutate(
+    study_id = case_when(
+      participant_type == "ad" ~ study_id, 
+      participant_type == "control" ~ paste0(study_id, "R")
+    )
+  ) %>% 
+  left_join(flare_progression %>% select(study_id, flare_progression, treatment_response))
+
+#Extract fillagrin gene expression and normalize with vst
+rna_flg <- rna_preprocessed %>% column_to_rownames("gene")
+
+rna_coldata <- rna_flg %>% 
+  pivot_longer(everything(), names_to = "sample", values_to = "counts") %>% 
+  select(sample) %>% 
+  mutate(dummy = "dummy") %>% 
+  distinct() %>% 
+  column_to_rownames("sample")
+
+# Normalize with VST 
+dds <- DESeq2::DESeqDataSetFromMatrix(rna_flg[,rownames(rna_coldata)], rna_coldata, design = ~ 1)  
+vsd <- varianceStabilizingTransformation(dds, blind = TRUE)
+rna_vst_flg <- data.frame(assay(vsd)) %>% rownames_to_column("gene") %>% 
+  filter(gene %in% flg_genes) %>% # Extract the transformed matrix
+  pivot_longer(!gene, names_to = "sample", values_to = "norm_expr") %>% 
+  left_join(meta, by = "sample")
+
+#Combine nmf, flg status, flg gene expression, tlss progression results 
+df_flg_nmf <- nmf %>% 
+  pivot_longer(!Study_ID, names_to = "nmf_factor", values_to = "nmf_conc") %>% 
+  left_join(meta %>% select(sample, study_id, visit, skin_type, study_period), by = c("Study_ID" = "sample")) %>% 
+  mutate(
+    study_id = gsub("TM_([0-9]{2}R*)_.*", "\\1", Study_ID)
+  ) %>% 
+  left_join(flg_status, by = "study_id") %>% 
+  left_join(rna_vst_flg %>% select(gene, norm_expr, study_id, visit, skin_type), by = c("study_id", "visit", "skin_type"))
+
+# PLot: FLG mutation vs gene expression 
+plot_FLG_mut_vs_expr <- df_flg_nmf %>% 
+  select(study_id, skin_type, visit, norm_expr, diag.flg) %>% 
+  filter(!is.na(norm_expr) & skin_type %in%  c("LE", "NL")) %>%
+  distinct() %>% 
+  ggplot(aes(x = visit, y = norm_expr, color = factor(diag.flg))) + 
+  geom_point(alpha = 0.3)+
+  geom_line(aes(group = interaction(skin_type, study_id)), alpha = 0.3)+
+  geom_smooth(aes(group = diag.flg), method = "loess")+
+  facet_wrap(~skin_type)
+
+# PLot: FLG mutation vs total NMF 
+plot_FLG_mut_vs_totalNMF <- df_flg_nmf %>%
+  select(study_id, visit, skin_type, nmf_factor, nmf_conc, diag.flg) %>% 
+  pivot_wider(id_cols = c(study_id, visit, skin_type, diag.flg), names_from = nmf_factor, values_from = nmf_conc) %>%
+  filter(skin_type %in%  c("LE", "NL")) %>%
+  ggplot(aes(x = visit, y = log2(totalNMF_corrected), color = factor(diag.flg))) + 
+  geom_point(alpha = 0.3)+
+  #geom_boxplot() +
+  geom_line(aes(group = interaction(skin_type, study_id)), alpha = 0.3)+
+  geom_smooth(aes(group = diag.flg), method = "loess")+
+  facet_wrap(~skin_type)
+
+
+# Linear regression  - mutFLG vs expression 
+df_lmer_flg_nmf <- df_flg_nmf %>% 
+    select(study_id, skin_type, visit, norm_expr, diag.flg) %>% 
+    filter(!is.na(norm_expr) & skin_type %in%  c("LE", "NL")) %>%
+    distinct()
+
+lm_flg_nmf_mut_vs_gene <- lmerTest::lmer(norm_expr ~ diag.flg * skin_type * visit + (1|study_id), data = df_lmer_flg_nmf)
+summary(lm_flg_nmf_mut_vs_gene)
+
+# Linear regression  - mutFLG vs NMF 
+df_FLG_mut_vs_totalNMF <- df_flg_nmf %>%
+  #filter(study_period == "flare") %>% 
+  select(study_id, study_period, visit, skin_type, nmf_factor, nmf_conc, diag.flg) %>% 
+  pivot_wider(id_cols = c(study_id, study_period, visit, skin_type, diag.flg), names_from = nmf_factor, values_from = nmf_conc) %>%
+  filter(skin_type %in%  c("LE", "NL")) 
+
+lm_flg_nmf_mut_vs_nmf <- lmerTest::lmer(log2(totalNMF_corrected) ~ diag.flg * skin_type * study_period + (1|study_id), data = df_FLG_mut_vs_totalNMF)
+summary(lm_flg_nmf_mut_vs_nmf)
+
+# Plot: Relationship between NMF factor, filaggrin mutation status, and gene expression
+plt_nmf_flg <- df_flg_nmf %>%
+  filter(!is.na(norm_expr), !is.na(diag.flg)) %>%
+  ggplot(aes(x = visit, y = norm_expr, shape = skin_type, 
+  color = factor(diag.flg), group = interaction(visit, study_id))) +
+    geom_point(alpha = 0.6, size = 2) +
+    geom_line()+
+    #geom_smooth(method = "lm", se = TRUE, color = "black", linetype = "dashed", size = 0.7) +
+    facet_grid(skin_type ~ nmf_factor, scales = "free") +
+    #scale_color_brewer(palette = "Set1") +
+    labs(
+      x = "NMF Concentration",
+      y = "VST Expression (Filaggrin-related Genes)",
+      color = "Filaggrin Mutation Status",
+      title = "Relationship between NMF, Filaggrin Mutation, and Gene Expression"
+    ) +
+    theme_classic(base_size = 10) +
+    theme(
+      legend.position = "right",
+      strip.text = element_text(size = 9),
+      plot.title = element_text(face = "bold")
+    )
+
 
 # Final Figure -------
 
@@ -372,9 +487,9 @@ p.final <- arrangeGrob(grobs = g, layout_matrix = lay)
 
 p <- as_ggplot(p.final) +
   cowplot::draw_plot_label(
-    label = c("A", "B", "C", "D"), 
-    x = c(0, 0, 0.72, 0.72), 
-    y = c(1, 0.70, 0.70, 0.35)
+    label = c("A", "B", "C", "D", "E"), 
+    x = c(0, 0.5, 0.5, 0.5, 0.5), 
+    y = c(1, 1, 0.76, 0.5, 0.28)
   )
 
 ggsave(filename = file.path(fig_dir, "skin_barrier_figure.png"),

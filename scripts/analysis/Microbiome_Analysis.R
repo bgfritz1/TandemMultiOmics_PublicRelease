@@ -584,10 +584,10 @@ output <- analyze_microbiome(micro, out_dir = file.path(tab_dir, "micro/"))
 
 # Run only with "optimal" AD participants and controls
 
-optimal_patients <- 
-  read_delim(file.path(tab_dir, "tlss", "df_tlss_response.csv")) %>% 
-  filter(flare_progression == "optimal") %>% pull(study_id)
-
+# optimal_patients <- 
+  # read_delim(file.path(tab_dir, "tlss", "df_tlss_response.csv")) %>% 
+  # filter(flare_progression == "optimal") %>% pull(study_id)
+# 
 #control_patients <- grep("R", unique(meta$study_id), value = TRUE)
 #
 #output_optimal <- analyze_microbiome(
