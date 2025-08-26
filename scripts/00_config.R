@@ -1835,5 +1835,28 @@ getLongitFeatures <- function(data_df) {
   return(result)
 }
 
+# Generate Article Captions
+
+LatexToWordCaption <- function(caption) {
+  # This function recoginizes bold written in latex and changes to 
+  # markdown format ** if the output is for word/html
+    if (knitr::is_latex_output()) {
+    # PDF: keep LaTeX \textbf
+    return(caption)
+  } else {
+    # Word/HTML: convert \textbf{...} to **...**
+    caption <- gsub("\\\\textbf\\{([^\\}]*)\\}", "**\\1**", caption)
+    return(caption)
+  }
+}
+
+FormatXrefs <- function(str){
+  if(knitr::is_latex_output()) {
+    ref <- paste0("\\ref{", str,"}", collapse = "")
+  } else {
+    ref <-paste0("\\@ref(", str,")", collapse = "")
+  }
+  return(ref)
+}
 
 
