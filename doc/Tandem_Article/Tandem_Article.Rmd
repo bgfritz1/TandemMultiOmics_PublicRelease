@@ -11,34 +11,31 @@
 classoptions: 
   - sn-nature      
   - numbered      # Optional: Use numbered references instead of namedate references (only for sn-nature, sn-basic, sn-vancouver, sn-chicago, sn-mathphys or sn-nature)
-  # - referee       # Optional: Use double line spacing 
+  - referee       # Optional: Use double line spacing 
   #- lineno        # Optional: Add line numbers
   # - iicol         # Optional: Double column layout
 
-title: Insights in Atopic Dermatitis Exacerbation and Improvement with Longitudinal Multi-omics
-titlerunning: Longitudinal AD Multi-omics
+title: Longitudinal, multi-modal identification of transient, persistent, and treatment-tolerant factors in AD flare and treatment 
+titlerunning: Longitudinal AD 
 authors: 
-  - prefix: 
-    firstname: Blaine
+  - firstname: $^{\dagger}$Blaine
     particle: G. 
     lastname: Fritz
-    degrees: PhD
+    degrees: PhD 
     affiliation: 1
-    equalcont: These authors contributed equally to this work.
-  - prefix: Dr.
+  - prefix: $^{\dagger}$Dr.
     firstname: Iben
     lastname: Frier Ruge
     affiliation: 2
-    equalcont: These authors contributed equally to this work.
+  - prefix: Dr.
+    firstname: Amalie
+    lastname: Thorsti Møller Rønnstad
+    affiliation: 2
   - prefix: 
     firstname: Lene
     lastname: Bay
     degrees: PhD
     affiliation: [1,2]
-  - prefix: Dr.
-    firstname: Amalie
-    lastname: Thorsti Møller Rønnstad
-    affiliation: 2
   - prefix: 
     firstname: Sanja
     lastname: Kezic
@@ -84,12 +81,14 @@ authors:
     lastname: P. Thyssen
     degrees: PhD
     affiliation: 2
+    email: jacob.pontoppidan.thyssen@regionh.dk
     corresponding: TRUE
   - prefix:
     firstname: Thomas
     lastname: Bjarnsholt
     degrees: PhD, DMSc
     affiliation: 1
+    email: tbjarnsholt@sund.ku.dk
     corresponding: TRUE
 
 affiliations:
@@ -111,7 +110,7 @@ affiliations:
         country: Denmark
   - number: 3
     info:
-        orgdiv: Department of Public and Occupational Health
+        orgdiv: Laboratory for Department of Public and Occupational Health
         orgname: Amsterdam Public Research Health Institute
     address:
         city: Amsterdam
@@ -119,7 +118,7 @@ affiliations:
         country: the Netherlands	
   - number: 4
     info:
-        orgdiv: Faculty of Food Technology and Biotechnology
+        orgdiv: Laboratory for Analytical Chemistry, Faculty of Food Technology and Biotechnology
         orgname: University of Zagreb
     address:
         city: Zagreb
@@ -182,26 +181,7 @@ keywords:
   - flare
   - multi-omics
   - staphylococcus
-
-abstract: |
-  Most patients with atopic dermatitis (AD) experience recurring episodes of worsening and improving itch and eczema.
-  However, there is currently little insight into the molecular and microbial changes in the epidermis during AD flare
-  and resolution. We therefore consecutively examined temporal changes during flare and topical treatment 
-  in 41 adults with AD by combining a multi-omic characterization coupled
-  with measurements of free cytokines, fillagrin degradation products, and clinical observations. Tissue 
-  and clinical data were collected daily from lesional and non-lesional skin for 5 days during the flare 
-  and 5 days during topical treatment. Patients grouped uniquely into stable skin-microbiome clusters dominated 
-  by \textit{Staphylococcus}, \textit{Cutibacterium}, or a diverse microbiome, with group-specific
-  flare and treatment responses. Patients in the \textit{Staphylococcus} cluster exhibited an increased rate of
-  flare development and developed more severe flares. RNA-sequencing identified a rapid change in 
-  gene expression at the start of a flare period, as well as temporally-controlled activation of immune regulatory pathways later 
-  in the flare. Treatment with topical corticosteroids quickly suppressed inflammation, followed by activation of skin reparation pathways. 
-  However, several factors, including expression of defensins, late cornified envelope proteins, S100A proteins, keratins, 
-  and other skin barrier genes were tolerant to corticosteroid treatment. In conclusion, we found that during AD flares. gradients are steep 
-  for the microbiome, transcriptome, protein, lipid, and cytokine levels. While topical corticosteroid treatment effectively reduces 
-  many of these gradients, several differential gradients exist between lesional and non-lesional skin, 
-  indicating factors that can stimulate recurrence of flares.
-         
+     
     
 bibliography: References.bib
 
@@ -209,14 +189,16 @@ header-includes:
   - \usepackage{tabularray}[=v2024] #2025 version of tabularray not compatible with rticles templates
   - \usepackage{geometry}
   - \geometry{margin=1in}
-
+  - \usepackage{fontspec}
+  - \setmainfont{Times New Roman}
+  - \equalcont{These authors provided equal contributions to the published work.}
+   
 always_allow_html: true
   
 output: 
   rticles::springer_article:
     number_sections: false
     latex_engine: xelatex
-    keep_tex: true
 
   bookdown::word_document2: 
     number_sections: false
@@ -258,6 +240,29 @@ if (length(commit_hash) > 0 && !inherits(commit_hash, "try-error")) {
 }
 ```
 
+# Abstract 
+
+Most patients with atopic dermatitis (AD) experience recurring episodes of worsening and improving itch and eczema.
+However, there is currently little insight into the molecular and microbial changes in the epidermis during AD flare
+and resolution. We therefore examined longitudinal changes in lesional (LE) and non-lesional (NL) skin during flare and 
+topical treatment in 41 adults with AD using integrated multi-omics (RNA-seq [n=511 samples], 
+microbiome 16S  [n=889], lipidomics [n=856]), stratum corneum measurements 
+(cytokines and filaggrin degradation products [n=856 per method]), and 
+clinical observations. Twenty-eight barrier related genes - including S100A proteins, hornerin, were 
+persistently enriched in flares - with several remaining elevated despite treatment. Lipidomics identified that 
+LE skin was dominated by cholesterol and triacylglycerols, with significant differences in total lipid levels
+and composition between LE and NL skin. Treatmenent reduced these differences, but did not completely normalize the
+skin barrier. Immunologically, flares were associated with rapid and persistent induction of inflammatory genes
+and cytokines (S100As, DEFB4A/B, MMPs, IL20, CXCL6, IL13, IL6, keratins), with transient upregulation
+of regulatory processes. Corticosteroid treatment suppressed many pro-inflammatory 
+cytokines and barrier genes, but some (e.g., S100A8/9, HRNR) remained unresponsive.
+Finally, microbiome analysis identified skin-microbiome clusters persisting through flare and treatment 
+and dominated by *Staphylococcus*, *Cutibacterium*, or a mixed-microbial community. *Staphylococcus*-dominated 
+microbiomes were linked to more severe and rapid flares. These results reveal persistent skin barrier defects and 
+immune activation as key drivers of AD flare and recurrence, with the microbiome further 
+modulating disease severity and treatment response.
+
+ 
 # Introduction 
 
 Atopic dermatitis (AD) is a common, inflammatory skin disorder characterized by 
@@ -291,14 +296,14 @@ acute episode of skin inflammation, characterized by erythema, edema,
 pruritus, induration, excoriation, and scaling, and often requiring treatment. Various scoring systems, including 
 the Eczema Area and Severity Index (EASI)[@RN256], 
 the SCORing Atopic Dermatitis (SCORAD) index[@RN257],
-total lesion severity score (TLSS)[REFERENCES FOR TLSS?????] 
+total lesion severity score (TLSS)[@RN265] 
 and the Patient-Oriented Eczema Measure (POEM)[@RN258] are 
 utilized to quantify flare severity, based on grading of various clinical features. 
 Studies have mainly focused on comparing an active flare state with non-lesional or non-AD skin. 
 Some longitudinal studies have explored development of AD - but often at weekly, monthly, or yearly 
 intervals. To our knowledge, no studies have explored the molecular changes associated 
 with development and treatment of AD flares on a day-to-day time scale. It is still 
-unclear whether flares are primarily initiated by breakdown of the skin barrier, 
+unclear whether flares are triggered by skin barrier dysfunction, 
 overactivation of the immune system, or microbial factors (e.g. *Staphylococcus aureus* colonization). 
 Some studies observe heightened Th2 responses in non-lesional skin before flare and 
 allergen-based triggering of a flare - suggesting an 
@@ -340,7 +345,7 @@ the study design is presented in Figure `r FormatXrefs("fig:fig-severity")`A. Su
 statistics for cohorts are presented in Table 2.
 
 To monitor the rate and magnitude of AD flare development, we recorded and analyzed TLSS, ITCH, and POEM measurements 
-throughout the course of the study (Figure `r FormatXrefs("fig:fig-severity")`B; Supplementary Data). The mean TLSS score at Visits 1 and 5 
+throughout the course of the study (Figure `r FormatXrefs("fig:fig-severity")` B,C; Supplementary Data). The mean TLSS score at Visits 1 and 5 
 was 
 `r round(df_tlss_stats$mean[df_tlss_stats$visit == 1], 2)` ± `r round(df_tlss_stats$sd[df_tlss_stats$visit == 1],1)` 
 and
@@ -352,7 +357,7 @@ who demonstrated moderate to severe flares (TLSS < 4) already at the start of th
 Contrarily, we observed a small group of participants (n = `r sum(df_tlss_responses$flare_progression == "low_responder")`) 
 wih mild or moderate flares, which did not change in severity during the flare period, termed "low responders". Throughout 
 the treatment period, all participants except for one hyper-responder responded to treatment and 
-ended the study with a TLSS <= 3. The mean reduction in TLSS severity after treatment 
+ended the study with a TLSS ≤ 3. The mean reduction in TLSS severity after treatment 
 was `r abs(round(mean(df_tlss_change$treat_pct_change, na.rm = T),2))` ± `r round(sd(df_tlss_change$treat_pct_change, na.rm = T),1)` %. 
 
 ```{r fig-severity-cap}
@@ -364,8 +369,13 @@ fig.severity.cap <- paste(
     "scaling, and crusting. Each subcategory is scored in a scale from 0 (none) to 3 (severe). The 'Total' group represents the Total TLSS score and is the sum of all subcategories.",
     "Each row represents a participant and each column represents a visit (1 to 10)",
     "where Visit 1-5 were during flare development and 6-10 were with corticosteroid treatment.",
+    "Samples (rows) are clustered by heirarchical clustering of each participants total TLSS score."
+    "'Flare Response' describes the progression of flare response (See definitions in Fig1 D).",
     "\\textbf{(C.)} TLSS distribution across all patients by visit. The dotted horizontal line represents the beginning of the treatment period.",
-    "\\textbf{(D.)} Distribution of participants by flare progression ('hyper-responder', 'optimal', or 'low-responder'), based on change in total TLSS score from visits 1 to 5."
+    "\\textbf{(D.)} Distribution of participants by flare response ('hyper', 'optimal', or 'low'), based on change in total TLSS score from visits 1 to 5.", 
+    "'Optimal' refers to participants who begin with mild flare and progress into a moderate/severe flare, 'hyper' refers to participants who begin with",
+    "a moderate/severe flare and progress to a more severe flare, and 'low' defines patients who begin with a mild/moderate flare and whose flare",
+    "does not increase substantially in severity." 
   ), 
   collapse = " "
 )
@@ -1516,11 +1526,51 @@ Code to reproduce the analysis in this article is accessible at
 https://github.com/bgfritz1/Tandem_MultiOmics  
 
 
-# Supplementary Information {#secA1}
+# Supplementary Information 
 
 An appendix contains supplementary information that is not an essential
 part of the text itself but which may be helpful in providing a more
 comprehensive understanding of the research problem or it is information
 that is too cumbersome to be included in the body of the paper.
+
+## Supplementary Figures
+
+
+```{r cap_plt_EASI}
+cap_plt_easi <- paste(
+  c(
+    "Heatmap of Eczema Area and Severity Index (EASI) scores, seperated by individual EASI categories."
+  ),
+  collapse = " "
+)
+cap_plt_easi <- LatexToWordCaption(cap_plt_easi)
+
+```
+
+```{r plt-easi, message=F, echo=F,fig.cap=cap_plt_easi, out.width="1\\linewidth" }
+
+# Plot of easi RNA features ------------------------------------
+knitr::include_graphics(file.path(fig_dir, "plt_hmap_easi_combined.pdf"))
+
+```
+
+
+```{r cap_plt_itch}
+cap_plt_itch <- paste(
+  c(
+    "Heatmap of Itch scores."
+  ),
+  collapse = " "
+)
+cap_plt_itch <- LatexToWordCaption(cap_plt_itch)
+
+```
+
+```{r plt-itch, message=F, echo=F,fig.cap=cap_plt_itch, out.width="1\\linewidth" }
+
+# Plot of itch RNA features ------------------------------------
+knitr::include_graphics(file.path(fig_dir, "plt_hmap_itch.pdf"))
+
+```
 
 :::
