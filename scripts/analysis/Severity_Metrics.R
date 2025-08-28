@@ -160,11 +160,11 @@ analyze_TLSS <- function(meta, n_clust_tlss = 3, imputeID9and23=FALSE, out_dir =
       #Categorize flare progression
       flare_progression = case_when(
         initial_severity == "mild" &
-          max_severity %in% c("moderate", "severe") ~ "optimal",
+          max_severity %in% c("moderate", "severe") ~ "Optimal",
         initial_severity %in% c("moderate", "severe") &
-          max_severity == "severe" ~ "hyper_responder",
+          max_severity == "severe" ~ "Hyper",
         (initial_severity == "mild" & max_severity == "mild") |
-        (initial_severity == "moderate" & max_severity == "moderate") ~ "low_responder"
+        (initial_severity == "moderate" & max_severity == "moderate") ~ "Low"
       ),
       # Categorize treatment response (visit 10 vs visit 6)
       treatment_response = case_when(
