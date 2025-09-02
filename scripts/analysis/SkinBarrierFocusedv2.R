@@ -196,7 +196,10 @@ ht <- Heatmap(
 png("./scratch/testVstLE_scaled.png", height = 8, width = 4, units = "in", res = 300)
 draw(ht, heatmap_legend_side = "bottom", annotation_legend_side = "bottom")
 dev.off()
- 
+
+#Export heatmap data
+write_csv(rna_interesting_ordered, file.path(tab_dir, "rna_seq", "df_barrier_genes.csv"))
+
 #------------------------------------
 # Lipids 
 #------------------------------------
@@ -208,12 +211,13 @@ lipid_stats <- read_delim(file.path(tab_dir, "lipid", "df_paired_visit_ttest.csv
 df_lipid_classes <- lipid %>% 
   pivot_longer(-c(feature), names_to = "sample", values_to = "pmol")  %>%
   mutate(class = str_extract(feature, "[A-z]+")) %>% 
+  mutate(nmol = pmol/1000) %>%
   # Rename the classes to be more broad 
   mutate(
     class = case_when(
-      class %in% c("EOH", "EOP", "EOS", "EOdS") ~ "Ceramides (α-OH)",
-      class %in% c("NH", "NP", "NS", "NdS") ~ "Cramides (Non-OH)",
-      class %in% c("AH", "AP", "AS", "AdS") ~ "Ceramides (Esterified)",
+      class %in% c("EOH", "EOP", "EOS", "EOdS") ~ "Alphahydroxy-sphingosines",
+      class %in% c("NH", "NP", "NS", "NdS") ~ "Nonhydroxy-sphingosines",
+      class %in% c("AH", "AP", "AS", "AdS") ~ "Omegahydroxyl-sphingosines",
       class == "CE" ~ "Cholesteryl Esters",
       class == "Chol" ~ "Cholesterol",
       class == "DAG" ~ "Diacylglycerol",
@@ -221,14 +225,14 @@ df_lipid_classes <- lipid %>%
       TRUE ~ class
     )) %>%
   group_by(sample, class) %>% 
-  summarize(class_pmol = sum(pmol))
+  summarize(class_nmol = sum(nmol))
   
 
 # Calculate relative abundance
 lipid_ra <- df_lipid_classes %>%
   group_by(sample) %>%
-  mutate(total_pmol = sum(class_pmol, na.rm = TRUE),
-         rel_abund = (class_pmol / total_pmol) * 100) %>%
+  mutate(total_nmol = sum(class_nmol, na.rm = TRUE),
+         rel_abund = (class_nmol / total_nmol) * 100) %>%
   ungroup()
 
 write_csv(lipid_ra, file.path(tab_dir, "lipid", "df_lipid_relabund.csv"))
@@ -264,14 +268,14 @@ plt_lipid_class_relabund <- lipid_ra %>%
 plt_lipid_class_totalabund <- df_lipid_classes %>% 
   left_join(meta, by = "sample") %>% 
   filter(skin_type %in% c("LE", "NL")) %>%
-  ggplot(aes(x = factor(visit), y = log2(class_pmol), color = class, group = class)) + 
+  ggplot(aes(x = factor(visit), y = log2(class_nmol), color = class, group = class)) + 
     geom_jitter(size = 2, alpha = 0.1, width = 0.05) +
     geom_line(alpha = 0.1, aes(group = interaction(study_id, class))) +
     geom_smooth(method = "loess", se = TRUE, alpha = 0.4) +
     scale_color_brewer(palette = "Set2") +
     labs(
       x = "Visit",
-      y = "Total Abundance (log2(pmol))",
+      y = "Total Abundance (log2(nmol))",
       color = "Lipid Class",
       title = "C. Longitudinal Lipid Class Abundance in Lesional Skin"
     ) +
@@ -328,7 +332,7 @@ plt_total_lipid <- plt_total_lipid_data %>%
     scale_color_brewer(palette = "Set2") +
     labs(
       x = "Visit",
-      y = expression("Total Lipid Concentration (log"[2]*"(pmol))"),
+      y = expression("Total Lipid Concentration (log"[2]*"(nmol))"),
       fill = "Skin Type",
       color = "Skin Type",
       title = "Total Lipid Concentration by Visit and Skin Type", 
@@ -417,7 +421,6 @@ plot_FLG_mut_vs_totalNMF <- df_flg_nmf %>%
   geom_line(aes(group = interaction(skin_type, study_id)), alpha = 0.3)+
   geom_smooth(aes(group = diag.flg), method = "loess")+
   facet_wrap(~skin_type)
-
 
 # Linear regression  - mutFLG vs expression 
 df_lmer_flg_nmf <- df_flg_nmf %>% 

@@ -225,7 +225,7 @@ knitr::opts_chunk$set(echo = FALSE,
                       fig.pos = "H",
                       fig.align = "center")  # This forces knitr to label all figures.
 
-options(digits = 2,
+options(digits = 10,
         scipen = 999)
 
 ```
@@ -251,7 +251,7 @@ microbiome 16S  [n=889], lipidomics [n=856]), stratum corneum measurements
 clinical observations. Twenty-eight barrier related genes - including S100A proteins, hornerin, were 
 persistently enriched in flares - with several remaining elevated despite treatment. Lipidomics identified that 
 LE skin was dominated by cholesterol and triacylglycerols, with significant differences in total lipid levels
-and composition between LE and NL skin. Treatmenent reduced these differences, but did not completely normalize the
+and composition between LE and NL skin. Treatment reduced these differences, but did not completely normalize the
 skin barrier. Immunologically, flares were associated with rapid and persistent induction of inflammatory genes
 and cytokines (S100As, DEFB4A/B, MMPs, IL20, CXCL6, IL13, IL6, keratins), with transient upregulation
 of regulatory processes. Corticosteroid treatment suppressed many pro-inflammatory 
@@ -350,11 +350,11 @@ was
 `r round(df_tlss_stats$mean[df_tlss_stats$visit == 1], 2)` ± `r round(df_tlss_stats$sd[df_tlss_stats$visit == 1],1)` 
 and
 `r round(df_tlss_stats$mean[df_tlss_stats$visit == 5],2)` ± `r round(df_tlss_stats$sd[df_tlss_stats$visit == 5],1)`, respectively.
-We observed that the majority of participants (n = `r sum(df_tlss_responses$flare_progression == "optimal")`) demonstrated 
+We observed that the majority of participants (n = `r sum(df_tlss_responses$flare_progression == "Optimal")`) demonstrated 
 "optimal" flare progression, starting with a TLSS < 4 and progressing to a TLSS > 7 (Figure `r FormatXrefs("fig:fig-severity")`D). We also observed 
-a group of 'hyper-responding' participants (n = `r sum(df_tlss_responses$flare_progression == "hyper_responder")`), 
+a group of 'hyper-responding' participants (n = `r sum(df_tlss_responses$flare_progression == "Hyper")`), 
 who demonstrated moderate to severe flares (TLSS < 4) already at the start of the study and who progressed to a TLSS > 7. 
-Contrarily, we observed a small group of participants (n = `r sum(df_tlss_responses$flare_progression == "low_responder")`) 
+Contrarily, we observed a small group of participants (n = `r sum(df_tlss_responses$flare_progression == "Low")`) 
 wih mild or moderate flares, which did not change in severity during the flare period, termed "low responders". Throughout 
 the treatment period, all participants except for one hyper-responder responded to treatment and 
 ended the study with a TLSS ≤ 3. The mean reduction in TLSS severity after treatment 
@@ -369,11 +369,11 @@ fig.severity.cap <- paste(
     "scaling, and crusting. Each subcategory is scored in a scale from 0 (none) to 3 (severe). The 'Total' group represents the Total TLSS score and is the sum of all subcategories.",
     "Each row represents a participant and each column represents a visit (1 to 10)",
     "where Visit 1-5 were during flare development and 6-10 were with corticosteroid treatment.",
-    "Samples (rows) are clustered by heirarchical clustering of each participants total TLSS score."
+    "Samples (rows) are clustered by heirarchical clustering of each participants total TLSS score.",
     "'Flare Response' describes the progression of flare response (See definitions in Fig1 D).",
     "\\textbf{(C.)} TLSS distribution across all patients by visit. The dotted horizontal line represents the beginning of the treatment period.",
     "\\textbf{(D.)} Distribution of participants by flare response ('hyper', 'optimal', or 'low'), based on change in total TLSS score from visits 1 to 5.", 
-    "'Optimal' refers to participants who begin with mild flare and progress into a moderate/severe flare, 'hyper' refers to participants who begin with",
+    "\'Optimal\' refers to participants who begin with mild flare and progress into a moderate/severe flare, 'hyper' refers to participants who begin with",
     "a moderate/severe flare and progress to a more severe flare, and 'low' defines patients who begin with a mild/moderate flare and whose flare",
     "does not increase substantially in severity." 
   ), 
@@ -409,68 +409,72 @@ nmf_relabund_means <- read_delim(file.path(here::here(), "results/generated_data
   group_by(feature, study_period, skin_type) %>% 
   summarize(mean_relabund = mean(rel_abund), sd_relabund = sd(rel_abund), prcnt_relabund = mean_relabund*100)
 
+#RNA - Note only 82 of the 90 genes were analyzed because some were removed because of extremely low counts during preprocessing
+rna_barrier <- read_delim(file.path(here::here(), "results/generated_data/rna_seq/df_barrier_genes.csv"))
+n_sig_flare <- sum(!is.na(rna_barrier$flare_group))
+
 ```
 
 ### Patterns of gene expression in the skin barrier
 
 To identify longitudinal changes in the skin barrier, we first investigated gene-expression changes 
 of 90 genes associated with the skin barrier, cornified envelope, tight junctions, and epidermal differentiation complex. 
-Differential gene expression analysis identified that 28 (28.6%) of the 90 genes were significantly differentially expressed between lesional and non-lesional 
-skin during the flare period (Figure `r FormatXrefs("fig:fig-barrier")`A). All of these genes (except GJA5, SPRR4, and LCE1D) were significantly 
+Differential gene expression analysis identified that 28 (31.1%) of the 90 genes were significantly differentially expressed between lesional and non-lesional 
+skin during the flare period (Figure `r FormatXrefs("fig:fig-barrier")` A). All of these genes (except GJA5, SPRR4, and LCE1D) were significantly 
 increased in LE skin throughout the entire flare period. All but two of the differentially expressed genes were associated with the cornified envelope.
 Genes with increased expression in the cornified envelope of LE skin included S100A proteins (S100A78/9/12/), 
-late cornified envelope proteins (LCE3A/D/E/C), small proline rich proteins (SPRR1B, SPRR2A/B), hornerin (HRNR), transglutaminases (TGM1/2),
+late cornified envelope proteins (LCE3A/D/E/C), small proline-rich proteins (SPRR1B, SPRR2A/B), hornerin (HRNR), transglutaminases (TGM1/2),
 and Desmoglein 3 (DSG3). A few genes associated with tight junctions (GJA5 and GJB2) and the general skin barrier (AQP3), 
 were also significantly enriched in LE skin during flare. Contrarily, the cornified envelope proteins 
 LCE5, LCE1D, and SPRR4 showed significant downregulation in LE skin. These genes differed in the 
 speed of their response to topical corticosteroid treatment. Topical corticosteroid treatment 
-effectively surpressed levels of most cornified envelope proteins down by treatment day 5. However, the effect was 
-not immediate and several genes persisted to be significantly 
-enriched in LE skin until treatment day 3 or 5. Additionally, several genes including HRNR, LCE3A, 
+effectively surpressed levels of most cornified envelope proteins by treatment day 5. However, the effect was 
+not immediate and several genes persisted in being significantly 
+enriched in LE skin until treatment day 3 or 5. Further, several genes including HRNR, LCE3A, and 
 S100A8/9 showed little or no response to corticosteroid treatment and remained enriched in LE skin after treatment.
 
 ### Lipid composition in the skin barrier 
 
-Given that lipid composition also plays a role in integrity of the skin barrier, we examined longitudinal changes in the total concentration 
-of lipids in the skin barrier (Figure `r FormatXrefs("fig:fig-barrier")`B). On the first flare day, the mean total lipid concentration per tape-strip was 
-`r comma(signif(lipid_paired %>% filter(visit == "01") %>% pull(mean_pmol_LE), 4))` ± 
-`r comma(signif(lipid_paired %>% filter(visit == "01") %>% pull(sd_pmol_LE), 3))` pmol for lesional skin, 
-`r comma(signif(lipid_paired %>% filter(visit == "01") %>% pull(mean_pmol_NL), 4))` ± 
-`r comma(signif(lipid_paired %>% filter(visit == "01") %>% pull(sd_pmol_NL), 3))` pmol for non-lesional skin, and 
-`r comma(signif(lipid_paired %>% filter(visit == "01") %>% pull(mean_pmol_SK), 4))` ± 
-`r comma(signif(lipid_paired %>% filter(visit == "01") %>% pull(sd_pmol_SK), 3))` for non-AD controls. Lesional skin 
-tape-strips contained 
-`r comma(signif(lipid_paired %>% filter(visit == "01") %>% pull(mean_diff_LEvsNL), 4))` ± 
-`r comma(signif(lipid_paired %>% filter(visit == "01") %>% pull(sd_diff_LEvsNL), 3))` pmol more total lipids then non-lesional 
-(p = `r format(lipid_paired %>% filter(visit == "01") %>% pull(p_value), scientific = TRUE)`) 
+Given that lipid composition also plays a crucial role in the permeability and integrity of the skin barrier, we examined longitudinal changes in the total concentration 
+of lipids in the skin barrier (Figure `r FormatXrefs("fig:fig-barrier")`B). Across all patients on visit 1, the mean total lipid concentration per tape-strip was 
+`r round(lipid_paired %>% filter(visit == "01") %>% pull(mean_nmol_LE), 2)` ± 
+`r round(lipid_paired %>% filter(visit == "01") %>% pull(sd_nmol_LE), 1)` nmol for lesional skin, 
+`r round(lipid_paired %>% filter(visit == "01") %>% pull(mean_nmol_NL), 2)` ± 
+`r round(lipid_paired %>% filter(visit == "01") %>% pull(sd_nmol_NL), 1)` nmol for non-lesional skin, and 
+`r round(lipid_paired %>% filter(visit == "01") %>% pull(mean_nmol_SK), 2)` ± 
+`r round(lipid_paired %>% filter(visit == "01") %>% pull(sd_nmol_SK), 1)` nmol for non-AD controls. When considering the difference 
+in lipid concentration between paired lesional and non-lesional tape samples within individual patients, lesional 
+tape-strips contained an average of 
+`r format(round(lipid_paired %>% filter(visit == "01") %>% pull(mean_diff_LEvsNL), 2), nsmall=2)` ± 
+`r format(round(lipid_paired %>% filter(visit == "01") %>% pull(sd_diff_LEvsNL), 1), nsmall = 1)` nmol more total lipids than non-lesional 
+(p = `r format(lipid_paired %>% filter(visit == "01") %>% pull(p_value), scientific = TRUE, digits = 3)`) 
 and this difference increased to 
-`r comma(signif(lipid_paired %>% filter(visit == "05") %>% pull(mean_diff_LEvsNL), 4))` ± 
-`r comma(signif(lipid_paired %>% filter(visit == "05") %>% pull(sd_diff_LEvsNL), 3))` pmol by flare day 5 
-(p = `r format(lipid_paired %>% filter(visit == "05") %>% pull(p_value), scientific = TRUE)`). Treatment
+`r round(lipid_paired %>% filter(visit == "05") %>% pull(mean_diff_LEvsNL), 2)` ± 
+`r round(lipid_paired %>% filter(visit == "05") %>% pull(sd_diff_LEvsNL), 1)` nmol by flare day 5 
+(p = `r format(lipid_paired %>% filter(visit == "05") %>% pull(p_value), scientific = TRUE, digits = 3)`). Treatment
 significantly reduced the difference between lesional and non-lesional skin and no significant difference in total lipid levels was
 measured after 4 days of treatment
-(p = `r format(lipid_paired %>% filter(visit == "09") %>% pull(p_value), scientific = TRUE)`). Interestingly, while 
+(p = `r format(lipid_paired %>% filter(visit == "09") %>% pull(p_value), scientific = FALSE, digits = 3)`). Interestingly, while 
 treatment resulted in a significant decrease in total lipids for lesional skin, 
-treatment increased lipid levels in non-lesional skin. So, lipid levels after 
-5 days of treatment were still higher in lesional skin than untreated non-lesional skin, or non-AD controls. 
+treatment increased lipid levels in non-lesional skin. After 
+5 days of treatment, lipid levels were still higher in lesional skin than both non-lesional skin and non-AD controls. 
 
-Additionally, we investigated longitudinal changes in lipid composition of the skin barrier during 
-flare and treatment (Figure `r FormatXrefs("fig:fig-barrier")`C). On flare day 1, 
-lesional skin already displayed a markedly different lipid composition compared to non-lesional. 
+Additionally, we investigated changes in the relative composition of lipid classes in the SC tape-strips 
+during flare and treatment (Figure `r FormatXrefs("fig:fig-barrier")`C). On flare day 1, 
+the lipid composition of lesional skin was already markedly different from non-lesional. 
 Lesional skin was dominated by cholesterol and triacylglycerols (TAGs), 
 which comprised a mean of 
-`r comma(signif(lipid_comp_summarized %>% filter(skin_type == "LE" & class == "Cholesterol" & visit == "01") %>% pull(mean_relabund), 3))` ± 
-`r comma(signif(lipid_comp_summarized %>% filter(skin_type == "LE" & class == "Cholesterol" & visit == "01") %>% pull(sd_relabund), 2))` % and 
-`r comma(signif(lipid_comp_summarized %>% filter(skin_type == "LE" & class == "Triacylglycerol" & visit == "01") %>% pull(mean_relabund), 3))` ± 
-`r comma(signif(lipid_comp_summarized %>% filter(skin_type == "LE" & class == "Triacylglycerol" & visit == "01") %>% pull(sd_relabund), 2))` % of the total 
-measured lipids, respectively. Levels of cholesterol and triacylglycerol
-species were balanced in non-lesional skin 
-(`r comma(signif(lipid_comp_summarized %>% filter(skin_type == "NL" & class == "Cholesterol" & visit == "01") %>% pull(mean_relabund), 3))` % Chol:
-`r comma(signif(lipid_comp_summarized %>% filter(skin_type == "NL" & class == "Triacylglycerol" & visit == "01") %>% pull(mean_relabund), 3))` % TAG
+`r round(lipid_comp_summarized %>% filter(skin_type == "LE" & class == "Cholesterol" & visit == "01") %>% pull(mean_relabund), 2)` ± 
+`r round(lipid_comp_summarized %>% filter(skin_type == "LE" & class == "Cholesterol" & visit == "01") %>% pull(sd_relabund), 1)` % and 
+`r round(lipid_comp_summarized %>% filter(skin_type == "LE" & class == "Triacylglycerol" & visit == "01") %>% pull(mean_relabund), 2)` ± 
+`r round(lipid_comp_summarized %>% filter(skin_type == "LE" & class == "Triacylglycerol" & visit == "01") %>% pull(sd_relabund), 1)` % of the total 
+measured lipids, respectively. Non-lesional skin was predominantly composed of balanced Levels of cholesterol and triacylglycerol
+as the two main lipid classes (`r round(lipid_comp_summarized %>% filter(skin_type == "NL" & class == "Cholesterol" & visit == "01") %>% pull(mean_relabund), 2)` % Chol:
+`r round(lipid_comp_summarized %>% filter(skin_type == "NL" & class == "Triacylglycerol" & visit == "01") %>% pull(mean_relabund), 1)` % TAG
 ). 
-Lipid levels remained stable throughout the flare period, though the abundance of cholesterol increased slightly in lesional skin. 
-At the start of the treatment period, concentrations di- and tri-acylglycerol increased in both non-lesional skin, with peak levels 
-on treatment day 2. Levels of cholesterol and cholesterol esters were already reduced from top flare levels on treatment day 1. 
+Lipid levels remained stable throughout the flare period, though the relative abundance of cholesterol increased slightly in lesional skin. 
+At the beginning of the treatment period, concentrations di- and tri-acylglycerol increased in both lesional non-lesional skin, with peak levels 
+on treatment day 2. In lesional skin, Levels of cholesterol and cholesterol esters were quickly reduced from top flare levels by treatment day 1. 
 
 ### Fillagrin and natural moisturizing factor
 ```{r flg-data }
@@ -1231,14 +1235,14 @@ with AD and corresponding areas in healthy controls. Lesional sampling was prior
 while non-lesional samples were collected from the same region, ensuring a minimum distance of 
 10 cm from lesional areas. Tape strips and swabs were collected before biopsies, and all sampling sites were documented. 
 A total of forty tape strips were applied to lesional and non-lesional skin. Samples were analyzed for natural moisturizing 
-factors (NMF), cytokines, lipids, and corneocyte morphology(7,8). Swabs were collected from lesional and non-lesional 
+factors (NMF), cytokines, lipids, and corneocyte morphology (7,8). Swabs were collected from lesional and non-lesional 
 skin during each study visit and from the nasal mucosa at baseline. Samples were analyzed for microbiome composition 
 using 16S rDNA sequencing and bacterial cultivation to identify S. aureus.
 Two mm biopsies were collected from both lesional and non-lesional skin under local anesthesia during
 phases I and II, with a total of twelve biopsies collected per AD patient and one per control. Biopsies were stored 
 in RNAlater and later processed for dual RNA sequencing. Blood samples were taken at baseline in phase I and analyzed for 
 common FLG mutations at the Department of Clinical Biochemistry, Gentofte Hospital. For further details about method and 
-analyses please find additional information and overview of the study design in our protocol(9). 
+analyses please find additional information and overview of the study design in our protocol (9). 
 
 ## RNA Sequencing 
 
@@ -1280,8 +1284,15 @@ with the NEBNext® Ultra™ II DNA Library Prep Kit following the manufacturers 
 
 ## Lipidomic analysis 
 
-Lipid compositions of stratum corneum tape-strip samples were analyzed using the Shotgun Lipidomics platform 
-by Lipotype GmbH (Dresden, Germany), as described previously (Sadowski et al. 2017).
+Of 20 tape-strips collected, the 6th tape strip was placed in an empty, tube and frozen 
+at -80°C. Lipid compositions of stratum corneum tape-strip samples were analyzed using the Shotgun Lipidomics platform 
+by Lipotype GmbH (Dresden, Germany), as described previously (Sadowski et al. 2017). Lipid data was recieved 
+as a matrix of 2041 x 856 (lipid species x samples) with pmol measurements of each lipid. Total protein 
+concentrations (per tape-strip) were calculated as the sum of lipid subspecies (measured in pmol). Relative 
+lipid percentages were calculated by dividing the concentration of each lipid 
+Lipid subspecies were collapsed into general classes: Omegahydroxy sphingosines, 
+alphahydroxy sphingosines, nonhydroxy sphingosines, cholesterol, 
+cholesterol esthers, diacylglycerol, and triacylglycerol.  
 
 ## Cytokine and NMF protein measurements. 
 

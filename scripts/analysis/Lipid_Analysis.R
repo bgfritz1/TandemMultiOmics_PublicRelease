@@ -57,7 +57,7 @@ lipid_long <- lipid %>%
 df_lipid_total <- 
   lipid_long %>% 
     group_by(sample) %>% 
-    summarize(total_pmol = sum(concentration)) %>% 
+    summarize(total_nmol = sum(concentration/1000)) %>% 
     left_join(meta, by = "sample") 
 
 write_delim(df_lipid_total, file.path(tab_dir, "lipid", "df_lipid_total.csv"))
@@ -66,9 +66,9 @@ write_delim(df_lipid_total, file.path(tab_dir, "lipid", "df_lipid_total.csv"))
 df_lipid_groups <-   
   lipid_long %>% 
   group_by(sample, lipid_group) %>% 
-  summarize(group_pmol = sum(concentration)) %>% 
-  mutate(total_pmol = sum(group_pmol),
-         abund_prcnt = (group_pmol / total_pmol) * 100) %>% 
+  summarize(group_nmol = sum(concentration)) %>% 
+  mutate(total_nmol = sum(group_nmol),
+         abund_prcnt = (group_nmol / total_nmol) * 100) %>% 
   left_join(meta, by = "sample") %>% 
   mutate(visit = as.numeric(visit),
   study_id = as.factor(study_id))  %>% 
@@ -92,15 +92,15 @@ df_total_lipid_daily_mean <-
   df_lipid_total %>% 
     group_by(visit, skin_type) %>% 
     summarize(
-      mean_pmol = mean(total_pmol),
-      sd_pmol = sd(total_pmol)
+      mean_nmol = mean(total_nmol),
+      sd_nmol = sd(total_nmol)
     ) %>% 
-    pivot_wider(names_from = skin_type, values_from = c(mean_pmol, sd_pmol))
+    pivot_wider(names_from = skin_type, values_from = c(mean_nmol, sd_nmol))
 
 df_paired_totallipid_diff <- 
   df_lipid_total %>% 
-    mutate(total_pmol = total_pmol) %>%
-    pivot_wider(id_cols = c(study_id, visit), names_from = skin_type, values_from = total_pmol) %>% 
+    mutate(total_nmol = total_nmol) %>%
+    pivot_wider(id_cols = c(study_id, visit), names_from = skin_type, values_from = total_nmol) %>% 
     select(study_id, visit, LE, NL) %>%
     mutate(diff_LEminusNL = LE - NL) %>%
     na.omit() %>% #Remove study_ids if LE or NL is missing
@@ -117,16 +117,16 @@ df_paired_totallipid_diff <-
   
 write_delim(df_paired_totallipid_diff, file.path(tab_dir, "lipid", "df_paired_visit_ttest.csv"))
 
-# Does total pmol of lipids change over time? -------------------------------------------------
+# Does total nmol of lipids change over time? -------------------------------------------------
 
 # Define models and corresponding filters
 models <- tibble(
   model_name = c("Flare", "Treatment", "Treatment_LE", "Treatment_NL"),
   formula = list(
-    log2(total_pmol) ~ visit_rel * skin_type + (1|study_id),
-    log2(total_pmol) ~ visit_rel * skin_type + (1|study_id),
-    log2(total_pmol) ~ visit_rel + (1|study_id),
-    log2(total_pmol) ~ visit_rel + (1|study_id)
+    log2(total_nmol) ~ visit_rel * skin_type + (1|study_id),
+    log2(total_nmol) ~ visit_rel * skin_type + (1|study_id),
+    log2(total_nmol) ~ visit_rel + (1|study_id),
+    log2(total_nmol) ~ visit_rel + (1|study_id)
   ),
   data = list(
     df_lipid_total %>% filter(skin_type != "SK", study_period == "flare"),
@@ -169,22 +169,22 @@ write_delim(df_total_lipid_res, file.path(tab_dir, "lipid", "df_total_lipid_mode
 
 # Examining Lipid Compositions ------------------------------------------------------------------
 
-minimum_pmol <- 0 #Models are skewed due to low concentration samples. They look more normal by filtering >30 pmol
+minimum_nmol <- 0 #Models are skewed due to low concentration samples. They look more normal by filtering >30 nmol
 
 # Initialize lists to store models and results separately
 lipid_group_models <- list()
 lipid_group_results <- list()
 
 for (lipid_name in unique(df_lipid_groups$lipid_group)) {
-  data_subset <- subset(df_lipid_groups, lipid_group == lipid_name & group_pmol > minimum_pmol)
+  data_subset <- subset(df_lipid_groups, lipid_group == lipid_name & group_nmol > minimum_nmol)
   
   models <- tibble(
     model_name = c("Flare", "Treatment", "Treatment_LE", "Treatment_NL"),
     formula = list(
-      log2(group_pmol) ~ visit_rel * skin_type + (1|study_id),
-      log2(group_pmol) ~ visit_rel * skin_type + (1|study_id),
-      log2(group_pmol) ~ visit_rel + (1|study_id),
-      log2(group_pmol) ~ visit_rel + (1|study_id)
+      log2(group_nmol) ~ visit_rel * skin_type + (1|study_id),
+      log2(group_nmol) ~ visit_rel * skin_type + (1|study_id),
+      log2(group_nmol) ~ visit_rel + (1|study_id),
+      log2(group_nmol) ~ visit_rel + (1|study_id)
     ),
     data = list(
       data_subset %>% filter(skin_type != "SK", study_period == "flare"),
@@ -243,7 +243,7 @@ ggsave(file.path(fig_dir, "lipid",  "plt_lipid_groups.png"), plt_lipid_groups , 
 plot_total_lipid_longit <- 
   ggplot(df_lipid_total %>% mutate(facet_group = ifelse(skin_type == "SK", "SK", "LE & NL")), 
          aes(x = as.character(visit), 
-             y = log2(total_pmol), 
+             y = log2(total_nmol), 
              group = interaction(study_id, skin_type), 
              color = skin_type)) +
   geom_boxplot(aes(group = interaction(visit, skin_type)), 
@@ -264,7 +264,7 @@ ggsave(file.path(fig_dir, "lipid",  "plt_lipid_longitudinal.png"), plot_total_li
 test <- 
 df_lipid_groups %>% 
   filter(!skin_type == "SK") %>%
-  ggplot(aes(x = as.factor(visit), y = log2(group_pmol), color = skin_type))+
+  ggplot(aes(x = as.factor(visit), y = log2(group_nmol), color = skin_type))+
     geom_point(position = position_jitterdodge(jitter.width = 0.05), alpha = 0.5, size = 2)+
     #geom_line(aes(group = interaction(study_id, skin_type), alpha = 0.1))+
     facet_grid(rows = vars(lipid_group), cols = vars(study_period), scales = "free")+
@@ -280,8 +280,8 @@ list_plt_lipid_groups <- lapply(unique(df_lipid_groups$lipid_group), function(li
   df_lipid_groups %>% 
     ungroup() %>% 
     filter(skin_type != "SK" & lipid_group == lipid_name) %>% 
-    select(lipid_group, study_id, study_period, visit, skin_type, group_pmol) %>% 
-    pivot_wider(names_from = skin_type, values_from = group_pmol) %>% 
+    select(lipid_group, study_id, study_period, visit, skin_type, group_nmol) %>% 
+    pivot_wider(names_from = skin_type, values_from = group_nmol) %>% 
     mutate(diff = log2(LE) - log2(NL)) %>% 
     ggplot(aes(x = as.factor(visit), y = diff)) + 
       geom_point(position = position_jitter(width = 0.05))+
