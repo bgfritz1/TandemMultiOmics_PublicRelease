@@ -19,45 +19,45 @@
 
 rm(list=ls())
 
-load_packages <- function(){
-  required_packages <- c(
-    #Load Required Libraries
-    "ggtext",
-    "ggbeeswarm",
-    "gridExtra",
-    "ggpubr",
-    "ggVennDiagram",
-    "DESeq2",
-    "PCAtools",
-    "phyloseq",
-    "ComplexHeatmap",
-    "compositions",
-    "vegan",
-    "circlize",
-    "scico",
-    "cowplot",
-    "ggfortify",
-    "ggdendro",
-    "tidyverse",
-    "magick",
-    "immunarch", 
-    "tidytext", 
-    "scales")
+# Vector of all required packages for the project
+required_packages <- c(
+  "ape", "biomaRt", "broom", "broom.mixed", "circlize", "conflicted", "cowplot", 
+  "forcats", "ggplot2", "ggplotify", "ggrepel", "ggsci", "ggtext", "ggpubr", "grid", 
+  "here", "immunarch", "knitr", "lmerTest", "magick", "matrixStats", "microViz", 
+  "nlme", "patchwork", "pheatmap", "phyloseq", "readr", "readxl", "reshape2", 
+  "rmarkdown", "scales", "scico", "vegan", "ComplexHeatmap", "DESeq2", "msigdbr", "BiocParallel",
+  "PCAtools", "tidyr", "tidyverse", "compositions", "pdftools", "gridExtra", "tidytext", 
+  "ggVennDiagram","pandoc", "rticles", "kableExtra", "parameters", "broom.mixed","gtsummary",
+  "bookdown"
+)
 
-  for (pkg in required_packages) {
-    if (!requireNamespace(pkg, quietly = TRUE)) {
-      message(paste("Installing package:", pkg))
+if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
+for (pkg in required_packages) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    tryCatch({
+      BiocManager::install(pkg, ask = FALSE)
+    }, error = function(e) {
       install.packages(pkg)
-    }
-    library(pkg, character.only = TRUE, quietly = TRUE)
+    })
+  }
+  pkg_name <- paste0("package:", pkg)
+  if (!(pkg_name %in% search())) {
+    suppressPackageStartupMessages(library(pkg, character.only = TRUE))
   }
 }
 
-# Only load packages if they haven't been loaded yet
-if (!exists("packages_loaded")) {
-  load_packages()
-  packages_loaded <- TRUE
-}
+
+# Explicitly resolve conflicts for functions used in the codebase
+conflict_prefer_all("dplyr", quiet = TRUE)
+conflict_prefer("biplot", "PCAtools", quiet = TRUE)
+conflict_prefer("pca", "PCAtools", quiet = TRUE)
+conflict_prefer("screeplot", "PCAtools", quiet = TRUE)
+conflict_prefer("as.factor", "base", quiet = TRUE)
+conflict_prefer("dist", "compositions", quiet = TRUE)
+conflict_prefer("unname", "base", quiet = TRUE)
+conflict_prefer("cor", "stats", quiet = TRUE)
+conflict_prefer("var", "stats", quiet = TRUE)
+conflict_prefer("%*%", "base", quiet = TRUE)
 
 #--------------------------------------------
 # Set seed
@@ -856,7 +856,6 @@ makePCAHeatmaps <- function(pcas, heatmap, name){
 
 getEnsemblGenes <- function(filters = "ensembl_gene_id", values) {
   
-  require(biomaRt)
   mart <- useMart(biomart = "ENSEMBL_MART_ENSEMBL", 
                   dataset = "hsapiens_gene_ensembl", 
                   host = 'https://www.ensembl.org')

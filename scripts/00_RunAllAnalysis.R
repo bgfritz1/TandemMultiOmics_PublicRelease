@@ -47,9 +47,9 @@ for (i in 1:8){
    source(paste0('scripts/figures/Figure', i, '.R'))
 }
 
- source("scripts/analysis/SkinBarrierFocusedv2.R")
+source("scripts/analysis/SkinBarrierFocusedv2.R")
 
- source("scripts/analysis/InflammationAnalysis.R")
+source("scripts/analysis/InflammationAnalysis.R")
 
 # 6. Render the final R Markdown article
 cat(sprintf('[%s] Rendering Tandem_Article.Rmd...\n', Sys.time()))

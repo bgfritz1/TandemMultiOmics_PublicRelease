@@ -431,6 +431,8 @@ df_lmer_flg_nmf <- df_flg_nmf %>%
 lm_flg_nmf_mut_vs_gene <- lmerTest::lmer(norm_expr ~ diag.flg * skin_type * visit + (1|study_id), data = df_lmer_flg_nmf)
 summary(lm_flg_nmf_mut_vs_gene)
 
+write_csv(broom.mixed::tidy(lm_flg_nmf_mut_vs_gene), file.path(tab_dir, "nmf", "lm_mutFLG_vs_FLGexpr.csv"))
+
 # Linear regression  - mutFLG vs NMF 
 df_FLG_mut_vs_totalNMF <- df_flg_nmf %>%
   #filter(study_period == "flare") %>% 
@@ -440,6 +442,8 @@ df_FLG_mut_vs_totalNMF <- df_flg_nmf %>%
 
 lm_flg_nmf_mut_vs_nmf <- lmerTest::lmer(log2(totalNMF_corrected) ~ diag.flg * skin_type * study_period + (1|study_id), data = df_FLG_mut_vs_totalNMF)
 summary(lm_flg_nmf_mut_vs_nmf)
+
+write_csv(broom.mixed::tidy(lm_flg_nmf_mut_vs_nmf), file.path(tab_dir, "nmf", "lm_mutFLG_vs_NMFprotein.csv"))
 
 # Plot: Relationship between NMF factor, filaggrin mutation status, and gene expression
 plt_nmf_flg <- df_flg_nmf %>%
