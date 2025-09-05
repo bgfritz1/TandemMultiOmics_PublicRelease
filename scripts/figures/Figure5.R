@@ -404,7 +404,7 @@ generateNMFFigures <- function(nmf_results,
     )
     
   # Create individual component plots
-  individual_components <- c("PCA", "HIS", "transUCA", "cisUCA")
+  individual_components <- c("PCA", "HIS", "transUCA", "cisUCA", "totalUCA")
   component_plots <- list()
   
   for(comp in individual_components) {
@@ -436,8 +436,8 @@ generateNMFFigures <- function(nmf_results,
   }
   
   lay <- rbind(
-    c(1,1,1,1),
-    c(2,3,4,5)
+    c(1,1,1),
+    c(2,3,4)
   )
 
   #Default margins
@@ -450,12 +450,16 @@ generateNMFFigures <- function(nmf_results,
     component_plots[["HIS"]] + 
       theme(axis.text.y = element_blank(), 
             axis.title.y = element_blank()),
-    component_plots[["transUCA"]] + 
+    component_plots[["totalUCA"]] + 
       theme(axis.text.y = element_blank(), 
-            axis.title.y = element_blank()),
-    component_plots[["cisUCA"]] + 
-      theme(axis.text.y = element_blank(), 
-            axis.title.y = element_blank()))
+            axis.title.y = element_blank())#,        
+    # component_plots[["transUCA"]] + 
+      # theme(axis.text.y = element_blank(), 
+            # axis.title.y = element_blank()),
+    # component_plots[["cisUCA"]] + 
+      # theme(axis.text.y = element_blank(), 
+            # axis.title.y = element_blank()))
+  )
 
   p.final <- arrangeGrob(grobs = lapply(g, "+", margin), layout_matrix = lay)
 
