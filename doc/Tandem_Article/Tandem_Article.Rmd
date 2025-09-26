@@ -177,7 +177,7 @@ keywords:
   - bioinformatics
   - cytokine
   - eczema
-  - fillagrin
+  - filaggrin
   - flare
   - multi-omics
   - staphylococcus
@@ -420,7 +420,7 @@ n_sig_flare <- sum(!is.na(rna_barrier$flare_group))
 To identify longitudinal changes in the skin barrier, we first investigated gene-expression changes 
 of 90 genes associated with the skin barrier, cornified envelope, tight junctions, and epidermal differentiation complex. 
 Differential gene expression analysis identified that 28 (31.1%) of the 90 genes were significantly differentially expressed between lesional and non-lesional 
-skin during the flare period (Figure `r FormatXrefs("fig:fig-barrier")` A). All of these genes (except GJA5, SPRR4, and LCE1D) were significantly 
+skin during the flare period (Figure `r FormatXrefs("fig:fig-barrier")`A). All of these genes (except GJA5, SPRR4, and LCE1D) were significantly 
 increased in LE skin throughout the entire flare period. All but two of the differentially expressed genes were associated with the cornified envelope.
 Genes with increased expression in the cornified envelope of LE skin included S100A proteins (S100A78/9/12/), 
 late cornified envelope proteins (LCE3A/D/E/C), small proline-rich proteins (SPRR1B, SPRR2A/B), hornerin (HRNR), transglutaminases (TGM1/2),
@@ -476,10 +476,10 @@ Lipid levels remained stable throughout the flare period, though the relative ab
 At the beginning of the treatment period, concentrations di- and tri-acylglycerol increased in both lesional non-lesional skin, with peak levels 
 on treatment day 2. In lesional skin, Levels of cholesterol and cholesterol esters were quickly reduced from top flare levels by treatment day 1. 
 
-### Fillagrin and natural moisturizing factor
+### Filaggrin and natural moisturizing factor
 ```{r flg-data }
 
-#Extract fillagrin mutation status 
+#Extract filaggrin mutation status 
 flg_status <- read_delim(file.path(tab_dir, "01_meta_inclusion.csv")) %>% 
   select(study_id, participant_type, diag.flg) %>% 
   mutate(
@@ -489,49 +489,60 @@ flg_status <- read_delim(file.path(tab_dir, "01_meta_inclusion.csv")) %>%
     )
   )
 
+flg_mut_vs_flg_expr <- read_delim(file.path(tab_dir, "nmf", "lm_mutFLG_vs_FLGexpr.csv"))
+flg_mut_vs_nmf_prot <- read_delim(file.path(tab_dir, "nmf", "lm_mutFLG_vs_NMFprotein.csv"))
 ```
 
-Fillagrin is degraded in the skin into amino acid-derivatives, called 'natural moisturizing factor' (NMF), which function to retain 
-moisture in the skin barrier. Thus, we examined the levels of fillagrin expression and NMF 
-in the skin barrier (Figure `r FormatXrefs("fig:fig-barrier")`DE). Of the 41 AD patients, 
+Filaggrin protein in the skin is degraded into amino acids and their derivatives, which contribute to 'natural moisturizing factor' (NMF) and 
+help retain moisture in the skin barrier. Thus, we examined the levels of epidermal filaggrin mRNA expression and SC levels of NMF 
+(Figure `r FormatXrefs("fig:fig-barrier")`D,E). Of the 41 AD patients, 
 `r nrow(flg_status %>% filter(participant_type == "ad" & diag.flg == "2"))` were heterozygous for FLG mutations and 
 `r nrow(flg_status %>% filter(participant_type == "ad" & diag.flg == "3"))` had no mutations. All control participants 
-were negative for FLG mutations (except 
-`r nrow(flg_status %>% filter(participant_type == "control" & is.na(diag.flg)))` with missing data).
+were negative for FLG mutations (for 
+`r nrow(flg_status %>% filter(participant_type == "control" & is.na(diag.flg)))`, no data was unavailable).
 All AD patients with heterozygous FLG mutations were in the 'optimal' or low-responder' flare groups. 
 Expression of the FLG gene in both lesional and non-lesional skin was significantly 
-lower (p = 0.0055) for participants with an FLG mutation. Further, levels of total NMF 
-in both lesional and non-lesional skin were significantly lower in the presence of NMF mutations 
-(p = 0.005).   
+lower (p = `r format(flg_mut_vs_flg_expr %>% filter(term == "diag.flg") %>% pull(p.value), scientific=TRUE, digits=3)`) for participants with an FLG mutation. 
+There was no significant difference in the expression of FLG between AD participants with no FLG mutation and 
+non-AD controls (p = `r format(flg_mut_vs_flg_expr %>% filter(term == "skin_typeSK") %>% pull(p.value), scientific=TRUE, digits=3)`). 
+Further, levels of total NMF in both lesional and non-lesional skin were significantly lower in the presence of NMF mutations 
+(p = `r format(flg_mut_vs_nmf_prot %>% filter(term == "diag.flg") %>% pull(p.value), scientific=TRUE, digits=3)`).
 
-Levels of NMF were significantly lower in lesional skin and remained stable through throughout the full flare period. 
-On the first flare day, the levels of total NMF protein in lesional skin were 
-`r comma(signif(nmf_means %>% filter(feature == "totalNMF" & visit == "01" & skin_type == "LE") %>% pull(mean_conc), 2))` ± 
-`r comma(signif(nmf_means %>% filter(feature == "totalNMF" & visit == "01" & skin_type == "LE") %>% pull(mean_conc), 1))` nmol/mL in lesional skin 
+Levels of NMF were significantly lower in lesional skin and remained stable throughout the full flare period. 
+On the first flare day, the levels of NMF protein in lesional skin were 
+`r round(nmf_means %>% filter(feature == "totalNMF" & visit == "01" & skin_type == "LE") %>% pull(mean_conc), 2)` ± 
+`r round(nmf_means %>% filter(feature == "totalNMF" & visit == "01" & skin_type == "LE") %>% pull(mean_conc), 1)` nmol/µg~protein~ in lesional skin 
 and
-`r comma(signif(nmf_means %>% filter(feature == "totalNMF" & visit == "01" & skin_type == "NL") %>% pull(mean_conc), 2))` ± 
-`r comma(signif(nmf_means %>% filter(feature == "totalNMF" & visit == "01" & skin_type == "NL") %>% pull(mean_conc), 1))` in non-lesional skin. 
+`r signif(nmf_means %>% filter(feature == "totalNMF" & visit == "01" & skin_type == "NL") %>% pull(mean_conc), 3)` ± 
+`r signif(nmf_means %>% filter(feature == "totalNMF" & visit == "01" & skin_type == "NL") %>% pull(mean_conc), 2)` nmol/µg~protein~ in non-lesional skin. 
 Across all flare samples, PCA was the dominant NMF component 
-(`r nmf_relabund_means %>% filter(feature == "PCA" & skin_type == "LE" & study_period == "flare") %>% pull(prcnt_relabund)` % LE, 
-`r nmf_relabund_means %>% filter(feature == "PCA" & skin_type == "NL" & study_period == "flare") %>% pull(prcnt_relabund)` % NL), followed by HIS 
-(`r nmf_relabund_means %>% filter(feature == "HIS" & skin_type == "LE" & study_period == "flare") %>% pull(prcnt_relabund)` % LE, 
-`r nmf_relabund_means %>% filter(feature == "HIS" & skin_type == "NL" & study_period == "flare") %>% pull(prcnt_relabund)` % NL), trans-UCA 
-(`r nmf_relabund_means %>% filter(feature == "transUCA" & skin_type == "LE" & study_period == "flare") %>% pull(prcnt_relabund)` % LE, 
-`r nmf_relabund_means %>% filter(feature == "transUCA" & skin_type == "NL" & study_period == "flare") %>% pull(prcnt_relabund)` % NL), and cis-UCA 
-(`r nmf_relabund_means %>% filter(feature == "cisUCA" & skin_type == "LE" & study_period == "flare") %>% pull(prcnt_relabund)` % LE, 
-`r nmf_relabund_means %>% filter(feature == "cisUCA" & skin_type == "NL" & study_period == "flare") %>% pull(prcnt_relabund)` % NL) (Supplementary Figures). 
-Levels of PCA were slightly lower in lesional skin than non-lesional during the flare. Treatment 
+(`r round(nmf_relabund_means %>% filter(feature == "PCA" & skin_type == "LE" & study_period == "flare") %>% pull(prcnt_relabund),1)` % LE, 
+`r round(nmf_relabund_means %>% filter(feature == "PCA" & skin_type == "NL" & study_period == "flare") %>% pull(prcnt_relabund),1)` % NL), followed by HIS 
+(`r round(nmf_relabund_means %>% filter(feature == "HIS" & skin_type == "LE" & study_period == "flare") %>% pull(prcnt_relabund),1)` % LE, 
+`r round(nmf_relabund_means %>% filter(feature == "HIS" & skin_type == "NL" & study_period == "flare") %>% pull(prcnt_relabund),1)` % NL), trans-UCA 
+(`r round(nmf_relabund_means %>% filter(feature == "transUCA" & skin_type == "LE" & study_period == "flare") %>% pull(prcnt_relabund),1)` % LE, 
+`r round(nmf_relabund_means %>% filter(feature == "transUCA" & skin_type == "NL" & study_period == "flare") %>% pull(prcnt_relabund),1)` % NL), and cis-UCA 
+(`r round(nmf_relabund_means %>% filter(feature == "cisUCA" & skin_type == "LE" & study_period == "flare") %>% pull(prcnt_relabund),1)` % LE, 
+`r round(nmf_relabund_means %>% filter(feature == "cisUCA" & skin_type == "NL" & study_period == "flare") %>% pull(prcnt_relabund),1)` % NL) (Supplementary Figures). 
+Levels of PCA were slightly lower in lesional skin than in non-lesional during the flare. Treatment 
 affected both lesional and non-lesional skin, significantly reducing total NMF in non-lesional skin and increasing the levels on lesional skin.
-After the first treatment day, there was no significant difference in total NMF levels between lesional and non-lesional skin (Figure `r FormatXrefs("fig:fig-barrier")`D).   
+After the first treatment day, there was no significant difference in total NMF levels between lesional and non-lesional skin (Figure `r FormatXrefs("fig:fig-barrier")`D).
+Non-lesional skin showed no significant differences in total NMF levels compared to non-AD controls during the flare period. However, levels of total NMF 
+in non-lesional skin were significantly less than in non-AD controls during the treatment period. NMF levels in lesional skin were significantly less 
+than in non-AD controls during the entire study period, though the magnitude of the difference was reduced with treatment.    
 
 ```{r fig-barrier-cap}
 fig_barrier_cap <- paste(
   c(
-    "Results of RNA-seq, lipidomic, and NMF protein analysis of the skin barrier during flare and treatment.",
-    "\\textbf{(A.)} Heatmap of skin-barrier, cornified envelope, and tight-junction associated genes. The cells of the heatmap display log2FoldChange.",
-    "\\textbf{(B.)} Total Lipid Concentrations (Log2 normalized) measured from skin-tape strips of lesional (blue), non-lesional (red), and non-AD control (green, Visit 01).",
+    "Results of skin-barrier-associated markers determined by RNA-seq, lipidomic, and NMF analysis during flare and treatment.",
+    "\\textbf{(A.)} Heatmap displaying difference in gene expression (log2FC) between LE and NL skin of skin-barrier-associated genes including cornified envelope, and tight-junction genes.", 
+    "Log2FC quantifies the difference between log2(mean expression\\textsubscript{LE}/mean expression\\textsubscript{NL}) for each gene on each study day. ",
+    "Positive values indicate higher expression in LE skin and negative values indicate increased expression in NL skin.",
+    "\\textbf{(B.)} Total Lipid Concentrations measured from skin-tape strips of lesional (blue), non-lesional (red), and non-AD control (green, Visit 01).", 
+    "Lipid concentrations are reported as log2(pmol\\textsubscript{lipid}) per tape strip.",
     "\\textbf{(C.)} Mean relative abundance of main lipid classes for lesional (left) and non-lesional (right) skin.",
-    "\\textbf{(D.)} Total NMF protein measurements for lesional (red) and non-lesional (blue) skin.",
+    "\\textbf{(D.)} Total NMF levels for lesional (red) and non-lesional (blue) skin. NMF concentrations are reported as ",
+    "nmol\\textsubscript{NMF}/µg\\textsubscript{total protein}.",
     "\\textbf{(E.)} Individual NMF component measurements (PCA, HIS, transUCA, cisUCA) for lesional (red) and non-lesional (blue) skin."
   ),
   collapse = " "
@@ -1481,7 +1492,7 @@ cohort_table <- meta_general %>%
     'Diagnosed Allergy' = factor(diag.allergy, levels = c(0,1), labels = c("No", "Yes")), 
     'Diagnosed Asthma' = factor(diag.astma, levels = c(0,1), labels = c("No", "Yes")),
     'Diagnosed Hay Fever' = factor(diag.hayfever, levels = c(0,1), labels = c("No", "Yes")), 
-    'Fillagrin Mutation' = factor(diag.flg, levels = c(0,1,2,3), 
+    'Filaggrin Mutation' = factor(diag.flg, levels = c(0,1,2,3), 
     labels = c(NA, "Homozygote", "Heterozygote", "No Mutation")),
     "Use of Skin Cream" = factor(moist, levels = c(0,1), labels = c("No", "Yes")), 
     "How Often (Skin Cream)" = factor(moist_time, levels = c(1:7), labels = c(

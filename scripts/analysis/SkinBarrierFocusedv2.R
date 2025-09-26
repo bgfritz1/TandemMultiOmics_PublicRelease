@@ -146,20 +146,21 @@ rna_interesting_ordered <- rna_interesting %>%
 
 # Make matrix for heatmap 
 rna_mat <- as.matrix(rna_interesting_ordered[,grepl("Visit", colnames(rna_interesting_ordered))]) #%>% 
-  #t() %>% scale() %>% t() 
+#t() %>% scale() %>% t() 
 
 # Prepare row annotation for gene group
 row_ha <- rowAnnotation(
   Group = factor(rna_interesting_ordered$group, 
                  levels = c("skin barrier", "cornified envelope", "tight junction")),
-  Flare_group = rna_interesting_ordered$flare_group, 
-  treat_group = rna_interesting_ordered$treat_group,
-  col = list(Group = c(
+  Flare_group = gsub("Flare_", "", rna_interesting_ordered$flare_group), 
+  treat_group = gsub("Treat_", "", rna_interesting_ordered$treat_group),
+  col = list("Gene Group" = c(
     "skin barrier" = "#1f77b4", 
     "cornified envelope" = "#ff7f0e", 
     "tight junction" = "#2ca02c"
   )),
-  show_annotation_name = TRUE
+  show_annotation_name = TRUE, 
+  annotation_name_side = "top"
 )
 
 # Prepare column annotation for visits (optional, if you want to highlight visits)
@@ -181,8 +182,8 @@ ht <- Heatmap(
   show_row_names = TRUE,
   show_column_names = TRUE,
   row_title = "Genes",
-  column_title = "Log2FoldChange (LE-NL) of \nSelect Skin-Barrier Genes",
-  right_annotation = row_ha,
+  column_title = "Differential Gene Expression of\nSelect Skin-Barrier Genes by Study Visit",
+  left_annotation = row_ha,
   #top_annotation = col_ha,
   cluster_rows = FALSE,
   cluster_columns = FALSE,
@@ -190,11 +191,15 @@ ht <- Heatmap(
   col = col_fun,
   row_names_side = "left",
   column_names_gp = gpar(fontsize = 10),
-  heatmap_legend_param = list(title = "L2FC", legend_height = unit(4, "cm"), direction = "horizontal")
+  heatmap_legend_param = list(
+    title = "Log\u2082 Fold \nChange\n(LE/NL)",
+    direction = "vertical"
+  )
 )
 
+
 png("./scratch/testVstLE_scaled.png", height = 8, width = 4, units = "in", res = 300)
-draw(ht, heatmap_legend_side = "bottom", annotation_legend_side = "bottom")
+draw(ht, heatmap_legend_side = "bottom")
 dev.off()
 
 #Export heatmap data
@@ -215,9 +220,9 @@ df_lipid_classes <- lipid %>%
   # Rename the classes to be more broad 
   mutate(
     class = case_when(
-      class %in% c("EOH", "EOP", "EOS", "EOdS") ~ "Alphahydroxy-sphingosines",
-      class %in% c("NH", "NP", "NS", "NdS") ~ "Nonhydroxy-sphingosines",
-      class %in% c("AH", "AP", "AS", "AdS") ~ "Omegahydroxyl-sphingosines",
+      class %in% c("EOH", "EOP", "EOS", "EOdS") ~ "Alphahydroxy-\nsphingosines",
+      class %in% c("NH", "NP", "NS", "NdS") ~ "Nonhydroxy-\nsphingosines",
+      class %in% c("AH", "AP", "AS", "AdS") ~ "Omegahydroxyl-\nsphingosines",
       class == "CE" ~ "Cholesteryl Esters",
       class == "Chol" ~ "Cholesterol",
       class == "DAG" ~ "Diacylglycerol",
@@ -237,32 +242,121 @@ lipid_ra <- df_lipid_classes %>%
 
 write_csv(lipid_ra, file.path(tab_dir, "lipid", "df_lipid_relabund.csv"))
 
-# Statistical Model model of lipid groups 
+# Run ADONIS analysis twice: once with visit 01 as reference, once with visit 05
+run_adonis_by_ref <- function(ref_visit) {
+  lipid_ra_wide <- lipid_ra %>%
+    select(sample, class, rel_abund) %>%
+    pivot_wider(names_from = class, values_from = rel_abund)
+
+  pairwise_results_by_skin <- lapply(c("LE", "NL"), function(st) {
+    meta_skin <- meta %>% filter(skin_type == st & analysis == "LIPID")
+    lipid_skin <- lipid_ra_wide[match(meta_skin$sample, lipid_ra_wide$sample), -1]
+    visits_skin <- unique(meta_skin$visit)
+    res <- lapply(visits_skin[visits_skin != ref_visit], function(v) {
+      idx <- meta_skin$visit %in% c(ref_visit, v)
+      lipid_sub <- lipid_skin[idx, ]
+      meta_sub <- meta_skin[idx, ]
+      out <- (as.data.frame(adonis2(lipid_sub ~ visit, data = meta_sub, strata = meta_sub$study_id)))
+      out$visit <- v
+      return(as.data.frame(out))
+    })
+    return(bind_rows(res))
+  })
+
+  names(pairwise_results_by_skin) <- c("LE", "NL")
+  
+  pairwise_results_by_skin <- bind_rows(pairwise_results_by_skin, .id = "skin_type")
+  
+  pairwise_results_by_skin <- pairwise_results_by_skin %>% 
+    rownames_to_column("term") %>% 
+    mutate(term = gsub("\\.+.*$", "", term)) %>% 
+    select(skin_type, term, visit, Df, SumOfSqs, R2, F, 'Pr(>F)') %>% 
+    filter(term == "Model") 
+  pairwise_results_by_skin$padj = p.adjust(pairwise_results_by_skin$'Pr(>F)', method = "fdr")
+  pairwise_results_by_skin$ref_visit <- ref_visit
+  return(pairwise_results_by_skin)
+}
+
+results_ref01 <- run_adonis_by_ref("01")
+results_ref05 <- run_adonis_by_ref("05")
 
 # Publication-quality plot: lipid class compositional abundance
-plt_lipid_class_relabund <- lipid_ra %>% 
+df_lipidclass_relabund <- lipid_ra %>% 
   left_join(meta, by = "sample") %>% 
-  filter(skin_type %in% c("LE", "NL")) %>%
-  ggplot(aes(x = factor(visit), y = rel_abund, color = class, group = class)) + 
-    geom_jitter(size = 2, alpha = 0.1, width = 0.05) +
-    geom_line(alpha = 0.1, aes(group = interaction(study_id, class))) +
-    geom_smooth(method = "loess", se = TRUE, alpha = 0.4) +
-    scale_color_brewer(palette = "Set2") +
-    labs(
-      x = "Visit",
-      y = "Compositional Abundance (%)",
-      color = "Lipid Class",
-      title = "Longitudinal Lipid Class Abundance in Lesional Skin"
-    ) +
-    theme_classic(base_size = 9) +
-    theme(
-      legend.position = "right",
-      legend.text = element_text(size = 7),
-      axis.text.x = element_text(angle = 0, hjust = 0.5),
-      plot.title = element_text(face = "bold")
-    ) +
-    guides(color = guide_legend(ncol = 1)) + 
-    facet_wrap(~skin_type)
+  filter(skin_type %in% c("LE", "NL")) 
+
+##FIND A WAY TO DO THIS BETTER!
+
+df_lipidclass_relabund_annot_01 <- df_lipidclass_relabund %>% 
+  group_by(skin_type, visit) %>% 
+  summarize(y_pos = max(rel_abund, na.rm = TRUE) + 0.4) %>% 
+  left_join(results_ref01, by = c("visit", "skin_type")) %>% 
+  mutate(
+    signif = case_when(
+      padj < 0.001 ~ "***",
+      padj < 0.01 ~ "**",
+      padj < 0.05 ~ "*",
+      TRUE ~ ""
+    )
+  )
+
+df_lipidclass_relabund_annot_05 <- df_lipidclass_relabund %>% 
+  group_by(skin_type, visit) %>% 
+  summarize(y_pos = max(rel_abund, na.rm = TRUE) + 0.4) %>% 
+  left_join(results_ref05, by = c("visit", "skin_type")) %>% 
+  mutate(
+    signif = case_when(
+      padj < 0.001 ~ "***",
+      padj < 0.01 ~ "**",
+      padj < 0.05 ~ "*",
+      TRUE ~ ""
+    )
+  )
+
+#Plot lipid class relabund
+plt_lipid_class_relabund <- 
+  df_lipidclass_relabund %>%
+    ggplot(aes(x = factor(visit), y = rel_abund, color = class, group = class)) + 
+      geom_jitter(size = 2, alpha = 0.1, width = 0.05) +
+      geom_line(alpha = 0.1, aes(group = interaction(study_id, class))) +
+      geom_smooth(method = "loess", se = TRUE, alpha = 0.4) +
+      scale_color_brewer(palette = "Set2") +
+      geom_text(
+        data = df_lipidclass_relabund_annot_01,
+        aes(x = factor(visit), y = 77, label = signif),
+        inherit.aes = FALSE,
+        size = 6, 
+        color = "red"
+      ) +
+      geom_text(
+        data = df_lipidclass_relabund_annot_05,
+        aes(x = factor(visit), y = 85, label = signif),
+        inherit.aes = FALSE,
+        size = 6, 
+        color = "blue"
+      ) +
+      labs(
+        x = "Visit",
+        y = "Compositional Abundance (%)",
+        color = "Lipid Class",
+        title = "Longitudinal Lipid Class Abundance in Lesional Skin", 
+        caption = 
+          "Asterisks represent significant difference in 
+          lipid composition compared to visit 1 
+          (<span style='color:blue;font-size:16px'>\\*</span>) 
+          or Visit 5 (<span style='color:red;font-size:16px'>\\*</span>)
+          "
+      ) +
+      theme_classic(base_size = 9) +
+      theme(
+        legend.position = "right",
+        legend.text = element_text(size = 7),
+        axis.text.x = element_text(angle = 0, hjust = 0.5),
+        plot.title = element_text(face = "bold"),
+        plot.caption = element_markdown()
+      ) +
+      guides(color = guide_legend(ncol = 1)) + 
+      facet_wrap(~skin_type)
 
 # Publication-quality plot: lipid class absolute abundance - supplementary?
 plt_lipid_class_totalabund <- df_lipid_classes %>% 
@@ -311,6 +405,7 @@ annotation_df <- plt_total_lipid_data %>%
       p_value < 0.001 ~ "***",
       p_value < 0.01 ~ "**",
       p_value < 0.05 ~ "*",
+      p_value < 0.1 ~ ".",
       TRUE ~ ""
     )
   )
@@ -425,7 +520,7 @@ plot_FLG_mut_vs_totalNMF <- df_flg_nmf %>%
 # Linear regression  - mutFLG vs expression 
 df_lmer_flg_nmf <- df_flg_nmf %>% 
     select(study_id, skin_type, visit, norm_expr, diag.flg) %>% 
-    filter(!is.na(norm_expr) & skin_type %in%  c("LE", "NL")) %>%
+    filter(!is.na(norm_expr) & skin_type %in%  c("LE", "NL", "SK")) %>%
     distinct()
 
 lm_flg_nmf_mut_vs_gene <- lmerTest::lmer(norm_expr ~ diag.flg * skin_type * visit + (1|study_id), data = df_lmer_flg_nmf)
@@ -438,7 +533,7 @@ df_FLG_mut_vs_totalNMF <- df_flg_nmf %>%
   #filter(study_period == "flare") %>% 
   select(study_id, study_period, visit, skin_type, nmf_factor, nmf_conc, diag.flg) %>% 
   pivot_wider(id_cols = c(study_id, study_period, visit, skin_type, diag.flg), names_from = nmf_factor, values_from = nmf_conc) %>%
-  filter(skin_type %in%  c("LE", "NL")) 
+  filter(skin_type %in%  c("LE", "NL", "SK")) 
 
 lm_flg_nmf_mut_vs_nmf <- lmerTest::lmer(log2(totalNMF_corrected) ~ diag.flg * skin_type * study_period + (1|study_id), data = df_FLG_mut_vs_totalNMF)
 summary(lm_flg_nmf_mut_vs_nmf)
@@ -484,7 +579,7 @@ margin <- theme(plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm"))
 
 #Convert heatmaps to grobs 
 g <- list(
-  grid.grabExpr(draw(ht, heatmap_legend_side = "bottom", annotation_legend_side = "bottom")),
+  grid.grabExpr(draw(ht, heatmap_legend_side = "bottom")),
   plt_total_lipid,
   plt_lipid_class_relabund,
   nmf_figures$fig_profiles

@@ -342,6 +342,47 @@ analyzeNMF <- function(nmf_data, meta, out_dir = NULL) {
       padj = p.adjust(p.value, "fdr")
     ) %>%
     ungroup()
+
+      #---------------------------------------------
+      # Day-wise t-test: Patient Groups vs Healthy Controls
+      #---------------------------------------------
+        cat("Performing day-wise t-tests vs healthy controls...\n")
+        # Only keep samples with skin_type info and numeric concentration
+        nmf_merged <- nmf_data %>%
+          left_join(meta, by = "sample") %>%
+          filter(!is.na(skin_type), !is.na(conc_corrected), !is.na(visit))
+
+        # Run t-test for each feature, skin_type (LE/NL), and visit vs healthy controls (SK)
+        nmf_ttest_results <- nmf_merged %>%
+          filter(skin_type %in% c("LE", "NL")) %>%
+          group_by(feature, skin_type, visit) %>%
+          do({
+            patient_vals <- .$conc_corrected
+            healthy_vals <- nmf_merged$conc_corrected[
+              nmf_merged$skin_type == "SK" &
+              nmf_merged$feature == unique(.$feature) &
+              nmf_merged$visit == "01"
+            ]
+            # Only run t-test if both groups have at least 2 non-missing values
+            if (sum(!is.na(patient_vals)) >= 2 && sum(!is.na(healthy_vals)) >= 2) {
+              broom::tidy(t.test(patient_vals, healthy_vals))
+            } else {
+              tibble(
+                estimate = NA_real_,
+                statistic = NA_real_,
+                p.value = NA_real_,
+                conf.low = NA_real_,
+                conf.high = NA_real_,
+                method = "t-test",
+                alternative = "two.sided"
+              )
+            }
+          }) %>%
+          ungroup()
+        # Adjust p-values for multiple testing (FDR)
+        nmf_ttest_results <- nmf_ttest_results %>%
+          mutate(p_adj = p.adjust(p.value, method = "fdr"))
+        results$daywise_vs_healthy <- nmf_ttest_results
   
   results$models <- models
   results$model_results <- model_results_combined
@@ -533,6 +574,9 @@ results$skin_type_comparisons <- df_long %>%
               file.path(out_dir, "nmf_skin_type_comparisons.csv"))
     write_csv(results$nmf_rel_abund, 
               file.path(out_dir, "nmf_rel_abund.csv"))          
+
+    write_csv(results$daywise_vs_healthy, 
+          file.path(out_dir, "nmf_daywise_vs_healthy.csv"))
     
     # Save the complete results object
     write_rds(results, file.path(out_dir, "nmf_analysis_complete.rds"))

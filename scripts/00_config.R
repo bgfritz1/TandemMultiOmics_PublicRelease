@@ -1845,6 +1845,8 @@ LatexToWordCaption <- function(caption) {
   } else {
     # Word/HTML: convert \textbf{...} to **...**
     caption <- gsub("\\\\textbf\\{([^\\}]*)\\}", "**\\1**", caption)
+    # Word/HTML: convert \textsubscript{...} to ~...~
+    caption <- gsub("\\\\textsubscript\\{([^}]*)\\}", "~\\1~", caption)
     return(caption)
   }
 }

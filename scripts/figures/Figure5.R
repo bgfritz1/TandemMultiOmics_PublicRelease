@@ -59,11 +59,11 @@ generateNMFFigures <- function(nmf_results,
   # Prepare data for period-specific analysis
   nmf_long <- nmf %>%
     dplyr::left_join(meta, by = "sample") %>%
-    dplyr::filter(skin_type %in% c("LE", "NL", "Control")) %>% 
+    dplyr::filter(skin_type %in% c("LE", "NL", "SK")) %>% 
     dplyr::mutate(
       visit = factor(visit, levels = c("01", "02", "03", "04", "05", 
                                        "06", "07", "08", "09", "10")),
-      skin_type = factor(skin_type, levels = c("LE", "NL", "Control")), 
+      skin_type = factor(skin_type, levels = c("LE", "NL", "SK")), 
       feature = factor(feature, levels = names(nmf_colors)),
       conc_for_log = ifelse(conc_corrected > 0 & !is.na(conc_corrected), conc_corrected, NA_real_),
       log_conc = log(conc_for_log), # Natural log; NA for non-positive or NA conc_corrected
@@ -373,44 +373,96 @@ generateNMFFigures <- function(nmf_results,
   # Filter data for plotting
   nmf_plot_data <- nmf_long %>% 
     filter(!is.na(log_conc) & below_LOD == FALSE)
+
+  # Get data for paired t-tests
+  totalnmf_stats <- read_delim(file.path(tab_dir, "nmf", "nmf_skin_type_comparisons.csv"))
+
+  # Calculate mean and SD for control group (SK) across all visits
+  control_stats <- nmf_plot_data %>%
+    filter(feature == "totalNMF", skin_type == "SK") %>%
+    summarize(
+      mean_log_conc = mean(log_conc, na.rm = TRUE),
+      sd_log_conc = sd(log_conc, na.rm = TRUE)
+    )
+
+  # Set up annotation for totalNMF plot
+  df_total_tlss_annot <- nmf_plot_data %>% 
+    filter(feature == "totalNMF") %>% 
+    group_by(visit, feature) %>% 
+    summarize(y_pos = max(log_conc, na.rm = TRUE) + 0.2) %>% 
+    left_join(totalnmf_stats, by = c("visit", "feature")) %>% 
+    mutate(
+      signif = case_when(
+        padj < 0.001 ~ "***",
+        padj < 0.01 ~ "**",
+        padj < 0.05 ~ "*",
+        TRUE ~ ""
+    )
+  )
   
   # Create total TLSS plot (top)
-  fig_total_tlss <- nmf_plot_data %>%
-    filter(feature == "totalNMF") %>%
-    ggplot(aes(x = visit, y = log_conc, color = skin_type)) +
-    geom_vline(xintercept = 5.5, linetype = "dashed", color = "gray80", alpha = 0.7) +
-    geom_point(alpha = 0.4, size = 1.5, position = position_jitter(width = 0.2, seed = 123)) +
-    geom_smooth(aes(group = skin_type), method = "loess", se = TRUE, alpha = 0.2, span = 0.8, linewidth = 1.2) +
-    scale_color_manual(values = SkinTypeCols, labels = SkinTypeLabels) +
-    scale_x_discrete(expand = expansion(add = 0.7)) +
-    labs(
-      title = "Total Natural Moisturizing Factor (NMF)",
-      x = "Study Visit",
-      y = "ln(Total NMF Concentration)",
-      color = "Skin Type"
-    ) +
-    theme_minimal(base_size = 10) +
-    theme(
-      plot.title = element_text(size = 11, face = "bold", hjust = 0.5, margin = margin(b = 15)),
-      axis.title = element_text(size = 11, face = "bold"),
-      axis.text = element_text(size = 11),
-      axis.text.x = element_text(angle = 45, hjust = 1),
-      legend.position = c(0.9,0.3),
-      legend.title = element_text(size = 10, face = "bold"),
-      legend.text = element_text(size = 9),
-      panel.grid.minor = element_blank(),
-      panel.grid.major = element_line(color = "gray90"),
-      plot.margin = margin(t = 10, r = 20, b = 10, l = 20)
-    )
+ fig_total_tlss <- nmf_plot_data %>%
+  filter(feature == "totalNMF" & !skin_type == "SK") %>%
+  ggplot(aes(x = visit, y = log_conc, color = skin_type)) +
+  geom_vline(xintercept = 5.5, linetype = "dashed", 
+    color = "gray80", alpha = 0.7) +
+  geom_point(alpha = 0.4, size = 1.5, position = position_jitter(width = 0.2, seed = 123)) +
+  geom_smooth(aes(group = skin_type), method = "loess", se = TRUE, alpha = 0.2, span = 0.8, linewidth = 1.2) +
+  # Control group mean (dashed, bold)
+  geom_hline(yintercept = control_stats$mean_log_conc, linetype = "dashed", color = "black", size = 1.2) +
+  # Control group SD (dotted, thin)
+  #geom_hline(yintercept = control_stats$mean_log_conc - control_stats$sd_log_conc, 
+  #  linetype = "dotted", color = "black", size = 0.8) +
+  #geom_hline(yintercept = control_stats$mean_log_conc + control_stats$sd_log_conc, 
+  #  linetype = "dotted", color = "black", size = 0.8) +
+  # Annotate mean line
+  #annotate("text", x = 1, y = control_stats$mean_log_conc, label = "Control Mean", 
+  #         vjust = -1, hjust = 0, color = "black", size = 4, fontface = "bold") +
+  scale_color_manual(values = SkinTypeCols, labels = SkinTypeLabels) +
+  scale_x_discrete(expand = expansion(add = 0.7)) +
+  geom_text(
+    data = df_total_tlss_annot,
+    aes(x = factor(visit), y = y_pos, label = signif),
+    inherit.aes = FALSE,
+    size = 7
+  ) +
+  labs(
+    title = "Total Natural Moisturizing Factor (NMF)",
+    x = "Study Visit",
+    y = expression(paste("ln(NMF concentration [nmol NMF/ ", mu, "g protein])")),
+    color = "Skin Type", 
+    caption = "Dashed line represents mean of the control (non-AD) group"
+  ) +
+  theme_minimal(base_size = 10) +
+  theme(
+    plot.title = element_text(size = 11, face = "bold", hjust = 0.5, margin = margin(b = 15)),
+    axis.title = element_text(size = 11, face = "bold"),
+    axis.text = element_text(size = 11),
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    legend.position = c(0.9,0.3),
+    legend.title = element_text(size = 10, face = "bold"),
+    legend.text = element_text(size = 9),
+    panel.grid.minor = element_blank(),
+    panel.grid.major = element_line(color = "gray90"),
+    plot.margin = margin(t = 10, r = 20, b = 10, l = 20)
+  )
     
   # Create individual component plots
   individual_components <- c("PCA", "HIS", "transUCA", "cisUCA", "totalUCA")
   component_plots <- list()
   
   for(comp in individual_components) {
+    control_stats <- nmf_plot_data %>%
+    filter(feature == "totalNMF", skin_type == "SK", feature == comp) %>%
+    summarize(
+      mean_log_conc = mean(log_conc, na.rm = TRUE),
+      sd_log_conc = sd(log_conc, na.rm = TRUE)
+    )
+
     component_plots[[comp]] <- nmf_plot_data %>%
       filter(feature == comp) %>%
       ggplot(aes(x = visit, y = log_conc, color = skin_type)) +
+      geom_hline(yintercept = control_stats$mean_log_conc, linetype = "dashed", color = "black", size = 1.2) +
       geom_vline(xintercept = 5.5, linetype = "dashed", color = "gray80", alpha = 0.7) +
       geom_point(alpha = 0.4, size = 1.2, position = position_jitter(width = 0.2, seed = 123)) +
       geom_smooth(aes(group = skin_type), method = "loess", se = TRUE, alpha = 0.2, span = 0.8, linewidth = 1) +
