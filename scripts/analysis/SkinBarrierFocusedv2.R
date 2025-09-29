@@ -152,12 +152,12 @@ rna_mat <- as.matrix(rna_interesting_ordered[,grepl("Visit", colnames(rna_intere
 row_ha <- rowAnnotation(
   Group = factor(rna_interesting_ordered$group, 
                  levels = c("skin barrier", "cornified envelope", "tight junction")),
-  Flare_group = gsub("Flare_", "", rna_interesting_ordered$flare_group), 
-  treat_group = gsub("Treat_", "", rna_interesting_ordered$treat_group),
-  col = list("Gene Group" = c(
-    "skin barrier" = "#1f77b4", 
-    "cornified envelope" = "#ff7f0e", 
-    "tight junction" = "#2ca02c"
+  "Flare Group" = gsub("Flare_", "", rna_interesting_ordered$flare_group), 
+  "Treat Group" = gsub("Treat_", "", rna_interesting_ordered$treat_group),
+  col = list("Group" = c(
+    "skin barrier" = "#eae566", 
+    "cornified envelope" = "#d35466", 
+    "tight junction" = "#76e6b8"
   )),
   show_annotation_name = TRUE, 
   annotation_name_side = "top"
