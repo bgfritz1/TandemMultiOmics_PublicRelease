@@ -24,71 +24,44 @@ meta <- read_delim(file.path(tab_dir, "01_metadata_samples.csv"))
 
 # Reference list of skin-barrier, cornified envelope, and tight-junction genes
 
-barrier_gene_names <- c(
-  # Filaggrin and related
-  "FLG", "FLG2",
-  # Ceramide synthases and lipid barrier
-  "CERS3", "ELOVL1", "ELOVL4", "ELOVL5", "ELOVL6",
-  "SLC27A4", "ABCA12", "AQP3",
+ce_keratin_genes <- c(
   # Cornified envelope proteins
-  "LORICRIN", "IVL", "SPRR1A", "SPRR1B", "SPRR2A", "SPRR2B", "SPRR3", "SPRR4",
-  "LCE1A", "LCE1B", "LCE1C", "LCE2A", "LCE2B", "LCE2C", 
-  "LCE3A", "LCE3B", "LCE3C", "LCE3D", "LCE3E",
+  "LORICRIN", "LOR", "IVL", "SPRR1A", "SPRR1B", "SPRR2A", "SPRR2B", "SPRR2C", "SPRR2D", "SPRR2E", "SPRR2F", "SPRR3", "SPRR4",
+  "LCE1A", "LCE1B", "LCE1C", "LCE1D", "LCE1E", "LCE2A", "LCE2B", "LCE2C", "LCE2D", "LCE2E",
+  "LCE3A", "LCE3B", "LCE3C", "LCE3D", "LCE3E", "LCE4A", "LCE5A",
   "EVPL", "PPL", "CNFN", "RPTN", "HRNR",
   # S100 proteins
-  "S100A7", "S100A8", "S100A9",
+  "S100A7", "S100A8", "S100A9", "S100A10", "S100A11", "S100A12",
   # Keratins
   "KRT1", "KRT5", "KRT10", "KRT14",
-  # Cystatin, desmogleins, desmocollins
-  "CSTA", "DSG1", "DSG3", "DSC1",
-  # Caspase
-  "CASP14",
-  # Claudins and tight junction overlap
-  "CLDN1", "CLDN4", "CLDN7",
-  # Tight junction proteins
-  "TJP1", "TJP2", "TJP3",
+  # Desmosomal/cornified envelope
+  "CSTA", "DSG1", "DSG3", "DSC1", "CASP14", "PERP", "TGM1", "TGM3", "TGM5",
   # Envoplakin, Periplakin
-  "ENV", "PERI",
-  # Transglutaminases
-  "TGM1", "TGM3", "TGM5",
-  # PERP
-  "PERP"
+  "ENV", "PERI"
 )
 
 # Define cornified envelope protein genes
-ce_gene_names <- c(
-"LOR", "IVL", 
-"SPRR1A","SPRR1B","SPRR2A","SPRR2B","SPRR2C","SPRR2D","SPRR2E","SPRR2F","SPRR3",
-"LCE1A","LCE1B","LCE1C","LCE1D","LCE1E","LCE2A","LCE2B","LCE2C",
-"LCE2D","LCE2E","LCE3A","LCE3B","LCE3C","LCE3D","LCE3E","LCE4A",
-"LCE5A",
-"EVPL", "PPL", "TGM1", "TGM3", "TGM5", "CNFN",
-"S100A7",
-"S100A8",
-"S100A9",
-"S100A10",
-"S100A11",
-"S100A12","RPTN", "FLG", "FLG2",
-"HRNR", "CSTA", "DSG1", "DSG3", "DSC1", "CASP14", 
-"RPTN",
-"CNFN"
-)
-
 tight_junction_genes <- c(
   "CLDN1", "CLDN4", "CLDN7", "OCLN", "TJP1", "TJP2", "TJP3",
   "JAM1", "JAM2", "JAM3", "CGN", "MARVELD2", "PARD3", "PARD6A", "MPDZ", "ACTN4",
   "GJA1", "GJB2", "GJB1", "GJA5", "LAMB3", "LAMC2", "LAMA3", "TJAP1"
 )
 
+lipid_barrier_genes <- c(
+  "FLG", "FLG2",
+  "CERS3", "ELOVL1", "ELOVL4", "ELOVL5", "ELOVL6",
+  "SLC27A4", "ABCA12", "AQP3"
+)
+
 # Combine all genes and map to group
-all_genes <- unique(c(barrier_gene_names, ce_gene_names, tight_junction_genes))
-gene_group <- rep("skin barrier", length(barrier_gene_names))
-gene_group <- c(gene_group, rep("cornified envelope", length(ce_gene_names)), rep("tight junction", length(tight_junction_genes)))
-gene_group_map <- tibble(gene=unique(c(barrier_gene_names, ce_gene_names, tight_junction_genes)),
+all_genes <- unique(c(ce_keratin_genes, tight_junction_genes, lipid_barrier_genes))
+gene_group <- rep("skin barrier", length(ce_keratin_genes))
+gene_group <- c(gene_group, rep("cornified envelope", length(tight_junction_genes)), rep("tight junction", length(lipid_barrier_genes)))
+gene_group_map <- tibble(gene=unique(c(ce_keratin_genes, tight_junction_genes, lipid_barrier_genes)),
                          group=NA)
-gene_group_map$group[gene_group_map$gene %in% barrier_gene_names] <- "skin barrier"
-gene_group_map$group[gene_group_map$gene %in% ce_gene_names] <- "cornified envelope"
-gene_group_map$group[gene_group_map$gene %in% tight_junction_genes] <- "tight junction"
+gene_group_map$group[gene_group_map$gene %in% ce_keratin_genes] <- "Cornified Envelope/Keratinization"
+gene_group_map$group[gene_group_map$gene %in% tight_junction_genes] <- "Tight junctions"
+gene_group_map$group[gene_group_map$gene %in% lipid_barrier_genes] <- "Lipid Barrier"
 
 # Add ensembl_gene_ids 
 gene_group_map <- gene_group_map %>% 
@@ -339,7 +312,7 @@ plt_lipid_class_relabund <-
         x = "Visit",
         y = "Compositional Abundance (%)",
         color = "Lipid Class",
-        title = "Longitudinal Lipid Class Abundance in Lesional Skin", 
+        title = "Lipid Class Abundance in Lesional Skin", 
         caption = 
           "Asterisks represent significant difference in 
           lipid composition compared to visit 1 
@@ -371,7 +344,7 @@ plt_lipid_class_totalabund <- df_lipid_classes %>%
       x = "Visit",
       y = "Total Abundance (log2(nmol))",
       color = "Lipid Class",
-      title = "C. Longitudinal Lipid Class Abundance in Lesional Skin"
+      title = "C. Lipid Class Abundance in Lesional Skin"
     ) +
     theme_classic(base_size = 9) +
     theme(
