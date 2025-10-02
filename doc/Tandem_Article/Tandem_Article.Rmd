@@ -614,18 +614,44 @@ summary_go_treat <- df_enrichment %>%
 
 ```
 
-### Inflammatory gene expression during flare and topical corticosteroid treatment
+### Longituindal patterns of gene expression and cytokine production during flare
    
-To explore temporal patterns in the immunologic landscape during flares, we performed differential gene-expression 
-analysis on `r nrow(df_rna_all)` RNA-sequencing samples, comparing lesional and non-lesional skin. This identified 
-`r df_rna_summary %>% filter(comparison == "Visit_01") %>% pull(n_total)`,
-`r df_rna_summary %>% filter(comparison == "Visit_03") %>% pull(n_total)`, and 
-`r df_rna_summary %>% filter(comparison == "Visit_05") %>% pull(n_total)` differentially expressed genes on 
-visits 1,3 and 5 of the flare period, respectively (Figure `r FormatXrefs("fig:fig-rna")`A). During the treatment period, we identified 
-`r df_rna_summary %>% filter(comparison == "Visit_06") %>% pull(n_total)`,
-`r df_rna_summary %>% filter(comparison == "Visit_08") %>% pull(n_total)`, and 
-`r df_rna_summary %>% filter(comparison == "Visit_10") %>% pull(n_total)` DE genes on visits 6, 8, and 10 
-(Figure `r FormatXrefs("fig:fig-rna")`C). 
+To capture the temporal gene-expression changes, we performed differential gene-expression 
+analysis on a total of `r nrow(meta %>% filter(analysis == "RNA") %>% distinct(sample))` RNA-sequencing samples 
+from lesional, non-lesional, and non-AD skin. Using a DESeq2 model fitted to the full data set, we 
+contrasted lesional and non-lesional skin on each study day to identify significantly differentially-expressed genes (DEGs)
+(Figure `r FormatXrefs("fig:fig-rna")`A). This analysis identified a total of 
+`r df_rna_summary %>% filter(comparison == "Visit_01") %>% pull(n_total)` DEGs at visit 1, 
+`r df_rna_summary %>% filter(comparison == "Visit_03") %>% pull(n_total)` at visit 3, and 
+`r df_rna_summary %>% filter(comparison == "Visit_05") %>% pull(n_total)` at visit 5 during the flare period. 
+During the treatment period, we observed 
+`r df_rna_summary %>% filter(comparison == "Visit_06") %>% pull(n_total)` DEGs at visit 6, 
+`r df_rna_summary %>% filter(comparison == "Visit_08") %>% pull(n_total)` at visit 8, and 
+`r df_rna_summary %>% filter(comparison == "Visit_10") %>% pull(n_total)` at visit 10.
+Interestingly, the maximum number of DEGs was obtained in the middle of the flare period (Visit 03), 
+while the maximum number of DEGs during the treatment period were identified on the first treatment day
+(Visit 06). The number of DEGs demosntrated a weak correlation to TLSS score 
+(r = 0.63) across the flare period, but highly correlated to TLSS scores over the treatment period (r = 0.97). 
+
+To identify longitudinal patterns, we explored the persistence of individual DEGs 
+across consecutive study days. The majority of DEGs 
+(n = `r nrow(df_longit_features %>% filter(grepl("Flare_PersistentEarly", flare_group)))`) demonstrated 
+persistent differential expression throughout the flare period. These genes 
+suggested significant activation of immune pathways, including cytokine signaling 
+(IL1B, IL6, CXCL8, CXCL10), chemokine-drive recruitment of leukocytes 
+(CXCL1, CXCL2, CXCL3, CXCL6, CXCL9, CCR5), adaptive and innate immune activation (IFNG, CD3D, CD19, CD79A), 
+and antimicrobial defense (S100A8, S100A9, LCN2, DEFB4A). The skin battier also demonstrated persistent 
+upregulation of skin barrier integrity and extracellular matrix remodeling pathways
+(FLG, LOR, COL1A1, MMP9) (Figure `r FormatXrefs("fig:fig-rnago-flare")`B). Similarly, we 
+identified immune processes, which were activated later in the flare. These included T-cell activation and 
+survival signals (JUNB,CD27,CARD11, CARMIL2, RASAL3, CCDC88B), eosinophil recruitment (CCL24), natural killer-cells
+(NCR3). We also identified tissue restructuring genes activated later in the flare (ADAMTS16, COL4A1, MMP25). 
+We further identified genes, which showed temporary differential expression, but were not sustained through the flare. 
+For example, many genes only were differentialyl expressed during the mid-flare, including any genes important for T-cell and NK cell activation 
+(FGR, ZAP70, CD247, CD244, SLAMF6, CD96, THEMIS, RHO), B-cell regulation/signaling (FCRL3,FCRL5,FCMR,KLHL6, BLK, CRTAM), 
+chromatin remodelling and cell proliferation (KIF14,KIF2C,CDCA5,H1-3,H2BC3,H3C10,H3C13, H3C15). THis suggests coordinated activation
+of important immune processes during flare progression.
+
 
 To identify genes which follow similar temporal trajectories, we defined a set of 
 criteria to explain various longitudinal patterns. "Persistent" effects are those who 
