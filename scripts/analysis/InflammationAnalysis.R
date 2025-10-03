@@ -652,6 +652,9 @@ ht <- Heatmap(
   hm_mat,
   name = "log2FC",
   col = col_fun,
+  heatmap_legend_param = list(
+    direction = "horizontal"
+  ),
   show_row_names = TRUE,
   show_column_names = TRUE,
   cluster_rows = FALSE,
@@ -677,7 +680,7 @@ for (i in seq_along(flare_groups)) {
 
 # Export the heatmap as a PNG file
 png("scratch/heatmap_with_ggplots.png", width = 10, height = 12, units = "in", res = 300)
-draw(ht, heatmap_legend_side = "right", annotation_legend_side = "bottom")
+draw(ht, heatmap_legend_side = "bottom", annotation_legend_side = "bottom")
 for (i in seq_along(flare_groups)) {
   decorate_annotation("gg", slice = i, {
     grid.draw(my_grobs[[i]])
@@ -709,7 +712,7 @@ g <- list(
   rna_figs$rna_seq_figs$de_updown,
   #Heatmap with annotations
   grid.grabExpr({
-    draw(ht, heatmap_legend_side = "right", annotation_legend_side = "bottom")
+    draw(ht, heatmap_legend_side = "bottom", annotation_legend_side = "bottom")
     for (i in seq_along(flare_groups)) {
       decorate_annotation("gg", slice = i, {
         grid.draw(my_grobs[[i]])
@@ -726,9 +729,9 @@ p.final <- arrangeGrob(grobs = g, layout_matrix = lay)
 
 p <- as_ggplot(p.final) +
   cowplot::draw_plot_label(
-    label = c("A", "B", "C", "D"), 
-    x = c(0, 0.5, 0.5, 0.5), 
-    y = c(1, 1, 0.70, 0.35)
+    label = c("A", "B", "C", "D", "E", "F"),
+    x = c(0, 0, 0.3, 0.78, 0, 0.65), 
+    y = c(1, 0.6, 1, 1, 0.33, 0.33)
   )
 
 ggsave(filename = file.path("scratch/", "rna_fig_TEST.png"),

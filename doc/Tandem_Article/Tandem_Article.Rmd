@@ -388,7 +388,7 @@ fig.severity.cap <- LatexToWordCaption(fig.severity.cap)
 knitr::include_graphics(file.path(here::here(), "/results/generated_figures/tlss/Fig1_Final.png"))
 ```
 
-## Longitudinal changes in the structure of the skin barrier during flare and treatment 
+## RNA-seq, lipid, and NMF charachterization of the skin barrier during flare and treatment
 ```{r barrier}
 
 lipid_paired <- read_delim(file.path(here::here(), "results/generated_data/lipid", "df_paired_visit_ttest.csv"))
@@ -415,7 +415,7 @@ n_sig_flare <- sum(!is.na(rna_barrier$flare_group))
 
 ```
 
-### Patterns of gene expression in the skin barrier
+### Gene Expression Changes in the skin barrier 
 
 To identify longitudinal changes in the skin barrier, we first investigated gene-expression changes 
 of 90 genes associated with the skin barrier, cornified envelope, tight junctions, and epidermal differentiation complex. 
@@ -556,7 +556,10 @@ knitr::include_graphics(file.path(here::here(), "/results/generated_figures/skin
 ```
 
 
-## Temporal changes in inflammatory gene expression and cytokine protein levels during flare and treatment
+#### Temporal inflammatory and remodeling patterns during flare 
+
+*RNA-sequencing*  
+
 
 ```{r rna-seq, echo = F, message = F}
 
@@ -614,8 +617,6 @@ summary_go_treat <- df_enrichment %>%
 
 ```
 
-### Longituindal patterns of gene expression and cytokine production during flare
-   
 To capture the temporal gene-expression changes, we performed differential gene-expression 
 analysis on a total of `r nrow(meta %>% filter(analysis == "RNA") %>% distinct(sample))` RNA-sequencing samples 
 from lesional, non-lesional, and non-AD skin. Using a DESeq2 model fitted to the full data set, we 
@@ -630,57 +631,84 @@ During the treatment period, we observed
 `r df_rna_summary %>% filter(comparison == "Visit_10") %>% pull(n_total)` at visit 10.
 Interestingly, the maximum number of DEGs was obtained in the middle of the flare period (Visit 03), 
 while the maximum number of DEGs during the treatment period were identified on the first treatment day
-(Visit 06). The number of DEGs demosntrated a weak correlation to TLSS score 
+(Visit 06). The number of DEGs demonstrated a weak correlation to TLSS score 
 (r = 0.63) across the flare period, but highly correlated to TLSS scores over the treatment period (r = 0.97). 
 
 To identify longitudinal patterns, we explored the persistence of individual DEGs 
 across consecutive study days. The majority of DEGs 
 (n = `r nrow(df_longit_features %>% filter(grepl("Flare_PersistentEarly", flare_group)))`) demonstrated 
-persistent differential expression throughout the flare period. These genes 
-suggested significant activation of immune pathways, including cytokine signaling 
-(IL1B, IL6, CXCL8, CXCL10), chemokine-drive recruitment of leukocytes 
+persistent differential expression throughout the flare period (Figure `r FormatXrefs("fig:fig-rna")`B). These 
+genes revealed suggested significant activation of immune pathways, including cytokine signaling 
+(IL-20, Il-36, IL1B, IL6, CXCL8, CXCL10), chemokine-drive recruitment of leukocytes 
 (CXCL1, CXCL2, CXCL3, CXCL6, CXCL9, CCR5), adaptive and innate immune activation (IFNG, CD3D, CD19, CD79A), 
-and antimicrobial defense (S100A8, S100A9, LCN2, DEFB4A). The skin battier also demonstrated persistent 
+and antimicrobial defense (S100A8, S100A9, LCN2, DEFB4A). The skin barrier also demonstrated persistent 
 upregulation of skin barrier integrity and extracellular matrix remodeling pathways
-(FLG, LOR, COL1A1, MMP9) (Figure `r FormatXrefs("fig:fig-rnago-flare")`B). Similarly, we 
-identified immune processes, which were activated later in the flare. These included T-cell activation and 
+(FLG, LOR, COL1A1, MMP9), and overespression of keratins (KRT76, KRT6B, KRT73). Similarly, we 
+identified immune processes, which were activated in the 'mid' or 'late' flare. These included T-cell activation and 
 survival signals (JUNB,CD27,CARD11, CARMIL2, RASAL3, CCDC88B), eosinophil recruitment (CCL24), natural killer-cells
 (NCR3). We also identified tissue restructuring genes activated later in the flare (ADAMTS16, COL4A1, MMP25). 
 We further identified genes, which showed temporary differential expression, but were not sustained through the flare. 
-For example, many genes only were differentialyl expressed during the mid-flare, including any genes important for T-cell and NK cell activation 
+For example, many genes only were differentially expressed during the mid-flare, including any genes important for T-cell and NK cell activation 
 (FGR, ZAP70, CD247, CD244, SLAMF6, CD96, THEMIS, RHO), B-cell regulation/signaling (FCRL3,FCRL5,FCMR,KLHL6, BLK, CRTAM), 
-chromatin remodelling and cell proliferation (KIF14,KIF2C,CDCA5,H1-3,H2BC3,H3C10,H3C13, H3C15). THis suggests coordinated activation
+chromatin remodelling and cell proliferation (KIF14,KIF2C,CDCA5,H1-3,H2BC3,H3C10,H3C13, H3C15). This suggests coordinated activation
 of important immune processes during flare progression.
 
+*Cytokines*  
 
-To identify genes which follow similar temporal trajectories, we defined a set of 
-criteria to explain various longitudinal patterns. "Persistent" effects are those who 
-become differentially expressed either on Visit 1 
-("Early", n = `r nrow(df_longit_features %>% filter(grepl("Flare_PersistentEarly", flare_group)))` genes), Visit 3 
-("Middle", n = `r nrow(df_longit_features %>% filter(grepl("Flare_PersistentMid", flare_group)))` genes), or Visit 5 
-("Late", n = `r nrow(df_longit_features %>% filter(grepl("Flare_PersistentLate", flare_group)))` genes) and 
-remain differentially expressed through the remainder of
-the flare period. "Transient" effects were those who are differentially expressed at some point during the
-flare, but become non-DE by visit 5. Genes which were only DE at Visit 1 were termed "early transient" 
-(n = `r nrow(df_longit_features %>% filter(grepl("Flare_TransientEarly", flare_group)))`), 
-while genes which were DE throughout visit 1 and visit 3, were termed "late transient"
-(n = `r nrow(df_longit_features %>% filter(grepl("Flare_TransientLate", flare_group)))`). Genes which were only DE
-on visit 3 were termed "middle" transient (n = `r nrow(df_longit_features %>% filter(grepl("Flare_TransientMid", flare_group)))`) 
-(Figure `r FormatXrefs("fig:fig-rnago-flare")`A). 
+```{r cytokine, echo=FALSE, message=FALSE, include=FALSE, results='hide'}
 
-This identified many "early persistent" genes, which were highly differentially expressed
-in LE skin already from the start of the study - suggesting a rapid onset of inflammation. 
-These genes represented many known AD-associated inflammatory genes, such as S100As,
-antimicrobial peptides (DEFB4A/B), MMPs (MMP1,MMP12), pro-inflammatory 
-cytokines and chemokines (IL20, CXCL6, CXCL1, IL13, and IL6, CXCL8, CCL1, CCL17), 
-keratins (KRT17, KRT6AB), and others. We performed a gene-set overrepresentation 
-analysis and identified clear overrepresentation of the "response to chemokine", 
-"humoral immune response", "cell chemotaxis", and "response to molecule of bacterial 
-origin" among the most significant GO:BP pathways (Figure `r FormatXrefs("fig:fig-rnago-flare")`B). 
-Interestingly, when considering the "transient" pathways, we identified that pathways
-associated with acute inflammation were transiently expressed in the beginning of the flare,
-but became non-significant by the end. Contrarily, regulatory pathways, such 
-as regulation of T-cell activation and proliferation (CCL5, CDE3E, IL23A, IL23R, IRF1) were activated during the mid-flare. 
+# Import Cytokine Data 
+
+df_cyto <- read_delim(file.path(tab_dir, "cyto", "cyto_preprocessed_long.csv"))
+df_cyto_qual <- read_delim(file.path(tab_dir, "cyto", "cytokine_quality.csv"))
+model_results <- read_delim(file.path(tab_dir, "cyto", "model_results.csv"))
+
+n_cytotapes_ad <- length(grep("TM_[0-9]+_[0-9]+_CYTO_(LE)|(NL)", unique(df_cyto$sample)))
+n_cytotapes_control <- length(grep("TM_[0-9]+R_[0-9]+_CYTO_SK", unique(df_cyto$sample)))
+
+```
+
+We further examined the concentrations of `r length(unique(df_cyto %>% pull(feature)))` cytokine
+proteins in `r n_cytotapes_ad` tape-strips collected daily from the lesional and non-lesional skin 
+of AD participants during the flare and treatment periods as well as `r n_cytotapes_control` 
+tape-strips from healthy volunteers. The majority of cytokines were detectable in all 
+samples - especially in lesional skin. However, cytokines 
+such as Il-31, MIP-3$\alpha$, IP-10, and MDC often fell below the limit of detection in 
+non-lesional skin (Supplementary Figure X). There was a clear seperation of cytokine profiles
+between lesional and non-lesional skin (Supplementary Figure X). 
+
+At flare baseline (Visit 1), nearly all measured cytokines, except for IL-22 and IL-1$\alpha$, 
+were significantly elevated in lesional skin compared to non-lesional (Figure `r FormatXrefs("fig:fig-rna")`D) . In particular, IL-18 
+(`r model_results$estimate[model_results$feature=="IL-18" & model_results$term=="skin_typeNL"]` log\textsubscript{2}-fold higher in LE, 
+p = `r format(model_results$p.value[model_results$feature=="IL-18" & model_results$term=="skin_typeNL"], scientific=TRUE, digits=2)`) 
+and IL-1RA 
+(`r model_results$estimate[model_results$feature=="IL-1RA" & model_results$term=="skin_typeNL"]` log\textsubscript{2}-fold higher in LE, 
+p = `r format(model_results$p.value[model_results$feature=="IL-1RA" & model_results$term=="skin_typeNL"], scientific=TRUE, digits=2)`) 
+demonstrated the largest differences.  Over the flare period, IL-18 increased by 
+`r format(model_results$estimate[model_results$feature=="IL-18" & model_results$term=="visit_rel"], digits=3)` log\textsubscript{2}-fold per day 
+(p = `r format(model_results$p.value[model_results$feature=="IL-18" & model_results$term=="visit_rel"], scientific=TRUE, digits=2)`), 
+while IL-31 rose very slightly by `r format(model_results$estimate[model_results$feature=="IL-31" & model_results$term=="visit_rel"], digits=2)` 
+log\textsubscript{2}-fold per day (p = `r format(model_results$p.value[model_results$feature=="IL-31" & model_results$term=="visit_rel"], scientific=TRUE, digits=2)`). 
+Interestingly, the concentration of IL-8 slightly decreased in LE skin during flare 
+`r format(model_results$estimate[model_results$feature=="IL-8" & model_results$term=="visit_rel"], digits=2)` log\textsubscript{2}-fold per day 
+(p = `r format(model_results$p.value[model_results$feature=="IL-8" & model_results$term=="visit_rel"], scientific=TRUE, digits=2)`). Other cytokines 
+did not display significant longitudinal changes during flare. We further investigated the correlation 
+between cytokine levels and TLSS score in lesional skin, with Il-18, IL-8, IP-10, and TARC demonstrating significant, moderate correlations to TLSS 
+score. We also tested intra-cytokine correlations during flare and observed two distinct groups of correlated cytokines (Figure `r FormatXrefs("fig:fig-rna")`E). 
+The first group contained IL-22, MDC, VEGF, IP-10, IL-8, and TARC, while the second contained IL-18, IL-1RA, IL-31, and IL-33, suggesting the
+presence of parallel inflammatory processes. 
+
+
+#### Longituindal analysis of topical treatment reveals treatment-tolerant factors
+
+We then repeated the longituindal analysis to examins the physiological response to topical corticosteroid
+treatment. 
+
+
+
+
+
+
 
 We then investigated the longituindal gene-expression changes after 
 topical corticosteroids treatment. 
@@ -725,7 +753,7 @@ cap_rna_figure <- LatexToWordCaption(cap_rna_figure)
 
 ```{r fig-rna, message=F, echo=F,fig.cap=cap_rna_figure, out.width="1\\linewidth" }
 
-knitr::include_graphics(file.path(here::here(), "scratch/rna_fig.png"))
+knitr::include_graphics(file.path(here::here(), "scratch/rna_fig_TEST.png"))
 
 ```
 
@@ -843,9 +871,7 @@ levels of inflammatory cytokine proteins within the skin barrier. We examined th
 `r length(unique(df_cyto %>% pull(feature)))` cytokines in `r n_cytotapes_ad` tape-strips collected 
 daily from the lesional and non-lesional skin of AD participants during the flare and treatment periods as well as 
 `r n_cytotapes_control` tape-strips from healthy volunteers. The data was highly complete and only one visit 
-from one study period was not sampled. Measured cytokine concentrations varied by cytokine, with IL-1RA, IL-18 and IL-1$\alpha$ 
-present in the highest concentrations and IP-10, IL-33, and IL-22 measured at the lowest concentrations (Figure `r FormatXrefs("fig:plt-cytokine")`A). The majority of
-cytokines were detectable in all samples - especially in lesional skin. However, cytokines present in very small concentrations, 
+from one study period was not sampled.  However, cytokines present in very small concentrations, 
 such as IL-31, MIP-3$\alpha$, IP-10, and MDC often fell below the limit of detection in NL skin (Figure `r FormatXrefs("fig:plt-cytokine")`B).
 There was a clear seperation of cytokines profiles between LE and NL skin with a principal component analysis (Figure `r FormatXrefs("fig:plt-cytokine")`C)   
 
