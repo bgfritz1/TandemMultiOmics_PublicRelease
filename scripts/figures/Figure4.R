@@ -524,18 +524,22 @@ createCytokineCorrelationAnalysis <- function(cyto_data, meta,
       
       if (nrow(data_subset) > 5) {  # Need minimum samples for correlation
         cor_matrix <- cor(log10(data_subset + 0.001), use = "complete.obs")
-        
+
+        #Run hclust for ordering the matrix so more correlated samples are closer
+        hc <- hclust(as.dist(1 - cor_matrix))
+
         # Create correlation heatmap
         fig_cor <- generate_heatmap(
-          cor_matrix,
+          cor_matrix[hc$order, hc$order],
+          cor_mat = TRUE,
           column_title = paste("Cytokine Correlations:", st, "-", period),
           name = "Correlation",
-          cluster_rows = TRUE,
-          cluster_cols = TRUE,
+          cluster_rows = FALSE,
+          cluster_cols = FALSE,
           color_scheme = c("blue", "white", "red"),
           num_breaks = 11
         )
-        
+
         correlation_results[[paste(st, period, sep = "_")]] <- fig_cor
         
         # Save individual correlation heatmap

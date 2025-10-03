@@ -457,7 +457,7 @@ makeLongitudinalProfiles <- function(rna_counts,
       geom_line(alpha = 0.3, linewidth = 0.5) +
       geom_smooth(aes(group = skin_type), se = FALSE, linewidth = 1.5) +
       scale_color_manual(values = SkinTypeCols) +
-      facet_wrap(~ skin_type, ncol = 1) +
+      #facet_wrap(~ skin_type, ncol = 1) +
       theme_minimal(base_size = 12) +
       theme(
         legend.position = "none",

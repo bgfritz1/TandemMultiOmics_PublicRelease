@@ -6,11 +6,14 @@
 generate_heatmap <- function(data, column_title, name, cluster_cols = FALSE, 
                              cluster_rows = FALSE, row_clust_method = "ward.D2", 
                              fontsize = 8, color_scheme = c("#56B1F7", "#FEE08B", "#D73027"), 
-                             split_rows = NULL, num_breaks = 10, show_heatmap_legend = TRUE) {
+                             split_rows = NULL, num_breaks = 10, show_heatmap_legend = TRUE, cor_mat = FALSE) {
   max_value <- max(data, na.rm = TRUE)
+  min_value <- min(data, na.rm = TRUE)
   
   # Create evenly spaced breakpoints for better color resolution
-  break_points <- seq(0, max_value, length.out = num_breaks)
+  break_points <- seq(min_value, max_value, length.out = num_breaks)
+  
+  if(isTRUE(cor_mat)) {break_points <- seq(-1, 1, length.out = num_breaks)}
   
   # Adjust the color scheme to match the number of breakpoints
   # Interpolate the color palette to match the number of breaks
