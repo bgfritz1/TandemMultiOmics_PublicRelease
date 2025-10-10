@@ -69,18 +69,30 @@ group_counts <- test %>%
   )
 
 # For each group, select top unique genes by mean_treat_l2fc
-top_genes <- purrr::map_dfr(
-  seq_len(nrow(group_counts)),
-  function(i) {
-    group <- group_counts$treat_group[i]
-    n_select <- group_counts$n_select[i]
-    print(paste0("selecting ", n_select, " genes from ", group))
-    test %>%
-      filter(treat_group == group) %>%
-      arrange(desc(mean_treat_l2fc)) %>%
-      slice_head(n = n_select)
+top_genes <- purrr::map2(
+  group_counts$treat_group,
+  group_counts$n_select,
+  function(group, n_select) {
+    if (grepl("Treat_(Surpressed|Activated)Fast", group)) {
+      test %>%
+        filter(treat_group == group) %>%
+        mutate(diff_l2fc = Visit_06 - Visit_05) %>%
+        arrange(desc(abs(diff_l2fc))) %>%
+        slice_head(n = n_select)   
+    } else if (grepl("Treat_(Surpressed|Activated)Slow", group)) {
+      test %>%
+        filter(treat_group == group) %>%
+        mutate(diff_l2fc = Visit_08 - Visit_05) %>%
+        arrange(desc(abs(diff_l2fc))) %>%
+        slice_head(n = n_select)
+    } else {
+      test %>%
+        filter(treat_group == group) %>%
+        arrange(desc(mean_treat_l2fc)) %>%
+        slice_head(n = n_select)
+    }
   }
-) 
+) %>% purrr::list_rbind()
 
 # Filter out treat_groups with less than 7 genes and 'Treat_Other'
 valid_groups <- top_genes %>%
@@ -240,18 +252,18 @@ ht_unaffected <- Heatmap(
 # New RNA Treat Figure 
 #-----------------
 lay <- rbind(
-  c(1,1,2,2,2,2),
-  c(3,3,2,2,2,2),
-  c(3,3,2,2,2,2),
-  c(3,3,2,2,2,2),
-  c(3,3,2,2,2,2)
+  c(1,1,1,1,2,2),
+  c(1,1,1,1,2,2),
+  c(1,1,1,1,2,2),
+  c(1,1,1,1,2,2),
+  c(1,1,1,1,2,2)
 )
 
 #Default margins
 margin <- theme(plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm"))
 
 g <- list(
-  rna_figs$rna_venn_treat,
+  #rna_figs$rna_venn_treat,
   #Heatmap with annotations
   grid.grabExpr({
     draw(ht, heatmap_legend_side = "bottom", annotation_legend_side = "bottom")
@@ -271,12 +283,10 @@ p.final <- arrangeGrob(grobs = g, layout_matrix = lay)
 
 p <- as_ggplot(p.final) +
   cowplot::draw_plot_label(
-    label = c("A", "B", "C", "D", "E", "F"),
-    x = c(0, 0, 0.33, 0.78, 0, 0.65), 
-    y = c(1, 0.8, 1, 1, 0.33, 0.33)
+    label = c("A", "B"),
+    x = c(0, 0.72), 
+    y = c(1, 1)
   )
 
 ggsave(filename = file.path("scratch/", "rna_fig_treat.png"),
        p, width = 14, height = 14, bg = "white")
-
-

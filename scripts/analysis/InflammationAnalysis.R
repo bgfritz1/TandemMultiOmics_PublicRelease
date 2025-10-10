@@ -590,7 +590,7 @@ hm_mat <- top_genes %>%
   select(external_gene_name, flare_group, contains("Visit")) %>%
   distinct() %>%
   tibble::column_to_rownames("external_gene_name") %>%
-  select(contains("Visit")) %>%
+  select("Visit_01", "Visit_03", "Visit_05") %>%
   as.matrix()
 
 
@@ -618,7 +618,10 @@ my_ggplots <- lapply(rna_figs$rna_longit_figs$flare[flare_groups], function(x){
 row_split <- top_genes$flare_group[match(rownames(hm_mat), top_genes$external_gene_name)]
 
 # Color mapping for heatmap
-col_fun <- colorRamp2(c(-3, 0, 6), c("blue", "white", "red"))
+col_fun <- circlize::colorRamp2(
+  c(-4, -1, 0, 2, 4),
+  c("darkblue", "blue", "white", "orange", "red")
+)
 
 # Annotation block for each flare_group, similar to example
 row_anno <- rowAnnotation(
@@ -699,10 +702,10 @@ cyto_corr_figs <- read_rds(file.path(fig_dir, "cytokines", "cyto_corr_figs.rds")
 lay <- rbind(
   c(1,1,2,2,2,2),
   c(1,1,2,2,2,2),
-  c(3,4,2,2,2,2),
-  c(3,4,2,2,2,2),
-  c(5,5,5,5,6,6), 
-  c(5,5,5,5,6,6)
+  c(3,3,2,2,2,2),
+  c(3,3,2,2,2,2),
+  c(4,4,4,4,5,5), 
+  c(4,4,4,4,5,5)
 )
 
 #Default margins
@@ -720,7 +723,6 @@ g <- list(
     }
   }),
   rna_figs[["rna_venn_flare"]], 
-  rna_figs[["rna_venn_treat"]],
   cyto_figs[["longitudinal_profiles"]], 
   grid.grabExpr(draw(cyto_corr_figs[["LE_flare"]]))
 )
