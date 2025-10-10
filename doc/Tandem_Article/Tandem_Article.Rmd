@@ -556,10 +556,9 @@ knitr::include_graphics(file.path(here::here(), "/results/generated_figures/skin
 ```
 
 
-#### Temporal inflammatory and remodeling patterns during flare 
+## Temporal inflammatory and remodeling patterns during flare 
 
-*RNA-sequencing*  
-
+### *RNA-sequencing*  
 
 ```{r rna-seq, echo = F, message = F}
 
@@ -653,7 +652,7 @@ For example, many genes only were differentially expressed during the mid-flare,
 chromatin remodelling and cell proliferation (KIF14,KIF2C,CDCA5,H1-3,H2BC3,H3C10,H3C13, H3C15). This suggests coordinated activation
 of important immune processes during flare progression.
 
-*Cytokines*  
+### *Cytokines*  
 
 ```{r cytokine, echo=FALSE, message=FALSE, include=FALSE, results='hide'}
 
@@ -698,43 +697,6 @@ score. We also tested intra-cytokine correlations during flare and observed two 
 The first group contained IL-22, MDC, VEGF, IP-10, IL-8, and TARC, while the second contained IL-18, IL-1RA, IL-31, and IL-33, suggesting the
 presence of parallel inflammatory processes. 
 
-
-#### Longituindal analysis of topical treatment reveals treatment-tolerant factors
-
-We then repeated the longituindal analysis to examins the physiological response to topical corticosteroid
-treatment. 
-
-
-
-
-
-
-
-We then investigated the longituindal gene-expression changes after 
-topical corticosteroids treatment. 
-Of the differentially expressed genes during treatment,
-the majority of DE genes (n = 511, 60%) were identified on a single visit (Visit 6), while only 
-`r n_shared_treat` genes were shared across the three examined treatment visits (Figure `r FormatXrefs("fig:fig-rna")`B). 
-Over the treatment period, corticosteroid treatment surpressed expression of several pro-inflammatory cytokines 
-(IL20, CXCL6, CXCL1, IL13, and IL6), chemokines (CXCL8, CCL1, CCL17) - indicating reduced inflammation and reduced recruitment of
-immune cells. Keratins (KRT6, KRT17, and KRT37) and some barrier-associated proteins (SPRR3, LCE3C) were similarly surpressed 
-in lesional skin during treatment. Other genes with roles in tissue remodeling (MMP1, MMP10), 
-cell proliferation (FOSL1, FOSB), and immune regulation (S100A12, SOCS3, CD177) were also downregulated. Interestingly, the 
-anti-inflammatory cytokine IL-10 was also surpressed. Further, two sodium/iodide transporters (SLC5A5, SLC28A2) with 
-no known association with AD were among the most significantly surpressed genes. Contrarily, corticosteroid treatment 
-induced expression of genes, which were surpressed in lesional skin during flare. These included increased expression of 
-cytoskeletal genes (CRYAB, CLDN23, CLDN8), keratins (KRT77), and IL37. 
-
-This suggested that, while not instantaneous, corticosteroids have an early and persistent effect on gene expression. To identify 
-which processes are effected, we performed enrichment analyses to identify persistent 
-and transient effects during the treatment period. Though detectable through the first day of corticosteroid treatment
-(Visit 6), signals from differentially expressed genes associated with adaptive immune processes 
-such as regulation of t-cells, leukocyte proliferation, and cell-cell adhesion were not detectable on 
-subsequent days. Genes associated with epidermal development and karatinization 
-(incl. S100A7, LCE3, SPRR2, HRNR, KLRT16), also became DE on Visit 6 but, unlike the adaptive immune genes, were consistently DE through the 
-treatment period. Other genes associated skin development, cross-linking, and differention (incl. SPRR3, SPRR1, CNFN, KRT17, KRT76) showed a slower
-induction and were induced later in the treatment period.  
-
 ```{r cap-rna-figure}
 cap_rna_figure <- paste(
   c(
@@ -757,79 +719,96 @@ knitr::include_graphics(file.path(here::here(), "scratch/rna_fig_TEST.png"))
 
 ```
 
-```{r fig-rnago-flare-cap}
-fig_rnago_treat_cap <- paste(
-  c(
-    "GO gene set overrepresentation analysis for groups of genes with similar longitudinal trajectories during flare.",
-    "\\textit{Persistent} represents genes which became differentially expressed and persisted throughout the flare period.",
-    "\\textit{Transient} refers to genes which were differentially expressed during flare, but then became non-differentially expressed before the end of the flare period.",
-    "\\textbf{A.} Patterns of longitudinal gene-expression during the flare period. Each line on the plot shows the scaled log2FoldChange of a single gene over the flare period. Bold lines display the trend in log2FoldChange expression across all genes within each longitudinal trajectory.",
-    "\\textbf{B.} Gene set overrepresentation results for upregulated genes (i.e. higher expression in lesional skin) in each longitudinal trajectory group. For each category, the top-5 most statistically significantly overrepresented pathways are displayed.",
-    "\\textbf{C.} Gene set overrepresentation results for downregulated genes (i.e. higher expression in non-lesional skin)."
-  ),
-  collapse = " "
-)
-
-fig_rnago_treat_cap <- LatexToWordCaption(fig_rnago_treat_cap)
-```
-
-```{r fig-rnago-flare, message=F, echo=F, fig.cap=fig_rnago_treat_cap, out.width="1\\linewidth"}
-knitr::include_graphics(file.path(here::here(), "scratch/plt_go_flarefig.png"))
-```
-
-
-```{r fig-rnago-treat-cap}
-fig_rnago_treat_cap <- paste(
-  c(
-    "GO gene set overrepresentation analysis for groups of genes with similar longitudinal trajectories during treatment.",
-    "\\textit{Suppressed} refers to genes that were significantly differentially expressed by the end of flare and then became non-differentially expressed during treatment.",
-    "\\textit{Activated} refers to genes which were not significant at the end of the flare period, but became significant during the treatment period.",
-    "\\textit{Unresponsive} refers to genes which did not respond to treatment and remained differentially expressed through the treatment period.",
-    "\\textbf{A.} Patterns of longitudinal gene-expression during the treatment period.",
-    "\\textbf{B.} Gene set overrepresentation results for upregulated genes (i.e. higher expression in lesional skin) in each longitudinal trajectory group.",
-    "\\textbf{C.} Gene set overrepresentation results for downregulated genes (i.e. higher expression in non-lesional skin)."
-  ),
-  collapse = " "
-)
-
-fig_rnago_treat_cap <- LatexToWordCaption(fig_rnago_treat_cap)
-```
-
-```{r fig-rnago-treat, message=F, echo=F, fig.cap=fig_rnago_treat_cap, out.width="1\\linewidth"}
-knitr::include_graphics(file.path(here::here(), "scratch/plt_go_treatmentfig.png"))
-```
-
-## Topical corticosteroid-tolerance during treatment
-
+## Longituindal analysis of topical corticosteroid treatment reveals both surpressed, induced, and treatment-tolerant factors
 ```{r unresponsive_genes, echo = F, message = F}
+
+df_longit <- 
+  read_delim(file.path(tab_dir, "rna_seq", "df_longit_features.csv")) %>% 
+  filter(!treat_group == "Treat_Other") # Genes only significant in V1,3 of flare and not in treat
+
+n_longit_groups <- df_longit %>% 
+  group_by(treat_group) %>%
+  tally() %>% 
+  select(treat_group, n) %>%
+  deframe() # Convert to named list
+
+# Total Surpressed
+tot_surp <- sum(n_longit_groups[grepl("Treat_Surpressed.*Up", names(n_longit_groups))])
+
+# Total Induced (i.e. higher in NL than LE, but increases during treatment)
+tot_induced <- sum(n_longit_groups[grepl("Treat_Surpressed.*Down", names(n_longit_groups))])
 
 unresponsive <- read_delim(file.path(tab_dir, "rna_seq", "unresponsive.csv"))
 
 ```
 
-Contrarily, some genes did not respond to topical corticosteroid treatment, so we further investigated 
-genes which remained differentially expressed 
-between lesional and non-lesional skin, despite corticosteroid treatment. 
-We observed that several genes were differentially expressed throughout both the
-flare and treatment period, suggesting that they are not very affected by the treatment. 
-To characterize these genes, we identified genes which were significant on all study 
-days and also showed no significant change in the magnitude of their log2FoldChange 
-between Visit 5 (high flare) and Visit 10 (end of treatment). 
-We identified `r nrow(unresponsive)` genes matching these criteria. These included 
-defensins (DEFB4A,B), S100A7-9,12 proteins, late cornified envelope proteins 3 (LCE3A,C,D,E), 
-keratins (KRT16,KRT9), IL36A, and T-cell surface proteins CD1B. In some cases, 
-such as KRT16, treatement appeared to reduce the levels in LE skin, 
-but there was still a significant difference between LE and NL (Figure `r FormatXrefs("fig:plt-unresponsive")`). 
+We then continued the longitudindal analysis to examine the rate of topical corticosteroids' effect 
+treatment on gene-expression and cytokine protein levels. 
 
-We further investigated the defensins and LCE3 proteins to see if certain 
-groups responded differently than others. Interestingly, we observed the LCE3
-proteins A,C,E,and D as highly enriched in lesional skin. However, LCR3C and the other LCE 
-proteins showed no differential expression. In contrast, LCE5A showed enriched expression in NL skin.
-Interestingly, in contrast to LCE5, the significantly differentially expressed LCE3 genes did not change their 
-expression significantly, despite treatment with steroids, while LCE5A increased the expression in LE skin
-to reach NL levels. In terms of defensins, interestingly only DEF10AB and DEF4AB showed differential expression 
-and were enriched in LE skin. However, while DEF10B decreased though the study period, apparently affected by
-steroid treatment, DEF4 was highly variable and did not show a significant decrease during the treatment period. 
+### *Surpressed Factors*
+
+Corticosteroid treatment effectively reduced flare severity, which was reflected in broad-range surpression 
+of transcriptome and protein-level inflammatory and skin-barrier factors. From RNA-seq, we identified a total 
+of `r nrow(df_longit)` genes which were affected by corticosteroid treatment during the treatment period. 
+Corticosteroid treatment quickly surpressed the expression of 
+`r tot_surp` genes to non-lesional levels by the first treatment day (Visit 6).
+This included rapid surpression of inflammation and cytokine-mediated recruitment (CCL1, AREG, NR4A1), 
+keratinocyte activation and epidermal remodelling (HAS3, KRT4, KRT75, KLK12), as well as
+reduction of lipid metabolism (ALOX15). Similarly, we identified `r n_longit_groups[["Treat_SurpressedSlow_Up"]]`
+genes which were surpressed to non-lesional levels after a few days of treatment. This included
+several genes associated with chronic inflammation 
+(IL6, IL13, IL20, CXCL1, CXCL6, HBEGF, CXCL10, CCL22, CXCL8), 
+epidermal differentiation (KRT6A, KRT17, KRT76), 
+and matrix remodelling (MMP10, KLK6).
+
+Cytokine proteins demonstrated a slower response to corticosteroid treatment than mRNA, 
+however the majority of measured cytokines were were effectively surpressed. Corticosteroid treatment significant altered the longitudinal 
+trajectories for IL-18, IL-8, IP-10, MDC, TARC and VEGF-A, which all began to 
+significantly decrease in LE skin during treatment. Contrarily, treatment increased levels of IL-1$\alpha$ in LE skin. 
+Several cytokines did not display any significant response to corticosteroid treatment in LE skin during the treatment period:
+IL-31 (p = `r format(model_results$padj[model_results$feature=="IL-31" & model_results$term=="study_periodtreatment"], digits=3)`), 
+IL-33 (p = `r format(model_results$padj[model_results$feature=="IL-33" & model_results$term=="study_periodtreatment"], digits=2)`), 
+MIP-3α (p = `r format(model_results$padj[model_results$feature=="MIP-3alpha" & model_results$term=="study_periodtreatment"], digits=2)`), 
+and IL-1RA (p = `r format(model_results$padj[model_results$feature=="IL-1RA" & model_results$term=="study_periodtreatment"], digits=2)`). 
+Most cytokines (IL-22, IL-8, IP-10, MDC) were still significantly higher in LE skin during early treatment, but lose significance by Visits 4-5, while TARC
+was slightly faster and reched non-lesional levels by the 3rd treatment day. These changes were slightly shower than observed 
+on the mRNA level. For example, VEGF-A mRNA levels were reduced significantly to non-lesional levels by the first treatment day. Expression of CXCL8 (Il-8), 
+IP-10 (CXCL19), and MDC (CCL22) genes were at non-lesional levels by treatment day 3, though protein levels generally 
+took 1-2 more days to respond.     
+
+
+### *Induced Factors*
+
+In contrast to surpression of genes with overexpression in lesional skin, topical corticosteroid treatment 
+also induced the expression of `r tot_induced` genes which were under-expressed in lesional skin during flare 
+(Figure `r FormatXrefs("fig:plt-unresponsive")`A; Treat Surpressed Down`). This included the induction 
+of antimicrobial defense molecules (DCD, PIP, PRR4), tight-lunction factors (CLDN16, BUT KIDNEY!Maybe sequence wrong), 
+vascularization/smooth muscle genes (CNN1, MYOCD, PLN), hair follicle development (LGR5). We also observed the 
+interesting induction of FOXI1, a master regulator of ionocytes, which control pH and ion homeostasis, such as in
+secretion ducts. Correspondingly expression of the BEST2/BEST3 encode Ca2+-activated Cl− channels and 
+ATP6V0A4 and ATP6V1B1 subunits of vacuolar H+-ATPase (V-ATPase) were also induced. We also observed induction of 
+barrier/tight junction components (CLDN3, CLDN8, CLDN23) as well as other developmental signals (FREM2, CHAD, WNT2, SUSD2) 
+later in the treatment period, further illustrating the shift toward skin homeostasis with topical corticosteroid 
+treatment. 
+
+
+### *Treatment Tolerant and Recurrent Factors*
+
+We also identified `r n_longit_groups[["Treat_Unaffected_Up"]] + n_longit_groups[["Treat_Unaffected_Down"]]`  which were 
+significantly over- (n = `r n_longit_groups[["Treat_Unaffected_Up"]]`) or under- (n = `r n_longit_groups[["Treat_Unaffected_Down"]]`) 
+expressed in lesional skin during the entire flare period and which, in varying degrees, did 
+not respond to topical corticosteroid treatment (Figure `r FormatXrefs("fig:plt-unresponsive")`B. The persistent 
+genes appeared to group into epidermal differentiation/barrier genes (HRNR, LCE3s, SPRR2s, KRT6/16, TGM),
+antimicrobial defense (S100A7/8/9, DEFB4A/B, LTF), regulation of immune response (CCL18/CCL20, LGALS9 family), 
+and other interferon/epithelial stress factors (IL36A, IFI27, OASL, TRIMs, APOBEC). We also identified repressed 
+genes, which were highly surpressed in lesional skin and not rescued by corticosteroid treatment, including lipid metabolism and handling 
+(ACADL, FABP7, UGT3A2, ADH6), cell stratification (WIF1, BTC). Interestingly, while LCE3A was one of the highly expressed,
+tolerant factors in lesional skin, LCE5A was highly surpressed in lesional skin throughout the entire study.
+Furthermore, we identified that CCL3, CCL4, and ADCYAP1, which were highly enriched during the flare, 
+were initially surpressed to non-lesional levels by corticosteroid treatment, but became 
+enriched again in lesional skin, despite steroid treatment. These findings represent suggest that
+processes such as epidermal restructuring appear to be relatively steroid-insensitive, as they 
+are downstream of corticosteroids direct effect in cytokine-driven inflammation. 
 
 ```{r cap_plt_unresponsive}
 cap_plt_unresponsive <- paste(
@@ -847,81 +826,9 @@ cap_plt_unresponsive <- LatexToWordCaption(cap_plt_unresponsive)
 ```{r plt-unresponsive, message=F, echo=F,fig.cap=cap_plt_unresponsive, out.width="1\\linewidth" }
 
 # Plot of Unresponsive RNA features ------------------------------------
-knitr::include_graphics(file.path(fig_dir, "rna", "plt_unresponsive.png"))
+knitr::include_graphics(file.path(here::here(), "scratch/rna_fig_treat.png"))
 
 ```
-
-### Temporal changes in cytokine levels
-
-```{r cytokine, echo=FALSE, message=FALSE, include=FALSE, results='hide'}
-
-# Import Cytokine Data 
-
-df_cyto <- read_delim(file.path(tab_dir, "cyto", "cyto_preprocessed_long.csv"))
-df_cyto_qual <- read_delim(file.path(tab_dir, "cyto", "cytokine_quality.csv"))
-model_results <- read_delim(file.path(tab_dir, "cyto", "model_results.csv"))
-
-n_cytotapes_ad <- length(grep("TM_[0-9]+_[0-9]+_CYTO_(LE)|(NL)", unique(df_cyto$sample)))
-n_cytotapes_control <- length(grep("TM_[0-9]+R_[0-9]+_CYTO_SK", unique(df_cyto$sample)))
-
-```
-
-Given that gene expression levels may not respect true protein levels in the skin, we further examined
-levels of inflammatory cytokine proteins within the skin barrier. We examined the concentrations of 
-`r length(unique(df_cyto %>% pull(feature)))` cytokines in `r n_cytotapes_ad` tape-strips collected 
-daily from the lesional and non-lesional skin of AD participants during the flare and treatment periods as well as 
-`r n_cytotapes_control` tape-strips from healthy volunteers. The data was highly complete and only one visit 
-from one study period was not sampled.  However, cytokines present in very small concentrations, 
-such as IL-31, MIP-3$\alpha$, IP-10, and MDC often fell below the limit of detection in NL skin (Figure `r FormatXrefs("fig:plt-cytokine")`B).
-There was a clear seperation of cytokines profiles between LE and NL skin with a principal component analysis (Figure `r FormatXrefs("fig:plt-cytokine")`C)   
-
-At flare baseline (Visit 1), nearly all measured cytokines, except for IL-22 and IL-1$\alpha$, 
-were significantly elevated in LE skin.  In particular, IL-18 
-(`r model_results$estimate[model_results$feature=="IL-18" & model_results$term=="skin_typeNL"]` log\textsubscript{2}-fold higher in LE, 
-p = `r format(model_results$p.value[model_results$feature=="IL-18" & model_results$term=="skin_typeNL"], scientific=TRUE, digits=2)`) 
-and IL-1RA 
-(`r model_results$estimate[model_results$feature=="IL-1RA" & model_results$term=="skin_typeNL"]` log\textsubscript{2}-fold higher in LE, 
-p = `r format(model_results$p.value[model_results$feature=="IL-1RA" & model_results$term=="skin_typeNL"], scientific=TRUE, digits=2)`) 
-demonstrated the largest differences.  Over the flare period, IL-18 increased by 
-`r format(model_results$estimate[model_results$feature=="IL-18" & model_results$term=="visit_rel"], digits=3)` log\textsubscript{2}-fold per day 
-(p = `r format(model_results$p.value[model_results$feature=="IL-18" & model_results$term=="visit_rel"], scientific=TRUE, digits=2)`), 
-while IL-31 rose very slightly by `r format(model_results$estimate[model_results$feature=="IL-31" & model_results$term=="visit_rel"], digits=2)` 
-log\textsubscript{2}-fold per day (p = `r format(model_results$p.value[model_results$feature=="IL-31" & model_results$term=="visit_rel"], scientific=TRUE, digits=2)`). 
-Interestingly, the concentration of IL-8 actually slightly decreased in LE skin during flare 
-`r format(model_results$estimate[model_results$feature=="IL-8" & model_results$term=="visit_rel"], digits=2)` log\textsubscript{2}-fold per day 
-(p = `r format(model_results$p.value[model_results$feature=="IL-8" & model_results$term=="visit_rel"], scientific=TRUE, digits=2)`). Other cytokines 
-did not display significant longitudinal changes during flare.
-
-Corticosteroid treatment significant altered the longitudinal 
-trajectories for IL-18, IL-8, IP-10, MDC, TARC and VEGF-A, which all began to 
-significantly decrease in LE skin during treatment. In the opposite direction, sorticosteroid treatment increased levels of IL-1$\alpha$ in LE skin. 
-Several cytokines did not display any significant response to corticosteroid treatment in LE skin during the treatment period:
-IL-31 (p = `r format(model_results$padj[model_results$feature=="IL-31" & model_results$term=="study_periodtreatment"], digits=3)`), 
-IL-33 (p = `r format(model_results$padj[model_results$feature=="IL-33" & model_results$term=="study_periodtreatment"], digits=2)`), 
-MIP-3α (p = `r format(model_results$padj[model_results$feature=="MIP-3alpha" & model_results$term=="study_periodtreatment"], digits=2)`), 
-and IL-1RA (p = `r format(model_results$padj[model_results$feature=="IL-1RA" & model_results$term=="study_periodtreatment"], digits=2)`).  
-
-```{r cap-plt-cyto}
-cap_plt_cyto <- paste(
-  c(
-    "Analysis of cytokine profiles in atopic dermatitis skin during flare and treatment periods.",
-    "\\textbf{(A)} Detection rates of cytokines in lesional (LE) and non-lesional (NL) skin showing the percentage of samples with detectable levels for each cytokine.",
-    "\\textbf{(B)} Concentration ranges of cytokines in lesional skin displayed as median log2 concentrations with coefficient of variation error bars.",
-    "\\textbf{(C)} Principal component analysis (PCA) of log-transformed cytokine concentrations colored by skin type (LE: red, NL:aqua) and shaped by study period (flare:circle; treatment:triangle).",
-    "\\textbf{(D)} Forest plot showing significant fixed effects estimates from mixed-effects models, faceted by model terms (FDR-adjusted p < 0.05). Effects included temporal changes (Visit), skin type differences (NL vs LE), treatment period effects, and their interactions.",
-    "\\textbf{(E)} Longitudinal profiles of the six most significantly affected cytokines over the study period. The dashed vertical line differentiated flare (Visit 1 to 5) and treatment (Visit 6 to 10) periods.",
-    "\\textbf{(F)} Cytokines demonstrating significant correlation with TLSS score. Individual panels display Spearman correlation coefficients (r) and FDR-adjusted p-values."
-  ),
-  collapse = " "
-)
-cap_plt_cyto <- LatexToWordCaption(cap_plt_cyto)
-
-```
-
-```{r plt-cytokine,echo=FALSE,message=FALSE,fig.cap=cap_plt_cyto,out.width="1\\linewidth"}
-knitr::include_graphics(file.path(fig_dir, "cytokines", "Figure4_Cytokines_Main.png"))
-```
-
 
 # Longitudinal Changes in T-Cell Repertoires
 
@@ -963,7 +870,6 @@ cap_plt_immune <- paste(
   collapse = " "
 )
 cap_plt_immune <- LatexToWordCaption(cap_plt_immune)
-
 
 
 ```
@@ -1182,7 +1088,6 @@ cap_plt_staph_tlss <- LatexToWordCaption(cap_plt_staph_tlss)
 ```{r plt-staph-tlss, message=F, echo=F, fig.cap=cap_plt_staph_tlss, out.width="1\\linewidth"}
 knitr::include_graphics(file.path(fig_dir, "Fig6_Final.png"))
 ```
-
 
 # Discussion 
 
@@ -1609,7 +1514,6 @@ that is too cumbersome to be included in the body of the paper.
 
 ## Supplementary Figures
 
-
 ```{r cap_plt_EASI}
 cap_plt_easi <- paste(
   c(
@@ -1645,6 +1549,49 @@ cap_plt_itch <- LatexToWordCaption(cap_plt_itch)
 # Plot of itch RNA features ------------------------------------
 knitr::include_graphics(file.path(fig_dir, "plt_hmap_itch.pdf"))
 
+```
+
+
+```{r fig-rnago-flare-cap}
+fig_rnago_treat_cap <- paste(
+  c(
+    "GO gene set overrepresentation analysis for groups of genes with similar longitudinal trajectories during flare.",
+    "\\textit{Persistent} represents genes which became differentially expressed and persisted throughout the flare period.",
+    "\\textit{Transient} refers to genes which were differentially expressed during flare, but then became non-differentially expressed before the end of the flare period.",
+    "\\textbf{A.} Patterns of longitudinal gene-expression during the flare period. Each line on the plot shows the scaled log2FoldChange of a single gene over the flare period. Bold lines display the trend in log2FoldChange expression across all genes within each longitudinal trajectory.",
+    "\\textbf{B.} Gene set overrepresentation results for upregulated genes (i.e. higher expression in lesional skin) in each longitudinal trajectory group. For each category, the top-5 most statistically significantly overrepresented pathways are displayed.",
+    "\\textbf{C.} Gene set overrepresentation results for downregulated genes (i.e. higher expression in non-lesional skin)."
+  ),
+  collapse = " "
+)
+
+fig_rnago_treat_cap <- LatexToWordCaption(fig_rnago_treat_cap)
+```
+
+```{r fig-rnago-flare, message=F, echo=F, fig.cap=fig_rnago_treat_cap, out.width="1\\linewidth"}
+knitr::include_graphics(file.path(here::here(), "scratch/plt_go_flarefig.png"))
+```
+
+
+```{r fig-rnago-treat-cap}
+fig_rnago_treat_cap <- paste(
+  c(
+    "GO gene set overrepresentation analysis for groups of genes with similar longitudinal trajectories during treatment.",
+    "\\textit{Suppressed} refers to genes that were significantly differentially expressed by the end of flare and then became non-differentially expressed during treatment.",
+    "\\textit{Activated} refers to genes which were not significant at the end of the flare period, but became significant during the treatment period.",
+    "\\textit{Unresponsive} refers to genes which did not respond to treatment and remained differentially expressed through the treatment period.",
+    "\\textbf{A.} Patterns of longitudinal gene-expression during the treatment period.",
+    "\\textbf{B.} Gene set overrepresentation results for upregulated genes (i.e. higher expression in lesional skin) in each longitudinal trajectory group.",
+    "\\textbf{C.} Gene set overrepresentation results for downregulated genes (i.e. higher expression in non-lesional skin)."
+  ),
+  collapse = " "
+)
+
+fig_rnago_treat_cap <- LatexToWordCaption(fig_rnago_treat_cap)
+```
+
+```{r fig-rnago-treat, message=F, echo=F, fig.cap=fig_rnago_treat_cap, out.width="1\\linewidth"}
+knitr::include_graphics(file.path(here::here(), "scratch/plt_go_treatmentfig.png"))
 ```
 
 :::
