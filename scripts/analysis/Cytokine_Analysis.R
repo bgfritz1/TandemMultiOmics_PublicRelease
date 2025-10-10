@@ -234,6 +234,30 @@ analyzeCytokine <- function(cyto_data, meta, pseudocount = 0, out_dir = NULL) {
   results$models <- models
   results$model_results <- model_results
 
+  # Pairwise emmeans: LE vs NL for each visit_rel and study_period, for each cytokine
+  emmeans_results <- lapply(names(models), function(cytokine) {
+    model <- models[[cytokine]]
+    periods <- unique(model@frame$study_period)
+    visits <- sort(unique(model@frame$visit_rel))
+    period_visit_contrasts <- lapply(periods, function(period) {
+      lapply(visits, function(v) {
+        emm <- emmeans::emmeans(model, ~ skin_type,
+          at = list(visit_rel = v, study_period = period))
+        pairs <- as.data.frame(emmeans::contrast(emm, method = "pairwise"))
+        pairs$feature <- cytokine
+        pairs$visit_rel <- v
+        pairs$study_period <- period
+        pairs
+      })
+    })
+    dplyr::bind_rows(unlist(period_visit_contrasts, recursive = FALSE))
+  })
+  emmeans_df <- dplyr::bind_rows(emmeans_results)
+  
+  #Multiple testing correction 
+  emmeans_df$padj <- p.adjust(emmeans_df$p.value, method = "fdr")
+  results$emmeans_pairwise <- emmeans_df
+
     # Export Results 
   if (!is.null(out_dir)) {
     if (!dir.exists(out_dir)) dir.create(out_dir, recursive = TRUE)
@@ -243,6 +267,7 @@ analyzeCytokine <- function(cyto_data, meta, pseudocount = 0, out_dir = NULL) {
     write_csv(results$cytokine_quality, file.path(out_dir, "cytokine_quality.csv"))
     write_csv(results$model_results, file.path(out_dir, "model_results.csv"))
     write_csv(results$model_results %>% filter(padj < 0.05), file.path(out_dir, "model_results_sig.csv"))
+    write_csv(emmeans_df, file.path(out_dir, "emmeans_pairwise.csv"))
     write_rds(results, file.path(out_dir, "cytokine_analysis.rds"))
   }
 
