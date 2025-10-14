@@ -175,7 +175,7 @@ generateCytokineFigures <- function(cyto_results,
       title = "Cytokine Concentration Ranges",
       subtitle = "Median concentration with coefficient of variation (Lesional skin)",
       x = "Cytokine",
-      y = "Concentration (pg/μg protein, log scale)",
+      y = expression(log[10] ~ "(pg Cytokine / μg total protein + 0.001)"),
       caption = "Error bars represent CV around the mean"
     ) +
     theme_minimal(base_size = 11) +
@@ -287,7 +287,7 @@ generateCytokineFigures <- function(cyto_results,
       labs(
         title = x,
         x = "Visit",
-        y = "log10(Concentration + 0.001)",
+        y = expression(log[10] ~ "(pg Cytokine / μg total protein + 0.001)"),
         color = "Skin Type"
       ) +
       theme_minimal(base_size = 11) +
@@ -317,7 +317,7 @@ generateCytokineFigures <- function(cyto_results,
       title = "Longitudinal Cytokine Profiles",
       subtitle = "Top 6 significantly affected cytokines over time",
       x = "Visit",
-      y = "log10(Concentration + 0.001)",
+      y = expression(log[10] ~ "(pg Cytokine / μg total protein + 0.001"),
       color = "Skin Type",
       caption = "Dashed line separates flare (visits 1-5) and treatment (visits 6-10) periods"
     ) +
@@ -395,7 +395,7 @@ generateCytokineFigures <- function(cyto_results,
         title = "Cytokine-Clinical Severity Correlations",
         subtitle = "Spearman correlations between cytokine levels and TLSS (lesional skin)",
         x = "Total TLSS Score",
-        y = "log10(Cytokine Concentration)",
+        y = expression(log[10] ~ "(pg Cytokine / μg total protein + 0.001)"),
         caption = "Only significant correlations shown (FDR < 0.05)"
       ) +
       theme_minimal(base_size = 11) +
