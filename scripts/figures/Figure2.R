@@ -1,5 +1,5 @@
 #------------------------------------------------------------------------------
-# FIGURE 2: MICROBIOME CLUSTERING AND FLARE PROGRESSION CORRELATION
+# FIGURE 2: MICROBIOME CLUSTERING AND FLARE PROGRESSION
 #------------------------------------------------------------------------------
 message("Generating Figure 2: Microbiome Clustering and Flare Progression")
 
@@ -13,10 +13,12 @@ source(paste0(here::here(), "/scripts/figures/FigureFunctions.R"))
 # Import required data
 meta <- read_delim(file.path(tab_dir, "01_metadata_samples.csv"))
 microbiome_results <- read_rds(file.path(tab_dir, "micro", "analysis.rds"))
+asv_taxa <- read_delim(file.path(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
 
 # Load additional microbiome data files
 df_alpha <- read_delim(file.path(tab_dir, "micro", "df_alpha_diversity_inclmeta.csv"))
 df_beta <- read_delim(file.path(tab_dir, "micro", "df_beta_diversity.csv"))
+df_relabund <- read_delim(file.path(tab_dir, "micro", "micro_relabund.csv"))
 beta_kmeans <- read_delim(file.path(tab_dir, "micro", "beta_kmeans.csv"))
 cluster_associations <- read_delim(file.path(tab_dir, "micro", "cluster_associations.csv"))
 cluster_stability <- read_delim(file.path(tab_dir, "micro", "cluster_stability.csv"))
@@ -479,6 +481,77 @@ createMicrobiomeClusteringFigure <- function(out_dir = file.path(fig_dir, "micro
   message("Main figure: Figure2_Microbiome_Clustering.png")
   message("Individual components saved for supplementary materials")
   
+  # --------------------------------------------------------------------------
+  # I. PCA Plot Colored by Top Abundant genus
+  # --------------------------------------------------------------------------
+  
+  message("Creating PCA plot colored by top abundant genus...")
+  
+  # Identify top abundant genus for each sample
+  top_genus_sample <- df_relabund %>% 
+    pivot_longer(
+      starts_with("ASV"), names_to = "ASV", values_to = "rel_abund") %>% 
+    group_by(sample) %>% 
+    slice_max(rel_abund, n = 1) %>%
+    ungroup() %>% 
+    left_join(
+      asv_taxa,
+      by = "ASV"
+    ) %>%
+    select(sample, ASV, Genus, rel_abund)
+  
+  #Get the genera present as the top ASV at least 20 samples
+  top_genera <- 
+    top_genus_sample %>% 
+      group_by(Genus) %>% 
+      tally() %>% 
+      arrange(desc(n)) %>% 
+      filter(n>20)
+  
+  top_genus_sample <- top_genus_sample %>% 
+    mutate(
+      top_genus = ifelse(Genus %in% top_genera$Genus, Genus, "Other")
+    )
+
+  # Prepare PCA data with top genus
+  pca_top_genus_data <- pcoa_data %>%
+    left_join(top_genus_sample, by = "sample")
+  
+  # PCA plot colored by top abundant genus
+  fig_pca_top_genus <- pca_top_genus_data %>%
+    ggplot(aes(x = PC1, y = PC2, color = top_genus)) +
+    geom_point(size = 2.5, alpha = 0.8) +
+    #scale_color_manual(values = TLSS_clust_cols, name = "Top genus") +
+    labs(
+      title = "PCA Plot Colored by Dominant",
+      subtitle = "Each point represents a sample, colored by the most abundant genus",
+      x = paste0("PC1 (", pc1_var, "%)"),
+      y = paste0("PC2 (", pc2_var, "%)")
+    ) +
+    theme_minimal(base_size = 12) +
+    theme(
+      plot.title = element_text(size = 14, face = "bold", hjust = 0.5),
+      plot.subtitle = element_text(size = 11, hjust = 0.5, color = "gray50"),
+      legend.position = "bottom",
+      legend.box = "horizontal"
+    ) +
+    guides(
+      color = guide_legend(override.aes = list(size = 3))
+    )
+  
+  # Save the PCA plot
+  ggsave(
+    filename = file.path(out_dir, "PCA_Top_Abundant_genus.png"),
+    plot = fig_pca_top_genus,
+    width = 10,
+    height = 7,
+    dpi = dpi,
+    bg = "white"
+  )
+  
+  # Add the plot to the figures list
+  figures$pca_top_genus <- fig_pca_top_genus
+  
   # Return all figures for further use
   figures$main_composite <- main_figure
   figures$individual_plots <- individual_plots
@@ -509,3 +582,59 @@ cat("Number of microbiome clusters:", length(unique(beta_kmeans$cluster)), "\n")
 cat("Patients with stability data:", nrow(cluster_stability), "\n")
 cat("Median cluster stability (LE):", round(median(cluster_stability$stability[cluster_stability$skin_type == "LE"]) * 100, 1), "%\n")
 cat("Median cluster stability (NL):", round(median(cluster_stability$stability[cluster_stability$skin_type == "NL"]) * 100, 1), "%\n")
+
+# Diagnostic Plots ---------------------------------------------------------
+
+# Function to generate diagnostic plots for LMMs
+generate_lmm_diagnostics <- function(model, model_name, out_dir) {
+  # Residuals vs Fitted
+  resid_fitted_plot <- ggplot2::ggplot(data = data.frame(
+    fitted = fitted(model),
+    residuals = residuals(model)
+  ), ggplot2::aes(x = fitted, y = residuals)) +
+    ggplot2::geom_point() +
+    ggplot2::geom_hline(yintercept = 0, linetype = "dashed") +
+    ggplot2::labs(title = paste("Residuals vs Fitted:", model_name))
+
+  # QQ Plot
+  qq_plot <- ggplot2::ggplot(data = data.frame(
+    sample = qqnorm(residuals(model), plot.it = FALSE)$x,
+    theoretical = qqnorm(residuals(model), plot.it = FALSE)$y)
+  , ggplot2::aes(x = sample, y = theoretical)) +
+    ggplot2::geom_point() +
+    ggplot2::geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+    ggplot2::labs(title = paste("QQ Plot:", model_name))
+
+  # Combine plots into a multi-panel figure
+  multi_panel_plot <- cowplot::plot_grid(
+    resid_fitted_plot, qq_plot,
+    labels = c("A", "B"),
+    ncol = 2
+  )
+
+  # Save the multi-panel figure
+  ggplot2::ggsave(file.path(out_dir, paste0(model_name, "_diagnostics.png")), multi_panel_plot,
+                  width = 10, height = 5)
+}
+
+# Generate diagnostics for alpha diversity models
+message("Generating diagnostic plots for alpha diversity models...")
+for (period in names(microbiome_results$alpha$models)) {
+  for (model_type in names(microbiome_results$alpha$models[[period]])) {
+    model <- microbiome_results$alpha$models[[period]][[model_type]]$model
+    model_name <- paste("alpha", period, model_type, sep = "_")
+    generate_lmm_diagnostics(model, model_name, file.path(fig_dir, "microbiome"))
+  }
+}
+
+# Generate diagnostics for TLSS models
+message("Generating diagnostic plots for TLSS models...")
+for (period in names(microbiome_results$tlss_models)) {
+  for (model_type in names(microbiome_results$tlss_models[[period]])) {
+    model <- microbiome_results$tlss_models[[period]][[model_type]]$model
+    model_name <- paste("tlss", period, model_type, sep = "_")
+    generate_lmm_diagnostics(model, model_name, file.path(fig_dir, "microbiome"))
+  }
+}
+
+message("Diagnostic plots saved to: ", file.path(fig_dir, "microbiome"))
