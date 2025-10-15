@@ -832,11 +832,11 @@ knitr::include_graphics(file.path(here::here(), "scratch/rna_fig_treat.png"))
 
 # Longitudinal Changes in T-Cell Repertoires
 
-Given that AD is often driven by disregulation of T-cell responses, we investigated longitudinal and 
-skin-type specific effects on the T-cell receptor (TCR) repetoire. Using Mixcr, we extracted TCR sequences 
-and clonotype information from our bulk RNA-seq data. Across all samples, the median proportion of reads mapping to 
+Given that AD is often driven by dysregulation of T-cell responses, we investigated longitudinal and 
+skin-type specific effects on the T-cell receptor (TCR) repetoire. We extracted TCR sequences 
+and clonotype information from our bulk RNA-seq data using Mixcr software. Across all samples, the median proportion of reads mapping to 
 TCR regions was 0.0006 % of reads, corresponding to 764 reads per sample. Using linear-mixed effects models to control
-between-patient variability, we identified that LE skin demonstrated a small, but  
+between-patient variability, we identified that LE skin demonstrated a small, but 
 significantly increased number of TCR sequences compared to NL skin both flare 
 (0.59-fold, T statistic = 3.55, p.value = 4.91 x 10e-4) and treatment
 (0.66-fold, T statistic = 2.77, p.value = 6.08 x 10e-3) periods (Figure `r FormatXrefs("fig:plt-immune")`A). Given that total 
@@ -850,22 +850,27 @@ that LE skin during flare contained a significantly higher Shannon diversity of 
 during both flare and treatment periods (Figure `r FormatXrefs("fig:plt-immune")`C).  
 
 Furthermore, we investigated whether the proportion and diversity of TCRs exhibited longitudinal 
-changes (i.e. increases or decreases) during flare or treatment. We did not identify any significant 
-differences in proportion or diversity of TCR sequences over time during the flare period. However, the 
+increased or decreased during flare or treatment. 
+We did not identify any significant differences in proportion 
+or diversity of TCR sequences over time during the flare period. However, the 
 Shannon diversity of $\alpha$ and $\beta$ TCR sequences demonstrated a significant longitudinal 
 decreases during the treatment period with an estimated daily decrease of -0.118 and -0.126 for
-$\alpha$ and $\beta$ TCR sequences respectively. 
+$\alpha$ and $\beta$ TCR sequences, respectively. 
 
 ```{r cap_plt_immune}
 
 cap_plt_immune <- paste(
   c(
-    "Results of immune cell repitoire analysis from bulk RNA-seq data using Mixcr.",
+    "Results of immune cell repertoire analysis from bulk RNA-seq data using Mixcr software.",
     "\\textbf{A.} Total T-Cell receptor (TCR) counts by skin type for flare (Visit 1-5) and treatment (Visit 6-10) periods.",
     "\\textbf{B.} Proportion of TCR reads classified as $ \\alpha / \\beta $ or $ \\gamma / \\delta $",
     "\\textbf{C.} Shannon Diversity of $ \\alpha / \\beta $ TCR clonotypes for LE and NL skin across the flare and treatment periods.",
-    "\\textbf{D.} Longitudinal changes in the Shannon Diversity for $ \\alpha / \\beta $ TCR clonotypes. Background lines represent connect paired data points from a single individual through the study period. The solid line with error bars represents the smoothed conditional mean of the Shannon Diversity for each day across all patients.",
-    "\\textbf{E.} Summary of coefficients from linear mixed effects model of log2(total TCR counts). Bar and whisker plots represent the 95 percent confidence interval of the effect estimate. For example, the log2(TCR counts) for NL skin is expected to be 0.8 lower than NL skin during the flare period. Asterisks represent whether the effect was significant."
+    "\\textbf{D.} Longitudinal changes in the Shannon Diversity for $ \\alpha / \\beta $ TCR clonotypes. ", 
+    "Background lines represent connect paired data points from a single individual through the study period. ", 
+    "The solid line with error bars represents the smoothed conditional mean of the Shannon Diversity for each day across all patients. ",
+    "\\textbf{E.} Summary of coefficients from linear mixed effects model of log2(total TCR counts). Bar and whisker plots represent the 95 percent ", 
+    "confidence interval of the effect estimate. For example, the log2(TCR counts) for NL skin is expected to be 0.8 lower than NL skin during the flare period. ",
+    "Asterisks represent whether the effect was significant (p < 0.05)."
   ),
   collapse = " "
 )
@@ -893,7 +898,7 @@ cluster_stability <- read_delim(file.path(tab_dir, "micro", "cluster_stability.c
 top_taxa_cluster <- read_delim(file.path(tab_dir, "micro", "top_taxa_cluster.csv"))
 tlss_model_summary <- read_delim(file.path(tab_dir, "micro", "tlss_model_summary.csv"))
 alpha_models_cluster <- read_delim(file.path(tab_dir, "micro", "alpha_model_summary_byCluster.csv"))
-
+alpha_model_stats <- read_delim(file.path(tab_dir, "micro", "alpha_model_combined_stats.csv"))
 # Calculate top taxa percentages for each cluster
 cluster_1_staph <- top_taxa_cluster %>% 
   filter(cluster == 1, grepl("Staphylococcus", bac_name)) %>% 
@@ -921,17 +926,19 @@ cluster_3_top <- top_taxa_cluster %>%
   slice_head(n = 4)
 
 # TLSS slope estimates by cluster during flare
-tlss_flare_slopes <- tlss_model_summary %>% 
+tlss_flare_slopes <- tlss_model_summary %>%
   filter(period == "flare", grepl("visit_centered", term), model == "var") %>%
-  mutate(cluster_num = case_when(
-    term == "visit_centered" ~ 1,  # Reference cluster
-    grepl("cluster2", term) ~ 2,
-    grepl("cluster3", term) ~ 3
-  ))
+  mutate(
+    cluster_num = case_when(
+      term == "visit_centered" ~ 1,  # Reference cluster
+      grepl("cluster2", term) ~ 2,
+      grepl("cluster3", term) ~ 3
+    )
+  )
 
 ```
 
-To examine the longitudinal, microbiome changes associated with AD flare and treatment, we 
+To examine longituindal microbiome changes associated with AD flare and treatment, we 
 analyzed data from `r meta %>% 
     filter(analysis=="16S" & !study_period == "control" & skin_type %in% c("LE", "NL")) %>% 
     pull(sample) %>% unique() %>% length()` 
@@ -943,27 +950,43 @@ analyzed data from `r meta %>%
   `r meta %>% 
     filter(skin_type %in% c("NS")) %>% 
     pull(sample) %>% unique() %>% length()`
-  nasal swabs (NS) from the same AD patients as well as single samples of non-lesional, non-AD skin from 
+  nasal swabs (NS) from the same AD patients as well as single samples of non-lesional skin from 
   `r meta %>% 
     filter(skin_type %in% c("SK")) %>% 
     pull(study_id) %>% unique() %>% length()` 
-non-AD, control participants age- and gender-matched to the AD participants. The samples had a median of `r comma(median(rowSums(otu_table(micro_raw))))` 
+non-AD, control participants (age- and gender-matched to AD patients). The samples had a median of `r comma(median(rowSums(otu_table(micro_raw))))` 
 reads from `r comma(length(taxa_names(micro_raw)))` taxa prior 
-to filtering, which was reduced to `r comma(median(rowSums(otu_table(micro))))` reads per sample from `r comma(length(taxa_names(micro)))` taxa after filtering low-abundance taxa.
+to filtering, which was reduced to `r comma(median(rowSums(otu_table(micro))))` reads per sample from `r comma(length(taxa_names(micro)))` 
+taxa after filtering low-abundance taxa.
 
-We first examined whether the alpha diversity of the skin microbiome changed during the flare period and/or skin type. To test this, we fitted 
-linear, mixed-effects models to model the daily change in alpha diversity during the flare and treatment periods. 
-We identified significant longituindal decrease in alpha diversity for lesional skin (
-`r round(alpha_models$estimate[alpha_models$period == "flare" & alpha_models$term == "visit_centered" & alpha_models$model == "var"], 3)` decrease in Shannon
-per day, p = `r signif(alpha_models$p.value[alpha_models$period == "flare" & alpha_models$term == "visit_centered" & alpha_models$model == "var"], 3)`).
-There was no significant decrease in alpha diversity of non-lesional skin over time during the flare period. During treatment, there was no 
-marked changes in alpha diversity, though NL skin demonstrated a slight increase in alpha diversity. 
+We first hypothesized that alpha diversity would decrease during flare and increase during 
+treatment in lesional skin, while non-lesional skin would remain constant. To test 
+this, we fitted linear, mixed-effect models to model the Shannon diversity index
+over time and between skin types for the flare and treatment periods (Figure `r FormatXrefs("fig:fig-microbiome")`A). 
+The alpha diversity of non-lesional skin was significantly
+higher than NL skin 
+(estimate~LE~ = + 
+`r format(alpha_models %>% filter(model == "base", period == "flare", term == "skin_typeNL") %>% pull(estimate), scientific = FALSE, digits = 3)`,
+p-value = 
+`r format(alpha_models %>% filter(model == "base", period == "flare", term == "skin_typeNL") %>% pull(p.value), scientific = TRUE, digits = 2)`) 
+but did not display
+a longituindal trend. The alpha diversity of both lesional and non-lesional skin increased during the treatment period 
+(estimate~LE~ = + 
+`r format(alpha_models %>% filter(model == "base", period == "treatment", term == "visit_centered") %>% pull(estimate), scientific = FALSE, digits = 3)`
+/day; estimate~NL~ =  + 
+`r format(alpha_models %>% filter(model == "base", period == "treatment", term == "visit_centered") %>% pull(estimate) + alpha_models %>% filter(model == "base", period == "treatment", term == "visit_centered:skin_typeNL") %>% pull(estimate), scientific = FALSE, digits = 3)`/day
+p-value =  `r format(alpha_models %>% filter(model == "base", period == "flare", term == "visit_centered") %>% pull(p.value), scientific = FALSE, digits = 2)`). While these models sucessfully 
+captured longituindal trends, only a small percentage of the overall variability 
+(Marginal R^2^) was explained by skin type and visit (Supplementary Table X, X), while the majority of variability was between study 
+participants (Intra-class Correlation Coefficient (ICC)~flare~ = `r alpha_model_stats %>% filter(Period == "flare", Metric == "Intra-class Correlation Coefficient (ICC)") %>% pull(Value) * 100` %; 
+ICC~treatment~ = `r alpha_model_stats %>% filter(Period == "treatment", Metric == "Intra-class Correlation Coefficient (ICC)") %>% pull(Value) * 100` %). 
 
-Only a very low proportion of variability was explained by skin type or study visit, while the main source 
-of variability was between patients. Given this and the observed stratification in the patients' TLSS flare response (`r FormatXrefs("fig:fig-severity")`A), we 
-hypothesized that the patients may stratify into distinct microbiome groups and that these groups may correlate to the flare progression 
-groups observed. Using k-means clustering of samples with similar microbial compositions, we identified three 
-distinct clusters (Figure `r FormatXrefs("fig:fig-microbiome")`B) of samples. These clusters demonstrated highly significant correlations to 
+We then hypothesized that this unexplained variability may be due to participants clustering into 
+distinct groups, e.g. participants with increased levels of *Staphylococcus*. A PCA component analysis 
+plot of the microbiome compositions (beta diversity) revealed that the samples clearly grouped 
+by the most abundant Genus (Figure `r FormatXrefs("fig:fig-microbiome")`B). To characterize these groups, 
+we clustered samples with similar compositions using k-means clustering and identified three 
+distinct clusters (Figure `r FormatXrefs("fig:fig-microbiome")`C). These clusters indeed demonstrated highly significant correlations to 
 study id 
 (p = `r format(cluster_associations$p_value[cluster_associations$variable == "study_id"], scientific = TRUE, digits = 3)`, chi-square test) and 
 flare progression group 
@@ -973,14 +996,14 @@ also identified smaller significant correlations with skin type
 study period 
 (p = `r format(cluster_associations$p_value[cluster_associations$variable == "study_period"], scientific = TRUE, digits = 3)`), 
 and total tlssscore 
-(p = `r format(cluster_associations$p_value[cluster_associations$variable == "total_tlss"], scientific = TRUE, digits = 3)`) (Figure `r FormatXrefs("fig:fig-microbiome")`C). 
+(p = `r format(cluster_associations$p_value[cluster_associations$variable == "total_tlss"], scientific = TRUE, digits = 3)`) (Figure `r FormatXrefs("fig:fig-microbiome")`D). 
 The study participants were generally stable within each cluster, with a median of 
 `r scales::comma(median(cluster_stability$stability[cluster_stability$skin_type == "LE"]) * 100, accuracy = 0.1)`% of LE and 
-`r scales::comma(median(cluster_stability$stability[cluster_stability$skin_type == "NL"]) * 100, accuracy = 0.1)`% of NL of each patients' samples 
-remaining in the same cluster throughout both the flare and treatment periods (Figure `r FormatXrefs("fig:fig-microbiome")`D). 
+`r scales::comma(median(cluster_stability$stability[cluster_stability$skin_type == "NL"]) * 100, accuracy = 0.1)`% of NL of each patient's samples 
+remaining in the same cluster throughout both the flare and treatment periods (Figure `r FormatXrefs("fig:fig-microbiome")`E). 
 
-Given that the clusters separated by distinct microbial compositions, we investigated which bacterial taxa 
-were highly represented in each cluster (Figure `r FormatXrefs("fig:fig-microbiome")`E). Cluster 1 was dominated by three 
+Given that the clusters separated by distinct microbial compositions, we further investigated which bacterial taxa 
+were highly represented in each cluster (Supplementary Figure `r FormatXrefs("fig:fig-cluster-asvs")`). Cluster 1 was dominated by three 
 different *Staphylococcus* 
 taxa (ASV2, ASV3, ASV12) with mean relative abundances of 
 `r scales::comma(cluster_1_staph$mean[1] * 100, accuracy = 0.1)` %, 
@@ -1003,7 +1026,7 @@ taxa, including *Cutibacterium* (ASV1,
 `r scales::comma(cluster_3_top$mean[cluster_3_top$taxa == "ASV3"] * 100, accuracy = 0.1)`%) 
 present at similar levels.  
 
-Looking at the alpha diversity models fitted separately for each microbiome cluster, 
+Examining at the alpha diversity models fitted separately for each microbiome cluster, 
 we observed distinct patterns of Shannon diversity changes during flare and treatment periods 
 (Figure `r FormatXrefs("fig:fig-microbiome")`G). In Cluster 1 (*Staphylococcus*-dominated), alpha diversity showed significant 
 longitudinal changes during both flare and treatment periods, with particularly pronounced skin-type differences during 
@@ -1025,8 +1048,8 @@ flare period demonstrating that *Staphylococcus*-dominated microbiomes are assoc
 fig_microbiome_cap <- paste(
   c(
     "\\textbf{(A.)} Alpha diversity by study period showing Shannon diversity for lesional (LE) and non-lesional (NL) skin during flare and treatment periods.",
-    "\\textbf{(B.)} Beta diversity PCoA ordination colored by microbiome clusters identified through k-means clustering, with points shaped by skin type.",
-    "\\textbf{(C.)} Statistical associations between microbiome clusters and clinical variables, showing -log₁₀(p-values) from chi-square and ANOVA tests.",
+    "\\textbf{(B.)} Beta diversity PCA ordination plot colored by the dominant genus identified in each sample. Dominant genera represented in < 10 samples were classified as 'Other'",
+    "\\textbf{(C.)} Beta diversity PCA ordination plot colored by k-means cluster (n = 3) for lesional (\u25CF) and non-lesional(\u25B2) samples during flare (solid) and treatment (open).",
     "\\textbf{(D.)} Patient stability within microbiome clusters throughout the study period, expressed as percentage of samples remaining in the same cluster.",
     "\\textbf{(E.)} Dominant bacterial taxa characterizing each microbiome cluster, showing mean relative abundance of top 5 taxa per cluster.",
     "\\textbf{(F.)} TLSS trajectories by microbiome cluster during flare and treatment periods, with model predictions (lines) and observed data (points).",
@@ -1038,7 +1061,7 @@ fig_microbiome_cap <- LatexToWordCaption(fig_microbiome_cap)
 ```
 
 ```{r fig-microbiome, message = F, echo = F, fig.cap = fig_microbiome_cap, out.width="1\\linewidth"}
-knitr::include_graphics(file.path(fig_dir, "microbiome", "Figure2_Microbiome_Clustering.png"))
+knitr::include_graphics(file.path(fig_dir, "microbiome", "Figure2ALTERNATIVE_Microbiome_Clustering.png"))
 ```
 
 # Staphylococcus elicits immune response in early/low severity flares 
@@ -1058,7 +1081,7 @@ We first classified samples as "high ASV2" or "low ASV2" if the relative abundan
 of ASV2 was greater or less than 0.30. However, we identified that there was borderline significant difference in
 tlss scores between the groups so, to avoid confounding the effect of 
 increased TLSS with presence of ASV2, we split the groups into high (TLSS >5) and low (TLSS >5) TLSS severities 
-(`r FormatXrefs("fig:fig-severity")`C). There was no significant difference in TLSS between 
+(Figure `r FormatXrefs("fig:fig-severity")`C). There was no significant difference in TLSS between 
 the high/low ASV2 groups. We then performed differential gene expression analysis 
 between the high and low ASV2 group for each TLSS group. 
 
@@ -1512,6 +1535,10 @@ part of the text itself but which may be helpful in providing a more
 comprehensive understanding of the research problem or it is information
 that is too cumbersome to be included in the body of the paper.
 
+This is just a test (Figure `r FormatXrefs("fig:plt-easi")`B)
+
+::: {.appendices latex=true}
+
 ## Supplementary Figures
 
 ```{r cap_plt_EASI}
@@ -1592,6 +1619,21 @@ fig_rnago_treat_cap <- LatexToWordCaption(fig_rnago_treat_cap)
 
 ```{r fig-rnago-treat, message=F, echo=F, fig.cap=fig_rnago_treat_cap, out.width="1\\linewidth"}
 knitr::include_graphics(file.path(here::here(), "scratch/plt_go_treatmentfig.png"))
+```
+
+
+```{r fig-cluster-asvs, message=F, echo=F, fig.cap="Top abundant ASVs per microbiome k-means cluster.", out.width="1\\linewidth"}
+knitr::include_graphics(file.path(file.path(fig_dir, "microbiome", "microbiome_clustering_top_taxa.png")))
+```
+## Supplementary Tables
+
+```{r alpha-model-stats-table, echo=FALSE}
+# alpha_model_stats %>%
+#  kbl(caption = "Alpha Diversity Model Evaluation Statistics", align = "c") %>%
+#  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
+#  column_spec(1, bold = TRUE) %>%
+#  column_spec(4, color = "blue") %>%
+#  add_header_above(c(" " = 2, "Statistics" = 2))
 ```
 
 :::

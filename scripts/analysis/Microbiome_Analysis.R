@@ -171,12 +171,12 @@ analyze_microbiome <- function(micro_ps,
     #Set up the models 
 
     # Base model - high heteroscedasticity - See Diagnostic Plots
-    lmm_alpha <- lmerTest::lmer(Shannon ~ visit_centered + visit_centered:skin_type + (1 | study_id), 
+    lmm_alpha <- lmerTest::lmer(Shannon ~ visit_centered * skin_type + (1 | study_id), 
       data = df_alpha_with_clusters %>% filter(study_period == period)
     )
 
     # Improved model to model variance per patient to account for heteroscedasticity   
-    lmm_alpha_var <- nlme::lme(Shannon ~ visit_centered + visit_centered:skin_type,
+    lmm_alpha_var <- nlme::lme(Shannon ~ visit_centered * skin_type,
     random = ~ 1 | study_id,
     weights = nlme::varIdent(form = ~ 1 | study_id),  # This gives each patient their own variance parameter
     data = df_alpha_with_clusters %>% filter(study_period == period),
@@ -229,12 +229,12 @@ analyze_microbiome <- function(micro_ps,
     if (nrow(cluster_data) > 5) {
       
       # Base model
-      lmm_alpha <- lmerTest::lmer(Shannon ~ visit_centered + visit_centered:skin_type + (1 | study_id), 
+      lmm_alpha <- lmerTest::lmer(Shannon ~ visit_centered * skin_type + (1 | study_id), 
       data = cluster_data
       )
       
       # Improved model with variance per patient
-      lmm_alpha_var <- nlme::lme(Shannon ~ visit_centered + visit_centered:skin_type,
+      lmm_alpha_var <- nlme::lme(Shannon ~ visit_centered * skin_type,
       random = ~ 1 | study_id,
       weights = nlme::varIdent(form = ~ 1 | study_id),
       data = cluster_data,
@@ -599,3 +599,72 @@ output <- analyze_microbiome(micro, out_dir = file.path(tab_dir, "micro/"))
 #Output the results 
 write_rds(output, file.path(tab_dir, "micro", "microbiome_all.rds"))
 #write_rds(output_optimal, file.path(tab_dir, "micro_optimal", "microbiome_optimal.rds"))
+
+# Calculate and export model evaluation statistics
+library(performance)
+
+# Function to calculate and export model statistics
+export_model_stats <- function(model, out_path) {
+  # Calculate R² values
+  r2 <- r2_nakagawa(model)
+
+  # Extract variance components
+  variance_components <- as.data.frame(VarCorr(model))
+  random_variance <- variance_components$vcov[variance_components$grp == "study_id"]
+  residual_variance <- attr(VarCorr(model), "sc")^2
+
+  # Calculate ICC
+  icc_val <- random_variance / (random_variance + residual_variance)
+
+  # Create a table of model evaluation statistics
+  eval_table <- data.frame(
+    Metric = c("Marginal R²", "Conditional R²", "Intra-class Correlation Coefficient (ICC)"),
+    Value = c(round(r2$R2_marginal, 4), round(r2$R2_conditional, 4), round(icc_val, 4))
+  )
+
+  # Export the table
+  write_csv(eval_table, out_path)
+}
+
+# Combine and export model evaluation statistics for all models
+combine_model_stats <- function(models, periods, out_path) {
+  combined_stats <- list()
+
+  for (period in periods) {
+    for (model_type in c("base")) { #only the base model not the var for now
+      model <- models[[period]][[model_type]]$model
+
+      # Calculate R² values
+      r2 <- r2_nakagawa(model)
+
+      # Extract variance components
+      variance_components <- as.data.frame(VarCorr(model))
+      random_variance <- variance_components$vcov[variance_components$grp == "study_id"]
+      residual_variance <- attr(VarCorr(model), "sc")^2
+
+      # Calculate ICC
+      icc_val <- random_variance / (random_variance + residual_variance)
+
+      # Append to combined stats
+      combined_stats[[paste0(period, "_", model_type)]] <- data.frame(
+        Period = period,
+        Model_Type = model_type,
+        Metric = c("Marginal R²", "Conditional R²", "Intra-class Correlation Coefficient (ICC)"),
+        Value = c(round(r2$R2_marginal, 4), round(r2$R2_conditional, 4), round(icc_val, 4))
+      )
+    }
+  }
+
+  # Combine all stats into a single data frame
+  combined_stats_df <- do.call(rbind, combined_stats)
+
+  # Export the combined table
+  write_csv(combined_stats_df, out_path)
+}
+
+# Combine and export stats for alpha diversity models
+combine_model_stats(
+  models = output$alpha$models,
+  periods = c("flare", "treatment"),
+  out_path = file.path(tab_dir, "micro", "alpha_model_combined_stats.csv")
+)

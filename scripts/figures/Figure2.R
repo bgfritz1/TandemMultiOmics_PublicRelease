@@ -87,7 +87,38 @@ createMicrobiomeClusteringFigure <- function(out_dir = file.path(fig_dir, "micro
     )
   
   figures$alpha_overview <- fig_alpha_overview
+
   
+  # --------------------------------------------------------------------------
+  # A. Alpha Diversity by Skin Type - Longituindal
+  # --------------------------------------------------------------------------
+  fig_alpha_longit <- alpha_plot_data %>%
+      ggplot(aes(x = visit_num, y = Shannon, color = skin_type, group = interaction(study_id, skin_type))) +
+      geom_line(size = 1.2, alpha = 0.05) +  # Line for each skin type
+      geom_point(size = 3, alpha = 0.05) +   # Points for each visit
+      geom_vline(xintercept = 5.5, linetype = "dashed", color = "black") + 
+      geom_smooth(aes(group = skin_type), method = "loess", se = TRUE, size = 1.2) +  # Separate trends for each skin type
+      scale_color_manual(values = c("NL" = "#1b9e77", "LE" = "#d95f02")) + # Custom colors
+      labs(
+        title = "Alpha Diversity Over Visits",
+        x = "Visit Number",
+        y = "Shannon Diversity Index",
+        color = "Skin Type"
+      ) +
+      theme_minimal(base_size = 14) +  # Clean theme
+      theme(
+        legend.position = "top",
+        legend.title = element_text(size = 12),
+        legend.text = element_text(size = 10),
+        plot.title = element_text(hjust = 0.5, size = 16, face = "bold"),
+        axis.title = element_text(size = 14),
+        axis.text = element_text(size = 12)
+      ) +
+      scale_x_continuous(breaks = unique(alpha_plot_data$visit_num)) +  # Ensure all visits are shown
+      scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  # Adjust y-axis padding
+
+    figures$alpha_longituindal <- fig_alpha_longit
+
   # --------------------------------------------------------------------------
   # B. Beta Diversity PCoA with K-means Clusters
   # --------------------------------------------------------------------------
@@ -112,7 +143,15 @@ createMicrobiomeClusteringFigure <- function(out_dir = file.path(fig_dir, "micro
     mutate(
       cluster = factor(cluster),
       skin_type = factor(skin_type, levels = c("LE", "NL"))
+    ) %>% 
+    mutate(
+      shape_group = case_when(
+        skin_type == "LE" & study_period == "flare" ~ "LE_flare",
+        skin_type == "LE" & study_period == "treatment" ~ "LE_treatment",
+        skin_type == "NL" & study_period == "flare" ~ "NL_flare",
+        skin_type == "NL" & study_period == "treatment" ~ "NL_treatment"
     )
+  )
   
   # Calculate variance explained
   var_explained <- beta_pcoa$values$Relative_eig
@@ -121,11 +160,24 @@ createMicrobiomeClusteringFigure <- function(out_dir = file.path(fig_dir, "micro
   
   # Beta diversity clustering plot
   fig_beta_clusters <- pcoa_data %>%
-    ggplot(aes(x = PC1, y = PC2, color = cluster, shape = skin_type)) +
+    ggplot(aes(x = PC1, y = PC2, color = cluster, shape = shape_group)) +
     geom_point(size = 2.5, alpha = 0.8) +
     stat_ellipse(aes(group = cluster), level = 0.68, linetype = "dashed", alpha = 0.7) +
     scale_color_manual(values = TLSS_clust_cols, name = "Microbiome\nCluster") +
-    scale_shape_manual(values = c("LE" = 16, "NL" = 17), labels = SkinTypeLabels) +
+    scale_shape_manual(
+      values = c(
+        "LE_flare" = 16,      # closed circle
+        "LE_treatment" = 1,   # open circle
+        "NL_flare" = 17,      # closed triangle
+        "NL_treatment" = 2    # open triangle
+      ),
+      labels = c(
+        "LE_flare" = "Lesional Flare", 
+        "LE_treatment" = "Lesional Treatment",
+        "NL_flare" = "Non-lesional Flare",
+        "NL_treatment" = "Non-lesional Treatment"
+      )
+    ) +
     labs(
       title = "Microbiome Beta Diversity Clustering",
       subtitle = "Three distinct microbiome clusters identified by k-means",
@@ -142,7 +194,7 @@ createMicrobiomeClusteringFigure <- function(out_dir = file.path(fig_dir, "micro
     ) +
     guides(
       color = guide_legend(override.aes = list(size = 3)),
-      shape = guide_legend(override.aes = list(size = 3))
+      shape = guide_legend(override.aes = list(size = 3), ncol = 2)
     )
   
   figures$beta_clusters <- fig_beta_clusters
@@ -355,8 +407,8 @@ createMicrobiomeClusteringFigure <- function(out_dir = file.path(fig_dir, "micro
   
   fig_alpha_clusters <- alpha_cluster_data %>%
     ggplot(aes(x = visit_num, y = Shannon, color = skin_type, group = interaction(study_id, skin_type))) +
-    geom_point(alpha = 0.5, size = 1) +
-    geom_line(alpha = 0.3, linewidth = 0.6) +
+    geom_point(alpha = 0.2, size = 1) +
+    geom_line(alpha = 0.15, linewidth = 0.6) +
     geom_smooth(aes(group = skin_type), method = "loess", se = FALSE, linewidth = 1.2) +
     geom_vline(xintercept = 5.5, linetype = "dashed", color = "gray50", alpha = 0.7) +
     facet_wrap(~ cluster_label, nrow = 1) +
@@ -523,7 +575,7 @@ createMicrobiomeClusteringFigure <- function(out_dir = file.path(fig_dir, "micro
     geom_point(size = 2.5, alpha = 0.8) +
     #scale_color_manual(values = TLSS_clust_cols, name = "Top genus") +
     labs(
-      title = "PCA Plot Colored by Dominant",
+      title = "PCA Plot Colored by Dominant Genus",
       subtitle = "Each point represents a sample, colored by the most abundant genus",
       x = paste0("PC1 (", pc1_var, "%)"),
       y = paste0("PC2 (", pc2_var, "%)")
@@ -551,9 +603,153 @@ createMicrobiomeClusteringFigure <- function(out_dir = file.path(fig_dir, "micro
   
   # Add the plot to the figures list
   figures$pca_top_genus <- fig_pca_top_genus
+
+  # --------------------------------------------------------------------------
+  # G. Alluvial PLot 
+  # --------------------------------------------------------------------------
+  df_alluv <- meta %>%
+    filter(analysis == "16S") %>% 
+    left_join(beta_kmeans, by = "sample") %>% 
+    select(sample, study_id, skin_type, visit, cluster)
+
+  pltlist_flows <- lapply(c("LE", "NL"), function(x){
+    # Format input data 
+    flow_data <- df_alluv %>%
+      filter(skin_type == x) %>% 
+      mutate(
+        visit = factor(visit, levels = sort(unique(visit))),
+        kmeans_clust = factor(cluster)
+      )
+  
+  # Determine skin type label for title
+  skin_label <- ifelse(x == "LE", "Lesional", "Non-lesional")
+  
+  # Make the alluvial/flow plot with publication-ready styling
+  plt_flow <- 
+    ggplot(flow_data,
+           aes(x = visit, stratum = kmeans_clust, alluvium = study_id, y = 1)) +
+      ggalluvial::geom_flow(aes(fill = kmeans_clust, color = study_id), alpha = 0.7, curve_type = "xspline", 
+                width = 1/4, linewidth = 0.2, show.legend = FALSE) +
+      ggalluvial::geom_stratum(aes(fill = kmeans_clust), 
+                   linewidth = 0.8, alpha = 0.9) +
+      #geom_text(stat = "stratum", aes(label = after_stat(kmeans_clust)),
+      #          size = 3.5, fontface = "bold", color = "white") +
+      # Use consistent color scheme from other plots
+      scale_color_manual(values = setNames(rep("grey90", length(unique(flow_data$study_id))), unique(flow_data$study_id))) +
+      scale_fill_manual(values = TLSS_clust_cols, 
+                        name = "Microbiome\nCluster",
+                        labels = paste("Cluster", 1:length(TLSS_clust_cols))) +
+      # Add vertical line to separate flare and treatment periods
+      geom_vline(xintercept = 5.5, linetype = "dashed", 
+                 color = "gray30", linewidth = 0.6, alpha = 0.8) +
+      # Add period labels
+      annotate("text", x = 3, y = max(as.numeric(flow_data$study_id)) * 1.05, 
+               label = "Flare Period", 
+               size = 3.5, fontface = "bold", color = "gray30") +
+      annotate("text", x = 8, y = max(as.numeric(flow_data$study_id)) * 1.05, 
+               label = "Treatment Period", 
+               size = 3.5, fontface = "bold", color = "gray30") +
+      # Labels and titles
+      labs(
+        title = paste0("Microbiome Cluster Stability: ", skin_label, " Skin"),
+        subtitle = "Individual patient trajectories across study visits",
+        x = "Visit Number",
+        y = "Patient ID"
+      ) +      # Publication-ready theme
+      theme_minimal(base_size = 12) +
+      theme(
+        # Title styling
+        plot.title = element_text(size = 14, face = "bold", hjust = 0.5),
+        plot.subtitle = element_text(size = 11, hjust = 0.5, color = "gray50"),
+        
+        # Axis styling
+        axis.title.x = element_text(size = 12, face = "bold", margin = margin(t = 10)),
+        axis.title.y = element_text(size = 12, face = "bold", margin = margin(r = 10)),
+        axis.text.x = element_text(size = 10, color = "black"),
+        axis.text.y = element_blank(),
+        axis.ticks.y = element_blank(),
+        
+        # Legend styling
+        legend.position = "bottom",
+        legend.title = element_text(size = 11, face = "bold"),
+        legend.text = element_text(size = 10),
+        legend.key.size = unit(0.8, "cm"),
+        legend.box.spacing = unit(0.5, "cm"),
+        
+        # Panel styling
+        panel.grid.major.y = element_blank(),
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_line(color = "gray90", linewidth = 0.3),
+        panel.border = element_rect(color = "gray80", fill = NA, linewidth = 0.5),
+        
+        # Plot margins
+        plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm")
+      ) +
+      # Adjust x-axis to show all visits clearly
+      scale_x_discrete(expand = expansion(add = 0.5))
+  
+    return(plt_flow)
+  })
+
+  names(pltlist_flows) <- c("LE", "NL")
+
+
+  # Save individual flow plots
+  for (skin_type in names(pltlist_flows)) {
+    ggsave(
+      filename = file.path(out_dir, paste0("alluvial_cluster_transitions_", skin_type, ".png")),
+      plot = pltlist_flows[[skin_type]],
+      width = 10,
+      height = 7,
+      dpi = 300,
+      bg = "white"
+    )
+  }
+
+
+  #------------------------------------
+  # Alternative Composite Figure
+  #-----------------------------------
+  
+  # Plot Layout
+  lay <- rbind(
+    c(1,1,2,2),
+    c(3,3,4,4),
+    c(5,5,6,6), 
+    c(7,7,7,7)
+  )
+  
+  # Default margins
+  margin <- theme(plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm"))
+  
+  # List of Plots
+  g <- list(
+    fig_alpha_longit,
+    fig_pca_top_genus,
+    fig_beta_clusters,
+    pltlist_flows[["LE"]], 
+    fig_cluster_correlations,
+    fig_tlss_trajectories, 
+    fig_alpha_clusters
+  )
+  
+  p.final <- arrangeGrob(grobs=g, layout_matrix = lay)
+  
+  main_figure2 <- as_ggplot(p.final) +
+    cowplot::draw_plot_label(
+      label = c("A", "B", "C", "D", "E", "F", "G"),
+      size = 22,
+      x = c(0, 0.5, 0, 0.5, 0, 0.5, 0),
+      y = c(1, 1, 0.75, 0.75, 0.5, 0.5, 0.26)
+    )
+  
+  ggsave(filename = file.path(fig_dir, "microbiome/Figure2ALTERNATIVE_Microbiome_Clustering.png"),
+         main_figure2, width = 15, height = 20, bg = "white")
+  
   
   # Return all figures for further use
   figures$main_composite <- main_figure
+  figures$main_composite2 <- main_figure2
   figures$individual_plots <- individual_plots
   
   return(figures)
