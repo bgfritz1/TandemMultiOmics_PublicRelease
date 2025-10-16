@@ -737,4 +737,4 @@ p <- as_ggplot(p.final) +
   )
 
 ggsave(filename = file.path("scratch/", "rna_fig_TEST.png"),
-       p, width = 14, height = 14, bg = "white")
+       p, width = 14, height = 15, bg = "white")
