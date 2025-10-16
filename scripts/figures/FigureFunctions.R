@@ -43,6 +43,16 @@ save_plot_as_pdf <- function(plot, filename, width = 8, height = 5) {
   dev.off()
 }
 
+save_plot_as_png <- function(plot, filename, width = 8, height = 5) {
+  png(file.path(fig_dir, filename), width = width, height = height, res = 300, units = "in")
+  if (inherits(plot, "gg")) { #if ggplot
+    print(plot)
+  } else { #if heatmap 
+    draw(plot)
+  }
+  dev.off()
+}
+
 generate_pca_plot <- function(pca_result, title, legend_labels, skin_type_colors, fig_padding = 10) {
   biplot(pca_result, colby = "skin_type", shape = "study_period", lab = "",
          colkey = skin_type_colors, legendPosition = "bottom", pointSize = 0.5) +

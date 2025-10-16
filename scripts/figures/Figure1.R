@@ -125,3 +125,10 @@ save_plot_as_pdf(heatmaps[["tlss"]]$combined, "plt_hmap_tlss_combined.pdf")
 save_plot_as_pdf(tlss_long, "plt_tlss_time.pdf")
 save_plot_as_pdf(heatmaps[["itch"]], "plt_hmap_itch.pdf")
 save_plot_as_pdf(heatmaps[["poem"]], "plt_hmap_poem.pdf")
+
+# Save individual components for reuse if needed
+save_plot_as_png(heatmaps[["easi"]]$combined, "plt_hmap_easi_combined.png")
+save_plot_as_png(heatmaps[["tlss"]]$combined, "plt_hmap_tlss_combined.png")
+save_plot_as_png(tlss_long, "plt_tlss_time.png")
+save_plot_as_png(heatmaps[["itch"]], "plt_hmap_itch.png")
+save_plot_as_png(heatmaps[["poem"]], "plt_hmap_poem.png")
