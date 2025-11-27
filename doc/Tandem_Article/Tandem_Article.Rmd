@@ -10,7 +10,7 @@
 #   default:         Default
 classoptions: 
   - sn-nature      
-  #- numbered      # Optional: Use numbered references instead of namedate references (only for sn-nature, sn-basic, sn-vancouver, sn-chicago, sn-mathphys or sn-nature)
+  - Numbered      # Optional: Use numbered references instead of namedate references (only for sn-nature, sn-basic, sn-vancouver, sn-chicago, sn-mathphys or sn-nature)
   - referee       # Optional: Use double line spacing 
   #- lineno        # Optional: Add line numbers
   # - iicol         # Optional: Double column layout
@@ -185,6 +185,8 @@ header-includes:
    
 always_allow_html: true
   
+csl: springer-vancouver-brackets.csl
+
 output: 
   rticles::springer_article:
     number_sections: false
