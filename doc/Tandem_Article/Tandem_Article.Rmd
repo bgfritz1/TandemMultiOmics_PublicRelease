@@ -232,35 +232,37 @@ if (length(commit_hash) > 0 && !inherits(commit_hash, "try-error")) {
 
 # Abstract 
 
-**Background**: How atopic dermatitis flare initiate, worsen, and resolve is unclear at the molecular 
-level, as most longituindal studies examine weekly or monthly time-scales.  
-**Methods**: We performed daily, multi-omic profiling of lesional and non-lesional site over 
-10 consecutive visits in 41 AD patients. We sampled 2 mm 
-skin biopsies (n = 531), stratum-corneum tape-strip profiles (n = 889), and 
-skin and nasal swabs (n = 775). These samples were used to generate paired
+**Background**: How atopic dermatitis (AD) flares initiate, worsen, and resolve is unclear at the molecular 
+level, as most longitudinal studies examine weekly or monthly timescales.  
+**Methods**: We performed daily, multi-omic profiling of lesional and non-lesional skin sites over 
+10 consecutive visits in 41 adults with AD during flare and treatment 
+with regular corticosteroids (TCS). We sampled 2 mm 
+skin biopsies (n=531), stratum-corneum tape-strips (n=889), and 
+skin and nasal swabs (n=775). These samples were used to generate paired
 profiles of high-resolution gene-expression (RNA-seq), microbiome compositions (16S rRNA sequencing), 
-stratum corneum lipid abundance (LC-MS), cytokine and natural-moisturizing factor (NMF) protein levels
+stratum corneum lipid abundance (LC-MS), cytokine and natural-moisturizing factor protein levels
 (multiplex immunoassay), and T-cell receptor repertoires (TCR-seq).  
-**Results**: Flares initiated within days with an elevation of epidermal stress/barrier 
-factors and type-2-skewed inflammation in lesional at both the transcript 
-and protein levels before reaching peak clinical severity. Topical corticosteroid
-quickly normalized levels of inflammatory mRNA transcripts to non-lesional levels, 
-with protein cytokines lagging behind by 1-2 days. Several steroid-tolerant
-features persisted, despite clinical improvement - including HRNR, LCE3A, SPRR2s, 
-KRT6/16, S100A8/9, and DEFB4A/B - implicating residual barrier remodelling and alarmin
-signaling as potential relapse markers. Lipidomics showed enrichment of 
+**Results**: Clinical flares developed within days with corresponding elevation of epidermal stress/barrier 
+factors and type-2-skewed inflammation at both the transcript 
+and protein levels, which increased until treatment was initiated. TCS treatment
+rapidly normalized levels of inflammatory mRNA transcripts to non-lesional levels, 
+whiile protein cytokines lagged behind by 1-2 days. Several TCS-tolerant 
+molecular signatures persisted, despite clinical improvement - including HRNR, LCE3A, SPRR2s, 
+KRT6/16, S100A8/9, and DEFB4A/B. This implicates residual barrier remodeling and alarmin
+signaling as potential relapse markers. Lipidomics revealed enrichment of 
 cholesterol and triacylglycerols in lesions, with treatment-driven
 restructuring. NMF levels were highly reduced in lesions, independent 
-of FLG status, and only partially resolved with treatment. The microbiome stratified patients into 
-three stable clusters; a *Staphylococcus*-dominated microbiome accelerated flare 
+of FLG status, and only partially resolved with treatment. Microbiome analysis stratified patients into 
+three stable clusters, including a *Staphylococcus*-dominated cluster, which accelerated flare 
 progression but was not required for flare initiation. TCR profiling revealed 
-greater lesional α/β TCR repertoire counts and diversity during flare, which reduced with treatment.  
-**Conclusion**: AD flares represent the culmination of several, kinetically-distinct longituindal
+greater α/β TCR abundance and diversity in lesional skin during flares, 
+which was corrected with TCR treatment.  
+**Conclusion**: AD flares represent the culmination of several, kinetically distinct longitudinal
 processes. Following cessation of topical treatments, underlying dysfunctions quickly initiate inflammatory 
-transcriptional processes - later reflected in cytokine and skin-barrier structure. Treatment surpresses 
-clinical symptoms and inflammation, but underlying steroid-tolerant AD-drivers still exist. These insights 
-suggest that targetting and correcting underlying AD-drivers and time-resolved inflammation and barrier treatments
-may be a strong intervention strategies for preventing and resolving AD. 
+transcriptional processes - later reflected in cytokine and skin-barrier structure. Treatment suppresses 
+clinical symptoms of AD and inflammation, but underlying, TCS-resistant AD drivers persist. Targeting and 
+correcting underlying AD drivers may be a strong intervention strategy for preventing 
+new AD flares. 
 
 # Introduction 
 
