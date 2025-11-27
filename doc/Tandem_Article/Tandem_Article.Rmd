@@ -15,7 +15,7 @@ classoptions:
   #- lineno        # Optional: Add line numbers
   # - iicol         # Optional: Double column layout
 
-title: Daily-resolution multi-omics reveals transient, persistent, and steroid-tolerant programs in atopic dermatitis
+title: Daily-resolution multi-omics reveals transient, persistent, and steroid-tolerant patterns in atopic dermatitis
 titlerunning: Longitudinal AD 
 authors: 
   - firstname: $^{\dagger}$Blaine
@@ -23,63 +23,53 @@ authors:
     lastname: Fritz
     degrees: PhD 
     affiliation: 1
-  - prefix: $^{\dagger}$Dr.
+  - prefix: $^{\dagger}$
     firstname: Iben
-    lastname: Frier Ruge
+    lastname: Frier Ruge 
+    degrees: MD
     affiliation: 2
-  - prefix: Dr.
-    firstname: Amalie
-    lastname: Thorsti Møller Rønnstad
+  - firstname: Amalie
+    lastname: Thorsti Møller Rønnstad MD
     affiliation: 2
-  - prefix: 
-    firstname: Lene
+  - firstname: Lene
     lastname: Bay
     degrees: PhD
     affiliation: [1,2]
-  - prefix: 
-    firstname: Sanja
+  - firstname: Sanja
     lastname: Kezic
     degrees: PhD
     affiliation: 3
-  - prefix: 
-    firstname: Ivone
+  - firstname: Ivone
     lastname: Jakasa
     degrees: PhD
     affiliation: 3
-  - prefix: 
-    firstname: Lars
+  - firstname: Lars
     lastname: Juhl Jensen
     degrees: PhD
-    affiliation: 7
-  - prefix: 
-    firstname: Søren
+    affiliation: [5,7]
+  - firstname: Søren
     lastname: Brunak
     degrees: PhD
-    affiliation: 7
-  - prefix: 
-    firstname: Simon
+    affiliation: [6,7]
+  - firstname: Simon
     lastname: Rasmussen
     degrees: PhD
     affiliation: 7
-  - prefix: Dr.
-    firstname: Alan
+  - firstname: Alan
     lastname: Irvine
-    degrees: MD, DMSc
+    degrees: MD, DSc
     affiliation: 8
-  - prefix: 
-    firstname: Sine 
+  - firstname: Kamilla
+    lastname: Kjærgaard Munk
+    degrees: PhD
+    affiliation: 10
+  - firstname: Sine 
     lastname: Reker Hadrup
     degrees: PhD
     affiliation: 10
-  - prefix: 
-    firstname: Kamilla
-    lastname: Kjærgård Munk
-    degrees: PhD
-    affiliation: 10
-  - prefix: Dr.
-    firstname: Jacob
+  - firstname: Jacob
     lastname: P. Thyssen
-    degrees: PhD
+    degrees: MD, PhD
     affiliation: 2
     email: jacob.pontoppidan.thyssen@regionh.dk
     corresponding: TRUE
@@ -136,8 +126,8 @@ affiliations:
         orgdiv: Department of Public Health 
         orgname: University of Copenhagen
     address:
-        city: Kongens Lyngby
-        postcode: 2800
+        city: Copenhagen
+        postcode: 1353
         country: Denmark
   - number: 7
     info:
