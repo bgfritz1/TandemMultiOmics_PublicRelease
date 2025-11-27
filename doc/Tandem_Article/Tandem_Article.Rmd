@@ -15,7 +15,7 @@ classoptions:
   #- lineno        # Optional: Add line numbers
   # - iicol         # Optional: Double column layout
 
-title: Longitudinal, multi-modal identification of transient, persistent, and treatment-tolerant factors in AD flare and treatment 
+title: Daily-resolution multi-omics reveals transient, persistent, and steroid-tolerant programs in atopic dermatitis
 titlerunning: Longitudinal AD 
 authors: 
   - firstname: $^{\dagger}$Blaine
@@ -242,28 +242,36 @@ if (length(commit_hash) > 0 && !inherits(commit_hash, "try-error")) {
 
 # Abstract 
 
-Most patients with atopic dermatitis (AD) experience recurring episodes of worsening and improving itch and eczema.
-However, there is currently little insight into the molecular and microbial changes in the epidermis during AD flare
-and resolution. We therefore examined longitudinal changes in lesional (LE) and non-lesional (NL) skin during flare and 
-topical treatment in 41 adults with AD using integrated multi-omics (RNA-seq [n=511 samples], 
-microbiome 16S  [n=889], lipidomics [n=856]), stratum corneum measurements 
-(cytokines and filaggrin degradation products [n=856 per method]), and 
-clinical observations. Twenty-eight barrier related genes - including S100A proteins, hornerin, were 
-persistently enriched in flares - with several remaining elevated despite treatment. Lipidomics identified that 
-LE skin was dominated by cholesterol and triacylglycerols, with significant differences in total lipid levels
-and composition between LE and NL skin. Treatment reduced these differences, but did not completely normalize the
-skin barrier. Immunologically, flares were associated with rapid and persistent induction of inflammatory genes
-and cytokines (S100As, DEFB4A/B, MMPs, IL20, CXCL6, IL13, IL6, keratins), with transient upregulation
-of regulatory processes. Corticosteroid treatment suppressed many pro-inflammatory 
-cytokines and barrier genes, but some (e.g., S100A8/9, HRNR) remained unresponsive.
-Finally, microbiome analysis identified skin-microbiome clusters persisting through flare and treatment 
-and dominated by *Staphylococcus*, *Cutibacterium*, or a mixed-microbial community. *Staphylococcus*-dominated 
-microbiomes were linked to more severe and rapid flares, though were not causative for flare development. 
-These results reveal persistent skin barrier defects and 
-immune activation as key drivers of AD flare and recurrence, with the microbiome further 
-modulating disease severity and treatment response.
+**Background**: How atopic dermatitis flare initiate, worsen, and resolve is unclear at the molecular 
+level, as most longituindal studies examine weekly or monthly time-scales.  
+**Methods**: We performed daily, multi-omic profiling of lesional and non-lesional site over 
+10 consecutive visits in 41 AD patients. We sampled 2 mm 
+skin biopsies (n = 531), stratum-corneum tape-strip profiles (n = 889), and 
+skin and nasal swabs (n = 775). These samples were used to generate paired
+profiles of high-resolution gene-expression (RNA-seq), microbiome compositions (16S rRNA sequencing), 
+stratum corneum lipid abundance (LC-MS), cytokine and natural-moisturizing factor (NMF) protein levels
+(multiplex immunoassay), and T-cell receptor repertoires (TCR-seq).  
+**Results**: Flares initiated within days with an elevation of epidermal stress/barrier 
+factors and type-2-skewed inflammation in lesional at both the transcript 
+and protein levels before reaching peak clinical severity. Topical corticosteroid
+quickly normalized levels of inflammatory mRNA transcripts to non-lesional levels, 
+with protein cytokines lagging behind by 1-2 days. Several steroid-tolerant
+features persisted, despite clinical improvement - including HRNR, LCE3A, SPRR2s, 
+KRT6/16, S100A8/9, and DEFB4A/B - implicating residual barrier remodelling and alarmin
+signaling as potential relapse markers. Lipidomics showed enrichment of 
+cholesterol and triacylglycerols in lesions, with treatment-driven
+restructuring. NMF levels were highly reduced in lesions, independent 
+of FLG status, and only partially resolved with treatment. The microbiome stratified patients into 
+three stable clusters; a *Staphylococcus*-dominated microbiome accelerated flare 
+progression but was not required for flare initiation. TCR profiling revealed 
+greater lesional α/β TCR repertoire counts and diversity during flare, which reduced with treatment.  
+**Conclusion**: AD flares represent the culmination of several, kinetically-distinct longituindal
+processes. Following cessation of topical treatments, underlying dysfunctions quickly initiate inflammatory 
+transcriptional processes - later reflected in cytokine and skin-barrier structure. Treatment surpresses 
+clinical symptoms and inflammation, but underlying steroid-tolerant AD-drivers still exist. These insights 
+suggest that targetting and correcting underlying AD-drivers and time-resolved inflammation and barrier treatments
+may be a strong intervention strategies for preventing and resolving AD. 
 
- 
 # Introduction 
 
 Atopic dermatitis (AD) is a common, inflammatory skin disorder characterized by 
@@ -1215,10 +1223,28 @@ Despite applying conservative thresholds for false-discovery rates, some finding
 factors, or overfitting of models. Finally, the findings of this study should be validated in additional, external cohorts of patients 
 to provide robust validation of the reported findings. 
 
-In conclusion, this study provides the most in-depth longitudinal study of AD patients to date and reveals 
-the dynamic nature of flare development in AD. Despite high variability among participants, we reveal 
-consistent patterns and stratified groups of AD development. This supports the need for future development of AD treatments 
-targetting the individual patients and their positioning on the longitudinal trajectory of AD for improving treatment. 
+In conclusion, this study redefines AD flares as dynamic, multi-modal processes, in which inflammation, 
+protein expression, skin barrier architecture, and microbiome move with distinct, but related longitudinal 
+patterns. Our multi-omic analysis with daily resolution clearly reveals the speed of inflammation transcript 
+initiation, subsequent cytokine- and skin-barrier-level protein changes in concert with clinical severity increases
+during AD flare. Corticosteroid treatment effectively reduces severity and surpresses inflammatory transcripts, yet protein 
+and skin-barrier level changes respond more slowly. Further, an underlying steroid-tolerant signature remains, even 
+when clinical scores normalize and the flare disappears. This decoupling between clinical improvements and molecular-level
+flare resolution offers a mechanistic basis for the mechanism of AD relapse and argues against treating symptoms alone.
+Our microbiome analysis further separates the risk-factors from root causes - *Staphylococcus*-dominated communities 
+increase flare progression, but at not necessary to ignite the flare. This is consistent with a model of host-intrinsic
+barrier, epithelial dysfunction, and lipid/NMF deficiencies create a permissive niche for pathogens. 
+
+Together, these findings define several actionable therapeuitic windows: (i) an early transcriptomic window
+where steroids, JAK inhibitors, etc are maximally effective, (ii) a later, barrier-centric treatment period focused 
+on barrier reparation and rebalancing, (iii) a temporally independent window, focussing on resolving underlying
+AD-drivers and guiding treatment beyond symptom relief. By aligning clinical 
+trajectories with day-scale multi-omics, we provide a blueprint for time-resolved precision 
+medicine in AD: stratify patients by microbiome state, track rapid transcriptomic 
+normalization versus slower barrier/protein resolution, and target the residual molecular 
+core to prevent rebound. Future trials should therefore test combination regimens that explicitly sequence 
+anti-inflammatory, barrier-restoring, and microbiome-directed therapies against these kinetic layers, 
+using daily molecular readouts as endpoints rather than symptoms alone.
 
 
 # Methods 
@@ -1574,7 +1600,7 @@ Sequencing core faculity (Copenhagen, Denmark).
 
 # Data and Code Availability
 Code to reproduce the analysis in this article is accessible at 
-https://github.com/bgfritz1/Tandem_MultiOmics  
+https://github.com/bgfritz1/Tandem_MultiOmics.  
 
 
 # Supplementary Information 
