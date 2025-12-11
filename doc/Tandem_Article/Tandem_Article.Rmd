@@ -305,8 +305,8 @@ developed, but no universal standard exists. These systems include
 the Eczema Area and Severity Index (EASI) [@RN256], 
 the SCORing Atopic Dermatitis (SCORAD) index [@RN257], which utilize
 clinical observations regarding extent of skin involvement, localization, and severity to calculate a numerical score. 
-SCORAD and the Patient-Oriented Eczema Measure (POEM)[@RN258] utilize 
-patient-reported information, such as sleep-disturbance and itch. Further, 
+SCORAD, Patient-Oriented Eczema Measure (POEM)[@RN258], and the Dermatology Life Quality Index (DLQI) [@RN291] utilize multiple
+patient-reported parameters, such as sleep-disturbance and itch. Further, 
 the Target Lesion Severity Score (TLSS)[@RN265] is utilized to quantify 
 the severity of specific lesions during flare. Development of these systems reflects
 ongoing efforts towards standardization of evaluating flares. 
@@ -342,57 +342,47 @@ interplay between skin barrier alterations, inflammation, and microbial dysbiosi
 
 The prospective cohort study included 41 participants diagnosed with AD and 41 healthy controls. 
 Study participants were recruited from the Department of Dermatology and Allergy at Gentofte & Herlev 
-Hospital, from private dermatology clinics, and through ads on websites and local media. Inclusion and 
-exclusion criteria are presented in Table 1. The inclusion criteria were adults ≥18 years of European ancestry
-who had an AD diagnosis according to the Hanifin and Rajka criteria, and an AD diagnosis for at least 3 years (1). 
+Hospital, from private dermatology clinics, and through ads on websites and local media. 
+The inclusion criteria were adults (≥18 years of age) with European ancestry and at least 3 years of diagnosed AD, 
+according to the Hanifin and Rajka criteria [@RN286]. Detailed inclusion criteria are presented in Table 1.  
 Participants were excluded if they had other inflammatory skin conditions (e.g., psoriasis or contact dermatitis), 
 active skin infections requiring treatment at baseline, or a history of conditions increasing the risk of complications
 from a skin biopsy (e.g., keloid scarring). AD patients were matched with healthy controls according to sex and age (± 5 years). 
-The study was divided into two study phases: Phase I without topical treatment and Phase II with topical treatment. All AD patients 
-underwent a wash-out period during which AD treatment was paused before phase I. Patients were instructed to discontinue topical treatment,
-including TCS and topical calcineurin inhibitors (TCI), at least 2 weeks prior to the study. 
-Systemic treatment such as methotrexate, azathioprine, cyclosporine, mycophenolate mofetil, baricitinib, prednisolone, 
-or other systemic anti-inflammatory medications, as well as systemic antibiotics, were to be paused at least 4 weeks before 
-the study began. Dupilumab treatment was to be stopped for 13 weeks, and ultraviolet therapy was to be discontinued 3 weeks 
-before study initiation. Additionally, disinfectants, bleach, and potassium permanganate baths were to be avoided for 
+The study was divided into two, 5-day study phases: Phase I without topical treatment and Phase II with TCS treatment. 
+All AD patients completed a wash-out of ≥2 weeks for topical treatments (TCS, topical calcineurin inhibitors, etc.), 
+≥4 weeks for systemic therapies (immunosuppressants, anti-inflammatories, and antibiotics, etc.), 13 weeks for biologic
+treatments (Dupilumab), and 3 weeks for ultraviolet-based therapies before Phase I. Additionally, 
+disinfectants, bleach, and potassium permanganate baths were to be avoided for 
 a minimum of 2 weeks before the study. After the washout period, the participants were instructed to contact the investigator 
-as soon as any signs of AD appeared on the skin (itching and/or visible signs of eczema) and they would enter phase I. In Phase 
-I, the progression of AD flare was expected as patients did not receive any active treatment. During this phase, 
-each day patients underwent clinical examinations, sample collection, and completed questionnaires over five consecutive days.  
-
-In Phase II, the focus shifted to monitoring the remission of AD over five consecutive study visits. Prior 
-to the start of Phase II, patients resumed their regular topical treatments (TCS and/or TCI), beginning 
-the day before Phase II. These treatments were applied daily to minimize AD lesions and gain full remission. 
-Clinical examinations, sample collection, and questionnaire completion were conducted at each visit. Healthy 
-controls eligible for participation were included in Phase II and attended a single visit for sample collection 
-and questionnaire completion. The participants received economic compensation corresponding to the amount of time 
-spent and samples collected.
+as soon as any signs of AD appeared on the skin (itching and/or visible signs of eczema) beginning Phase I. 
+Patient then resumed their topical treatments (TCS and/or TCI) for two days before Phase II and continued 
+with daily application throughout Phase II. During each phase, patients underwent 
+daily clinical examinations, sample collection, and completed questionnaires. Healthy controls eligible for participation 
+were included during Phase II and attended a single visit for sample collection and questionnaire completion. 
+Further description of the study protocol can be found in [@RN287].
 
 ## AD assessment and skin measurements
 All participants completed baseline interviews at the start of the study to gather information on basic 
-characteristics, bathing, and hygiene routines. Additional information was collected from patients with AD regarding their AD treatment, 
+characteristics, bathing, and hygiene routines. Additional information was 
+collected from patients with AD regarding their AD treatment, 
 quality of life, itch, sleep, pain, and disease severity. At each visit, patients with AD 
-completed validated questionnaires, including the Peak Pruritus Numeric Rating Scale (assessing itch intensity over the past 24 hours), 
-the Pain Numeric Rating Scale (assessing peak pain over the past 24 hours), and the Sleep Disturbance Numeric Rating Scale 
-(assessing sleep disruption over the past 24 hours)(2)(3)(4). On days one and five of each of the two study 
-phases, the Patient-Oriented Eczema Measure (POEM) was used to assess subjective AD severity over the past week, 
-while the Dermatology Life Quality Index (DLQI) measured quality of life during the same period. AD severity 
-was evaluated at each visit using the Eczema Area and Severity Index (EASI)(5). Additionally, the severity 
-of the specific LE collection site area was assessed using the Target Lesion Severity Score (TLSS)(6).  
+completed validated questionnaires, including the Peak Pruritus Numeric Rating Scale (NRS) [@RN288], 
+the Skin Pain NRS [@RN289], and the Sleep Disturbance NRS 
+(assessing sleep disruption over the past 24 hours) [@RN290]. The POEM [@RN258] and DLQI [@RN291] scores were collected 
+on the first and last day of each study phase. AD severity was evaluated at each visit 
+using the Eczema Area and Severity Index (EASI) [@RN256]. Additionally, the severity 
+of the specific LE collection site area was assessed using the Target Lesion Severity Score (TLSS) [@RN265].  
 
 Tape strips, skin swabs, and biopsies were collected from LE and NL skin of patients 
 with AD and corresponding areas in healthy controls. LE sampling was prioritized based on specific anatomical sites, 
 while NL samples were collected from the same region, ensuring a minimum distance of 
 10 cm from LE areas. Tape strips and swabs were collected before biopsies, and all sampling sites were documented. 
-A total of forty tape strips were applied to LE and NL skin. Samples were analyzed for natural moisturizing 
-factors (NMF), cytokines, lipids, and corneocyte morphology (7,8). Swabs were collected from LE and NL 
-skin during each study visit and from the nasal mucosa at baseline. Samples were analyzed for microbiome composition 
-using 16S rDNA sequencing and bacterial cultivation to identify S. aureus.
-Two mm biopsies were collected from both LE and NL skin under local anesthesia during
+A total of forty tape strips were applied to LE and NL skin. Swabs were collected from LE and NL 
+skin during each study visit and from the nasal mucosa at baseline. Skin biopsies (2 mm) were collected 
+from both LE and NL skin under local anesthesia during
 phases I and II, with a total of twelve biopsies collected per AD patient and one per control. Biopsies were stored 
-in RNAlater and later processed for dual RNA sequencing. Blood samples were taken at baseline in phase I and analyzed for 
-common FLG mutations at the Department of Clinical Biochemistry, Gentofte Hospital. For further details about method and 
-analyses please find additional information and overview of the study design in our protocol (9). 
+in RNAlater and incubated for 24 hours and then frozen at -80°C. Blood samples were taken at baseline in phase I and analyzed for 
+common FLG mutations at the Department of Clinical Biochemistry, Gentofte Hospital. 
 
 ## RNA Sequencing 
 
@@ -437,11 +427,10 @@ with the NEBNext® Ultra™ II DNA Library Prep Kit following the manufacturers 
 Of 20 tape-strips collected, the 6th tape strip was placed in an empty, tube and frozen 
 at -80°C. Lipid compositions of stratum corneum tape-strip samples were analyzed using the Shotgun Lipidomics platform 
 by Lipotype GmbH (Dresden, Germany), as described previously (Sadowski et al. 2017). Lipid data was recieved 
-as a matrix of 2041 x 856 (lipid species x samples) with pmol measurements of each lipid. Total protein 
+as a matrix of 2041 x 856 (lipid species x samples) with pmol measurements of each lipid. Total lipid 
 concentrations (per tape-strip) were calculated as the sum of lipid subspecies (measured in pmol). Relative 
-lipid percentages were calculated by dividing the concentration of each lipid 
-Lipid subspecies were collapsed into general classes: Omegahydroxy sphingosines, 
-alphahydroxy sphingosines, nonhydroxy sphingosines, cholesterol, 
+lipid abundances were calculated by dividing the concentration of each lipid by the total amount of lipid. Lipid subspecies were 
+collapsed into general classes: Omegahydroxy sphingosines, alphahydroxy sphingosines, nonhydroxy sphingosines, cholesterol, 
 cholesterol esthers, diacylglycerol, and triacylglycerol.  
 
 ## Cytokine and NMF protein measurements. 
@@ -453,7 +442,7 @@ high-performance liquid chromatography. The concentration of NMF components was 
 SC protein amount to compensate for variable amount of SC removed by tape. The total amount of 
 proteins was determined using the Pierce Micro BCA protein assay kit (Thermo Fischer Scientific, Rockford, IL, USA) 
 after extraction with water and the second extraction with 1 mol/L KOH solution. 
-The level of NMF in the SC was expressed as mmol NMF/g protein.
+The level of NMF in the SC was expressed as mmol~NMF~/g~protein~.
 
 ## Bioinformatic and Statistical Analysis 
 
@@ -464,67 +453,68 @@ genes with at least 20 counts in at least 40 samples were analyzed. For 16S data
 at least 5 counts in 20 samples were included. For lipidomic data, only lipid species with 
 observed concentrations > 0 in at least 41 samples were included. Cytokine and NMF data was not pre-filtered.
 To identify other outliers, data sets were first normalized with the following transformations in R: 
-+DESeq2::varianceStabilizingTransformation()+ (RNA-seq), +compositions::clr()+ (16S), 
-+scale()+ (cytokine, NMF). The normalized data sets were transformed by principal component 
-analysis (PCA) using +prcomp()+. A z-score was calculated as below: 
+*DESeq2::varianceStabilizingTransformation()* (RNA-seq), *compositions::clr()* (16S), 
+*scale()* (cytokine, NMF). The normalized data sets were transformed by principal component 
+analysis (PCA) using *prcomp()*. A z-score was calculated as below: 
 
-```{=tex}
-\begin{equation}
+$$
 Z_{i,j} = \frac{X_{i,j} - \mu_j}{\sigma_j}
-\end{equation}
-```
+$$
+
 where $X_{i,j}$ is the position of sample $i$ on the $j$-th principal component (PC). $\mu_j$ and $\sigma_j$
 are the mean and standard deviation of all samples on the $j$-th PC. Samples with an absolute Z-score greater 
 than 5 on PC1 or PC2 were excluded from the analysis. 
 
-### RNA-seq 
+### RNA-seq
 
-RNA-seq data was processed with an in-house pipeline[@RN193]. Demultiplexed reads were first trimmed with 
-+cutadapt v.2.6+ with the following parameters (--minimum-length 33 -e 0.005 --overlap 7).[@RN29] 
-Reads were then aligned to the Homo sapiens genome (Human Build 38 patch release 13 - GRCh38.p13) 
-using +bwa mem v.0.7.17+ [@RN137] with default parameters. Aligned reads were then quantified and
-annotated (Ensembl GRCh38.107) using \textit{featureCounts v2.0.6} using the following parameters 
-(\textit{-p -O --countReadPairs --fracOverlap 0.2 -J -t gene}). [@RN30] Trimmed reads were also classified with 
-\textit{kraken2 v2.1.3} using the full, standard database (Accessed: 2023-03-14 ) and processed with 
-+bracken v2.9+ to estimate species abundance.[@RN29;@RN1]. Gene count and abundance results were then 
+RNA-seq data was processed with an in-house pipeline [@RN193]. Demultiplexed reads were first trimmed with 
+*cutadapt v.2.6* with the following parameters (*--minimum-length 33 -e 0.005 --overlap 7*) [@RN29]. 
+Reads were then aligned to the Homo sapiens genome (*GRCh38.p13*) using *bwa mem v.0.7.17* [@RN137] 
+with default parameters. Aligned reads were then quantified and
+annotated (*Ensembl GRCh38.107*) using *featureCounts v2.0.6* using the following parameters 
+(*-p -O --countReadPairs --fracOverlap 0.2 -J -t gene*) [@RN30]. Trimmed reads were also classified with 
+*kraken2 v2.1.3* using the full, standard database and processed with 
+*bracken v2.9* to estimate species abundance [@RN29;@RN1]. Gene count and abundance results were then 
 concatenated into matrices with a custom script. Differential gene-expression analysis was performed with 
 DESeq2. Significantly differentially expressed genes were defined as those with an absolute 
-log2FoldChange greater than 1 and adjusted p-value (FDR) less than 0.05. Genes were assigned 
-to a logitudinal group, based on a binary outcome of whether they were significant on a given visit (Supplementary Data). 
+log2 fold change greater than 1 and adjusted p-value (FDR) less than 0.05. Genes were assigned 
+to a logitudinal group, based on a binary outcome of whether they were significant on a given visit. 
 To interpret the biological significane of the longituindal groups, a gene set overrepresentation analysis 
 was performed using the Gene Ontology (GO) biological processes database. For each longituindal group, a hypergeometric
-test was performed. The test statistic was calcualted as: 
+test was performed. The test was calculated as: 
 
-```{=tex}
-\begin{equation}
+$$
 P = 1 - \sum_{k=0}^{x-1} \frac{\binom{M}{k} \binom{N-M}{n-k}}{\binom{N}{n}}
-\end{equation}
-``` 
+$$
 
-where \textit{N} is the total number of genes in the full rna-seq data set, \textit{M} is the total 
-number of genes in the GO pathway, \textit{n} is the total number of differential genes in the pathway, 
-and \textit{x} is the total number of differentially expressed genes that overlap with the genes in the pathway. 
+where $N$ is the total number of genes in the full rna-seq data set, $M$ is the total 
+number of genes in the GO pathway, $n$ is the total number of differential genes in the pathway, 
+and $k$ is the total number of differentially expressed genes that overlap with the genes in the pathway. 
 The resulting p-values were adjusted for multiple testing using the FDR procedure and pathways 
 with an adjusted p-value of < 0.05 were considered significant. To remove redundant pathways, 
-semantic similarity analysis was performed (Supplementary Information). If multiple redundant pathways 
-were identified, the pathway with the lowest adjusted p-value was retained.
+semantic similarity analysis was performed. If multiple redundant pathways were 
+identified, the pathway with the lowest adjusted p-value was retained.
 
 ### Microbiome 
 
-16S amplicon sequencing data was processed with in-house pipeline based on +DADA2 v1.16+ and adapted
-from an available snakemake wrapper script (https://snakemake-wrappers.readthedocs.io/en/stable/meta-wrappers/dada2_pe.html). 
-First, reads were trimmed using +filterAndTrim()+ with addiitonal parameters +maxEE=\[2,4\] trincLen=0+. 
-All other other DADA2 functions (+learnErrors, derepFastq, dada, mergePairs, makeSequenceTable,removeBimeraDenovo+) were performed with 
-default settings. Taxonomy (+assignTaxonomy+, +addSpecies+) was assigned to species level using the Silva 
+16S amplicon sequencing data was processed with in-house pipeline based on *DADA2 v1.16* and adapted
+from the *DADA2-PE* wrapper in the snakemake wrapper repository. First, reads were trimmed using 
+*filterAndTrim()* with addiitonal parameters *maxEE=\[2,4\] trincLen=0*. 
+All other other DADA2 functions (*learnErrors, derepFastq, dada, mergePairs, makeSequenceTable,removeBimeraDenovo*) were performed with 
+default settings. Taxonomy (*assignTaxonomy, +addSpecies*) was assigned to species level using the Silva 
 Project's version 138.1 training databases (https://zenodo.org/records/4587955). Alpha diversity was modelled as: 
 
-```{=tex}
-\begin{equation}
-\text{Shannon}_{ij} = \beta_0 + \beta_1 \cdot \text{skin\_type}_i + \beta_2 \cdot \text{visit}_j + \beta_3 \cdot (\text{skin\_type}_i \cdot \text{visit}_j) + u_i + \epsilon_{ij}
-\end{equation}
-```
+$$
+\text{Shannon}_{ij}
+= \beta_0
++ \beta_1\,\text{skin\_type}_i
++ \beta_2\,\text{visit}_j
++ \beta_3\,(\text{skin\_type}_i \cdot \text{visit}_j)
++ u_i
++ \epsilon_{ij}
+$$
 
-where: The variables in the model are defined as follows: \(\text{Shannon}_{ij}\) represents the Shannon diversity index for sample \(i\) at visit \(j\). 
+The variables in the model are defined as follows: \(\text{Shannon}_{ij}\) represents the Shannon diversity index for sample \(i\) at visit \(j\). 
 \(\beta_0\) is the intercept, \(\beta_1\) is the coefficient for the fixed effect of skin type (LE vs. NL), 
 \(\beta_2\) is the coefficient for the fixed effect of visit (study day), and \(\beta_3\) 
 is the coefficient for the interaction between skin type and visit. 
@@ -533,25 +523,39 @@ and the residual error term is represented as \(\epsilon_{ij} \sim \mathcal{N}(0
 For clustering, k-means clustering was performed on the Bray-Curtis dissimilarity 
 matrix to cluster samples with distinct microbiome profiles.
 
+### T-Cell Receptor (TCR) profiling
+
+TCR repertoire analysis was performed with the using *MiXCR 4.7.0* [@RN292] with the *rna-seq* analysis preset. 
+The demultiplexed, trimmed RNA-seq reads were used as input. To quantify the relative abundance of TCRs, 
+the number of reads assigned to TCR receptors (total) and the individual TCR chains (α, β, γ, δ chains) 
+were extracted, normalized to counts-per-million reads (CPM), and log1p transformed to approximate normality and 
+stabilize variance. To calculate the contributions from α/β and γ/δ T-cells, the CPM values 
+for the chain types were added. To calculate diversity of TCR clone types, we 
+calculated shannon, simpson, richness, and evenness using the number of reads assigned to each unique
+clone ID for each TCR chain in each sample. Separate, linear mixed-effects models were used to model 
+the log1p-transformed TCR counts and diversity metrics using skin type and visit as 
+fixed effects with a random effect for study participant, 
+including interactions between fixed effects.  
+
+
 ### Identification of significant features 
 
 Significant features in the RNA-seq, microbiome, and bracken data sets 
 were identified with DESeq2. For each data set, a DESeq2 model was fitted 
-to the preprocessed count data. The +visit+ and +skin_type+ variables were
-combined into a single factor ("type_visit") and used to extract constrasts between LE and
-NL skin for each visit. For example, `results(dds, contrast = c("type_visit", "LE_01", "NL_01")`
-to extract significant features for visit 01. Significant features were defined as
-those with an absolute +log2FoldChange+ > 1.5 and an adjusted +p-value+ < 0.05.
-For cytokine, nmf, and lipid data sets, a pseudocount of 1 was added and the 
-data was log2 transformed. For each feature at each visit for each patient, the log2FoldChange was 
-calculated (+log2​(conc{LE}​)−log2​(conc{NL})+) and tested with a one-sample t-test with 
+to the preprocessed count data. The *visit* and *skin_type* variables were
+combined into a single factor (*type_visit*) and used to extract contrasts between LE and
+NL skin for each visit. Significant features were defined as
+those with an absolute log2 fold change > 1.5 and an adjusted p-value < 0.05.
+For cytokine, nmf, and lipid data sets, the data was log2p transformed. 
+For each feature at each visit for each patient, the difference in log2p transformed 
+between LE and NL was calculated and significant was tested with a paired t-test with 
 a significance threshold of 0.05.
 
 ### Longitudinal clustering of features and functional enrichment 
 
 To identify longitudinal trends among different data types, all significant
 features were clustered into pre-defined "transient" and "persistent" clusters, similar to 
-a previously described approach.[@RN191] This was performed seperatedly for the flare and treatment 
+a previously described approach [@RN191]. This was performed seperatedly for the flare and treatment 
 periods. 
 
 # Results 
@@ -742,10 +746,10 @@ Further, levels of total NMF in both LE and NL skin were significantly lower in 
 Levels of NMF were significantly lower in LE skin and remained stable throughout the full flare period. 
 On the first flare day, the levels of NMF protein in LE skin were 
 `r round(nmf_means %>% filter(feature == "totalNMF" & visit == "01" & skin_type == "LE") %>% pull(mean_conc), 2)` ± 
-`r round(nmf_means %>% filter(feature == "totalNMF" & visit == "01" & skin_type == "LE") %>% pull(mean_conc), 1)` nmol/µg~protein~ in LE skin 
+`r round(nmf_means %>% filter(feature == "totalNMF" & visit == "01" & skin_type == "LE") %>% pull(mean_conc), 1)` mmol~NMF~/g~protein~ in LE skin 
 and
 `r signif(nmf_means %>% filter(feature == "totalNMF" & visit == "01" & skin_type == "NL") %>% pull(mean_conc), 3)` ± 
-`r signif(nmf_means %>% filter(feature == "totalNMF" & visit == "01" & skin_type == "NL") %>% pull(mean_conc), 2)` nmol/µg~protein~ in NL skin. 
+`r signif(nmf_means %>% filter(feature == "totalNMF" & visit == "01" & skin_type == "NL") %>% pull(mean_conc), 2)` mmol~NMF~/g~protein~ in NL skin. 
 Across all flare samples, PCA was the dominant NMF component 
 (`r round(nmf_relabund_means %>% filter(feature == "PCA" & skin_type == "LE" & study_period == "flare") %>% pull(prcnt_relabund),1)` % LE, 
 `r round(nmf_relabund_means %>% filter(feature == "PCA" & skin_type == "NL" & study_period == "flare") %>% pull(prcnt_relabund),1)` % NL), followed by HIS 
@@ -773,7 +777,7 @@ fig_barrier_cap <- paste(
     "Lipid concentrations are reported as log2(pmol\\textsubscript{lipid}) per tape strip.",
     "\\textbf{(C.)} Mean relative abundance of main lipid classes for LE (left) and NL (right) skin.",
     "\\textbf{(D.)} Total NMF levels for LE (red) and NL (blue) skin. NMF concentrations are reported as ",
-    "nmol\\textsubscript{NMF}/µg\\textsubscript{total protein}.",
+    "mmol\\textsubscript{NMF}/g\\textsubscript{protein}.",
     "\\textbf{(E.)} Individual NMF component measurements (PCA, HIS, transUCA, cisUCA) for LE (red) and NL (blue) skin."
   ),
   collapse = " "
@@ -1061,30 +1065,39 @@ knitr::include_graphics(file.path(here::here(), "scratch/rna_fig_treat.png"))
 
 # Longitudinal Changes in T-Cell Repertoires
 
+```{r tcr-stats, echo = F, message = F}
+tcr_stats <- read_delim(file.path(base_dir, "data", "mixcr", "df_mixcr_qc.csv")) %>% 
+  mutate(tcr_cpm =  (n_aligned / n_processed) * 1e6)
+
+tcr_models <- read_delim(file.path(tab_dir, "mixcr", "tcr_abundance_model_results.csv"))
+tcr_chains <- read_delim(file.path(tab_dir, "mixcr", "tcr_chain_counts_df.csv"))
+
+tcr_diversity <- read_delim(file.path(tab_dir, "mixcr", "tcr_diversity_model_results.csv"))
+```
+
 Given that AD is often driven by dysregulation of T-cell responses, we investigated longitudinal and 
 skin-type specific effects on the T-cell receptor (TCR) repetoire. We extracted TCR sequences 
-and clonotype information from our bulk RNA-seq data using Mixcr software. Across all samples, the median proportion of reads mapping to 
-TCR regions was 0.0006 % of reads, corresponding to 764 reads per sample. Using linear-mixed effects models to control
-between-patient variability, we identified that LE skin demonstrated a small, but 
-significantly increased number of TCR sequences compared to NL skin both flare 
-(0.59-fold, T statistic = 3.55, p.value = 4.91 x 10e-4) and treatment
-(0.66-fold, T statistic = 2.77, p.value = 6.08 x 10e-3) periods (Figure `r FormatXrefs("fig:plt-immune")`A). Given that total 
-counts can be affected by sequencing depth, we also compared the proportion of T-cell sequences in all 
-sequenced reads. We identified that LE skin contained a ~7% higher proportion (estimate (logit) = 0.321, 
-T-statistic = 2.30, p-value = 0.23) of T-cell sequences than LE skin during the flare period. The 
-extracted TCR sequences were nearly exclusively associated (> 80% of TCR sequences) with $\alpha \beta$ (alpha beta) TCR chains. 
-Other T-cell chains, such as $\gamma \delta$ (gamma delta), generally represented only a small proportion (<20%) of the observed TCR sequences 
-(Figure `r FormatXrefs("fig:plt-immune")`B). We also investigated the clonal diversity of $\\alpha$ and $\\beta$ TCRs and identified 
-that LE skin during flare contained a significantly higher Shannon diversity of $\alpha \beta$ TCR sequences than NL skin 
-during both flare and treatment periods (Figure `r FormatXrefs("fig:plt-immune")`C).  
+and clonotype information from our bulk RNA-seq data using MiXCR software. Across all samples, only very few reads mapped 
+to TCR regions, with median alignmed rates of `r round(median(tcr_stats$tcr_cpm))` CPM to TCR chains. Of reads aligning 
+to TCR regions, the majority aligned α/β TCRs (Figure `r FormatXrefs("fig:plt-immune")`B. The CPM values for TCRs 
+was significantly higher in LE skin than NL skin during flare 
+(p = `r format(tcr_models %>% filter(period == "flare", term == "skin_typeNL") %>% pull(p.value), scientific = T, digits = 2)`).
+During the treatment period, the difference in abundance of TCR sequences between LE and NL was reduced, but still 
+slightly significant 
+(p = `r format(tcr_models %>% filter(period == "treat", term == "skin_typeNL") %>% pull(p.value), scientific = T, digits = 2)`). 
+In both flare and treatment, there was no observed effect of time, suggesting that T-cell levels remained relatively steady throughout 
+each period. 
 
-Furthermore, we investigated whether the proportion and diversity of TCRs exhibited longitudinal 
-increased or decreased during flare or treatment. 
-We did not identify any significant differences in proportion 
-or diversity of TCR sequences over time during the flare period. However, the 
-Shannon diversity of $\alpha$ and $\beta$ TCR sequences demonstrated a significant longitudinal 
-decreases during the treatment period with an estimated daily decrease of -0.118 and -0.126 for
-$\alpha$ and $\beta$ TCR sequences, respectively. 
+We then hypothesized that the composition of unique TCR clones may change,
+while the total level of TCRs remained constant. The Shannon diversity of both α 
+(p = `r format(tcr_diversity %>% filter(period == "flare", clone_type == "TRA", term == "skin_typeNL") %>% pull(.data[["Pr(>|t|)"]]), scientific = T, digits = 2)`) 
+and β TCRs was significantly lower in NL skin than LE 
+(p = `r format(tcr_diversity %>% filter(period == "flare", clone_type == "TRB", term == "skin_typeNL") %>% pull(.data[["Pr(>|t|)"]]), scientific = T, digits = 2)`), 
+but did not change significantly over time during the flare period . We observed that the diversity of both α 
+(p = `r format(tcr_diversity %>% filter(period == "treatment", clone_type == "TRA", term == "visit_rel") %>% pull(.data[["Pr(>|t|)"]]), scientific = T, digits = 2)`) 
+and β 
+(p = `r format(tcr_diversity %>% filter(period == "treatment", clone_type == "TRB", term == "visit_rel") %>% pull(.data[["Pr(>|t|)"]]), scientific = T, digits = 2)`) TCRs 
+decreased during the treatment period. 
 
 ```{r cap_plt_immune}
 
@@ -1588,15 +1601,16 @@ tbl_summary(
 
 All experimental protocols were approved by the Danish Scientific
 Ethical comitte (H-20011047). Informed consent was obtained from 
-all study participants prior to inclusion. 
+all study participants prior to inclusion. Participants received economic 
+compensation corresponding to the amount of time spent and samples collected.
 
 # Acknowledgements  
 
 Funding for this work was provided by LEO Foundation grants LF-OC-23-001310 (Blaine Fritz), LF17067 (Thomas Bjarnsholt, Lene Bay) 
 and a Novo Nordisk Foundation Challenge Grant NNF0054390 (Thomas Bjarnsholt, Jacob P. Thyssen). 
 This work has been performed using the Danish National Life Science Supercomputing Center, 
-Computerome 2.0 (Lyngby, Denmark). RNA-sequencing services were provided by the GeoGenetics 
-Sequencing core faculity (Copenhagen, Denmark). 
+Computerome 2.0 (Lyngby, Denmark). RNA-sequencing services were provided by the GeoGenetic 
+Sequencing core faculity (University of Copenhagen, Copenhagen, Denmark). 
 
 # Data and Code Availability
 Code to reproduce the analysis in this article is accessible at 
