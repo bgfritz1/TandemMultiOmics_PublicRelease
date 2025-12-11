@@ -71,47 +71,45 @@ df_qc <- mixcr_qc %>%
     visit_num = as.numeric(visit),
     visit_rel = as.numeric(visit_rel),
     
-    # Calculate CPM (Counts Per Million)
-    cpm = (n_aligned / n_processed) * 1e6,
+    #Calculate CPM for the different TCR types
+    cpm_TRA = (n_TRA / n_processed) * 1e6,
+    cpm_TRAD = ifelse(is.na(n_TRAD), 0, (n_TRAD / n_processed) * 1e6),
+    cpm_TRB = (n_TRB / n_processed) * 1e6,
+    cpm_TRG = (n_TRG / n_processed) * 1e6,
+    cpm_TRD = ifelse(is.na(n_TRD), 0, (n_TRD / n_processed) * 1e6),
+    cpm_IGH = (n_IGH / n_processed) * 1e6,
+    cpm_IGK = (n_IGK / n_processed) * 1e6,
     
-    # Calculate total TCR reads
-    total_TCR = n_TRA + ifelse(is.na(n_TRAD), 0, n_TRAD) + 
-                n_TRB + n_TRG + ifelse(is.na(n_TRD), 0, n_TRD),
-                
     # Calculate TCR proportions
-    tcr_prop = total_TCR / n_aligned,
-    
-    # Calculate individual TCR chain proportions
-    prop_TRA = n_TRA / total_TCR,
-    prop_TRAD = ifelse(is.na(n_TRAD), 0, n_TRAD / total_TCR),
-    prop_TRB = n_TRB / total_TCR,
-    prop_TRG = n_TRG / total_TCR,
-    prop_TRD = ifelse(is.na(n_TRD), 0, n_TRD / total_TCR),
-    
+    tcr_cpm =  (n_aligned / n_processed) * 1e6,
+
     # Calculate alpha-beta vs gamma-delta ratio
-    alphabeta = (n_TRA + ifelse(is.na(n_TRAD), 0, n_TRAD) + n_TRB),
-    gammadelta = (n_TRG + ifelse(is.na(n_TRD), 0, n_TRD)),
-    ab_gd_ratio = alphabeta / (gammadelta + 0.1)  # Add small value to avoid division by zero
+    alphabeta_cpm = (cpm_TRA + ifelse(is.na(cpm_TRAD), 0, cpm_TRAD) + cpm_TRB),
+    gammadelta_cpm = (cpm_TRG + ifelse(is.na(cpm_TRD), 0, cpm_TRD)),
+    ab_gd_ratio = alphabeta_cpm / gammadelta_cpm  
+    # Add small value to avoid division by zero
   )
 
 # Remove extreme outliers for better visualization (99th percentile cutoff)
-cpm_max <- quantile(df_qc$cpm, 0.99, na.rm = TRUE)
-df_qc <- df_qc %>% filter(cpm < cpm_max)
+cpm_max <- quantile(df_qc$tcr_cpm, 0.99, na.rm = TRUE)
+df_qc <- df_qc %>% filter(tcr_cpm < cpm_max)
 
 # Create long-format dataset for chain proportions
 df_chains <- df_qc %>%
   select(sample, study_id, visit, visit_rel, study_period, skin_type, 
-         starts_with("prop_"), total_TCR, tcr_prop) %>%
+         starts_with("cpm_"), tcr_cpm) %>%
   pivot_longer(
-    cols = starts_with("prop_"),
+    cols = starts_with("cpm_"),
     names_to = "chain_type",
-    values_to = "proportion"
+    values_to = "cpm"
   ) %>%
   mutate(
-    chain_type = str_replace(chain_type, "prop_", ""),
+    chain_type = str_replace(chain_type, "cpm_", ""),
     chain_group = case_when(
-      chain_type %in% c("TRA", "TRB") ~ "alpha/beta chains",
-      chain_type %in% c("TRG", "TRD") ~ "gamma/delta chains",
+      chain_type %in% c("TRA", "TRB") ~ "alpha/beta \nchains",
+      chain_type %in% c("TRG", "TRD") ~ "gamma/delta \nchains",
+      chain_type %in% c("IGH", "IGK") ~ "immunoglobulin \n(IgH, IgK)",
+      chain_type %in% c("TRAD") ~ "alpha/delta",
       TRUE ~ "Other"
     )
   )
@@ -122,8 +120,8 @@ tcr_clone_stats <- mixcr_clone %>%
   filter(grepl("TR", CloneType)) %>%  # Focus on TCR chains
   group_by(sample, CloneType) %>% 
   summarize(
-    n_unique_clones = n(),              # Number of distinct clones (rows)
-    n_clones = sum(readCount),          # Total reads for all clones (sum of readCount)
+    n_unique_clones = n(),     # Number of distinct clones (rows)
+    n_clones = sum(readCount), # Total reads for all clones (sum of readCount)
     .groups = "drop"
   ) %>%
   left_join(meta, by = "sample") %>%
@@ -137,12 +135,12 @@ message("Analyzing global TCR metrics...")
 
 # Model 1: Mixed effects models for TCR abundance by study period
 model_tcr_flare <- lmerTest::lmer(
-  log2(total_TCR + 1) ~ visit_rel * skin_type + (1|study_id), 
+  log2(tcr_cpm + 1) ~ visit_rel * skin_type + (1|study_id), 
   data = df_qc %>% filter(study_period == "flare", skin_type %in% c("LE", "NL"))
 )
 
 model_tcr_treat <- lmerTest::lmer(
-  log2(total_TCR + 1) ~ visit_rel * skin_type + (1|study_id), 
+  log2(tcr_cpm + 1) ~ visit_rel * skin_type + (1|study_id), 
   data = df_qc %>% filter(study_period == "treatment", skin_type %in% c("LE", "NL"))
 )
 
@@ -162,21 +160,6 @@ tcr_model_results <- bind_rows(
       TRUE ~ ""
     )
   )
-
-# Model 2: Proportion of TCR in total immune repertoire
-model_tcr_prop_flare <- lmerTest::lmer(
-  logit_tcr ~ visit_rel * skin_type + (1|study_id), 
-  data = df_qc %>% 
-    filter(study_period == "flare", skin_type %in% c("LE", "NL")) %>%
-    mutate(logit_tcr = log(tcr_prop/(1-tcr_prop)))
-)
-
-model_tcr_prop_treat <- lmerTest::lmer(
-  logit_tcr ~ visit_rel * skin_type + (1|study_id), 
-  data = df_qc %>% 
-    filter(study_period == "treatment", skin_type %in% c("LE", "NL")) %>%
-    mutate(logit_tcr = log(tcr_prop/(1-tcr_prop)))
-)
 
 # Analysis 2: T-cell Clone Counts Analysis ----------------------------
 message("Analyzing TCR clone counts...")
@@ -324,7 +307,7 @@ diversity_model_results <- lapply(names(diversity_models), function(clone_type) 
 }) %>% bind_rows()
 
 # Save model results
-write_csv(diversity_model_results, paste0(tab_dir, "/tcr_diversity_model_results.csv"))
+write_csv(diversity_model_results, file.path(tab_dir, "mixcr", "tcr_diversity_model_results.csv"))
 
 # IMPROVED VISUALIZATIONS -----------------------------------------------------
 
@@ -351,11 +334,14 @@ custom_theme <- theme_minimal() +
 skin_type_colors <- c("LE" = "#d01816", "NL" = "#13c0be", "SK" = "#5fc000")
 period_colors <- c("flare" = "#E64B35", "treatment" = "#4DBBD5")
 chain_colors <- c("TRA" = "#3C5488", "TRB" = "#00A087", "TRG" = "#F39B7F", "TRD" = "#8491B4", "TRAD" = "#91D1C2")
-chain_group_colors <- c("alpha/beta chains" = "#3C5488", "gamma/delta chains" = "#F39B7F")
+chain_group_colors <- c(
+  "alpha/beta \nchains" = "#3C5488", 
+  "gamma/delta \nchains" = "#F39B7F", 
+  "immunoglobulin \n(IgH, IgK)" = "#00A087")
 
 # 1. IMPROVED KEY FIGURE: TCR ABUNDANCE BY SKIN TYPE ------------------------
 
-# A. TCR Abundance by Skin Type (Improved)
+# A. TCR Abundance by Skin Type
 
 # Create position objects
 pd_points <- position_dodge(width = 0.3)
@@ -363,7 +349,7 @@ pd_box <- position_dodge2(width = 0.75)
 
 plot_tcr_abundance <- df_qc %>%
   filter(skin_type %in% c("LE", "NL", "SK")) %>%
-  ggplot(aes(x = skin_type, y = log2(total_TCR + 1), 
+  ggplot(aes(x = skin_type, y = tcr_cpm, 
              fill = skin_type, 
              group = interaction(study_id, visit))) +
   # Add boxplot first (at the bottom layer)
@@ -387,22 +373,21 @@ plot_tcr_abundance <- df_qc %>%
   labs(
     title = "A. TCR Abundance by Skin Type",
     x = NULL,
-    y = "log2(TCR Read Count + 1)",
+    y = "TCR counts per million reads (CPM)",
     fill = "Skin Type"
   ) +
-  scale_y_continuous(limits = c(5,12)) +
   custom_theme +
   theme(legend.position = "right")
 
-# B. TCR Chain Composition (Improved)
+# B. TCR Chain Composition
 plot_tcr_prop <-
 df_chains %>%
+  filter(!chain_group == "alpha/delta") %>% 
   group_by(sample, study_period, study_id, visit, skin_type, chain_group) %>%
   # Summarize proportions into alpha/beta, gamma/delta groups
-  summarize(sum_group = sum(proportion), .drop = TRUE) %>%
+  summarize(sum_group = sum(cpm), .drop = TRUE) %>%
   # FIXED: Added fill aesthetic properly in the main ggplot call
   ggplot(aes(x = skin_type, y = sum_group, fill = chain_group)) +
-
   # Add boxplot first (at the bottom layer)
   geom_boxplot(aes(group = interaction(skin_type, chain_group), color = chain_group),
                position = position_dodge(width = 1),
@@ -416,17 +401,16 @@ df_chains %>%
              shape = 21,
              color = "black",
              stroke = 0.5) +
-  facet_grid(cols = vars(study_period), scales = "free_x", space = "free_x") +
+  facet_grid(cols = vars(study_period), rows = vars(chain_group), scales = "free_x", space = "free_x") +
   scale_fill_manual(values = chain_group_colors) +
   scale_color_manual(values = chain_group_colors) +  # Added color scale to match
   labs(
     title = "TCR Chain Group Proportions by Skin Type",  # Fixed title to match content
     x = NULL,
-    y = "Proportion",  # Fixed y-axis label to reflect proportion data
+    y = "Counts per million reads (CPM)",  # Fixed y-axis label to reflect proportion data
     fill = "Chain Group",
     color = "Chain Group"
   ) +
-  scale_y_continuous(limits = c(0, 1)) +  # Adjusted for proportion data (assuming 0-1 range)
   custom_theme +
   theme(legend.position = "right")
 
@@ -612,7 +596,7 @@ detailed_abundance_figure <- (
 ) / (
   df_qc %>%
   filter(skin_type %in% c("LE", "NL")) %>%
-  ggplot(aes(x = visit_rel, y = tcr_prop, color = skin_type)) +
+  ggplot(aes(x = visit_rel, y = tcr_cpm, color = skin_type)) +
   geom_point(alpha = 0.3) +
   geom_smooth(method = "loess", se = TRUE, linewidth = 1.2) +
   geom_vline(xintercept = 5.5, linetype = "dashed", color = "gray40") +
@@ -818,8 +802,13 @@ ggsave(file.path(output_dir, "Detailed_TCR_Stats.png"),
        detailed_stats_figure, width = 10, height = 12, units = "in", dpi = 300)
 
 # Save model results as tables for reporting
-write_csv(tcr_model_results, file.path(tab_dir, "tcr_abundance_model_results.csv"))
-write_csv(tcr_clone_model_results, file.path(tab_dir, "tcr_clone_model_results.csv"))
+if (!dir.exists(file.path(tab_dir, "mixcr/"))) {
+  dir.create(file.path(tab_dir, "mixcr/"))
+} 
+
+write_csv(tcr_model_results, file.path(tab_dir, "mixcr", "tcr_abundance_model_results.csv"))
+write_csv(tcr_clone_model_results, file.path(tab_dir, "mixcr", "tcr_clone_model_results.csv"))
+write_csv(df_chains, file.path(tab_dir, "mixcr", "tcr_chain_counts_df.csv"))
 
 message("Analysis complete! Main figure and detailed figures have been saved.")
 
@@ -853,8 +842,8 @@ chain_composition <- df_qc %>%
   filter(skin_type %in% c("LE", "NL")) %>%
   group_by(skin_type, study_period) %>%
   summarize(
-    ab_ratio = mean(alphabeta / total_TCR, na.rm = TRUE),
-    gd_ratio = mean(gammadelta / total_TCR, na.rm = TRUE),
+    ab_ratio = mean(alphabeta_cpm / tcr_cpm, na.rm = TRUE),
+    gd_ratio = mean(gammadelta_cpm / tcr_cpm, na.rm = TRUE),
     .groups = "drop"
   )
 cat("\nTCR chain composition:\n")
