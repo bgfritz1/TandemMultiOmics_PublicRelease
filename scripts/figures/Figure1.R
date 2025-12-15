@@ -43,7 +43,7 @@ heatmaps <- list(
 # Add TLSS progression to TLSS heatmap 
 order_flare_progression <- df_tlss_categories$flare_progression #order labels
 annot_prog <- ComplexHeatmap::rowAnnotation(
-  `Flare Response` = order_flare_progression, 
+  `Flare\nResponse` = order_flare_progression, 
   annotation_name_gp = grid::gpar(fontsize = 9))
 heatmaps[["tlss"]]$combined <- heatmaps[["tlss"]]$combined + annot_prog 
 
@@ -102,7 +102,9 @@ margin <- theme(plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm"))
 #Convert heatmaps to grobs 
 g <- list(
   project_image,
-  grid.grabExpr(draw(heatmaps[["tlss"]]$combined)),
+  grid.grabExpr(
+    draw(heatmaps[["tlss"]]$combined)
+  ),
   tlss_long,
   plt_flare_categories
 )

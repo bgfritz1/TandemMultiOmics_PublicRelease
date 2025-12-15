@@ -523,10 +523,17 @@ preprocessMetadata <- function(meta, sample_list=NULL, type=c("samples", "inclus
              contains("easi"),
              matches("score_(head|trunk|ue|le)"),
              -easitlssnrs_complete, pos_itch, contains("poem"), -poem_complete,
-             contains("dlqi"), -dlqi_complete)%>%
-      mutate(skin_type = "LE") %>% 
-      mutate(across(matches("score_(head|trunk|ue|le)"), as.numeric)) %>%
-      mutate(record_id = gsub("-", "_", record_id))
+             contains("dlqi"), -dlqi_complete) %>%
+      mutate(
+        skin_type = "LE", 
+        across(matches("score_(head|trunk|ue|le)"), as.numeric), 
+        record_id = gsub("-", "_", record_id)
+        ) %>% 
+      rename(
+        tlss_erythema = tlss_erythem, 
+        tlss_lichenif = tlss_lichen,
+        tlss_crusting = tlss_skorpe         
+      )
       
     df_treatment_week2 <- 
       meta %>% 
@@ -1465,9 +1472,10 @@ get_EASI_TLSS_data <- function(meta_sample, type, visits){
     select(study_id, visit, matches(idx[type])) %>%
     #select(!total_tlss) %>%
     distinct() %>%
-    mutate(across(contains(type), as.numeric)) %>%
-    mutate(visit = as.numeric(visit))
-  
+    mutate(
+      across(contains(type), as.numeric), 
+      visit = as.numeric(visit)
+    )   
   # Subset visits
   
   df_filt <- df %>% filter(visit %in% visits) 
@@ -1489,11 +1497,11 @@ get_EASI_TLSS_data <- function(meta_sample, type, visits){
   }
   
   if(type == "tlss"){
-    col_ord <- c(paste0(type, "_erythem_", visits),
+    col_ord <- c(paste0(type, "_erythema_", visits),
                  paste0(type, "_induration_", visits),
-                 paste0(type, "_lichen_", visits),
+                 paste0(type, "_lichenification_", visits),
                  paste0(type, "_scaling_", visits),
-                 paste0(type, "_skorpe_", visits))
+                 paste0(type, "_crusting_", visits))
     
   } else if(type == "tlss_total"){
     col_ord <- c(paste0("tlss_total_", visits))

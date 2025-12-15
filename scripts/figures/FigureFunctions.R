@@ -21,6 +21,7 @@ generate_heatmap <- function(data, column_title, name, cluster_cols = FALSE,
   
   ComplexHeatmap::Heatmap(as.matrix(data), 
                           column_title = column_title, 
+                          column_title_rot = 35,
                           name = name,
                           cluster_columns = cluster_cols, 
                           cluster_rows = cluster_rows, 
@@ -111,9 +112,9 @@ generate_EASI_TLSS_heatmaps <- function(metric, df_total, df_region, n_split = N
   # Combine Regions into single heatmap
   region_hmap <- Reduce("+", region_hmap_list)
 
-  # Make Combined, total + region heatmap 
+  # Make Combined, total + region heatmap S
   combined_hmap <- region_hmap + total_hmap
-
+  
   #Return
   out <- list("total" = total_hmap, "region" = region_hmap, "combined" = combined_hmap, "dend" = row_hclust)
 }
