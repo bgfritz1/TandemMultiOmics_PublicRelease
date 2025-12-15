@@ -44,9 +44,15 @@ heatmaps <- list(
 order_flare_progression <- df_tlss_categories$flare_progression #order labels
 annot_prog <- ComplexHeatmap::rowAnnotation(
   `Flare\nResponse` = order_flare_progression, 
-  annotation_name_gp = grid::gpar(fontsize = 9))
-heatmaps[["tlss"]]$combined <- heatmaps[["tlss"]]$combined + annot_prog 
+  annotation_name_gp = grid::gpar(fontsize = 9), 
+  col = list(`Flare\nResponse` = c(
+    "Hyper" = "#E74C3C",
+    "Optimal" = "#F39C12",
+    "Low" = "#3498DB"
+  ))
+)
 
+heatmaps[["tlss"]]$combined <- heatmaps[["tlss"]]$combined + annot_prog 
 
 # TLSS over time plot
 tlss_long <- df_tlss_total %>% 
@@ -71,9 +77,9 @@ plt_flare_categories <- df_tlss_categories %>%
   ggplot(aes(x = flare_progression, y = n_participants, fill = flare_progression)) +
     geom_bar(stat = "identity", width = 0.7, color = "black") +
     geom_text(aes(label = n_participants), vjust = 1.3, size = 4, fontface = "bold") +
-    # scale_fill_manual(values = c("Hyper Responder" = "#E63946", 
-    #                             "Optimal Responder" = "#457B9D", 
-    #                             "Low Responder" = "#A8DADC")) +
+    scale_fill_manual(values = c("Hyper" = "#E74C3C",
+                                "Optimal" = "#F39C12", 
+                                "Low" = "#3498DB")) +
     labs(title = "Flare Progression Categories",
          x = NULL,
          y = "Number of Participants",
