@@ -219,7 +219,7 @@ fig_padding = 15
 
 # Skin Type 
 SkinTypeCols <- c("SK" = '#5fc000',"NS" = '#842cc0', "NL" = '#13c0be',"LE" = '#d01816')
-SkinTypeLabels <- c("SK"= "Healthy Control", "NS" = "Nasal Swab", "NL" = "Non-lesional AD", "LE" = "Lesional AD")
+SkinTypeLabels <- c("SK"= "Healthy Control", "NS" = "Nasal Swab", "NL" = "NL", "LE" = "LE")
 
 # Visit 
 VisitLabels <- c("01","02","03","04","05","06","07", "08", "09", "10")
@@ -1864,6 +1864,19 @@ FormatXrefs <- function(str){
     ref <-paste0("\\@ref(", str,")", collapse = "")
   }
   return(ref)
+}
+
+format_pval <- function(p) {
+  if (is.na(p)) return(NA)
+  if (p < 0.001) {
+    return("p < 0.001")
+  } else if (p >= 0.001 & p < 0.01) {
+    return(sprintf("p = %.3f", p))
+  } else if (p >= 0.01 & p < 0.05) {
+    return(sprintf("p = %.2f", p))
+  } else {
+    return(sprintf("p = %.2f", p))
+  }
 }
 
 

@@ -427,9 +427,9 @@ generateNMFFigures <- function(nmf_results,
     size = 7
   ) +
   labs(
-    title = "Total Natural Moisturizing Factor (NMF)",
+    title = "Natural Moisturizing Factor (NMF)",
     x = "Study Visit",
-    y = expression(paste("Normalized concentration ln(nmol/ ", mu, "g protein)")),
+    y = expression(paste("ln(nmol/ ", mu, "g protein)")),
     color = "Skin Type", 
     caption = "Dashed line represents mean of the control (non-AD) group"
   ) +
@@ -674,6 +674,7 @@ generateNMFFigures <- function(nmf_results,
       "fig_relationships" = fig_relationships,
       "fig_forest" = fig_forest,
       "fig_profiles" = fig_profiles,
+      "fig_total_nmf" = fig_total_tlss,
       "fig_trans_cis_ratio" = fig_trans_cis_ratio), 
     file = file.path(out_dir, "all_nmf_figures.rds")
   )

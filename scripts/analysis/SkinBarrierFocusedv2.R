@@ -312,7 +312,7 @@ plt_lipid_class_relabund <-
         x = "Visit",
         y = "Compositional Abundance (%)",
         color = "Lipid Class",
-        title = "Lipid Class Abundance in Lesional Skin", 
+        title = "Lipid Class Abundance", 
         caption = 
           "Asterisks represent significant difference in 
           lipid composition compared to visit 1 
@@ -385,7 +385,7 @@ annotation_df <- plt_total_lipid_data %>%
 
 plt_total_lipid <- plt_total_lipid_data %>%
   #Add stats from paired t-test 
-  ggplot(aes(x = factor(visit), y = log2(total_lipid_conc), fill = skin_type, group = interaction(study_id, skin_type))) +
+  ggplot(aes(x = factor(visit), y = log2(total_lipid_conc/1000), fill = skin_type, group = interaction(study_id, skin_type))) +
     geom_point(aes(color = skin_type), position = position_dodge(width = 0.5), size = 2, alpha = 0.3) +
     geom_line(aes(color = skin_type), position = position_dodge(width = 0.5), alpha = 0.1) +
     #geom_boxplot(aes(group = interaction(visit, skin_type)), position = position_dodge(width = 0.7), alpha = 0.5, outlier.shape = NA) +
@@ -400,7 +400,7 @@ plt_total_lipid <- plt_total_lipid_data %>%
     scale_color_brewer(palette = "Set2") +
     labs(
       x = "Visit",
-      y = expression("Total Lipid Concentration (log"[2]*"(nmol))"),
+      y = expression("log"[2]*"(nmol)"),
       fill = "Skin Type",
       color = "Skin Type",
       title = "Total Lipid Concentration by Visit and Skin Type", 
@@ -544,7 +544,6 @@ lay <- rbind(
   c(1,1,2,2),
   c(1,1,3,3),
   c(1,1,4,4), 
-  c(1,1,4,4)
 )
 
 #Default margins
@@ -555,7 +554,7 @@ g <- list(
   grid.grabExpr(draw(ht, heatmap_legend_side = "bottom")),
   plt_total_lipid,
   plt_lipid_class_relabund,
-  nmf_figures$fig_profiles
+  nmf_figures$fig_total_nmf
 )
 
 p.final <- arrangeGrob(grobs = g, layout_matrix = lay)
