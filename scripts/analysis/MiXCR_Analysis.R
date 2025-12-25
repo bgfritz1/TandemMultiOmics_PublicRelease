@@ -418,14 +418,16 @@ df_chains %>%
 
 # C. Longituindal TCR Diversity 
 
+
 # Improved TCR diversity plot
 plot_tcr_longitudinal <- diversity_by_patient %>%
   filter(CloneType %in% c("TRA", "TRB") & !study_period == "control") %>%
   mutate(
     # Create better labels for facets
-    CloneType = factor(CloneType, 
-                       levels = c("TRA", "TRB"),
-                       labels = c("TCR α chain", "TCR β chain")),
+    CloneType = recode(CloneType,
+      "TRA" = "TCR~bold(alpha)~chain",
+      "TRB" = "TCR~bold(beta)~chain"
+    ),
     study_period = factor(study_period, 
                         levels = c("flare", "treatment"),
                         labels = c("Flare Period", "Treatment Period")),
@@ -453,7 +455,7 @@ plot_tcr_longitudinal <- diversity_by_patient %>%
               alpha = 0.15) +
   
   # Facet by clone type and study period
-  facet_grid(CloneType ~ study_period) +
+  facet_grid(CloneType ~ study_period, labeller = labeller(CloneType = label_parsed)) +
   
   # Set y-axis limits
   ylim(2, 4) +
