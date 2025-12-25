@@ -371,13 +371,14 @@ plot_tcr_abundance <- df_qc %>%
   facet_grid(cols = vars(study_period), scales = "free_x", space = "free_x") +
   scale_fill_manual(values = skin_type_colors) +
   labs(
-    title = "A. TCR Abundance by Skin Type",
+    title = "TCR Abundance by Skin Type",
     x = NULL,
     y = "TCR counts per million reads (CPM)",
     fill = "Skin Type"
   ) +
   custom_theme +
-  theme(legend.position = "right")
+  theme(legend.position = "right",
+        axis.title.y = element_text(margin = margin(r = 5)))
 
 # B. TCR Chain Composition
 plot_tcr_prop <-
@@ -412,7 +413,8 @@ df_chains %>%
     color = "Chain Group"
   ) +
   custom_theme +
-  theme(legend.position = "right")
+  theme(legend.position = "right",
+        axis.title.y = element_text(margin = margin(r = 5)))
 
 # C. Longituindal TCR Diversity 
 
@@ -487,7 +489,8 @@ plot_tcr_longitudinal <- diversity_by_patient %>%
     
     # Plot title
     plot.title = element_text(size = 14, face = "bold", hjust = 0.5),
-    plot.margin = margin(15, 15, 15, 15)
+    plot.margin = margin(15, 15, 15, 15),
+    axis.title.y = element_text(margin = margin(r = 5))
   ) +
   
   # Labels
@@ -508,13 +511,14 @@ plot_tcr_diversity <- diversity_by_patient %>%
   facet_grid(CloneType ~ study_period, scales = "free") +
   scale_fill_manual(values = skin_type_colors) +
   labs(
-    title = "D. TCR Clone Diversity",
+    title = "TCR Clone Diversity",
     x = NULL,
     y = "Shannon Diversity Index",
     fill = "Skin Type"
   ) +
   custom_theme +
-  theme(legend.position = "right")
+  theme(legend.position = "right",
+        axis.title.y = element_text(margin = margin(r = 5)))
 
 # # C. Longitudinal TCR Abundance (Improved)
 # plot_tcr_longitudinal <- df_qc %>%
@@ -559,33 +563,47 @@ plot_model_effects <- tcr_model_results %>%
             position = position_dodge(width = 0.5)) +
   scale_color_manual(values = period_colors) +
   labs(
-    title = "E. Statistical Model Effects",
+    title = "Statistical Model Effects",
     x = "Estimate (95% CI)",
     y = NULL,
     color = "Study Period"
   ) +
   custom_theme
 
-# COMBINED MAIN FIGURE: 5 key plots showing the most important TCR findings
-main_figure <- (plot_tcr_abundance | plot_tcr_prop) / 
-               (plot_tcr_diversity | plot_tcr_longitudinal) /
-               plot_model_effects +
-  plot_layout(heights = c(1, 1, 0.8)) +
-  plot_annotation(
-    title = "T-Cell Receptor Repertoire Analysis in Atopic Dermatitis",
-    subtitle = "Key findings from longitudinal analysis of TCR abundance, composition and diversity",
-    theme = theme(
-      plot.title = element_text(size = 16, face = "bold", hjust = 0.5),
-      plot.subtitle = element_text(size = 12, hjust = 0.5, margin = margin(b = 20))
-    )
+# COMBINED MAIN FIGURE
+# Plot Layout
+lay <- rbind(
+  c(1,1,2,2),
+  c(3,3,4,4),
+  c(5,5,5,5)
+)
+
+#Default margins
+margin <- theme(plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm"))
+
+#Convert heatmaps to grobs 
+g <- list(
+  plot_tcr_abundance,
+  plot_tcr_prop,
+  plot_tcr_diversity,
+  plot_tcr_longitudinal, 
+  plot_model_effects
+)
+
+p.final <- arrangeGrob(grobs=g, layout_matrix = lay)
+
+p <- as_ggplot(p.final) +
+  cowplot::draw_plot_label(
+    label = c("A", "B", "C", "D", "E"), 
+    x = c(0, 0.45, 0, 0.45, 0), 
+    y = c(1, 1, 0.67, 0.67, 0.33)
   )
 
 # Save the consolidated main figure
 #ggsave(file.path(output_dir, "Main_TCR_Analysis_Figure.pdf"), 
 #       main_figure, width = 12, height = 14, units = "in", dpi = 300)
 ggsave(file.path(output_dir, "Main_TCR_Analysis_Figure.png"), 
-       main_figure, width = 12, height = 14, units = "in", dpi = 300)
-
+       p, width = 12, height = 14, units = "in", dpi = 300)
 
 # ADDITIONAL FIGURES (kept for detailed analysis) -------------------
 
