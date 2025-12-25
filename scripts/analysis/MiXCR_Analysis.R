@@ -430,8 +430,7 @@ plot_tcr_longitudinal <- diversity_by_patient %>%
                         levels = c("flare", "treatment"),
                         labels = c("Flare Period", "Treatment Period")),
     skin_type = factor(skin_type,
-                      levels = c("LE", "NL"),
-                      labels = c("Lesional", "Non-lesional"))
+                      levels = c("LE", "NL"))
   ) %>%
   ggplot(
     aes(
@@ -460,8 +459,8 @@ plot_tcr_longitudinal <- diversity_by_patient %>%
   ylim(2, 4) +
   
   # Define a modern color palette for skin types
-  scale_color_manual(values = c("Lesional" = "#E63946", "Non-lesional" = "#457B9D")) +
-  scale_fill_manual(values = c("Lesional" = "#E63946", "Non-lesional" = "#457B9D")) +
+  scale_color_manual(values = c("LE" = "#E63946", "NL" = "#457B9D")) +
+  scale_fill_manual(values = c("LE" = "#E63946", "NL" = "#457B9D")) +
   
   # Customize the theme
   theme_minimal(base_size = 12) +
