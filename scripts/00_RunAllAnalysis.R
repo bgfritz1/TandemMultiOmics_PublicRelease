@@ -47,8 +47,10 @@ for (i in 1:8){
    source(paste0('scripts/figures/Figure', i, '.R'))
 }
 
+cat(sprintf('[%s] Running analysis/SkinBarrierFocusedv2.R...\n', Sys.time()))
 source("scripts/analysis/SkinBarrierFocusedv2.R")
 
+cat(sprintf('[%s] Running analysis/InflammationAnalysis.R...\n', Sys.time()))
 source("scripts/analysis/InflammationAnalysis.R")
 
 # 6. Render the final R Markdown article

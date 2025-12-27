@@ -429,7 +429,7 @@ generateNMFFigures <- function(nmf_results,
   labs(
     title = "Natural Moisturizing Factor (NMF)",
     x = "Study Visit",
-    y = expression(paste("ln(nmol/ ", mu, "g protein)")),
+    y = expression(paste("ln(nmol/", mu, "g protein)")),
     color = "Skin Type", 
     caption = "Dashed line represents mean of the control (non-AD) group"
   ) +

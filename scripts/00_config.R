@@ -1499,7 +1499,7 @@ get_EASI_TLSS_data <- function(meta_sample, type, visits){
   if(type == "tlss"){
     col_ord <- c(paste0(type, "_erythema_", visits),
                  paste0(type, "_induration_", visits),
-                 paste0(type, "_lichenification_", visits),
+                 paste0(type, "_lichenif_", visits),
                  paste0(type, "_scaling_", visits),
                  paste0(type, "_crusting_", visits))
     
@@ -1869,13 +1869,13 @@ FormatXrefs <- function(str){
 format_pval <- function(p) {
   if (is.na(p)) return(NA)
   if (p < 0.001) {
-    return("p < 0.001")
+    return("P < 0.001")
   } else if (p >= 0.001 & p < 0.01) {
-    return(sprintf("p = %.3f", p))
+    return(sprintf("P = %.3f", p))
   } else if (p >= 0.01 & p < 0.05) {
-    return(sprintf("p = %.2f", p))
+    return(sprintf("P = %.2f", p))
   } else {
-    return(sprintf("p = %.2f", p))
+    return(sprintf("P = %.2f", p))
   }
 }
 

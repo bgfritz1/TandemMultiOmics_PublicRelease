@@ -124,13 +124,13 @@ rna_mat <- as.matrix(rna_interesting_ordered[,grepl("Visit", colnames(rna_intere
 # Prepare row annotation for gene group
 row_ha <- rowAnnotation(
   Group = factor(rna_interesting_ordered$group, 
-                 levels = c("skin barrier", "cornified envelope", "tight junction")),
+                 levels = c("Lipid Barrier", "Cornified Envelope/Keratinization", "Tight junctions")),
   "Flare Group" = gsub("Flare_", "", rna_interesting_ordered$flare_group), 
   "Treat Group" = gsub("Treat_", "", rna_interesting_ordered$treat_group),
   col = list("Group" = c(
-    "skin barrier" = "#eae566", 
-    "cornified envelope" = "#d35466", 
-    "tight junction" = "#76e6b8"
+    "Lipid Barrier" = "#eae566", 
+    "Cornified Envelope/Keratinization" = "#d35466", 
+    "Tight junctions" = "#76e6b8"
   )),
   show_annotation_name = TRUE, 
   annotation_name_side = "top"
@@ -344,7 +344,7 @@ plt_lipid_class_totalabund <- df_lipid_classes %>%
       x = "Visit",
       y = "Total Abundance (log2(nmol))",
       color = "Lipid Class",
-      title = "C. Lipid Class Abundance in Lesional Skin"
+      title = "C. Lipid Class Abundance in AD Skin"
     ) +
     theme_classic(base_size = 9) +
     theme(
@@ -371,7 +371,7 @@ plt_total_lipid_data <- lipid %>%
 
 annotation_df <- plt_total_lipid_data %>%
   group_by(visit) %>%
-  summarize(y_pos = max(log2(total_lipid_conc), na.rm = TRUE) + 0.4) %>%
+  summarize(y_pos = max(log2(total_lipid_conc/1000), na.rm = TRUE) + 0.4) %>%
   left_join(lipid_stats, by = "visit") %>% 
   mutate(
     signif = case_when(
@@ -543,7 +543,7 @@ plt_nmf_flg <- df_flg_nmf %>%
 lay <- rbind(
   c(1,1,2,2),
   c(1,1,3,3),
-  c(1,1,4,4), 
+  c(1,1,4,4) 
 )
 
 #Default margins
@@ -561,9 +561,9 @@ p.final <- arrangeGrob(grobs = g, layout_matrix = lay)
 
 p <- as_ggplot(p.final) +
   cowplot::draw_plot_label(
-    label = c("A", "B", "C", "D", "E"), 
-    x = c(0, 0.5, 0.5, 0.5, 0.5), 
-    y = c(1, 1, 0.76, 0.5, 0.28)
+    label = c("A", "B", "C", "D"), 
+    x = c(0, 0.5, 0.5, 0.5), 
+    y = c(1, 1, 0.7, 0.4)
   )
 
 ggsave(filename = file.path(fig_dir, "skin_barrier_figure.png"),

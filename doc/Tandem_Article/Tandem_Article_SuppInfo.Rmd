@@ -1,0 +1,317 @@
+---
+# Supported options: 
+#   sn-nature:       Style for submissions to Nature Portfolio journals
+#   sn-basic:        Basic Springer Nature Reference Style/Chemistry Reference Style
+#   sn-mathphys:     Math and Physical Sciences Reference Style
+#   sn-aps:          American Physical Society (APS) Reference Style
+#   sn-vancouver:    Vancouver Reference Style
+#   sn-apa:          APA Reference Style 
+#   sn-chicago:      Chicago-based Humanities Reference Style
+#   default:         Default
+classoptions: 
+  - sn-nature      
+  - referee       # Optional: Use double line spacing 
+  #- lineno        # Optional: Add line numbers
+  # - iicol         # Optional: Double column layout
+
+title: Daily-resolution multi-omics reveals transient, persistent, and steroid-tolerant patterns in atopic dermatitis
+titlerunning: Longitudinal AD 
+authors: 
+  - firstname: $^{\dagger}$Blaine
+    particle: G. 
+    lastname: Fritz
+    degrees: PhD 
+    affiliation: 1
+  - prefix: $^{\dagger}$
+    firstname: Iben
+    lastname: Frier Ruge 
+    degrees: MD
+    affiliation: 2
+  - firstname: Amalie
+    lastname: Thorsti Møller Rønnstad MD
+    affiliation: 2
+  - firstname: Lene
+    lastname: Bay
+    degrees: PhD
+    affiliation: [1,2]
+  - firstname: Sanja
+    lastname: Kezic
+    degrees: PhD
+    affiliation: 3
+  - firstname: Ivone
+    lastname: Jakasa
+    degrees: PhD
+    affiliation: 3
+  - firstname: Lars
+    lastname: Juhl Jensen
+    degrees: PhD
+    affiliation: [5,7]
+  - firstname: Søren
+    lastname: Brunak
+    degrees: PhD
+    affiliation: [6,7]
+  - firstname: Simon
+    lastname: Rasmussen
+    degrees: PhD
+    affiliation: 7
+  - firstname: Alan
+    lastname: Irvine
+    degrees: MD, DSc
+    affiliation: 8
+  - firstname: Kamilla
+    lastname: Kjærgaard Munk
+    degrees: PhD
+    affiliation: 10
+  - firstname: Sine 
+    lastname: Reker Hadrup
+    degrees: PhD
+    affiliation: 10
+  - firstname: Jacob
+    lastname: P. Thyssen
+    degrees: MD, PhD
+    affiliation: 2
+    email: jacob.pontoppidan.thyssen@regionh.dk
+    corresponding: TRUE
+  - prefix:
+    firstname: Thomas
+    lastname: Bjarnsholt
+    degrees: PhD, DMSc
+    affiliation: 1
+    email: tbjarnsholt@sund.ku.dk
+    corresponding: TRUE
+
+affiliations:
+  - number: 1
+    info:
+        orgdiv: Department of Immunology and Microbiology
+        orgname: University of Copenhagen
+    address:
+        city: Copenhagen
+        postcode: 2200
+        country: Denmark
+  - number: 2
+    info:
+        orgdiv: Department of Dermatology 
+        orgname: Bispebjerg Hospital
+    address:
+        city: Copenhagen
+        postcode: 2400
+        country: Denmark
+  - number: 3
+    info:
+        orgdiv: Laboratory for Department of Public and Occupational Health
+        orgname: Amsterdam Public Research Health Institute
+    address:
+        city: Amsterdam
+        postcode: 1105
+        country: the Netherlands	
+  - number: 4
+    info:
+        orgdiv: Laboratory for Analytical Chemistry, Faculty of Food Technology and Biotechnology
+        orgname: University of Zagreb
+    address:
+        city: Zagreb
+        postcode: HR-10000
+        country: Croatia
+  - number: 5
+    info:
+        orgname: ZS Associates
+    address:
+        city: Kongens Lyngby
+        postcode: 2800
+        country: Denmark
+  - number: 6
+    info:
+        orgdiv: Department of Public Health 
+        orgname: University of Copenhagen
+    address:
+        city: Copenhagen
+        postcode: 1353
+        country: Denmark
+  - number: 7
+    info:
+        orgdiv: Novo Nordisk Center for Protein Research 
+        orgname: University of Copenhagen
+    address:
+        city: Copenhagen
+        postcode: 2200
+        country: Denmark
+  - number: 8
+    info:
+        orgdiv: Department of Clinical Medicine 
+        orgname: Trinity College Dublin
+    address:
+        city: Dublin
+        postcode: D02 PN40
+        country: Ireland
+  - number: 9
+    info: 
+        orgdiv: Department of Clinical Microbiology
+        orgname: University of Copenhagen
+    address:
+        city: Copenhagen
+        postcode: 2200
+        country: Denmark
+  - number: 10
+    info:
+        orgdiv: Department of Health Technology
+        orgname: Technical University of Denmark
+    address: 
+        city: Kongens Lyngby 
+        postcode: 2800
+        country: Denmark   
+
+keywords:
+  - atopic dermatitis
+  - bioinformatics
+  - cytokine
+  - eczema
+  - filaggrin
+  - flare
+  - multi-omics
+  - staphylococcus
+     
+    
+bibliography: References.bib
+
+header-includes:
+  - \usepackage{tabularray}[=v2024] #2025 version of tabularray not compatible with rticles templates
+  - \usepackage{geometry}
+  - \geometry{margin=1in}
+  - \usepackage{fontspec}
+  - \setmainfont{Times New Roman}
+  - \equalcont{These authors provided equal contributions to the published work.}
+   
+always_allow_html: true
+  
+csl: springer-vancouver-brackets.csl
+
+output: 
+  rticles::springer_article:
+    number_sections: false
+    latex_engine: xelatex
+
+  bookdown::word_document2: 
+    number_sections: false
+    toc: false
+
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, echo=F, message=F, include=F}
+# configure directories, load libraries and base functions
+source(file.path(here::here(), "/scripts/00_config.R"))
+
+knitr::opts_chunk$set(echo = FALSE, 
+                      message = FALSE,
+                      out.extra = "",
+                      fig.pos = "H",
+                      fig.align = "center")  # This forces knitr to label all figures.
+
+```
+
+## Supplementary Figures
+
+```{r cap_plt_EASI}
+cap_plt_easi <- paste(
+  c(
+    "Heatmap of Eczema Area and Severity Index (EASI) scores, seperated by individual EASI categories."
+  ),
+  collapse = " "
+)
+cap_plt_easi <- LatexToWordCaption(cap_plt_easi)
+
+```
+
+```{r plt-easi, message=F, echo=F,fig.cap=cap_plt_easi, out.width="1\\linewidth" }
+
+# Plot of easi RNA features ------------------------------------
+knitr::include_graphics(file.path(fig_dir, "plt_hmap_easi_combined.png"))
+
+```
+
+\newpage
+
+```{r cap_plt_itch}
+cap_plt_itch <- paste(
+  c(
+    "Heatmap of Itch scores."
+  ),
+  collapse = " "
+)
+cap_plt_itch <- LatexToWordCaption(cap_plt_itch)
+
+```
+
+```{r plt-itch, message=F, echo=F,fig.cap=cap_plt_itch, out.width="1\\linewidth" }
+
+# Plot of itch RNA features ------------------------------------
+knitr::include_graphics(file.path(fig_dir, "plt_hmap_itch.png"))
+
+```
+
+\newpage
+
+```{r fig-rnago-flare-cap}
+fig_rnago_treat_cap <- paste(
+  c(
+    "GO gene set overrepresentation analysis for groups of genes with similar longitudinal trajectories during flare.",
+    "\\textit{Persistent} represents genes which became differentially expressed and persisted throughout the flare period.",
+    "\\textit{Transient} refers to genes which were differentially expressed during flare, but then became non-differentially expressed before the end of the flare period.",
+    "\\textbf{A.} Patterns of longitudinal gene-expression during the flare period. Each line on the plot shows the scaled log2FoldChange of a single gene over the flare period. Bold lines display the trend in log2FoldChange expression across all genes within each longitudinal trajectory.",
+    "\\textbf{B.} Gene set overrepresentation results for upregulated genes (i.e. higher expression in lesional skin) in each longitudinal trajectory group. For each category, the top-5 most statistically significantly overrepresented pathways are displayed.",
+    "\\textbf{C.} Gene set overrepresentation results for downregulated genes (i.e. higher expression in non-lesional skin)."
+  ),
+  collapse = " "
+)
+
+fig_rnago_treat_cap <- LatexToWordCaption(fig_rnago_treat_cap)
+```
+
+```{r fig-rnago-flare, message=F, echo=F, fig.cap=fig_rnago_treat_cap, out.width="1\\linewidth"}
+knitr::include_graphics(file.path(here::here(), "scratch/plt_go_flarefig.png"))
+```
+
+
+\newpage
+
+
+```{r fig-rnago-treat-cap}
+fig_rnago_treat_cap <- paste(
+  c(
+    "GO gene set overrepresentation analysis for groups of genes with similar longitudinal trajectories during treatment.",
+    "\\textit{Suppressed} refers to genes that were significantly differentially expressed by the end of flare and then became non-differentially expressed during treatment.",
+    "\\textit{Activated} refers to genes which were not significant at the end of the flare period, but became significant during the treatment period.",
+    "\\textit{Unresponsive} refers to genes which did not respond to treatment and remained differentially expressed through the treatment period.",
+    "\\textbf{A.} Patterns of longitudinal gene-expression during the treatment period.",
+    "\\textbf{B.} Gene set overrepresentation results for upregulated genes (i.e. higher expression in lesional skin) in each longitudinal trajectory group.",
+    "\\textbf{C.} Gene set overrepresentation results for downregulated genes (i.e. higher expression in non-lesional skin)."
+  ),
+  collapse = " "
+)
+
+fig_rnago_treat_cap <- LatexToWordCaption(fig_rnago_treat_cap)
+```
+
+```{r fig-rnago-treat, message=F, echo=F, fig.cap=fig_rnago_treat_cap, out.width="1\\linewidth"}
+knitr::include_graphics(file.path(here::here(), "scratch/plt_go_treatmentfig.png"))
+```
+
+\newpage
+
+```{r fig-cluster-asvs, message=F, echo=F, fig.cap="Top abundant ASVs per microbiome k-means cluster.", out.width="1\\linewidth"}
+knitr::include_graphics(file.path(file.path(fig_dir, "microbiome", "microbiome_clustering_top_taxa.png")))
+```
+
+\newpage
+
+```{r alpha-model-stats-table, echo=FALSE}
+# alpha_model_stats %>%
+#  kbl(caption = "Alpha Diversity Model Evaluation Statistics", align = "c") %>%
+#  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
+#  column_spec(1, bold = TRUE) %>%
+#  column_spec(4, color = "blue") %>%
+#  add_header_above(c(" " = 2, "Statistics" = 2))
+```

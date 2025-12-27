@@ -32,6 +32,9 @@ draw_image(
   )
 )
 
+# Fix TLSS labels 
+colnames(df_tlss_region) <- gsub("lichenif", "lichenification", colnames(df_tlss_region))
+
 # Make the heatmaps 
 heatmaps <- list(
   tlss = generate_EASI_TLSS_heatmaps("tlss", df_total = df_tlss_total, df_region = df_tlss_region, n_split = 3),
