@@ -20,62 +20,49 @@ authors:
   - firstname: $^{\dagger}$Blaine
     particle: G. 
     lastname: Fritz
-    degrees: PhD 
     affiliation: 1
   - prefix: $^{\dagger}$
     firstname: Iben
     lastname: Frier Ruge 
-    degrees: MD
     affiliation: 2
   - firstname: Amalie
-    lastname: Thorsti Møller Rønnstad MD
+    lastname: Thorsti Møller Rønnstad
     affiliation: 2
   - firstname: Lene
     lastname: Bay
-    degrees: PhD
     affiliation: [1,2]
   - firstname: Sanja
     lastname: Kezic
-    degrees: PhD
     affiliation: 3
   - firstname: Ivone
     lastname: Jakasa
-    degrees: PhD
     affiliation: 3
   - firstname: Lars
     lastname: Juhl Jensen
-    degrees: PhD
     affiliation: [5,7]
   - firstname: Søren
     lastname: Brunak
-    degrees: PhD
     affiliation: [6,7]
   - firstname: Simon
     lastname: Rasmussen
-    degrees: PhD
     affiliation: 7
   - firstname: Alan
     lastname: Irvine
-    degrees: MD, DSc
     affiliation: 8
   - firstname: Kamilla
     lastname: Kjærgaard Munk
-    degrees: PhD
     affiliation: 10
   - firstname: Sine 
     lastname: Reker Hadrup
-    degrees: PhD
     affiliation: 10
   - firstname: Jacob
     lastname: P. Thyssen
-    degrees: MD, PhD
     affiliation: 2
     email: jacob.pontoppidan.thyssen@regionh.dk
     corresponding: TRUE
   - prefix:
     firstname: Thomas
     lastname: Bjarnsholt
-    degrees: PhD, DMSc
     affiliation: 1
     email: tbjarnsholt@sund.ku.dk
     corresponding: TRUE
@@ -1567,7 +1554,7 @@ Sequencing core faculity (University of Copenhagen, Copenhagen, Denmark).
 
 # Author Contributions 
 
-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
 
 
 \newpage 
