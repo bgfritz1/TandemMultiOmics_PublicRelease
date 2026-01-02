@@ -167,7 +167,7 @@ header-includes:
   - \geometry{margin=1in}
   - \usepackage{fontspec}
   - \setmainfont{Times New Roman}
-  - \equalcont{These authors provided equal contributions to the published work.}
+  - \equalcont{Shared first-author position.}
    
 always_allow_html: true
   
@@ -221,34 +221,23 @@ if (length(commit_hash) > 0 && !inherits(commit_hash, "try-error")) {
 # Abstract 
 
 How atopic dermatitis (AD) flares initiate, worsen, and resolve is unclear at the molecular 
-level, as most longitudinal studies examine weekly or monthly timescales. This study aimed to 
-reveal the day-to-day molecular and microbial dynamics of AD during flare and treatment, utilizing
-a multi-omic approach. We performed daily, multi-omic profiling of lesional and non-lesional 
-skin sites in 41 adults with AD during flare and treatment with topical corticosteroids (TCS). 
-Skin biopsies (n=531), stratum-corneum tape-strips (n=889), and skin swabs (n=775) were collected to 
-generate paired profiles of high-resolution gene-expression (RNA-seq), microbiome compositions (16S rRNA sequencing), 
-stratum corneum lipid abundance (LC-MS), cytokine and natural-moisturizing factor protein levels
-(multiplex immunoassay), and T-cell receptor repertoires (TCR-seq). Clinical flares developed within days with corresponding
-elevation of epidermal stress/barrier 
-factors and type-2-skewed inflammation at both the transcript 
-and protein levels, which increased until treatment was initiated. TCS treatment
-rapidly normalized levels of inflammatory mRNA transcripts to NL levels, 
-whiile cytokines lagged behind by 1-2 days. Several TCS-tolerant 
-molecular signatures persisted, despite clinical improvement - including HRNR, LCE3A, SPRR2s, 
-KRT6/16, S100A8/9, and DEFB4A/B. This implicates residual barrier remodeling and alarmin
-signaling as potential relapse markers. Lipidomics revealed enrichment of 
-cholesterol and triacylglycerols in lesions. Levels of cholesterol were significantly reduced
-with treatment. NMF levels were highly reduced in lesions, independent 
-of FLG status, and only partially resolved with treatment. Microbiome analysis stratified patients into 
-three stable clusters, including a *Staphylococcus*-dominated cluster, which accelerated flare 
-progression but was not required for flare initiation. TCR profiling revealed 
-greater α/β TCR abundance and diversity in LE skin during flares, 
-which was corrected with TCR treatment. AD flares represent the culmination of several, kinetically distinct longitudinal
-processes. During flare development, underlying dysfunctions quickly initiate inflammatory 
-transcriptional processes - later reflected in cytokine and skin-barrier structure. Treatment suppresses 
-clinical symptoms of AD and inflammation, but underlying, TCS-resistant AD drivers persist. Targeting and 
-correcting underlying AD drivers may be a strong intervention strategy for preventing 
-new AD flares. 
+level, as most longitudinal studies examine weekly or monthly timescales. We performed daily, multi-omic 
+profiling of lesional and non-lesional 
+skin sites in 41 adults with AD during flare and topical corticosteroid (TCS) treatment. 
+SIn total, we analyzed 2,195 skin-derived samples (531 biopsies, 889 tape strips, and 775 swabs), 
+integrating bulk RNA-sequencing, 16S rRNA microbiome profiling, 
+stratum corneum lipidomics, cytokines, natural moisturizing factor (NMF), 
+and T-cell receptor (TCR) repertoires. Flares were characterized by rapid induction of epidermal stress, 
+type 2–skewed inflammation, and enrichment of cholesterol- and 
+triacylglycerol-dominated lipid profiles in lesional skin. 
+TCS treatment quickly normalized inflammatory transcripts, whereas cytokines, 
+lipids, and barrier-related proteins resolved more slowly. A set of barrier and alarmin genes 
+(including HRNR, LCE3A, SPRR2s, S100A8/9, and DEFB4A/B) remained persistently dysregulated despite 
+clinical improvement, suggesting steroid-tolerant drivers of relapse. Patients stratified into 
+stable microbiome clusters, including a Staphylococcus-dominated group associated with faster flare 
+escalation but not required for flare initiation. TCR analyses revealed increased αβ TCR abundance 
+and reduced clonal diversity in lesional skin that partially normalized with treatment. Together, 
+these data show that AD flares arise from kinetically distinct yet coupled barrier, immune, lipid, and microbial processes.
 
 # Introduction 
 
@@ -1457,10 +1446,16 @@ establishes quickly after treatment cessation.
 We further identified the increased expression of lipid metabolism
 genes (e.g. CH25H, HSD3B1) during flare, which are associated with cholesterol and sterol metabolism. These genes are known 
 to oxidize cholesterol into pro-inflammatory mediators, potentially further increasing inflammation. In particular, HSD3B1 has been 
-linked to type-2 cytokine driven lipid abnormalities (via IL-4 and IL-13) in skin cells[ @RN272]. Consistently with these findings, 
+linked to type-2 cytokine driven lipid abnormalities (via IL-4 and IL-13) in skin cells[@RN272]. Consistently with these findings, 
 we also identified high-levels of cholesterol and triacylglycerols in lesional skin. We observed that,
 when comparing to the highest flare visit, the composition of lipids on the skin was quickly altered by treatment, 
-with triacylglycerides becoming the most abundant species already on the first day of treatment. These findings suggest that 
+with triacylglycerides becoming the most abundant species already on the first day of treatment.
+While it may appear paradoxical that lesional skin contains higher lipid levels, previous research suggests 
+that qualitative, rather than quantitative abnormalities can affect the stratum corneum. For example, 
+depetion of long-chain ceramides and defective secretion of lamellar bodies can lead to disorganized 
+and dysfunctional lipid bilayers in the stratum corneum. Thus, the underlying deficiecy in ceramides may 
+compromise the lipid matrix and support our observations, even in the presence of increased total lipids in 
+lesional skin. These findings also suggest that 
 the timescales of molecular, protein-level, and structural changes during AD flare and treatment 
 are on the order of days, rather than the weekly timescales utilized by the majority of AD studies.  
 
@@ -1554,7 +1549,12 @@ Sequencing core faculity (University of Copenhagen, Copenhagen, Denmark).
 
 # Author Contributions 
 
-
+Study Design: BGF, IFR, ATM, LB, JPT, TB. Recruitment and sample collection: 
+IFR, ATM. Sample processeing and data aquisition: BGF, LB, IFR, ATM, LB, SK, IJ, 
+SRH, KKM. Data analysis: BGF, ATM, IFR, LB, LJJ, SR. Drafting manuscript: 
+BGF. Manuscript revision and finalization: All coauthors. The order of the 
+shared first-authors was determined by agreement between the authors, 
+based on relative, major contributions to the study.  
 
 
 \newpage 
