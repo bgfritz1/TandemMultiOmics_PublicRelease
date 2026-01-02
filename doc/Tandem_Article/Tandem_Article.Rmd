@@ -233,17 +233,16 @@ if (length(commit_hash) > 0 && !inherits(commit_hash, "try-error")) {
 
 # Abstract 
 
-**Background**: How atopic dermatitis (AD) flares initiate, worsen, and resolve is unclear at the molecular 
-level, as most longitudinal studies examine weekly or monthly timescales.  
-**Methods**: We performed daily, multi-omic profiling of LE and NL skin sites over 
-10 consecutive visits in 41 adults with AD during flare and treatment 
-with topical corticosteroids (TCS). We sampled 2 mm 
-skin biopsies (n=531), stratum-corneum tape-strips (n=889), and 
-skin and nasal swabs (n=775). These samples were used to generate paired
-profiles of high-resolution gene-expression (RNA-seq), microbiome compositions (16S rRNA sequencing), 
+How atopic dermatitis (AD) flares initiate, worsen, and resolve is unclear at the molecular 
+level, as most longitudinal studies examine weekly or monthly timescales. This study aimed to 
+reveal the day-to-day molecular and microbial dynamics of AD during flare and treatment, utilizing
+a multi-omic approach. We performed daily, multi-omic profiling of lesional and non-lesional 
+skin sites in 41 adults with AD during flare and treatment with topical corticosteroids (TCS). 
+Skin biopsies (n=531), stratum-corneum tape-strips (n=889), and skin swabs (n=775) were collected to 
+generate paired profiles of high-resolution gene-expression (RNA-seq), microbiome compositions (16S rRNA sequencing), 
 stratum corneum lipid abundance (LC-MS), cytokine and natural-moisturizing factor protein levels
-(multiplex immunoassay), and T-cell receptor repertoires (TCR-seq).  
-**Results**: Clinical flares developed within days with corresponding elevation of epidermal stress/barrier 
+(multiplex immunoassay), and T-cell receptor repertoires (TCR-seq). Clinical flares developed within days with corresponding
+elevation of epidermal stress/barrier 
 factors and type-2-skewed inflammation at both the transcript 
 and protein levels, which increased until treatment was initiated. TCS treatment
 rapidly normalized levels of inflammatory mRNA transcripts to NL levels, 
@@ -257,8 +256,7 @@ of FLG status, and only partially resolved with treatment. Microbiome analysis s
 three stable clusters, including a *Staphylococcus*-dominated cluster, which accelerated flare 
 progression but was not required for flare initiation. TCR profiling revealed 
 greater α/β TCR abundance and diversity in LE skin during flares, 
-which was corrected with TCR treatment.  
-**Conclusion**: AD flares represent the culmination of several, kinetically distinct longitudinal
+which was corrected with TCR treatment. AD flares represent the culmination of several, kinetically distinct longitudinal
 processes. During flare development, underlying dysfunctions quickly initiate inflammatory 
 transcriptional processes - later reflected in cytokine and skin-barrier structure. Treatment suppresses 
 clinical symptoms of AD and inflammation, but underlying, TCS-resistant AD drivers persist. Targeting and 
@@ -368,13 +366,13 @@ collected from patients with AD regarding their AD treatment,
 quality of life, itch, sleep, pain, and disease severity. At each visit, patients with AD 
 completed validated questionnaires, including the Peak Itch Numeric Rating Scale (NRS) [@RN288], 
 the Skin Pain NRS [@RN289], and the Sleep Disturbance NRS 
-(assessing sleep disruption over the past 24 hours) [@RN290]. The POEM [@RN258] and DLQI [@RN291] scores were collected 
+(assessing sleep disruption over the past 24 hr) [@RN290]. The POEM [@RN258] and DLQI [@RN291] scores were collected 
 on the first and last day of each study phase. AD severity was evaluated at each visit 
 using the Eczema Area and Severity Index (EASI) [@RN256]. Additionally, the severity 
 of the specific lesional collection site area was assessed using the Target Lesion Severity Score (TLSS) [@RN265].
 We further stratified flares as mild (TLSS < 4), moderate (4 ≤ TLSS ≥ 7), and severe (TLSS > 7). 
 Flare progression was grouped into three categories, optimal (TLSS~start~ < 4, TLSS~max~ > 7), 
-hyper (TLSS~start~ < 4, TLSS~max~ > 7), and low (Δ~TLSS~ < 3 during flare period). 
+early-onset (TLSS~start~ < 4, TLSS~max~ > 7), and low flare (Δ~TLSS~ < 3 during flare period). 
 
 Tape strips, skin swabs, and biopsies were collected from lesional and non-lesional skin of patients 
 with AD and corresponding areas in healthy controls. Lesional sampling was prioritized based on specific anatomical sites, 
@@ -479,10 +477,8 @@ annotated (*Ensembl GRCh38.107*) using *featureCounts v2.0.6* using the followin
 *kraken2 v2.1.3* using the full, standard database and processed with 
 *bracken v2.9* to estimate species abundance [@RN29;@RN1]. Gene count and abundance results were then 
 concatenated into matrices with a custom script. Differential gene-expression analysis was performed with 
-DESeq2. Significantly differentially expressed genes were defined as those with an absolute 
-log2 fold change greater than 1 and adjusted p-value (FDR) less than 0.05. Genes were assigned 
-to a logitudinal group, based on a binary outcome of whether they were significant on a given visit. 
-To interpret the biological significane of the longituindal groups, a gene set overrepresentation analysis 
+DESeq2. Genes were assigned to a logitudinal group, based on a binary outcome of whether they were significant on a given visit. 
+To interpret the biological significane of the longitudindal groups, a gene set overrepresentation analysis 
 was performed using the Gene Ontology (GO) biological processes database. For each longituindal group, a hypergeometric
 test was performed. The test was calculated as: 
 
@@ -493,9 +489,7 @@ $$
 where $N$ is the total number of genes in the full rna-seq data set, $M$ is the total 
 number of genes in the GO pathway, $n$ is the total number of differential genes in the pathway, 
 and $k$ is the total number of differentially expressed genes that overlap with the genes in the pathway. 
-The resulting p-values were adjusted for multiple testing using the FDR procedure and pathways 
-with an adjusted p-value of < 0.05 were considered significant. To remove redundant pathways, 
-semantic similarity analysis was performed. If multiple redundant pathways were 
+To remove redundant pathways, semantic similarity analysis was performed. If multiple redundant pathways were 
 identified, the pathway with the lowest adjusted p-value was retained.
 
 ### Microbiome 
@@ -505,24 +499,7 @@ from the *DADA2-PE* wrapper in the snakemake wrapper repository. First, reads we
 *filterAndTrim()* with addiitonal parameters *maxEE=\[2,4\] trincLen=0*. 
 All other other DADA2 functions (*learnErrors, derepFastq, dada, mergePairs, makeSequenceTable,removeBimeraDenovo*) were performed with 
 default settings. Taxonomy (*assignTaxonomy, +addSpecies*) was assigned to species level using the Silva 
-Project's version 138.1 training databases (https://zenodo.org/records/4587955). Alpha diversity was modelled as: 
-
-$$
-\text{Shannon}_{ij}
-= \beta_0
-+ \beta_1\,\text{skin\_type}_i
-+ \beta_2\,\text{visit}_j
-+ \beta_3\,(\text{skin\_type}_i \cdot \text{visit}_j)
-+ u_i
-+ \epsilon_{ij}
-$$
-
-The variables in the model are defined as follows: \(\text{Shannon}_{ij}\) represents the Shannon diversity index for sample \(i\) at visit \(j\). 
-\(\beta_0\) is the intercept, \(\beta_1\) is the coefficient for the fixed effect of skin type (LE vs. NL), 
-\(\beta_2\) is the coefficient for the fixed effect of visit (study day), and \(\beta_3\) 
-is the coefficient for the interaction between skin type and visit. 
-The random effect for participant \(i\) is denoted as \(u_i \sim \mathcal{N}(0, \sigma_u^2)\), 
-and the residual error term is represented as \(\epsilon_{ij} \sim \mathcal{N}(0, \sigma_\epsilon^2)\).
+Project's version 138.1 training databases (https://zenodo.org/records/4587955).
 For clustering, k-means clustering was performed on the Bray-Curtis dissimilarity 
 matrix to cluster samples with distinct microbiome profiles.
 
@@ -534,32 +511,48 @@ the number of reads assigned to TCR receptors (total) and the individual TCR cha
 were extracted, normalized to counts-per-million reads (CPM), and log1p transformed to approximate normality and 
 stabilize variance. To calculate the contributions from α/β and γ/δ T-cells, the CPM values 
 for the chain types were added. To calculate diversity of TCR clone types, we 
-calculated shannon, simpson, richness, and evenness using the number of reads assigned to each unique
-clone ID for each TCR chain in each sample. Separate, linear mixed-effects models were used to model 
-the log1p-transformed TCR counts and diversity metrics using skin type and visit as 
-fixed effects with a random effect for study participant, 
-including interactions between fixed effects.  
+calculated shannon, Simpson, richness, and evenness using the number of reads assigned to each unique
+clone ID for each TCR chain in each sample.
 
+### Statistical Analysis 
 
-### Identification of significant features 
+To model longituindal effects across study phases (flare/treatment) and compare between skin types (lesional/non-lesonal), 
+linear mixed-effect models were implemented with the lme4 and lmerTest packages in R. These models included fixed-effect 
+variables for study visit (numeric) and skin type (categorical), as well as an interaction term between study visit and 
+skin type. A random effect of study participant was included to account to allow for intra-individual. Study visit was recentered 
+for each study phase such that the first visit of each study phase was centered at zero. 
 
-Significant features in the RNA-seq, microbiome, and bracken data sets 
-were identified with DESeq2. For each data set, a DESeq2 model was fitted 
-to the preprocessed count data. The *visit* and *skin_type* variables were
-combined into a single factor (*type_visit*) and used to extract contrasts between LE and
-NL skin for each visit. Significant features were defined as
-those with an absolute log2 fold change > 1.5 and an adjusted p-value < 0.05.
-For cytokine, nmf, and lipid data sets, the data was log2p transformed. 
-For each feature at each visit for each patient, the difference in log2p transformed 
-between lesional and nonl-lesional skin was calculated and significant was tested with a paired t-test with 
-a significance threshold of 0.05.
+$$
+Y_{ij}
+= \beta_0
++ \beta_1\,\text{skin\_type}_i
++ \beta_2\,\text{visit}_j
++ \beta_3\,(\text{skin\_type}_i \cdot \text{visit}_j)
++ u_i
++ \epsilon_{ij}
+$$
 
-### Longitudinal clustering of features and functional enrichment 
+The variables in the model are defined as follows: $Y_{ij}$ represents the response (gene expression, cytokine amount,etc) for sample $i$ at visit $j$ (e.g., Shannon diversity, gene expression, or other outcome). 
+$\beta_0$ is the intercept, $\beta_1$ is the coefficient for the fixed effect of skin type (LE vs. NL), 
+$\beta_2$ is the coefficient for the fixed effect of visit (study day), and $\beta_3$ 
+is the coefficient for the interaction between skin type and visit. 
+The random effect for participant $i$ is denoted as $u_i \sim \mathcal{N}(0, \sigma_u^2)$, 
+and the residual error term is represented as $\epsilon_{ij} \sim \mathcal{N}(0, \sigma_\epsilon^2)$.
+Post hoc analyses (e.g. skin type comparisons for specific study days) were performed with 
+non-parametric, wilcoxon signed-rank tests or paired t-tests (for normal data). 
+P-values were adjusted for multiple comparisons using false-discovery rate (FDR). 
+Statistical significance was defined as a p-value less than 0.05.
 
-To identify longitudinal trends among different data types, all significant
-features were clustered into pre-defined "transient" and "persistent" clusters, similar to 
-a previously described approach [@RN191]. This was performed seperatedly for the flare and treatment 
-periods. 
+### Study Approvals  
+
+All experimental protocols were approved by the Danish Scientific
+Ethical comitte (H-20011047). Informed consent was obtained from 
+all study participants prior to inclusion. Participants received economic 
+compensation corresponding to the amount of time spent and samples collected. 
+
+### Data and Code Availability
+Code to reproduce the analysis in this article is accessible at 
+https://github.com/bgfritz1/Tandem_MultiOmics.  
 
 # Results 
 
@@ -619,8 +612,8 @@ and
 `r round(df_tlss_stats$mean[df_tlss_stats$visit == 5],2)` ± `r round(df_tlss_stats$sd[df_tlss_stats$visit == 5],1)`, respectively. 
 Mean itch scores at visit 1 was 5.06 ± 2.23 (mean ± SD). 
 Most participants (n = `r sum(df_tlss_responses$flare_progression == "Optimal")`) demonstrated 
-optimal flare progression (Figure `r FormatXrefs("fig:fig-severity")`D), though a few, hyper-responding participants 
-(n = `r sum(df_tlss_responses$flare_progression == "Hyper")`) exhibited moderate-severe flares at baseline. 
+optimal flare progression (Figure `r FormatXrefs("fig:fig-severity")`D), though a few, early-onset flare participants 
+(n = `r sum(df_tlss_responses$flare_progression == "Early-onset")`) exhibited moderate-severe flares at baseline. 
 In contrast, a few participants (n = `r sum(df_tlss_responses$flare_progression == "Low")`) with mild/moderate flares 
 did not progress to more severe flares, termed "low-responders". Itch levels were elevated at baseline and remained 
 relatively constant throughout the flare period and no significant increase in itch was observed (p = 0.473).  
@@ -628,7 +621,7 @@ Throughout the treatment period, all but one participant responded to treatment 
 ended the study with a TLSS ≤ 3. The mean reduction in TLSS severity after treatment 
 was `r abs(round(mean(df_tlss_change$treat_pct_change, na.rm = T),2))` ± `r round(sd(df_tlss_change$treat_pct_change, na.rm = T),1)` %.
 Participants also demonstrated a significant reduction in POEM index and Itch during treatment, 
-with a mean reduction of ~ 7 (p = 7.46e-12) in POEM and 
+with a mean reduction of ~ 7 (P < 0.005) in POEM and 
 and ~3 in Itch index by the end of Phase II.  
 
 \newpage
@@ -645,8 +638,8 @@ fig.severity.cap <- paste(
     "Samples (rows) are clustered by heirarchical clustering of each participants total TLSS score.",
     "'Flare Response' describes the catagorical progression of flare response.",
     "\\textbf{(C.)} TLSS distribution across all patients by visit. The dotted horizontal line represents the beginning of the treatment period.",
-    "\\textbf{(D.)} Distribution of participants by flare response ('hyper', 'optimal', or 'low'), based on change in total TLSS score from visits 1 to 5.", 
-    "\'Optimal\' refers to participants who begin with mild flare and progress into a moderate/severe flare, 'hyper' refers to participants who begin with",
+    "\\textbf{(D.)} Distribution of participants by flare response ('early-onset', 'optimal', or 'low'), based on change in total TLSS score from visits 1 to 5.", 
+    "\'Optimal\' refers to participants who begin with mild flare and progress into a moderate/severe flare, 'early-onest' refers to participants who begin with",
     "a moderate/severe flare and progress to a more severe flare, and 'low' defines patients who begin with a mild/moderate flare and whose flare",
     "does not increase substantially in severity." 
   ), 
@@ -1449,7 +1442,8 @@ AD flares across the epidermal barrier, immune transcriptome/proteome, lipidome,
 microbiome, and T-cell repertoire. We identify that differential gradients 
 of gene-expression, cytokine levels, and lipids establish at varying 
 rates during flare. We reveal that TCS treatment rapidly suppressed
-inflammation, though changes in the skin barrier and downstream inflammatory responses
+inflammation at the transcrit and protein level, though changes pathways associated with 
+ the skin barrier and downstream inflammatory responses
 took 2-3 more days to be affected. Furthermore, we identify a set of steroid-tolerant barrier 
 and immune factors (e.g. *HRNR*, *S100A8/9*, *LCE3A*, *DEFB4A/B*) which persist despite treatment, 
 even when clinical scores improve and likely contribute to relapse risk. We further 
@@ -1520,8 +1514,8 @@ Previous research from our group and others highlights that the skin
 microbiome is often individual-specific. While participants 
 in our study with high levels of various Staphylococcus OTUs showed increased flare severity, the 
 other patients also developed flares of similar severity. Additionally, the *Staphylococcus* cluster
-of patients included several "hyper-responders", with disproportionately high flares early in the study. 
-Thus, it appears that *Staphylococcus* is not an essential factor for a flare to develop, but increases 
+of patients included several "early-onset" flares, with disproportionately high flares early in the study. 
+Thus, it appears that *Staphylococcus* is not an essential factor for a flare to develop, but does increase 
 severity and rate of development. *Staphylococcus* demonstrated apparent host-interactions and affected the
 expression of several host genes, specifically cytokines associated with immune cell recruitment and expression
 of antimicrobial peptides. Interestingly, this was only apparent in low-severity flares. This likely is due to the
@@ -1550,9 +1544,9 @@ Our skin microbiome analysis further separates the risk-factors from root causes
 increase flare progression, but at not necessary to ignite the flare. This is consistent with a model of host-intrinsic
 barrier, epithelial dysfunction, and lipid/NMF deficiencies which combine to create a permissive niche for pathogens. 
 
-Together, these findings define several actionable therapeutic windows: (i) an early transcriptomic window targetting 
+Together, these findings define several actionable therapeutic windows: (i) an early transcriptomic window targeting 
 inflammatory processes (ii) a later, barrier-centric treatment period focused on barrier reparation and rebalancing, 
-(iii) a flare-state independent window, targetting underlying, TCS-tolerant AD drivers 
+(iii) a flare-state independent window, targeting underlying, TCS-tolerant AD drivers 
 and guiding treatment beyond symptom relief. By aligning clinical 
 trajectories with day-scale multi-omics, we provide a blueprint for time-resolved precision 
 medicine in AD: stratify patients by microbiome state, track rapid transcriptomic 
@@ -1563,13 +1557,6 @@ using daily molecular readouts as endpoints rather than symptoms alone.
 
 \newpage
 
-# Ethical Approvals  
-
-All experimental protocols were approved by the Danish Scientific
-Ethical comitte (H-20011047). Informed consent was obtained from 
-all study participants prior to inclusion. Participants received economic 
-compensation corresponding to the amount of time spent and samples collected.
-
 # Acknowledgements  
 
 Funding for this work was provided by LEO Foundation grants LF-OC-23-001310 (Blaine Fritz), LF17067 (Thomas Bjarnsholt, Lene Bay) 
@@ -1578,9 +1565,9 @@ This work has been performed using the Danish National Life Science Supercomputi
 Computerome 2.0 (Lyngby, Denmark). RNA-sequencing services were provided by the GeoGenetic 
 Sequencing core faculity (University of Copenhagen, Copenhagen, Denmark). 
 
-# Data and Code Availability
-Code to reproduce the analysis in this article is accessible at 
-https://github.com/bgfritz1/Tandem_MultiOmics.  
+# Author Contributions 
+
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
 
 \newpage 
@@ -1595,11 +1582,11 @@ Table 1: Inclusion and Exclusion Criteria for Study Cohort
 | **Inclusion (AD)**     | - Age 18 years or older 
 |                        | - European descent - AD diagnosis according to Hanifin & Rajka criteria
 |                        | - AD diagnosis for at least 3 years (facial skin is not included in the study) 
-| **Exclusion (AD)**     | - Systemic immunosuppressive and/or biological treatment in the past 4 weeks<br> 
+| **Exclusion (AD)**     | - Systemic immunosuppressive and/or biological treatment in the past 4 wks<br> 
 |                        | - Other inflammatory skin diseases (e.g., psoriasis or contact dermatitis) 
 |                        | - Active skin infection requiring treatment at screening or at the first visit 
-|                        | - Systemic antibiotics within the past 4 weeks<br>- Use of disinfectants, bleach, and potassium permanganate baths at least 2 weeks before sampling 
-|                        | - UV therapy within the past 4 weeks or exposure to sunlight in the past 2 weeks 
+|                        | - Systemic antibiotics within the past 4 wk<br>- Use of disinfectants, bleach, and potassium permanganate baths at least 2 weeks before sampling 
+|                        | - UV therapy within the past 4 wks or exposure to sunlight in the past 2 wks 
 |                        | - History of any condition (e.g., bleeding disorders) that may predispose to complications during the planned skin biopsy procedures
 |                        | - Other medical conditions that are uncontrolled despite treatment, which in the investigator's opinion may affect the patient's ability to participate in the study or impact the study’s pharmacodynamic or safety assessments
 |                        | - AD localized only to facial skin 
@@ -1631,8 +1618,8 @@ cohort_table <- meta_general %>%
     "How Often (Skin Cream)" = factor(moist_time, levels = c(1:7), labels = c(
       "Every day", 
       "Every 2nd day", 
-      "2x per week", 
-      "1x per week", 
+      "2x per wk", 
+      "1x per wk", 
       "A few times per month", 
       "Rarely", 
       "Never"
@@ -1674,114 +1661,6 @@ Table 3: Definitions of longituindal effect groups
 
 \newpage 
 
-
-
-# Supplementary Information 
-
-::: {.appendices latex=true}
-
-
-## Supplementary Figures
-
-```{r cap_plt_EASI}
-cap_plt_easi <- paste(
-  c(
-    "Heatmap of Eczema Area and Severity Index (EASI) scores, seperated by individual EASI categories."
-  ),
-  collapse = " "
-)
-cap_plt_easi <- LatexToWordCaption(cap_plt_easi)
-
-```
-
-```{r plt-easi, message=F, echo=F,fig.cap=cap_plt_easi, out.width="1\\linewidth" }
-
-# Plot of easi RNA features ------------------------------------
-knitr::include_graphics(file.path(fig_dir, "plt_hmap_easi_combined.png"))
-
-```
-
-
-```{r cap_plt_itch}
-cap_plt_itch <- paste(
-  c(
-    "Heatmap of Itch scores."
-  ),
-  collapse = " "
-)
-cap_plt_itch <- LatexToWordCaption(cap_plt_itch)
-
-```
-
-```{r plt-itch, message=F, echo=F,fig.cap=cap_plt_itch, out.width="1\\linewidth" }
-
-# Plot of itch RNA features ------------------------------------
-knitr::include_graphics(file.path(fig_dir, "plt_hmap_itch.png"))
-
-```
-
-
-```{r fig-rnago-flare-cap}
-fig_rnago_treat_cap <- paste(
-  c(
-    "GO gene set overrepresentation analysis for groups of genes with similar longitudinal trajectories during flare.",
-    "\\textit{Persistent} represents genes which became differentially expressed and persisted throughout the flare period.",
-    "\\textit{Transient} refers to genes which were differentially expressed during flare, but then became non-differentially expressed before the end of the flare period.",
-    "\\textbf{A.} Patterns of longitudinal gene-expression during the flare period. Each line on the plot shows the scaled log2FoldChange of a single gene over the flare period. Bold lines display the trend in log2FoldChange expression across all genes within each longitudinal trajectory.",
-    "\\textbf{B.} Gene set overrepresentation results for upregulated genes (i.e. higher expression in lesional skin) in each longitudinal trajectory group. For each category, the top-5 most statistically significantly overrepresented pathways are displayed.",
-    "\\textbf{C.} Gene set overrepresentation results for downregulated genes (i.e. higher expression in non-lesional skin)."
-  ),
-  collapse = " "
-)
-
-fig_rnago_treat_cap <- LatexToWordCaption(fig_rnago_treat_cap)
-```
-
-```{r fig-rnago-flare, message=F, echo=F, fig.cap=fig_rnago_treat_cap, out.width="1\\linewidth"}
-knitr::include_graphics(file.path(here::here(), "scratch/plt_go_flarefig.png"))
-```
-
-
-```{r fig-rnago-treat-cap}
-fig_rnago_treat_cap <- paste(
-  c(
-    "GO gene set overrepresentation analysis for groups of genes with similar longitudinal trajectories during treatment.",
-    "\\textit{Suppressed} refers to genes that were significantly differentially expressed by the end of flare and then became non-differentially expressed during treatment.",
-    "\\textit{Activated} refers to genes which were not significant at the end of the flare period, but became significant during the treatment period.",
-    "\\textit{Unresponsive} refers to genes which did not respond to treatment and remained differentially expressed through the treatment period.",
-    "\\textbf{A.} Patterns of longitudinal gene-expression during the treatment period.",
-    "\\textbf{B.} Gene set overrepresentation results for upregulated genes (i.e. higher expression in lesional skin) in each longitudinal trajectory group.",
-    "\\textbf{C.} Gene set overrepresentation results for downregulated genes (i.e. higher expression in non-lesional skin)."
-  ),
-  collapse = " "
-)
-
-fig_rnago_treat_cap <- LatexToWordCaption(fig_rnago_treat_cap)
-```
-
-```{r fig-rnago-treat, message=F, echo=F, fig.cap=fig_rnago_treat_cap, out.width="1\\linewidth"}
-knitr::include_graphics(file.path(here::here(), "scratch/plt_go_treatmentfig.png"))
-```
-
-
-```{r fig-cluster-asvs, message=F, echo=F, fig.cap="Top abundant ASVs per microbiome k-means cluster.", out.width="1\\linewidth"}
-knitr::include_graphics(file.path(file.path(fig_dir, "microbiome", "microbiome_clustering_top_taxa.png")))
-```
-
-```{r alpha-model-stats-table, echo=FALSE}
-# alpha_model_stats %>%
-#  kbl(caption = "Alpha Diversity Model Evaluation Statistics", align = "c") %>%
-#  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE) %>%
-#  column_spec(1, bold = TRUE) %>%
-#  column_spec(4, color = "blue") %>%
-#  add_header_above(c(" " = 2, "Statistics" = 2))
-```
-
-:::
-
-\newpage 
-
-# References  
-
+# References
 
 

@@ -242,7 +242,7 @@ names(TLSS_cols) <- paste0(seq(0,12))
 TLSS_clust_cols <- c("1" = "#ea494b", "2" = "#295070", "3" = "#4dae4a")
 
 #Flare Progression Colors
-flare_progression_cols <- c("optimal" = "#1A9850", "hyper_responder" = "#D73027", "low_responder" = "#FDCB58")
+flare_progression_cols <- c("optimal" = "#1A9850", "early_onset" = "#D73027", "low_responder" = "#FDCB58")
 
 #Store these in a vector c("var_name" = Color Palette)
 colors <- list("skin_type" = c(SkinTypeCols), 

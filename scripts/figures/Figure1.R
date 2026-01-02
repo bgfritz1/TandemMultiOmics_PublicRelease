@@ -49,7 +49,7 @@ annot_prog <- ComplexHeatmap::rowAnnotation(
   `Flare\nResponse` = order_flare_progression, 
   annotation_name_gp = grid::gpar(fontsize = 9), 
   col = list(`Flare\nResponse` = c(
-    "Hyper" = "#E74C3C",
+    "Early-onset" = "#E74C3C",
     "Optimal" = "#F39C12",
     "Low" = "#3498DB"
   ))
@@ -80,13 +80,13 @@ plt_flare_categories <- df_tlss_categories %>%
   ggplot(aes(x = flare_progression, y = n_participants, fill = flare_progression)) +
     geom_bar(stat = "identity", width = 0.7, color = "black") +
     geom_text(aes(label = n_participants), vjust = 1.3, size = 4, fontface = "bold") +
-    scale_fill_manual(values = c("Hyper" = "#E74C3C",
+    scale_fill_manual(values = c("Early-Onset" = "#E74C3C",
                                 "Optimal" = "#F39C12", 
                                 "Low" = "#3498DB")) +
     labs(title = "Flare Progression Categories",
          x = NULL,
          y = "Number of Participants",
-         caption =  "Hyper: Initial TLSS >4, Max TLSS >7\n• Optimal: Initial TLSS <4, Max TLSS >7\n• Low: Minimal TLSS change") +
+         caption =  "Early-onset: Initial TLSS >4, Max TLSS >7\n• Optimal: Initial TLSS <4, Max TLSS >7\n• Low: Minimal TLSS change") +
     theme_minimal() +
     theme(
       plot.title = element_text(size = 10, face = "bold", hjust = 0.5),

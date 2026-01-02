@@ -162,7 +162,7 @@ analyze_TLSS <- function(meta, n_clust_tlss = 3, imputeID9and23=FALSE, out_dir =
         initial_severity == "mild" &
           max_severity %in% c("moderate", "severe") ~ "Optimal",
         initial_severity %in% c("moderate", "severe") &
-          max_severity == "severe" ~ "Hyper",
+          max_severity == "severe" ~ "Early-onset",
         (initial_severity == "mild" & max_severity == "mild") |
         (initial_severity == "moderate" & max_severity == "moderate") ~ "Low"
       ),
