@@ -63,7 +63,7 @@ authors:
   - prefix:
     firstname: Thomas
     lastname: Bjarnsholt
-    affiliation: 1
+    affiliation: [1,9]
     email: tbjarnsholt@sund.ku.dk
     corresponding: TRUE
 
@@ -600,38 +600,6 @@ Participants also demonstrated a significant reduction in POEM index and Itch du
 with a mean reduction of ~ 7 (P < 0.005) in POEM and 
 and ~3 in Itch index by the end of Phase II.  
 
-\newpage
-
-```{r fig-severity-cap}
-fig.severity.cap <- paste(
-  c(
-    "Summary of study design and clinical severity measures.",
-    "\\textbf{(A.)} Diagram of Study Design.",
-    "\\textbf{(B.)} Heatmap of Target Lesion Severity Score (TLSS) by subcategory: erythema (redness), Induration (thickening/hardness), lichenification (hardening), scaling, and crusting/oozing",
-    "Each subcategory is scored on a scale from 0 (none) to 3 (severe). The 'Total' group represents the Total TLSS score and is the sum of all subcategories.",
-    "Each row represents an individual participant and each column represents a visit, ",
-    "where Visit 1-5 were during flare development and 6-10 were durinig TCS treatment.",
-    "Samples (rows) are clustered by heirarchical clustering of each participants total TLSS score.",
-    "'Flare Response' describes the catagorical progression of flare response.",
-    "\\textbf{(C.)} TLSS distribution across all patients by visit. The dotted horizontal line represents the beginning of the treatment period.",
-    "\\textbf{(D.)} Distribution of participants by flare response ('early-onset', 'optimal', or 'low'), based on change in total TLSS score from visits 1 to 5.", 
-    "\'Optimal\' refers to participants who begin with mild flare and progress into a moderate/severe flare, 'early-onest' refers to participants who begin with",
-    "a moderate/severe flare and progress to a more severe flare, and 'low' defines patients who begin with a mild/moderate flare and whose flare",
-    "does not increase substantially in severity." 
-  ), 
-  collapse = " "
-)
-
-#Convert to proper format
-fig.severity.cap <- LatexToWordCaption(fig.severity.cap)
-
-```
-```{r fig-severity, message=F, echo=F, fig.cap=fig.severity.cap, out.width="1\\linewidth"}
-knitr::include_graphics(file.path(here::here(), "/results/generated_figures/tlss/Fig1_Final.png"))
-```
-
-\newpage
-
 ## RNA-seq, lipid, and NMF characterization of the skin barrier during AD flare and treatment
 ```{r barrier}
 
@@ -787,33 +755,6 @@ Interestingly, for all days during the flare period, there was no significant di
 in non-lesional skin and non-AD controls (p > 0.05), though the level of NMF was significantly lower in lesional skin than 
 non-AD controls (p < 0.005).  
 
-\newpage
-
-```{r fig-barrier-cap}
-fig_barrier_cap <- paste(
-  c(
-    "Results of skin-barrier-associated markers determined by RNA-seq, lipidomic, and NMF analysis during flare and treatment in AD samples.",
-    "\\textbf{(A.)} Heatmap displaying difference in gene expression (log2FC) between lesional (LE) and non-lesional (NL) skin of skin-barrier-associated genes including cornified envelope, and tight-junction genes.", 
-    "Log2FC quantifies the difference between log2(mean expression\\textsubscript{LE}/mean expression\\textsubscript{NL}) for each gene on each study day. ",
-    "Positive values indicate higher expression in lesional skin and negative values indicate increased expression in non-lesional skin.",
-    "\\textbf{(B.)} Total lipid amount measured from skin-tape strips of lesional (LE), non-lesional (NL), and non-AD controls (SK).", 
-    "Lipid concentrations are reported as log2(pmol\\textsubscript{lipid}) per tape strip.",
-    "\\textbf{(C.)} Mean relative abundance of main lipid classes for lesional (LE) and non-lesional (NL) skin.",
-    "\\textbf{(D.)} NMF levels for lesional (LE) and non-lesional (NL) AD skin. NMF concentrations are reported as ",
-    "mmol\\textsubscript{NMF}/g\\textsubscript{protein}."
-  ),
-  collapse = " "
-)
-
-fig_barrier_cap <- LatexToWordCaption(fig_barrier_cap)
-```
-
-```{r fig-barrier, message=F, echo=F, fig.cap=fig_barrier_cap, out.width="1\\linewidth"}
-knitr::include_graphics(file.path(here::here(), "/results/generated_figures/skin_barrier_figure.png"))
-```
-
-\newpage
-
 ## Longituindal inflammatory and remodeling patterns in AD 
 
 ### *RNA-sequencing*  
@@ -949,33 +890,6 @@ score. We also tested inter-cytokine correlations during flare and observed two 
 IP-10, IL-8, and TARC, while the second contained IL-18, IL-1RA, IL-31, and IL-33, suggesting the
 presence of parallel inflammatory processes. 
 
-\newpage
-
-```{r cap-rna-figure}
-cap_rna_figure <- paste(
-  c(
-    "Summary of RNA-sequencing data and identification of longitudinal trends.",
-    "\\textbf{A.} Number of differentially expressed genes identified during each study visit in lesional skin compared to non-lesional. Upregulated represents genes with significantly higher expression in lesional skin, while downregulated genes are significantly less expressed in lesional skin.", 
-    "\\textbf{B.} Venn diagrams illustrating overlap of DE genes between study days for flare (left) and treatment (right) periods. Values represent the number of genes differentially expressed.",
-    "\\textbf{C.} Heatmap of differentially expressed genes separated by longitudinal gene expression profiles during flare. Cells display the log2 fold-change in normalized gene expression between lesional and non-lesional skin. 'Persistent' represents genes which are significantly 'Up' or 'Down' regulated in lesional skin at the start or the study, or which become significant and remain so through the flare period. 'Transient' represents genes which became significant up or down regulated in lesional skin, but become non-significant by the end of the flare period.",
-    "\\textbf{D.} Scaled gene-expression values (y) for genes involved in each longituindal gene-expression category during the study period (x).",
-    "\\textbf{E.} Longitudinal profiles of cytokine concentrations (pg cytokine / ug protein) measured on skin tape-strips across visits (x) for lesional (red) and non-lesional (blue) skin. Cytokine concentration values were normalized by log10 transformation." ,   
-    "\\textbf{F.} Correlation in cytokine concentration between measured cytokine levels during the flare period, demonstrating higher correlation between various groups of cytokines."
-  ),
-  collapse = " "
-)
-
-cap_rna_figure <- LatexToWordCaption(cap_rna_figure)
-
-```
-
-```{r fig-rna, message=F, echo=F,fig.cap=cap_rna_figure, out.width="1\\linewidth" }
-
-knitr::include_graphics(file.path(here::here(), "scratch/rna_fig_TEST.png"))
-
-```
-
-\newpage
 
 ## Longitudinal analysis of TCS treatment reveals suppressed, induced, and treatment-tolerant factors
 ```{r unresponsive_genes, echo = F, message = F}
@@ -1067,30 +981,6 @@ Furthermore, we identified that *CCL3*, *CCL4*, and *ADCYAP1*, which were highly
 were initially suppressed to non-lesional levels by TCS treatment, but became 
 enriched again in lesional skin, despite steroid treatment. 
 
-```{r cap_plt_unresponsive}
-cap_plt_unresponsive <- paste(
-  c(
-    "Summary of longitudinal trends in gene expression (RNA-seq) during TCS treatment.",
-    "\\textbf{A.} Heatmap displaying groups of genes demonstrating similar longituindal trends during TCS treatment. Cells represent the log2 fold-change in gene expression between lesional (LE) and non-lesional (NL) skin, ", 
-    "where positive values (red) indicate increased expression in LE skin, while blue indicates increased expression in NL skin. ", 
-    "Genes are clustered into groups demonstrating similar longitudinal trajectories during treatment.", 
-    "TCS treatment was initiated after Visit 05 (first column) and continued throughout the subsequent visits. Graphs to the right of the heatmap ",
-    "display the scaled expression of genes within each longituindal group over the study period, including flare and TCS treatment.", 
-    "\\textbf{B.} Heatmap displaying log2 fold-change of genes (LE vs NL) which remained significantly differentially expressed between LE and NL skin after 5 days of TCS treatment."
-  ),
-  collapse = " "
-)
-cap_plt_unresponsive <- LatexToWordCaption(cap_plt_unresponsive)
-
-```
-
-```{r plt-unresponsive, message=F, echo=F,fig.cap=cap_plt_unresponsive, out.width="1\\linewidth" }
-
-# Plot of Unresponsive RNA features ------------------------------------
-knitr::include_graphics(file.path(here::here(), "scratch/rna_fig_treat.png"))
-
-```
-
 # Longitudinal Changes in T-Cell Repertoires
 
 ```{r tcr-stats, echo = F, message = F}
@@ -1160,34 +1050,6 @@ but did not change significantly over time during the flare period (Figure `r Fo
 and β 
 (`r format_pval(tcr_diversity %>% filter(period == "treatment", clone_type == "TRB", term == "visit_rel") %>% pull(.data[["Pr(>|t|)"]]))`) TCRs 
 decreased during the treatment period (Figure `r FormatXrefs("fig:plt-immune")`D). 
-
-```{r cap_plt_immune}
-
-cap_plt_immune <- paste(
-  c(
-    "Results of immune cell repertoire analysis from bulk RNA-seq data using Mixcr software.",
-    "\\textbf{A.} Total T-Cell receptor (TCR) counts by skin type for flare (Visit 1-5) and treatment (Visit 6-10) periods.",
-    "\\textbf{B.} Proportion of TCR reads classified as $\\alpha$/$\\beta$ or $\\gamma$/$\\delta$ TCRs. ",
-    "\\textbf{C.} Shannon Diversity of $\\alpha$/$\\beta$ TCR clonotypes for lesional and non-lesional skin across the flare and treatment periods.",
-    "\\textbf{D.} Longitudinal changes in the Shannon Diversity for  $\\alpha$/$\\beta$ TCR clonotypes. ", 
-    "Background lines represent connect paired data points from a single individual through the study period. ", 
-    "The solid line with error bars represents the smoothed conditional mean of the Shannon Diversity for each day across all patients. ",
-    "\\textbf{E.} Summary of coefficients from linear mixed effects model of TCR counts. Bar and whisker plots represent the 95 percent ", 
-    "confidence interval of the effect estimate.",
-    "Asterisks represent whether the effect was significant (p < 0.05)."
-  ),
-  collapse = " "
-)
-cap_plt_immune <- LatexToWordCaption(cap_plt_immune)
-
-
-```
-
-```{r plt-immune, message=F, echo=F,fig.cap=cap_plt_immune, out.width="1\\linewidth" }
-
-knitr::include_graphics(file.path(fig_dir, "mixcr", "Main_TCR_Analysis_Figure.png"), auto_pdf = FALSE)
-
-```
 
 # AD patients stratify by distinct microbial profiles, which correlate to flare progression
 
@@ -1340,27 +1202,6 @@ Finally, we tested whether flare rate differed between the clusters using linear
 We identified that the daily increase in TLSS score was significantly higher in Cluster 1 than the other clusters during the 
 flare period demonstrating that *Staphylococcus*-dominated microbiomes are associated with more rapid flare progression.
 
-
-```{r fig-microbiome-cap} 
-fig_microbiome_cap <- paste(
-  c(
-    "\\textbf{(A.)} Alpha diversity by study period showing Shannon diversity for lesional and non-lesonal skin during flare and treatment periods.",
-    "\\textbf{(B.)} Beta diversity principal component analysis (PCA) ordination plot colored by the dominant genus identified in each sample. Dominant genera represented in < 10 samples were classified as 'Other'",
-    "\\textbf{(C.)} Beta diversity PCA ordination plot colored by k-means cluster (n = 3) for lesional (\u25CF) and non-lesional(\u25B2) samples during flare (solid) and treatment (open).",
-    "\\textbf{(D.)} Patient stability within microbiome clusters throughout the study period, expressed as percentage of samples remaining in the same cluster.",
-    "\\textbf{(E.)} Dominant bacterial taxa characterizing each microbiome cluster, showing mean relative abundance of top 5 taxa per cluster.",
-    "\\textbf{(F.)} TLSS trajectories by microbiome cluster during flare and treatment periods, with model predictions (lines) and observed data (points).",
-    "\\textbf{(G.)} Alpha diversity changes by microbiome cluster over time, showing cluster-dependent diversity patterns with smooth trend lines for each skin type."
-  ),
-  collapse = " "
-)
-fig_microbiome_cap <- LatexToWordCaption(fig_microbiome_cap)
-```
-
-```{r fig-microbiome, message = F, echo = F, fig.cap = fig_microbiome_cap, out.width="1\\linewidth"}
-knitr::include_graphics(file.path(fig_dir, "microbiome", "Figure2ALTERNATIVE_Microbiome_Clustering.png"))
-```
-
 # Staphylococcus elicits immune response in early/low severity flares 
 
 ```{r tlss-asv2-deseq, message=F, echo=F}
@@ -1390,24 +1231,6 @@ group did not appear relevant for AD, the low TLSS group demonstrated a clear si
 with the presence of ASV2. This included the increased expression of cytokines (*CXCL1*, *CXCL9*, *CXCL10*, *CXCL11*, *DEFB4A/B*), defensins (*DEFB4A/B*),
 and the cathelicidin antimicrobial peptide (*CAMP*) in the presence of ASV2. Presence of ASV2 was associated with decreased expression of 
 several keratin-associated proteins (*KRTAP1/3/9/4/11*, etc.) as well as the G-protein coupled receptor, *ADGRG7*. 
-
-```{r cap-plt-staph-tlss}
-cap_plt_staph_tlss <- paste(
-  c(
-    "\\textbf{A.} TLSS progression during flare period for each microbiome k-means cluster as modelled with a linear, mixed-effects model.",
-    "\\textbf{B.} Species-level microbial composition for microbiome clusters. Species level taxonomic classifications were identified by only including ASVs with 100\\% exact matches to the V3-V4 region of the respective species.",
-    "\\textbf{C.} TLSS scores for the high and low ASV2 concentration samples. For DESeq, the samples were divided into high-TLSS (TLSS>5) or low-TLSS(TLSS<=5) to avoid confounding presence of ASV2 and inflammation associated with high TLSS scores.",
-    "\\textbf{D.} Volcano plot of differentially expressed genes between high and low ASV2 levels for low TLSS samples. Genes were considered differentially expressed when the absolute log2FoldChange was greater than 1.5 and adjusted p-value was less than 0.05."
-  ),
-  collapse = " "
-)
-
-cap_plt_staph_tlss <- LatexToWordCaption(cap_plt_staph_tlss)
-```
-
-```{r plt-staph-tlss, message=F, echo=F, fig.cap=cap_plt_staph_tlss, out.width="1\\linewidth"}
-knitr::include_graphics(file.path(fig_dir, "Fig6_Final.png"))
-```
 
 # Discussion 
 
@@ -1559,6 +1382,186 @@ based on relative, major contributions to the study.
 
 \newpage 
 
+# Figures 
+
+```{r fig-severity-cap}
+fig.severity.cap <- paste(
+  c(
+    "Summary of study design and clinical severity measures.",
+    "\\textbf{(A.)} Diagram of Study Design.",
+    "\\textbf{(B.)} Heatmap of Target Lesion Severity Score (TLSS) by subcategory: erythema (redness), Induration (thickening/hardness), lichenification (hardening), scaling, and crusting/oozing",
+    "Each subcategory is scored on a scale from 0 (none) to 3 (severe). The 'Total' group represents the Total TLSS score and is the sum of all subcategories.",
+    "Each row represents an individual participant and each column represents a visit, ",
+    "where Visit 1-5 were during flare development and 6-10 were durinig TCS treatment.",
+    "Samples (rows) are clustered by heirarchical clustering of each participants total TLSS score.",
+    "'Flare Response' describes the catagorical progression of flare response.",
+    "\\textbf{(C.)} TLSS distribution across all patients by visit. The dotted horizontal line represents the beginning of the treatment period.",
+    "\\textbf{(D.)} Distribution of participants by flare response ('early-onset', 'optimal', or 'low'), based on change in total TLSS score from visits 1 to 5.", 
+    "\'Optimal\' refers to participants who begin with mild flare and progress into a moderate/severe flare, 'early-onest' refers to participants who begin with",
+    "a moderate/severe flare and progress to a more severe flare, and 'low' defines patients who begin with a mild/moderate flare and whose flare",
+    "does not increase substantially in severity." 
+  ), 
+  collapse = " "
+)
+
+#Convert to proper format
+fig.severity.cap <- LatexToWordCaption(fig.severity.cap)
+
+```
+```{r fig-severity, message=F, echo=F, fig.cap=fig.severity.cap, out.width="1\\linewidth"}
+knitr::include_graphics(file.path(here::here(), "/results/generated_figures/tlss/Fig1_Final.png"))
+```
+
+\newpage 
+
+```{r fig-barrier-cap}
+fig_barrier_cap <- paste(
+  c(
+    "Results of skin-barrier-associated markers determined by RNA-seq, lipidomic, and NMF analysis during flare and treatment in AD samples.",
+    "\\textbf{(A.)} Heatmap displaying difference in gene expression (log2FC) between lesional (LE) and non-lesional (NL) skin of skin-barrier-associated genes including cornified envelope, and tight-junction genes.", 
+    "Log2FC quantifies the difference between log2(mean expression\\textsubscript{LE}/mean expression\\textsubscript{NL}) for each gene on each study day. ",
+    "Positive values indicate higher expression in lesional skin and negative values indicate increased expression in non-lesional skin.",
+    "\\textbf{(B.)} Total lipid amount measured from skin-tape strips of lesional (LE), non-lesional (NL), and non-AD controls (SK).", 
+    "Lipid concentrations are reported as log2(pmol\\textsubscript{lipid}) per tape strip.",
+    "\\textbf{(C.)} Mean relative abundance of main lipid classes for lesional (LE) and non-lesional (NL) skin.",
+    "\\textbf{(D.)} NMF levels for lesional (LE) and non-lesional (NL) AD skin. NMF concentrations are reported as ",
+    "mmol\\textsubscript{NMF}/g\\textsubscript{protein}."
+  ),
+  collapse = " "
+)
+
+fig_barrier_cap <- LatexToWordCaption(fig_barrier_cap)
+```
+
+```{r fig-barrier, message=F, echo=F, fig.cap=fig_barrier_cap, out.width="1\\linewidth"}
+knitr::include_graphics(file.path(here::here(), "/results/generated_figures/skin_barrier_figure.png"))
+```
+
+\newpage
+
+```{r cap-rna-figure}
+cap_rna_figure <- paste(
+  c(
+    "Summary of RNA-sequencing data and identification of longitudinal trends.",
+    "\\textbf{A.} Number of differentially expressed genes identified during each study visit in lesional skin compared to non-lesional. Upregulated represents genes with significantly higher expression in lesional skin, while downregulated genes are significantly less expressed in lesional skin.", 
+    "\\textbf{B.} Venn diagrams illustrating overlap of DE genes between study days for flare (left) and treatment (right) periods. Values represent the number of genes differentially expressed.",
+    "\\textbf{C.} Heatmap of differentially expressed genes separated by longitudinal gene expression profiles during flare. Cells display the log2 fold-change in normalized gene expression between lesional and non-lesional skin. 'Persistent' represents genes which are significantly 'Up' or 'Down' regulated in lesional skin at the start or the study, or which become significant and remain so through the flare period. 'Transient' represents genes which became significant up or down regulated in lesional skin, but become non-significant by the end of the flare period.",
+    "\\textbf{D.} Scaled gene-expression values (y) for genes involved in each longituindal gene-expression category during the study period (x).",
+    "\\textbf{E.} Longitudinal profiles of cytokine concentrations (pg cytokine / ug protein) measured on skin tape-strips across visits (x) for lesional (red) and non-lesional (blue) skin. Cytokine concentration values were normalized by log10 transformation." ,   
+    "\\textbf{F.} Correlation in cytokine concentration between measured cytokine levels during the flare period, demonstrating higher correlation between various groups of cytokines."
+  ),
+  collapse = " "
+)
+
+cap_rna_figure <- LatexToWordCaption(cap_rna_figure)
+
+```
+
+```{r fig-rna, message=F, echo=F,fig.cap=cap_rna_figure, out.width="1\\linewidth" }
+
+knitr::include_graphics(file.path(here::here(), "scratch/rna_fig_TEST.png"))
+
+```
+
+\newpage
+
+```{r cap_plt_unresponsive}
+cap_plt_unresponsive <- paste(
+  c(
+    "Summary of longitudinal trends in gene expression (RNA-seq) during TCS treatment.",
+    "\\textbf{A.} Heatmap displaying groups of genes demonstrating similar longituindal trends during TCS treatment. Cells represent the log2 fold-change in gene expression between lesional (LE) and non-lesional (NL) skin, ", 
+    "where positive values (red) indicate increased expression in LE skin, while blue indicates increased expression in NL skin. ", 
+    "Genes are clustered into groups demonstrating similar longitudinal trajectories during treatment.", 
+    "TCS treatment was initiated after Visit 05 (first column) and continued throughout the subsequent visits. Graphs to the right of the heatmap ",
+    "display the scaled expression of genes within each longituindal group over the study period, including flare and TCS treatment.", 
+    "\\textbf{B.} Heatmap displaying log2 fold-change of genes (LE vs NL) which remained significantly differentially expressed between LE and NL skin after 5 days of TCS treatment."
+  ),
+  collapse = " "
+)
+cap_plt_unresponsive <- LatexToWordCaption(cap_plt_unresponsive)
+
+```
+
+```{r plt-unresponsive, message=F, echo=F,fig.cap=cap_plt_unresponsive, out.width="1\\linewidth" }
+
+# Plot of Unresponsive RNA features ------------------------------------
+knitr::include_graphics(file.path(here::here(), "scratch/rna_fig_treat.png"))
+
+```
+
+\newpage
+
+```{r cap_plt_immune}
+
+cap_plt_immune <- paste(
+  c(
+    "Results of immune cell repertoire analysis from bulk RNA-seq data using Mixcr software.",
+    "\\textbf{A.} Total T-Cell receptor (TCR) counts by skin type for flare (Visit 1-5) and treatment (Visit 6-10) periods.",
+    "\\textbf{B.} Proportion of TCR reads classified as $\\alpha$/$\\beta$ or $\\gamma$/$\\delta$ TCRs. ",
+    "\\textbf{C.} Shannon Diversity of $\\alpha$/$\\beta$ TCR clonotypes for lesional and non-lesional skin across the flare and treatment periods.",
+    "\\textbf{D.} Longitudinal changes in the Shannon Diversity for  $\\alpha$/$\\beta$ TCR clonotypes. ", 
+    "Background lines represent connect paired data points from a single individual through the study period. ", 
+    "The solid line with error bars represents the smoothed conditional mean of the Shannon Diversity for each day across all patients. ",
+    "\\textbf{E.} Summary of coefficients from linear mixed effects model of TCR counts. Bar and whisker plots represent the 95 percent ", 
+    "confidence interval of the effect estimate.",
+    "Asterisks represent whether the effect was significant (p < 0.05)."
+  ),
+  collapse = " "
+)
+cap_plt_immune <- LatexToWordCaption(cap_plt_immune)
+
+
+```
+
+```{r plt-immune, message=F, echo=F,fig.cap=cap_plt_immune, out.width="1\\linewidth" }
+
+knitr::include_graphics(file.path(fig_dir, "mixcr", "Main_TCR_Analysis_Figure.png"), auto_pdf = FALSE)
+
+```
+
+\newpage
+
+```{r fig-microbiome-cap} 
+fig_microbiome_cap <- paste(
+  c(
+    "\\textbf{(A.)} Alpha diversity by study period showing Shannon diversity for lesional and non-lesonal skin during flare and treatment periods.",
+    "\\textbf{(B.)} Beta diversity principal component analysis (PCA) ordination plot colored by the dominant genus identified in each sample. Dominant genera represented in < 10 samples were classified as 'Other'",
+    "\\textbf{(C.)} Beta diversity PCA ordination plot colored by k-means cluster (n = 3) for lesional (\u25CF) and non-lesional(\u25B2) samples during flare (solid) and treatment (open).",
+    "\\textbf{(D.)} Patient stability within microbiome clusters throughout the study period, expressed as percentage of samples remaining in the same cluster.",
+    "\\textbf{(E.)} Dominant bacterial taxa characterizing each microbiome cluster, showing mean relative abundance of top 5 taxa per cluster.",
+    "\\textbf{(F.)} TLSS trajectories by microbiome cluster during flare and treatment periods, with model predictions (lines) and observed data (points).",
+    "\\textbf{(G.)} Alpha diversity changes by microbiome cluster over time, showing cluster-dependent diversity patterns with smooth trend lines for each skin type."
+  ),
+  collapse = " "
+)
+fig_microbiome_cap <- LatexToWordCaption(fig_microbiome_cap)
+```
+
+```{r fig-microbiome, message = F, echo = F, fig.cap = fig_microbiome_cap, out.width="1\\linewidth"}
+knitr::include_graphics(file.path(fig_dir, "microbiome", "Figure2ALTERNATIVE_Microbiome_Clustering.png"))
+```
+
+\newpage
+
+```{r cap-plt-staph-tlss}
+cap_plt_staph_tlss <- paste(
+  c(
+    "\\textbf{A.} TLSS progression during flare period for each microbiome k-means cluster as modelled with a linear, mixed-effects model.",
+    "\\textbf{B.} Species-level microbial composition for microbiome clusters. Species level taxonomic classifications were identified by only including ASVs with 100\\% exact matches to the V3-V4 region of the respective species.",
+    "\\textbf{C.} TLSS scores for the high and low ASV2 concentration samples. For DESeq, the samples were divided into high-TLSS (TLSS>5) or low-TLSS(TLSS<=5) to avoid confounding presence of ASV2 and inflammation associated with high TLSS scores.",
+    "\\textbf{D.} Volcano plot of differentially expressed genes between high and low ASV2 levels for low TLSS samples. Genes were considered differentially expressed when the absolute log2FoldChange was greater than 1.5 and adjusted p-value was less than 0.05."
+  ),
+  collapse = " "
+)
+
+cap_plt_staph_tlss <- LatexToWordCaption(cap_plt_staph_tlss)
+```
+
+```{r plt-staph-tlss, message=F, echo=F, fig.cap=cap_plt_staph_tlss, out.width="1\\linewidth"}
+knitr::include_graphics(file.path(fig_dir, "Fig6_Final.png"))
+```
+
+\newpage
 
 # Tables 
 
