@@ -3,7 +3,7 @@
 # =============================================================================
 # Figure6.R
 #
-# This script generates a high-quality scientific figure with subplots that 
+# This script generates a figure with subplots that 
 # supports the effect of ASV2 in relation to TLSS severity and gene expression
 # in atopic dermatitis.
 #

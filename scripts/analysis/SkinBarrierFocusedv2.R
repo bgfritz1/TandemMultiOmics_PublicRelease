@@ -396,8 +396,10 @@ plt_total_lipid <- plt_total_lipid_data %>%
       inherit.aes = FALSE,
       size = 7
     ) +
-    scale_fill_brewer(palette = "Set2") +
-    scale_color_brewer(palette = "Set2") +
+    scale_color_manual(values = SkinTypeCols, labels = SkinTypeLabels) +
+    scale_fill_manual(values = SkinTypeCols, labels = SkinTypeLabels) +
+    #scale_fill_brewer(palette = "Set2") +
+    #scale_color_brewer(palette = "Set2") +
     labs(
       x = "Visit",
       y = expression("log"[2]*"(nmol)"),
@@ -563,7 +565,7 @@ p <- as_ggplot(p.final) +
   cowplot::draw_plot_label(
     label = c("A", "B", "C", "D"), 
     x = c(0, 0.5, 0.5, 0.5), 
-    y = c(1, 1, 0.7, 0.4)
+    y = c(1, 1, 0.67, 0.32)
   )
 
 ggsave(filename = file.path(fig_dir, "skin_barrier_figure.png"),

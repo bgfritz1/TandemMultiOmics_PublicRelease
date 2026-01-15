@@ -193,7 +193,7 @@ makeRNAseqFigures <- function(rna_counts,
     theme_minimal(base_size = 12) +
     theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 9),
           plot.title = element_text(size = 14, hjust = 0.5)) +
-    labs(title = "Differentially Expressed Genes by Direction", 
+    labs(title = "Differentially Expressed Genes \nby Direction", 
          x = NULL, 
          y = "Number of DE Genes",
          fill = "Direction") +
@@ -735,8 +735,9 @@ makeVolcanoPlots <- function(deseq_results,
   return(volcano_plots)
 }
 
-generateVenndiagram <- function(de_res, visits, out_dir, out_name, label_size=2, set_size=2, name="", 
-                         colors=NULL, fill_alpha=0.5, stroke_size=0.5,
+generateVenndiagram <- function(de_res, visits, out_dir, out_name, label_size=8, set_size=2, name="", 
+                         colors=NULL, fill_alpha=0.5, stroke_size=0.5, legend_text_size = 2, 
+                         legend_title_size=2,
                          width = 3, height = 4, dpi = 300) {
 
     if (!dir.exists(out_dir)) {
@@ -760,7 +761,8 @@ generateVenndiagram <- function(de_res, visits, out_dir, out_name, label_size=2,
                       edge_lty = "solid",
                       label = "count",
                       label_alpha = 0, # Make inner labels transparent
-                      set_color = "black")
+                      set_color = "black") + 
+    coord_equal(clip = "off")
   
   # If custom colors are provided, use them
   if (!is.null(colors)) {
@@ -776,8 +778,8 @@ generateVenndiagram <- function(de_res, visits, out_dir, out_name, label_size=2,
   # Convert to ggplot object and format
   final_plot <- ggplotify::as.ggplot(venn) +
     theme(legend.position = "none",
-          plot.title = element_text(hjust = 0.5, size = 10, face = "bold"),
-          plot.margin = margin(0, 5, 0, 5, "mm")) +
+          plot.title = element_text(hjust = 0.5, vjust = -0.5, size = 10, face = "bold"),
+          plot.margin = margin(5, 5, 5, 5, "mm")) +
     labs(title = name)
 
   # Save combined plot
@@ -833,15 +835,17 @@ rna_longit_figs <- makeLongitudinalProfiles(
 
 rna_venn_flare <- generateVenndiagram(
   deseq_res_sig, 
+  label_size = 4, 
+  set_size = 4,
   visits = c("Visit_01", "Visit_03", "Visit_05"), 
-  name = "RNAseq: Flare", 
+  name = "DE genes: Flare", 
   out_dir = file.path(fig_dir, "rna/venn"),
   out_name = "rna_Venn_Flare.png")
 
 rna_venn_treat <- generateVenndiagram(
   deseq_res_sig, 
   visits = c("Visit_06", "Visit_08", "Visit_10"), 
-  name = "RNAseq: Treat", 
+  name = "DE genes: Treatment", 
   out_dir = file.path(fig_dir, "rna/venn"),
   out_name = "rna_Venn_Treat.png")
 

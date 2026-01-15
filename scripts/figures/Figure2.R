@@ -98,7 +98,7 @@ createMicrobiomeClusteringFigure <- function(out_dir = file.path(fig_dir, "micro
       geom_point(size = 3, alpha = 0.05) +   # Points for each visit
       geom_vline(xintercept = 5.5, linetype = "dashed", color = "black") + 
       geom_smooth(aes(group = skin_type), method = "loess", se = TRUE, size = 1.2) +  # Separate trends for each skin type
-      scale_color_manual(values = c("NL" = "#1b9e77", "LE" = "#d95f02")) + # Custom colors
+      scale_color_manual(values = SkinTypeCols) + # Custom colors
       labs(
         title = "Alpha Diversity Over Visits",
         x = "Visit Number",

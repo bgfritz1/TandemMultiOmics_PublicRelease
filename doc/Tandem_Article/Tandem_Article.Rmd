@@ -1445,10 +1445,10 @@ cap_rna_figure <- paste(
     "Summary of RNA-sequencing data and identification of longitudinal trends.",
     "\\textbf{A.} Number of differentially expressed genes identified during each study visit in lesional skin compared to non-lesional. Upregulated represents genes with significantly higher expression in lesional skin, while downregulated genes are significantly less expressed in lesional skin.", 
     "\\textbf{B.} Venn diagrams illustrating overlap of DE genes between study days for flare (left) and treatment (right) periods. Values represent the number of genes differentially expressed.",
-    "\\textbf{C.} Heatmap of differentially expressed genes separated by longitudinal gene expression profiles during flare. Cells display the log2 fold-change in normalized gene expression between lesional and non-lesional skin. 'Persistent' represents genes which are significantly 'Up' or 'Down' regulated in lesional skin at the start or the study, or which become significant and remain so through the flare period. 'Transient' represents genes which became significant up or down regulated in lesional skin, but become non-significant by the end of the flare period.",
-    "\\textbf{D.} Scaled gene-expression values (y) for genes involved in each longituindal gene-expression category during the study period (x).",
-    "\\textbf{E.} Longitudinal profiles of cytokine concentrations (pg cytokine / ug protein) measured on skin tape-strips across visits (x) for lesional (red) and non-lesional (blue) skin. Cytokine concentration values were normalized by log10 transformation." ,   
-    "\\textbf{F.} Correlation in cytokine concentration between measured cytokine levels during the flare period, demonstrating higher correlation between various groups of cytokines."
+    "\\textbf{C.} (\\textit{left}) Heatmap of differentially expressed genes separated by longitudinal gene expression profiles during flare. Cells display the log2 fold-change in normalized gene expression between lesional and non-lesional skin. 'Persistent' represents genes which are significantly 'Up' or 'Down' regulated in lesional skin at the start or the study, or which become significant and remain so through the flare period. 'Transient' represents genes which became significant up or down regulated in lesional skin, but become non-significant by the end of the flare period.",
+    "(\\textit{right}). Scaled gene-expression values (y) for genes involved in each longituindal gene-expression category during the study period (x).",
+    "\\textbf{D.} Longitudinal profiles of cytokine concentrations (pg cytokine / ug protein) measured on skin tape-strips across visits (x) for lesional (red) and non-lesional (blue) skin. Cytokine concentration values were normalized by log10 transformation." ,   
+    "\\textbf{E.} Correlation in cytokine concentration between measured cytokine levels during the flare period, demonstrating higher correlation between various groups of cytokines."
   ),
   collapse = " "
 )
@@ -1459,7 +1459,7 @@ cap_rna_figure <- LatexToWordCaption(cap_rna_figure)
 
 ```{r fig-rna, message=F, echo=F,fig.cap=cap_rna_figure, out.width="1\\linewidth" }
 
-knitr::include_graphics(file.path(here::here(), "scratch/rna_fig_TEST.png"))
+knitr::include_graphics(file.path(here::here(),"/results/generated_figures/Fig3_final.png"))
 
 ```
 

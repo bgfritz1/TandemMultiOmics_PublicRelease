@@ -461,8 +461,8 @@ plot_tcr_longitudinal <- diversity_by_patient %>%
   ylim(2, 4) +
   
   # Define a modern color palette for skin types
-  scale_color_manual(values = c("LE" = "#E63946", "NL" = "#457B9D")) +
-  scale_fill_manual(values = c("LE" = "#E63946", "NL" = "#457B9D")) +
+  scale_color_manual(values = SkinTypeCols) +
+  scale_fill_manual(values = SkinTypeCols) +
   
   # Customize the theme
   theme_minimal(base_size = 12) +
@@ -510,7 +510,7 @@ plot_tcr_diversity <- diversity_by_patient %>%
   geom_boxplot(outlier.shape = NA, alpha = 0.8, width = 0.6) +
   geom_jitter(width = 0.15, height = 0, alpha = 0.4, size = 1) +
   facet_grid(CloneType ~ study_period, scales = "free") +
-  scale_fill_manual(values = skin_type_colors) +
+  scale_fill_manual(values = SkinTypeCols) +
   labs(
     title = "TCR Clone Diversity",
     x = NULL,

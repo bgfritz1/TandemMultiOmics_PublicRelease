@@ -219,7 +219,7 @@ fig_padding = 15
 
 # Skin Type 
 SkinTypeCols <- c("SK" = '#5fc000',"NS" = '#842cc0', "NL" = '#13c0be',"LE" = '#d01816')
-SkinTypeLabels <- c("SK"= "Healthy Control", "NS" = "Nasal Swab", "NL" = "NL", "LE" = "LE")
+SkinTypeLabels <- c("SK"= "Non-AD Control", "NS" = "Nasal Swab", "NL" = "NL", "LE" = "LE")
 
 # Visit 
 VisitLabels <- c("01","02","03","04","05","06","07", "08", "09", "10")

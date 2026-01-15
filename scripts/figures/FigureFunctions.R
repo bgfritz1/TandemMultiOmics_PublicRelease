@@ -6,6 +6,7 @@
 generate_heatmap <- function(data, column_title, name, cluster_cols = FALSE, 
                              cluster_rows = FALSE, row_clust_method = "ward.D2", 
                              fontsize = 8, color_scheme = c("#56B1F7", "#FEE08B", "#D73027"), 
+                             column_title_rot = 35,
                              split_rows = NULL, num_breaks = 10, show_heatmap_legend = TRUE, cor_mat = FALSE) {
   max_value <- max(data, na.rm = TRUE)
   min_value <- min(data, na.rm = TRUE)
@@ -21,7 +22,7 @@ generate_heatmap <- function(data, column_title, name, cluster_cols = FALSE,
   
   ComplexHeatmap::Heatmap(as.matrix(data), 
                           column_title = column_title, 
-                          column_title_rot = 35,
+                          column_title_rot = column_title_rot,
                           name = name,
                           cluster_columns = cluster_cols, 
                           cluster_rows = cluster_rows, 

@@ -659,6 +659,7 @@ ht <- Heatmap(
     direction = "horizontal"
   ),
   show_row_names = TRUE,
+  row_names_gp = gpar(fontsize = 8),
   show_column_names = TRUE,
   cluster_rows = FALSE,
   cluster_columns = FALSE,
@@ -731,10 +732,10 @@ p.final <- arrangeGrob(grobs = g, layout_matrix = lay)
 
 p <- as_ggplot(p.final) +
   cowplot::draw_plot_label(
-    label = c("A", "B", "C", "D", "E", "F"),
-    x = c(0, 0, 0.3, 0.78, 0, 0.65), 
-    y = c(1, 0.6, 1, 1, 0.33, 0.33)
+    label = c("A", "B", "C", "D", "E"),
+    x = c(0, 0, 0.3, 0, 0.65), 
+    y = c(1, 0.6, 1, 0.33, 0.33)
   )
 
-ggsave(filename = file.path("scratch/", "rna_fig_TEST.png"),
+ggsave(filename = file.path(fig_dir, "Fig3_final.png"),
        p, width = 14, height = 15, bg = "white")
