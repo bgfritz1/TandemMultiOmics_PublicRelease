@@ -30,13 +30,13 @@ authors:
     affiliation: 2
   - firstname: Lene
     lastname: Bay
-    affiliation: [1,2]
+    affiliation: 1
   - firstname: Sanja
     lastname: Kezic
     affiliation: 3
   - firstname: Ivone
     lastname: Jakasa
-    affiliation: 3
+    affiliation: 4
   - firstname: Lars
     lastname: Juhl Jensen
     affiliation: [5,7]
@@ -47,7 +47,7 @@ authors:
     lastname: Rasmussen
     affiliation: 7
   - firstname: Alan
-    lastname: Irvine
+    lastname: D. Irvine
     affiliation: 8
   - firstname: Kamilla
     lastname: Kjærgaard Munk
@@ -55,6 +55,9 @@ authors:
   - firstname: Sine 
     lastname: Reker Hadrup
     affiliation: 10
+  - firstname: Simon 
+    lastname: Francis Thomsen
+    affiliation: [2,11]
   - firstname: Jacob
     lastname: P. Thyssen
     affiliation: 2
@@ -139,14 +142,22 @@ affiliations:
         city: Copenhagen
         postcode: 2200
         country: Denmark
-  - number: 10
+  - number: 104
     info:
         orgdiv: Department of Health Technology
         orgname: Technical University of Denmark
     address: 
         city: Kongens Lyngby 
         postcode: 2800
-        country: Denmark   
+        country: Denmark
+  - number: 11
+    info:
+      orgdiv: Department of Biomedical Sciences
+      orgname: University of Copenhagen
+    address:
+      city: Copenhagen
+      postcode: 2200
+      country: Denmark
 
 keywords:
   - atopic dermatitis
@@ -354,7 +365,7 @@ Tape strips, skin swabs, and biopsies were collected from lesional and non-lesio
 with AD and corresponding areas in healthy controls. Lesional sampling was prioritized based on specific anatomical sites, 
 while non-lesional samples were collected from the same region, ensuring a minimum distance of 
 10 cm from lesional areas. Tape strips and swabs were collected before biopsies, and all sampling sites were documented. 
-A total of forty tape strips were applied to lesional and non-lesional skin. Swabs were collected from lesional and non-lesional 
+A total of twenty tape strips were applied to lesional and non-lesional skin. Swabs were collected from lesional and non-lesional 
 skin during each study visit and from the nasal mucosa at baseline. Skin biopsies (2 mm) were collected 
 from both lesional and non-lesional skin under local anesthesia during
 phases I and II, with a total of twelve biopsies collected per AD patient and one per control. Biopsies were stored 
@@ -378,11 +389,11 @@ Purified RNA (10 µL, not DNAse treated) was depleted for ribosomal RNA (rRNA) u
 kit (siTOOLS Biotech GmbH, Germany) using a mixture of the Human (ID:54) and 
 Pan-prokaryote(ID:3) riboPOOLS (100:1 - human:pan-prokaryote) following the manufacturers
 protocol with slight modifications. Specifically, the 80 µL of rRNA depleted RNA was 
-DNAse treated (80uL rRNA depleted RNA + 2 uL RQ1 DNAse + 2 uL H20 + 11 uL reaction buffer), 
-purified using Zymo Clean & Concentrate 5 columns and eluted in 8 uL nuclease-free water, and stored at -80 °C.  
+DNAse treated (80 µL rRNA depleted RNA + 2 µL RQ1 DNAse + 2 µL H20 + 11 µL reaction buffer), 
+purified using Zymo Clean & Concentrate 5 columns and eluted in 8 µL nuclease-free water, and stored at -80 °C.  
 
 NGS sequencing libraries were prepared with the NEB Ultra II RNA directional library 
-prep kit (New England Biolabs, USA) using a 10 ng input (or 5 uL if [RNA] < 2ng/uL), 
+prep kit (New England Biolabs, USA) using a 10 ng input (or 5 µL if [RNA] < 2ng/µL), 
 a 1:5 adapter dilution, and 11 cycles for index PCR (12 cycles if < 10 ng input). Quality 
 and concentration of the final cDNA libraries was assessed with Qubit (1x dsDNA HS) and 
 Bioanalyzer (DNA High Sensitivity). Samples were divided across 7 pools of equimolar 
@@ -393,7 +404,7 @@ loading concentration of 400 pM and a target read depth of 100M read pairs per s
 
 DNA extraction and sequencing of skin swabs was performed by Novogene UK (Cambridge, England). 
 Briefly, DNA was extracted using a proprietary protocol. The 16S rRNA gene was targetted using 
-16SV4: 515F - 806R primers and amplfied using 10 ng template DNA, 15uL of Phusion High-Fidelity PCR 
+16SV4: 515F - 806R primers and amplfied using 10 ng template DNA, 15µL of Phusion High-Fidelity PCR 
 mastermix, and 0.2 µM of forward and reverse primers. The thermal cycling consisted of denaturation 
 (98 °C - 1 min), followed by 30 cycle of amplification (denaturation: 98°C - 10 s, 
 annealing: 50°C - 10 s, elongation: 72°C - 30 s), and a final elongation (72 °C - 5 min). PCR 
@@ -403,7 +414,7 @@ with the NEBNext® Ultra™ II DNA Library Prep Kit following the manufacturers 
 ## Lipidomic analysis 
 Lipidomics was performed on the 6th of 20 tape-strips collected during each sampling. The tape strip was placed in an empty, tube and frozen 
 at -80°C. Lipid compositions of stratum corneum tape-strip samples were analyzed using the Shotgun Lipidomics platform 
-by Lipotype GmbH (Dresden, Germany), as described previously (Sadowski et al. 2017). Lipid data was recieved 
+by Lipotype GmbH (Dresden, Germany), as described previously [@RN298]. Lipid data was recieved 
 as a matrix of 2041 x 856 (lipid species x samples) with pmol measurements of each lipid. Total lipid 
 concentrations (per tape-strip) were calculated as the sum of lipid subspecies (measured in pmol). Relative 
 lipid abundances were calculated by dividing the concentration of each lipid by the total amount of lipid. Lipid subspecies were 
@@ -411,15 +422,23 @@ collapsed into general classes: Omegahydroxy sphingosines, alphahydroxy sphingos
 cholesterol esthers, diacylglycerol, and triacylglycerol.  
 
 ## Cytokine and NMF protein measurements. 
+For cytokine quantification, the 7th tape strip was used to analyze 12 cytokines (IL-18, IL-22, 
+IL-31, IL-33, IL-8, IP-10, MDC, MIP-3α, TARC, VEGF-A, IL-1α, IL-1RA), as previously described [@RN297].
+Briefly, the vial containing the 7th strip and 0.8 mL of phosphate buffered saline (PBS, Merck, Darmstadt, Germany) 
+supplemented with 0.005 % Twin-20 (Sigma Aldrich, Zwijndrecht, The Netherlands) was added and sonicated for 
+15 min in ice water (Branson 5800, Ede, The Netherlands). Cytokine concentrations in the extracts were measured 
+on multiplex panels using MESO QuickPlex 120 (MSD, Rockville, Maryland, USA). 
 
-NMF is defined as a sum of HIS, PCA and both, trans- and cis- isomers of UCA. The 5th of the 20 tape strips was used to 
-measure the NMF levels in the SC according to slightly adopted method described elsewhere [@RN270]. 
+For quantification of NMF, the 5th of the 20 tape strips was used to 
+measure the NMF levels in the SC according to a previously described method, with slight adaptations [@RN270]. 
 Briefly, NMF components were extracted with 600 µL of ultra-pure water and subsequently analyzed by 
-high-performance liquid chromatography. The concentration of NMF components was normalized for the total 
-SC protein amount to compensate for variable amount of SC removed by tape. The total amount of 
-proteins was determined using the Pierce Micro BCA protein assay kit (Thermo Fischer Scientific, Rockford, IL, USA) 
-after extraction with water and the second extraction with 1 mol/L KOH solution. 
-The level of NMF in the SC was expressed as mmol~NMF~/g~protein~.
+high-performance liquid chromatography.
+
+To compensate for the variable amount of SC removed by the tape, the concentration of cytokines and 
+NMF was normalized to the total amount of protein on the tape. Total protein was quantified 
+with the Pierce Micro BCA protein assay kit (Thermo Fischer Scientific, Rockford, IL, USA) 
+Cytokine and NMF levels were thus reported as pg~cytokine~/µg~protein~ 
+and nmol~NMF~/µg~protein~, respectively.
 
 ## Bioinformatic and Statistical Analysis 
 
@@ -473,7 +492,7 @@ identified, the pathway with the lowest adjusted p-value was retained.
 16S amplicon sequencing data was processed with in-house pipeline based on *DADA2 v1.16* and adapted
 from the *DADA2-PE* wrapper in the snakemake wrapper repository. First, reads were trimmed using 
 *filterAndTrim()* with addiitonal parameters *maxEE=\[2,4\] trincLen=0*. 
-All other other DADA2 functions (*learnErrors, derepFastq, dada, mergePairs, makeSequenceTable,removeBimeraDenovo*) were performed with 
+All other DADA2 functions (*learnErrors, derepFastq, dada, mergePairs, makeSequenceTable,removeBimeraDenovo*) were performed with 
 default settings. Taxonomy (*assignTaxonomy, +addSpecies*) was assigned to species level using the Silva 
 Project's version 138.1 training databases (https://zenodo.org/records/4587955).
 For clustering, k-means clustering was performed on the Bray-Curtis dissimilarity 
@@ -527,8 +546,11 @@ all study participants prior to inclusion. Participants received economic
 compensation corresponding to the amount of time spent and samples collected. 
 
 ### Data and Code Availability
-Code to reproduce the analysis in this article is accessible at 
-https://github.com/bgfritz1/Tandem_MultiOmics.  
+The data underlying this study contains sensitive personal information and cannot be 
+publically shared. Access to the data will be granted with the appropriate legal 
+and ethical approvals, in accordance with applicable data protection laws. Requests 
+for access can be directed to the corresponding authors. All code used to perform the analysis 
+included in this article is accessible at https://github.com/bgfritz1/Tandem_MultiOmics. 
 
 # Results 
 
@@ -576,8 +598,8 @@ lm2 <- lmerTest::lmer(itch_score ~ visit_rel + (1|study_id), itch %>% filter(stu
 ```
 This study included `r nrow(meta_general %>% filter(participant_type == "ad"))` adults with AD and 
 `r nrow(meta_general %>% filter(participant_type == "control"))` matched controls. A summary of 
-the study design is presented in Figure `r FormatXrefs("fig:fig-severity")`A. The median age of participants in AD and 
-control study groups was 24 and 24 years, respectively, with each group containing 26 females and 15 males. 
+the study design is presented in Figure `r FormatXrefs("fig:fig-severity")`A. The median age of participants in both the AD and 
+control study groups 24 years, respectively, with each group containing 26 females and 15 males. 
 Further summary statistics are presented in Table 2.     
 
 To monitor the progression of AD during flare development and treatment, TLSS, ITCH, and POEM measurements 
@@ -867,14 +889,14 @@ n_cytotapes_control <- length(grep("TM_[0-9]+R_[0-9]+_CYTO_SK", unique(df_cyto$s
 ```
 
 We further examined the concentrations of `r length(unique(df_cyto %>% pull(feature)))` cytokines 
-(`r paste0(unique(df_cyto$feature), collapse = ", ")`). 
+(`r paste0(unique(df_cyto$feature), collapse = ", ")`) 
 in `r n_cytotapes_ad` skin tape-strips collected daily from the lesional and non-lesional skin 
 of AD participants during the flare and treatment periods as well as `r n_cytotapes_control` 
 tape-strips from matched, healthy-skin controls. The majority of cytokines were detectable in all 
 samples - especially in lesional skin. However, cytokines 
 such as Il-31, MIP-3$\alpha$, IP-10, and MDC often fell below the limit of detection in 
 NL skin. There was a clear separation of cytokine profiles
-between lesional and non-lesional and NL skin. 
+between lesional, non-lesional, and non-AD control skin. 
 
 At flare baseline (Visit 1), nearly all measured cytokines, except for IL-22 and IL-1$\alpha$, 
 were significantly elevated in lesional skin compared to non-lesional (Figure `r FormatXrefs("fig:fig-rna")`D) . In particular, IL-18 
@@ -931,7 +953,7 @@ epidermal differentiation (*KRT6A*, *KRT17*, *KRT76*),
 and matrix remodeling (*MMP10*, *KLK6*).
 
 Cytokines demonstrated a slower response to TCS treatment than mRNA, 
-however most cytokines were were effectively suppressed. TCS treatment significant altered the longitudinal 
+however most cytokines were effectively suppressed. TCS treatment significant altered the longitudinal 
 trajectories for IL-18, IL-8, IP-10, MDC, TARC and VEGF-A, which all began to 
 significantly decrease in lesional skin during treatment. Contrarily, treatment 
 increased levels of IL-1$\alpha$ in lesional skin. 
@@ -949,7 +971,7 @@ day 3, though protein levels generally took 1-2 more days to respond.
 
 In contrast to suppression of genes with overexpression in lesional skin during flare, TCS treatment 
 induced the expression of `r tot_induced` genes which were expressed in low levels in lesional skin during flare 
-(Figure `r FormatXrefs("fig:plt-unresponsive")`A; Treat suppressed Down`). This included the induction 
+(Figure `r FormatXrefs("fig:plt-unresponsive")`A; Treat suppressed down). This included the induction 
 of antimicrobial defense molecules (*DCD*, *PIP*, *PRR4*), 
 vascularization/smooth muscle genes (*CNN1*, *MYOCD*, *PLN*), 
 hair follicle development factors (*LGR5*). We also observed the 
@@ -961,8 +983,7 @@ We also observed induction of
 barrier/tight-junction components (*CLDN3*, *CLDN8*, *CLDN23*) as well as other 
 developmental signals (*FREM2*, *CHAD*, *WNT2*, *SUSD2*) 
 later in the treatment period, further illustrating the shift toward skin 
-homeostasis with topical corticosteroid 
-treatment. 
+homeostasis with topical corticosteroid treatment. 
 
 
 ### *Treatment Tolerant and Recurrent Factors*
@@ -1140,7 +1161,7 @@ captured longitudinal trends, only a small percentage of the overall variability
 participants.
 
 We then hypothesized that this unexplained variability may be due to participants clustering into 
-distinct groups, e.g. participants with increased levels of *Staphylococcus*. A principal component analysis (PCA)  
+distinct groups, e.g. participants with increased levels of *Staphylococcus*. A principal component analysis (PCA) 
 plot of the microbiome compositions (beta diversity) revealed that the samples clearly grouped 
 by the most abundant genus (Figure `r FormatXrefs("fig:fig-microbiome")`B). To characterize these groups, 
 we clustered samples with similar compositions using k-means clustering and identified three 
@@ -1167,14 +1188,17 @@ different *Staphylococcus*
 taxa (ASV2, ASV3, ASV12) with mean relative abundances of 
 `r scales::comma(cluster_1_staph$mean[1] * 100, accuracy = 0.1)` %, 
 `r scales::comma(cluster_1_staph$mean[2] * 100, accuracy = 0.1)` %, and 
-`r scales::comma(cluster_1_staph$mean[3] * 100, accuracy = 0.1)` %, respectively. Contrarily, 
-Cluster 2 was mainly dominated by *Cutibacterium* (ASV1, 
+`r scales::comma(cluster_1_staph$mean[3] * 100, accuracy = 0.1)` %, respectively. 
+Interestingly, BLAST analysis against the NCBI rRNA database 
+suggested that ASV2 and ASV3 originiate from *S. epidermis* or *S. capitis*, while ASV12 is likely *S. aureus* (100% identity). 
+Contrarily, Cluster 2 was mainly dominated by *Cutibacterium* (ASV1, 
 `r scales::comma(cluster_2_cutib$mean[1] * 100, accuracy = 0.1)` %) 
 with lower levels of *Staphylococcus* (ASV2, 
 `r scales::comma(cluster_2_staph$mean[1] * 100, accuracy = 0.1)` %; ASV3, 
 `r scales::comma(cluster_2_staph$mean[2] * 100, accuracy = 0.1)` %)
 and *Corynebacterium* (ASV5, 
-`r scales::comma(cluster_2_coryne$mean[1] * 100, accuracy = 0.1)` %). Lastly, Cluster 3 did not appear 
+`r scales::comma(cluster_2_coryne$mean[1] * 100, accuracy = 0.1)` %)`. 
+ASV1 is likely *C. acnes*, uniquely matching with  100 % identity to the NCBI rRNA database by BLAST. Lastly, Cluster 3 did not appear 
 to be dominated by a single taxa/genus, with the most prevalent 
 taxa, including *Cutibacterium* (ASV1, 
 `r scales::comma(cluster_3_top$mean[cluster_3_top$taxa == "ASV1"] * 100, accuracy = 0.1)` %), 
@@ -1183,7 +1207,7 @@ taxa, including *Cutibacterium* (ASV1,
 *Staphylococcus* (ASV12, 
 `r scales::comma(cluster_3_top$mean[cluster_3_top$taxa == "ASV12"] * 100, accuracy = 0.1)` %; ASV3, 
 `r scales::comma(cluster_3_top$mean[cluster_3_top$taxa == "ASV3"] * 100, accuracy = 0.1)`%) 
-present at similar levels.  
+present at similar levels. 
 
 We observed cluster-distinct patterns of Shannon diversity changes during flare and treatment periods 
 (Figure `r FormatXrefs("fig:fig-microbiome")`G). In Cluster 1 (*Staphylococcus*-dominated), alpha diversity was significantly lower in 
@@ -1226,7 +1250,7 @@ between the high and low ASV2 groups for each TLSS group.
 In the high and low TLSS groups, we identified 
 `r nrow(df_sig_genes_ASV2 %>% filter(tlss_group == "high_tlss"))` and
 `r nrow(df_sig_genes_ASV2 %>% filter(tlss_group == "low_tlss"))` DE genes associated with the presence of 
-ASV2, respectively. While the `r nrow(df_sig_genes_ASV2 %>% filter(tlss_group == "high_tlss"))` DE genes in the high TLSS 
+ASV2, respectively. While the `r nrow(df_sig_genes_ASV2 %>% filter(tlss_group == "high_tlss"))` DE gene in the high TLSS 
 group did not appear relevant for AD, the low TLSS group demonstrated a clear signal of inflammation associated 
 with the presence of ASV2. This included the increased expression of cytokines (*CXCL1*, *CXCL9*, *CXCL10*, *CXCL11*, *DEFB4A/B*), defensins (*DEFB4A/B*),
 and the cathelicidin antimicrobial peptide (*CAMP*) in the presence of ASV2. Presence of ASV2 was associated with decreased expression of 
@@ -1276,7 +1300,7 @@ with triacylglycerides becoming the most abundant species already on the first d
 While it may appear paradoxical that lesional skin contains higher lipid levels, previous research suggests 
 that qualitative, rather than quantitative abnormalities can affect the stratum corneum. For example, 
 depetion of long-chain ceramides and defective secretion of lamellar bodies can lead to disorganized 
-and dysfunctional lipid bilayers in the stratum corneum. Thus, the underlying deficiecy in ceramides may 
+and dysfunctional lipid bilayers in the stratum corneum. Thus, the underlying deficiency in ceramides may 
 compromise the lipid matrix and support our observations, even in the presence of increased total lipids in 
 lesional skin. These findings also suggest that 
 the timescales of molecular, protein-level, and structural changes during AD flare and treatment 
@@ -1328,7 +1352,7 @@ increased signal from inflammation masking the effect of *Staphylococcus* during
 the *Staphylococcus* cluster, characterized by low diversity in lesional skin, treatment with TCS apparently increased the microbial abundance.
 
 The findings in this study have several limitations - including sampling, demographic, and methodological limitations.
-A major limitation is that participants were instructed to report and begin the study, based on the first appearance of flare 
+A major limitation was that participants were instructed to report and begin the study, based on the first appearance of flare 
 after treatment cessation. This resulted in a high variability of baseline flare-levels, with some participants beginning the study 
 with a moderate-severe flare and contributing additional variability. The study cohort primarily consisted of adults with European 
 ancestry from a limited geographic area, which limits the generalizability of the findings. Further, the design of the study including 
@@ -1424,8 +1448,8 @@ fig_barrier_cap <- paste(
     "\\textbf{(B.)} Total lipid amount measured from skin-tape strips of lesional (LE), non-lesional (NL), and non-AD controls (SK).", 
     "Lipid concentrations are reported as log2(pmol\\textsubscript{lipid}) per tape strip.",
     "\\textbf{(C.)} Mean relative abundance of main lipid classes for lesional (LE) and non-lesional (NL) skin.",
-    "\\textbf{(D.)} NMF levels for lesional (LE) and non-lesional (NL) AD skin. NMF concentrations are reported as ",
-    "mmol\\textsubscript{NMF}/g\\textsubscript{protein}."
+    "\\textbf{(D.)} NMF levels for lesional (LE) and non-lesional (NL) AD skin. Normalized NMF concentrations are reported as ",
+    "$\\ln(\\text{mmol}_{\\text{NMF}}/\\mu\\text{g}_{\\text{protein}})$. Dashed line represents Normalized NMF concentration of non-AD control skin."
   ),
   collapse = " "
 )
@@ -1443,12 +1467,12 @@ knitr::include_graphics(file.path(here::here(), "/results/generated_figures/skin
 cap_rna_figure <- paste(
   c(
     "Summary of RNA-sequencing data and identification of longitudinal trends.",
-    "\\textbf{A.} Number of differentially expressed genes identified during each study visit in lesional skin compared to non-lesional. Upregulated represents genes with significantly higher expression in lesional skin, while downregulated genes are significantly less expressed in lesional skin.", 
-    "\\textbf{B.} Venn diagrams illustrating overlap of DE genes between study days for flare (left) and treatment (right) periods. Values represent the number of genes differentially expressed.",
-    "\\textbf{C.} (\\textit{left}) Heatmap of differentially expressed genes separated by longitudinal gene expression profiles during flare. Cells display the log2 fold-change in normalized gene expression between lesional and non-lesional skin. 'Persistent' represents genes which are significantly 'Up' or 'Down' regulated in lesional skin at the start or the study, or which become significant and remain so through the flare period. 'Transient' represents genes which became significant up or down regulated in lesional skin, but become non-significant by the end of the flare period.",
+    "\\textbf{(A.)} Number of differentially expressed genes identified during each study visit in lesional skin compared to non-lesional. Upregulated represents genes with significantly higher expression in lesional skin, while downregulated genes are significantly less expressed in lesional skin.", 
+    "\\textbf{(B.)} Venn diagrams illustrating overlap of DE genes between study days for flare (left) and treatment (right) periods. Values represent the number of genes differentially expressed.",
+    "\\textbf{(C.)} (\\textit{left}) Heatmap of differentially expressed genes separated by longitudinal gene expression profiles during flare. Cells display the log2 fold-change in normalized gene expression between lesional and non-lesional skin. 'Persistent' represents genes which are significantly 'Up' or 'Down' regulated in lesional skin at the start or the study, or which become significant and remain so through the flare period. 'Transient' represents genes which became significant up or down regulated in lesional skin, but become non-significant by the end of the flare period.",
     "(\\textit{right}). Scaled gene-expression values (y) for genes involved in each longituindal gene-expression category during the study period (x).",
-    "\\textbf{D.} Longitudinal profiles of cytokine concentrations (pg cytokine / ug protein) measured on skin tape-strips across visits (x) for lesional (red) and non-lesional (blue) skin. Cytokine concentration values were normalized by log10 transformation." ,   
-    "\\textbf{E.} Correlation in cytokine concentration between measured cytokine levels during the flare period, demonstrating higher correlation between various groups of cytokines."
+    "\\textbf{(D.)} Longitudinal profiles of cytokine concentrations (pg cytokine / ug protein) measured on skin tape-strips across visits (x) for lesional (red) and non-lesional (blue) skin. Cytokine concentration values were normalized by log10 transformation." ,   
+    "\\textbf{(E.)} Correlation in cytokine concentration between measured cytokine levels during the flare period, demonstrating higher correlation between various groups of cytokines."
   ),
   collapse = " "
 )
@@ -1469,12 +1493,12 @@ knitr::include_graphics(file.path(here::here(),"/results/generated_figures/Fig3_
 cap_plt_unresponsive <- paste(
   c(
     "Summary of longitudinal trends in gene expression (RNA-seq) during TCS treatment.",
-    "\\textbf{A.} Heatmap displaying groups of genes demonstrating similar longituindal trends during TCS treatment. Cells represent the log2 fold-change in gene expression between lesional (LE) and non-lesional (NL) skin, ", 
+    "\\textbf{(A.)} Heatmap displaying groups of genes demonstrating similar longituindal trends during TCS treatment. Cells represent the log2 fold-change in gene expression between lesional (LE) and non-lesional (NL) skin, ", 
     "where positive values (red) indicate increased expression in LE skin, while blue indicates increased expression in NL skin. ", 
     "Genes are clustered into groups demonstrating similar longitudinal trajectories during treatment.", 
     "TCS treatment was initiated after Visit 05 (first column) and continued throughout the subsequent visits. Graphs to the right of the heatmap ",
     "display the scaled expression of genes within each longituindal group over the study period, including flare and TCS treatment.", 
-    "\\textbf{B.} Heatmap displaying log2 fold-change of genes (LE vs NL) which remained significantly differentially expressed between LE and NL skin after 5 days of TCS treatment."
+    "\\textbf{(B.)} Heatmap displaying log2 fold-change of genes (LE vs NL) which remained significantly differentially expressed between LE and NL skin after 5 days of TCS treatment."
   ),
   collapse = " "
 )
@@ -1496,13 +1520,13 @@ knitr::include_graphics(file.path(here::here(), "scratch/rna_fig_treat.png"))
 cap_plt_immune <- paste(
   c(
     "Results of immune cell repertoire analysis from bulk RNA-seq data using Mixcr software.",
-    "\\textbf{A.} Total T-Cell receptor (TCR) counts by skin type for flare (Visit 1-5) and treatment (Visit 6-10) periods.",
-    "\\textbf{B.} Proportion of TCR reads classified as $\\alpha$/$\\beta$ or $\\gamma$/$\\delta$ TCRs. ",
-    "\\textbf{C.} Shannon Diversity of $\\alpha$/$\\beta$ TCR clonotypes for lesional and non-lesional skin across the flare and treatment periods.",
-    "\\textbf{D.} Longitudinal changes in the Shannon Diversity for  $\\alpha$/$\\beta$ TCR clonotypes. ", 
+    "\\textbf{(A.)} Total T-Cell receptor (TCR) counts by skin type for flare (Visit 1-5) and treatment (Visit 6-10) periods.",
+    "\\textbf{(B.)} Proportion of TCR reads classified as $\\alpha$/$\\beta$ or $\\gamma$/$\\delta$ TCRs. ",
+    "\\textbf{(C.)} Shannon Diversity of $\\alpha$/$\\beta$ TCR clonotypes for lesional and non-lesional skin across the flare and treatment periods.",
+    "\\textbf{(D.)} Longitudinal changes in the Shannon Diversity for  $\\alpha$/$\\beta$ TCR clonotypes. ", 
     "Background lines represent connect paired data points from a single individual through the study period. ", 
     "The solid line with error bars represents the smoothed conditional mean of the Shannon Diversity for each day across all patients. ",
-    "\\textbf{E.} Summary of coefficients from linear mixed effects model of TCR counts. Bar and whisker plots represent the 95 percent ", 
+    "\\textbf{(E.)} Summary of coefficients from linear mixed effects model of TCR counts. Bar and whisker plots represent the 95 percent ", 
     "confidence interval of the effect estimate.",
     "Asterisks represent whether the effect was significant (p < 0.05)."
   ),
@@ -1546,10 +1570,10 @@ knitr::include_graphics(file.path(fig_dir, "microbiome", "Figure2ALTERNATIVE_Mic
 ```{r cap-plt-staph-tlss}
 cap_plt_staph_tlss <- paste(
   c(
-    "\\textbf{A.} TLSS progression during flare period for each microbiome k-means cluster as modelled with a linear, mixed-effects model.",
-    "\\textbf{B.} Species-level microbial composition for microbiome clusters. Species level taxonomic classifications were identified by only including ASVs with 100\\% exact matches to the V3-V4 region of the respective species.",
-    "\\textbf{C.} TLSS scores for the high and low ASV2 concentration samples. For DESeq, the samples were divided into high-TLSS (TLSS>5) or low-TLSS(TLSS<=5) to avoid confounding presence of ASV2 and inflammation associated with high TLSS scores.",
-    "\\textbf{D.} Volcano plot of differentially expressed genes between high and low ASV2 levels for low TLSS samples. Genes were considered differentially expressed when the absolute log2FoldChange was greater than 1.5 and adjusted p-value was less than 0.05."
+    "\\textbf{(A.)} TLSS progression during flare period for each microbiome k-means cluster as modelled with a linear, mixed-effects model.",
+    "\\textbf{(B.)} Species-level microbial composition for microbiome clusters. Species level taxonomic classifications were identified by only including ASVs with 100\\% exact matches to the V3-V4 region of the respective species.",
+    "\\textbf{(C.)} TLSS scores for the high and low ASV2 concentration samples. For DESeq, the samples were divided into high-TLSS (TLSS>5) or low-TLSS(TLSS<=5) to avoid confounding presence of ASV2 and inflammation associated with high TLSS scores.",
+    "\\textbf{(D.)} Volcano plot of differentially expressed genes between high and low ASV2 levels for low TLSS samples. Genes were considered differentially expressed when the absolute log2FoldChange was greater than 1.5 and adjusted p-value was less than 0.05."
   ),
   collapse = " "
 )

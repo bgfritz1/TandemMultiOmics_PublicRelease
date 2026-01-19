@@ -597,10 +597,8 @@ hm_mat <- top_genes %>%
 
 # Assign a color to each flare_group
 flare_groups <- unique(top_genes$flare_group)
-flare_group_colors <- setNames(
-  circlize::rand_color(length(flare_groups), luminosity = "bright"),
-  flare_groups
-)
+predefined_colors <- RColorBrewer::brewer.pal(n = 12, name = "Set3") # Use "Set3" palette
+flare_group_colors <- setNames(predefined_colors, flare_groups)
 
 # Create a named list of placeholder ggplots for each group
 # Import longituindal patterns 
@@ -734,7 +732,7 @@ p <- as_ggplot(p.final) +
   cowplot::draw_plot_label(
     label = c("A", "B", "C", "D", "E"),
     x = c(0, 0, 0.3, 0, 0.65), 
-    y = c(1, 0.6, 1, 0.33, 0.33)
+    y = c(1, 0.66, 1, 0.33, 0.335)
   )
 
 ggsave(filename = file.path(fig_dir, "Fig3_final.png"),

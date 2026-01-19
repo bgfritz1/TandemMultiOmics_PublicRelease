@@ -386,7 +386,7 @@ generateNMFFigures <- function(nmf_results,
     )
 
   # Set up annotation for totalNMF plot
-  df_total_tlss_annot <- nmf_plot_data %>% 
+  df_total_nmf_annot <- nmf_plot_data %>% 
     filter(feature == "totalNMF") %>% 
     group_by(visit, feature) %>% 
     summarize(y_pos = max(log_conc, na.rm = TRUE) + 0.2) %>% 
@@ -400,8 +400,8 @@ generateNMFFigures <- function(nmf_results,
     )
   )
   
-  # Create total TLSS plot (top)
- fig_total_tlss <- nmf_plot_data %>%
+  # Create total NMF plot (top)
+ fig_total_nmf <- nmf_plot_data %>%
   filter(feature == "totalNMF" & !skin_type == "SK") %>%
   ggplot(aes(x = visit, y = log_conc, color = skin_type)) +
   geom_vline(xintercept = 5.5, linetype = "dashed", 
@@ -421,7 +421,7 @@ generateNMFFigures <- function(nmf_results,
   scale_color_manual(values = SkinTypeCols, labels = SkinTypeLabels) +
   scale_x_discrete(expand = expansion(add = 0.7)) +
   geom_text(
-    data = df_total_tlss_annot,
+    data = df_total_nmf_annot,
     aes(x = factor(visit), y = y_pos, label = signif),
     inherit.aes = FALSE,
     size = 7
@@ -429,7 +429,7 @@ generateNMFFigures <- function(nmf_results,
   labs(
     title = "Natural Moisturizing Factor (NMF)",
     x = "Study Visit",
-    y = expression(paste("ln(nmol/", mu, "g protein)")),
+    y = "Normalized NMF Concentration",
     color = "Skin Type", 
     caption = "Dashed line represents mean of the control (non-AD) group"
   ) +
@@ -439,7 +439,7 @@ generateNMFFigures <- function(nmf_results,
     axis.title = element_text(size = 11, face = "bold"),
     axis.text = element_text(size = 11),
     axis.text.x = element_text(angle = 45, hjust = 1),
-    legend.position = c(0.9,0.3),
+    legend.position = c(0.9,0.28),
     legend.title = element_text(size = 10, face = "bold"),
     legend.text = element_text(size = 9),
     panel.grid.minor = element_blank(),
@@ -497,7 +497,7 @@ generateNMFFigures <- function(nmf_results,
 
   #define the plots 
   g <- list(
-    fig_total_tlss, 
+    fig_total_nmf, 
     component_plots[["PCA"]],
     component_plots[["HIS"]] + 
       theme(axis.text.y = element_blank(), 
@@ -674,7 +674,7 @@ generateNMFFigures <- function(nmf_results,
       "fig_relationships" = fig_relationships,
       "fig_forest" = fig_forest,
       "fig_profiles" = fig_profiles,
-      "fig_total_nmf" = fig_total_tlss,
+      "fig_total_nmf" = fig_total_nmf,
       "fig_trans_cis_ratio" = fig_trans_cis_ratio), 
     file = file.path(out_dir, "all_nmf_figures.rds")
   )
