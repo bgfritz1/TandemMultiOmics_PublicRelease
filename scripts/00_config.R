@@ -277,7 +277,15 @@ import16S <- function(taxa, seqtab) {
   otu <- read_rds(seqtab)
   row.names(otu) <- standardizeNames(row.names(otu), type = "16S")
   ps <- phyloseq::phyloseq(otu_table(otu, taxa_are_rows = FALSE), tax_table(taxa))
+
+  tax_seqs <- taxa_names(ps)
   phyloseq::taxa_names(ps) <- paste0("ASV", seq(ntaxa(ps)))
+  tax_asvs <- taxa_names(ps)
+
+  df_tax_seqs <- data.frame(ASV = tax_asvs, seq = tax_seqs)
+  
+  write_csv(df_tax_seqs, file.path(tab_dir, "01_micro_taxSeqs.csv"))
+
   return(ps)
 }
 
@@ -1877,6 +1885,65 @@ format_pval <- function(p) {
   } else {
     return(sprintf("P = %.2f", p))
   }
+}
+
+generateVenndiagram <- function(de_res, visits, out_dir, out_name, label_size=8, set_size=2, name="", 
+                         colors=NULL, fill_alpha=0.5, stroke_size=0.5, legend_text_size = 2, 
+                         legend_title_size=2,
+                         width = 3, height = 4, dpi = 300) {
+
+    if (!dir.exists(out_dir)) {
+    dir.create(out_dir, recursive = TRUE)
+  }
+  
+  # Filter the data frame for specified visits
+  # Group by visit and create a list of features for each visit
+  # Convert to a named list using deframe()
+  feat_list <- de_res %>%
+    filter(visit %in% visits) %>%
+    group_by(visit) %>%
+    summarise(genes = list(feature), .groups = "drop") %>%
+    deframe()
+  
+  # Use ggVennDiagram to create Venn diagram
+  venn <- ggVennDiagram(feat_list, 
+                      label_size = label_size,
+                      set_size = set_size,
+                      edge_size = stroke_size,
+                      edge_lty = "solid",
+                      label = "count",
+                      label_alpha = 0, # Make inner labels transparent
+                      set_color = "black") + 
+    coord_equal(clip = "off")
+  
+  # If custom colors are provided, use them
+  if (!is.null(colors)) {
+    venn <- venn + 
+      scale_fill_manual(values = alpha(colors, fill_alpha))
+  } else {
+    # Otherwise use a nice default color scheme
+    venn <- venn + 
+      scale_fill_gradient(low = alpha("#F8766D", fill_alpha), 
+                          high = alpha("#00BFC4", fill_alpha))
+  }
+  
+  # Convert to ggplot object and format
+  final_plot <- ggplotify::as.ggplot(venn) +
+    theme(legend.position = "none",
+          plot.title = element_text(hjust = 0.5, vjust = -0.5, size = 10, face = "bold"),
+          plot.margin = margin(5, 5, 5, 5, "mm")) +
+    labs(title = name)
+
+  # Save combined plot
+  ggsave(
+    file.path(out_dir, out_name),
+    final_plot,
+    width = width,
+    height = height,
+    dpi = dpi
+  )
+  message(paste0("Venndiagrams saved to: ", file.path(out_dir, out_name)))
+  return(final_plot)
 }
 
 
