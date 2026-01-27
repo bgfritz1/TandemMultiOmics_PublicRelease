@@ -8,7 +8,6 @@ source(paste0(here::here(), "/scripts/00_config.R"))
 
 deseq_summary <- read_delim(file.path(tab_dir, "rna_seq", "DESeq_summary.csv")) #output by analyzeRNAseq function in RNAseq_Analysis.R
 gene_ids <- read_delim("data/20240522_AllGenes.csv")
-rna_figs <- read_rds(file.path(fig_dir, "rna", "all_figs.rds")) # Figs generated in RNAseq_Analysis.R - data is GDPR sensitive
 
 # Create up/down breakdown
 de_updown <- deseq_summary %>%
@@ -123,13 +122,35 @@ flare_group_colors <- setNames(predefined_colors, flare_groups)
 # Create a named list of placeholder ggplots for each group
 # Import longituindal patterns 
 library(ggplot2)
-my_ggplots <- lapply(rna_figs$rna_longit_figs$flare[flare_groups], function(x){
-  x + 
+my_ggplots <- lapply(flare_groups, function(x){
+  df_longit <- read_delim(file.path(tab_dir, "rna_seq", "longit_profs", paste0(x, ".csv")))
+
+  longit_plt <- ggplot(df_longit, aes(x = visit, y = mean_expr, group = interaction(gene, skin_type), color = skin_type)) +
+  geom_line(alpha = 0.3, linewidth = 0.5) +
+  geom_smooth(aes(group = skin_type), se = FALSE, linewidth = 1.5) +
+  scale_color_manual(values = SkinTypeCols) +
+  #facet_wrap(~ skin_type, ncol = 1) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "none",
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(size = 14, hjust = 0.5)
+  ) +
+  labs(
+    title = paste0("Flare Group: ", x, " (n=", nrow(df_longit), ")"),
+    x = "Visit",
+    y = "Scaled Expression"
+  )
+
+  out <- 
+  longit_plt + 
   geom_hline(yintercept = 0, linetype = "dashed")+
   theme(
     plot.title = element_blank()
   ) +
   labs(y = "Scaled\nExpression")
+
+  return(out)
 })
 
 # Prepare a vector for row splitting by flare_group

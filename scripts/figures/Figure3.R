@@ -397,6 +397,7 @@ makeLongitudinalProfiles <- function(rna_counts,
   
   # Initialize list to store plots
   profile_plots <- list()
+  profile_plot_data <- list()
   
   # Ensure we have VST-transformed data
   if (is.null(attr(rna_counts, "vst"))) {
@@ -452,6 +453,9 @@ makeLongitudinalProfiles <- function(rna_counts,
       summarize(mean_expr = mean(expression, na.rm = TRUE), .groups = "drop") %>%
       mutate(visit = factor(visit, levels = c("01", "03", "05", "06", "08", "10")))
     
+    dir.create(file.path(tab_dir, "rna_seq", "longit_profs"), recursive = TRUE, showWarnings = FALSE)
+    write_csv(expr_avg, file.path(tab_dir, "rna_seq", "longit_profs", paste0(group, ".csv")))
+
     # Create the profile plot
     plot <- ggplot(expr_avg, aes(x = visit, y = mean_expr, group = interaction(gene, skin_type), color = skin_type)) +
       geom_line(alpha = 0.3, linewidth = 0.5) +
