@@ -1,0 +1,3109 @@
+study_period study_id visit skin_type chain_group sum_group .drop
+NA NA NA NA "alpha/beta 
+chains" 3.5454046680570563 TRUE
+NA NA NA NA "gamma/delta 
+chains" 0.19696692600316978 TRUE
+NA NA NA NA "immunoglobulin 
+(IgH, IgK)" 0.9848346300158489 TRUE
+flare 01 01 LE "alpha/beta 
+chains" 5.244961451376688 TRUE
+flare 01 01 LE "gamma/delta 
+chains" 0.5259708297069406 TRUE
+flare 01 01 LE "immunoglobulin 
+(IgH, IgK)" 6.970342397424689 TRUE
+flare 01 01 NL "alpha/beta 
+chains" 1.7443142142233274 TRUE
+flare 01 01 NL "gamma/delta 
+chains" 0.14079666303147934 TRUE
+flare 01 01 NL "immunoglobulin 
+(IgH, IgK)" 0.8682460886941226 TRUE
+flare 01 03 LE "alpha/beta 
+chains" 1.78779168948672 TRUE
+flare 01 03 LE "gamma/delta 
+chains" 0.150301071240034 TRUE
+flare 01 03 LE "immunoglobulin 
+(IgH, IgK)" 5.339643320369628 TRUE
+flare 01 05 LE "alpha/beta 
+chains" 5.515798377169744 TRUE
+flare 01 05 LE "gamma/delta 
+chains" 0.5976121228558727 TRUE
+flare 01 05 LE "immunoglobulin 
+(IgH, IgK)" 8.972257682336142 TRUE
+flare 01 05 NL "alpha/beta 
+chains" 1.9722480157500037 TRUE
+flare 01 05 NL "gamma/delta 
+chains" 0.17026601574820174 TRUE
+flare 01 05 NL "immunoglobulin 
+(IgH, IgK)" 0.9080854173237427 TRUE
+treatment 01 06 LE "alpha/beta 
+chains" 1.7116447614872947 TRUE
+treatment 01 06 LE "gamma/delta 
+chains" 0.3691782818894165 TRUE
+treatment 01 06 LE "immunoglobulin 
+(IgH, IgK)" 7.022777771396401 TRUE
+treatment 01 06 NL "alpha/beta 
+chains" 1.3534719389299104 TRUE
+treatment 01 06 NL "gamma/delta 
+chains" 0.17946589245479475 TRUE
+treatment 01 06 NL "immunoglobulin 
+(IgH, IgK)" 1.1366173188803668 TRUE
+treatment 01 08 LE "alpha/beta 
+chains" 1.3383622231327257 TRUE
+treatment 01 08 LE "gamma/delta 
+chains" 0.13758863976130822 TRUE
+treatment 01 08 LE "immunoglobulin 
+(IgH, IgK)" 1.0506768854499902 TRUE
+treatment 01 08 NL "alpha/beta 
+chains" 0.9655121048692322 TRUE
+treatment 01 08 NL "gamma/delta 
+chains" 0.051909252949958726 TRUE
+treatment 01 08 NL "immunoglobulin 
+(IgH, IgK)" 0.5294743800895789 TRUE
+treatment 01 10 LE "alpha/beta 
+chains" 2.013328399483628 TRUE
+treatment 01 10 LE "gamma/delta 
+chains" 0.16547904653290094 TRUE
+treatment 01 10 LE "immunoglobulin 
+(IgH, IgK)" 0.860491041971085 TRUE
+treatment 01 10 NL "alpha/beta 
+chains" 5.184042179066036 TRUE
+treatment 01 10 NL "gamma/delta 
+chains" 0.5059125500052396 TRUE
+treatment 01 10 NL "immunoglobulin 
+(IgH, IgK)" 1.517737650015719 TRUE
+control 02R 01 SK "alpha/beta 
+chains" 4.415334652541926 TRUE
+control 02R 01 SK "gamma/delta 
+chains" 0.23350327489404418 TRUE
+control 02R 01 SK "immunoglobulin 
+(IgH, IgK)" 1.9104813400421798 TRUE
+flare 02 01 LE "alpha/beta 
+chains" 1.5037504346243957 TRUE
+flare 02 01 LE "gamma/delta 
+chains" 0.1530763915485912 TRUE
+flare 02 01 LE "immunoglobulin 
+(IgH, IgK)" 0.8914448684300311 TRUE
+flare 02 01 NL "alpha/beta 
+chains" 0.8239025888275128 TRUE
+flare 02 01 NL "gamma/delta 
+chains" 0.10631001146161456 TRUE
+flare 02 01 NL "immunoglobulin 
+(IgH, IgK)" 0.7574588316640037 TRUE
+flare 02 03 LE "alpha/beta 
+chains" 1.7856591671532587 TRUE
+flare 02 03 LE "gamma/delta 
+chains" 0.13309260873191991 TRUE
+flare 02 03 LE "immunoglobulin 
+(IgH, IgK)" 0.48800623201703963 TRUE
+flare 02 03 NL "alpha/beta 
+chains" 1.0345173230244054 TRUE
+flare 02 03 NL "gamma/delta 
+chains" 0.1432408601110715 TRUE
+flare 02 03 NL "immunoglobulin 
+(IgH, IgK)" 0.5411321381973813 TRUE
+flare 02 05 LE "alpha/beta 
+chains" 2.989889633288694 TRUE
+flare 02 05 LE "gamma/delta 
+chains" 0.34170167237585075 TRUE
+flare 02 05 LE "immunoglobulin 
+(IgH, IgK)" 0.31729441006328996 TRUE
+flare 02 05 NL "alpha/beta 
+chains" 5.160509813247503 TRUE
+flare 02 05 NL "gamma/delta 
+chains" 0.33711873151868116 TRUE
+flare 02 05 NL "immunoglobulin 
+(IgH, IgK)" 1.8541530233527461 TRUE
+treatment 02 06 LE "alpha/beta 
+chains" 2.8511215000622876 TRUE
+treatment 02 06 LE "gamma/delta 
+chains" 0.2992889972441075 TRUE
+treatment 02 06 LE "immunoglobulin 
+(IgH, IgK)" 2.4179400566826583 TRUE
+treatment 02 08 NL "alpha/beta 
+chains" 1.5044317171446566 TRUE
+treatment 02 08 NL "gamma/delta 
+chains" 0.1811619345252728 TRUE
+treatment 02 08 NL "immunoglobulin 
+(IgH, IgK)" 1.0790950013027119 TRUE
+control 03R 01 SK "alpha/beta 
+chains" 2.7005396023128276 TRUE
+control 03R 01 SK "gamma/delta 
+chains" 0.4044861078354015 TRUE
+control 03R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.6543157626749142 TRUE
+flare 03 01 LE "alpha/beta 
+chains" 4.226898224512303 TRUE
+flare 03 01 LE "gamma/delta 
+chains" 0.5388134000477222 TRUE
+flare 03 01 LE "immunoglobulin 
+(IgH, IgK)" 0.2508269276084224 TRUE
+flare 03 01 NL "alpha/beta 
+chains" 1.730071320215638 TRUE
+flare 03 01 NL "gamma/delta 
+chains" 0.1598435458894883 TRUE
+flare 03 01 NL "immunoglobulin 
+(IgH, IgK)" 0.33849221482479874 TRUE
+flare 03 03 LE "alpha/beta 
+chains" 2.0666693851980207 TRUE
+flare 03 03 LE "gamma/delta 
+chains" 0.38750050972462885 TRUE
+flare 03 03 LE "immunoglobulin 
+(IgH, IgK)" 0.16791688754733916 TRUE
+flare 03 03 NL "alpha/beta 
+chains" 1.2214050700276036 TRUE
+flare 03 03 NL "gamma/delta 
+chains" 0.13456157551151565 TRUE
+flare 03 03 NL "immunoglobulin 
+(IgH, IgK)" 0.25877226059906855 TRUE
+flare 03 05 LE "alpha/beta 
+chains" 1.4291402125344657 TRUE
+flare 03 05 LE "gamma/delta 
+chains" 0.02422271546668586 TRUE
+flare 03 05 LE "immunoglobulin 
+(IgH, IgK)" 0.09689086186674344 TRUE
+flare 03 05 NL "alpha/beta 
+chains" 1.8943286280032496 TRUE
+flare 03 05 NL "gamma/delta 
+chains" 0.2097746467251921 TRUE
+flare 03 05 NL "immunoglobulin 
+(IgH, IgK)" 0.8073145495181635 TRUE
+treatment 03 06 LE "alpha/beta 
+chains" 2.223583186598093 TRUE
+treatment 03 06 LE "gamma/delta 
+chains" 0.397796992097824 TRUE
+treatment 03 06 LE "immunoglobulin 
+(IgH, IgK)" 0.40799691497212714 TRUE
+treatment 03 06 NL "alpha/beta 
+chains" 1.1962530563019493 TRUE
+treatment 03 06 NL "gamma/delta 
+chains" 0.23260476094760124 TRUE
+treatment 03 06 NL "immunoglobulin 
+(IgH, IgK)" 0.5815119023690031 TRUE
+treatment 03 08 LE "alpha/beta 
+chains" 2.243792755528786 TRUE
+treatment 03 08 LE "gamma/delta 
+chains" 0.3161357490607568 TRUE
+treatment 03 08 LE "immunoglobulin 
+(IgH, IgK)" 0.4472164255005828 TRUE
+treatment 03 08 NL "alpha/beta 
+chains" 0.9730104620517406 TRUE
+treatment 03 08 NL "gamma/delta 
+chains" 0.13031390116764383 TRUE
+treatment 03 08 NL "immunoglobulin 
+(IgH, IgK)" 0.9990732422852694 TRUE
+treatment 03 10 LE "alpha/beta 
+chains" 1.3338644178783046 TRUE
+treatment 03 10 LE "gamma/delta 
+chains" 0.17068407242992523 TRUE
+treatment 03 10 LE "immunoglobulin 
+(IgH, IgK)" 0.5689469080997507 TRUE
+treatment 03 10 NL "alpha/beta 
+chains" 0.7879072440081041 TRUE
+treatment 03 10 NL "gamma/delta 
+chains" 0.22194570253749413 TRUE
+treatment 03 10 NL "immunoglobulin 
+(IgH, IgK)" 0.5548642563437354 TRUE
+control 04R 01 SK "alpha/beta 
+chains" 1.9866997769354402 TRUE
+control 04R 01 SK "gamma/delta 
+chains" 0.266160735665992 TRUE
+control 04R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.4182525846179874 TRUE
+flare 04 01 LE "alpha/beta 
+chains" 1.7801761975037023 TRUE
+flare 04 01 LE "gamma/delta 
+chains" 0.2168163317472458 TRUE
+flare 04 01 LE "immunoglobulin 
+(IgH, IgK)" 0.7075059246489073 TRUE
+flare 04 01 NL "alpha/beta 
+chains" 2.3066890513784637 TRUE
+flare 04 01 NL "gamma/delta 
+chains" 0.22546584712721823 TRUE
+flare 04 01 NL "immunoglobulin 
+(IgH, IgK)" 1.786383250315652 TRUE
+flare 04 03 LE "alpha/beta 
+chains" 2.7043288895082433 TRUE
+flare 04 03 LE "gamma/delta 
+chains" 0.13473524716411175 TRUE
+flare 04 03 LE "immunoglobulin 
+(IgH, IgK)" 0.9912664612788222 TRUE
+flare 04 03 NL "alpha/beta 
+chains" 1.5815049653627116 TRUE
+flare 04 03 NL "gamma/delta 
+chains" 0.14624669572171312 TRUE
+flare 04 03 NL "immunoglobulin 
+(IgH, IgK)" 0.5883878688338691 TRUE
+flare 04 05 LE "alpha/beta 
+chains" 4.833790803762034 TRUE
+flare 04 05 LE "gamma/delta 
+chains" 0.3969779887147564 TRUE
+flare 04 05 LE "immunoglobulin 
+(IgH, IgK)" 1.634615247648997 TRUE
+flare 04 05 NL "alpha/beta 
+chains" 1.731131747047464 TRUE
+flare 04 05 NL "gamma/delta 
+chains" 0.19033385700521857 TRUE
+flare 04 05 NL "immunoglobulin 
+(IgH, IgK)" 0.49849343501366766 TRUE
+treatment 04 06 LE "alpha/beta 
+chains" 2.696652620400136 TRUE
+treatment 04 06 LE "gamma/delta 
+chains" 0.34994728661681157 TRUE
+treatment 04 06 LE "immunoglobulin 
+(IgH, IgK)" 8.872192972461516 TRUE
+treatment 04 06 NL "alpha/beta 
+chains" 2.1845725942156733 TRUE
+treatment 04 06 NL "gamma/delta 
+chains" 0.1966115334794106 TRUE
+treatment 04 06 NL "immunoglobulin 
+(IgH, IgK)" 0.5242974226117616 TRUE
+treatment 04 08 LE "alpha/beta 
+chains" 1.498254257795463 TRUE
+treatment 04 08 LE "gamma/delta 
+chains" 0.166472695310607 TRUE
+treatment 04 08 LE "immunoglobulin 
+(IgH, IgK)" 1.0514064966985703 TRUE
+treatment 04 08 NL "alpha/beta 
+chains" 1.741450129950791 TRUE
+treatment 04 08 NL "gamma/delta 
+chains" 0.18911675619375107 TRUE
+treatment 04 08 NL "immunoglobulin 
+(IgH, IgK)" 0.44915229596015877 TRUE
+treatment 04 10 LE "alpha/beta 
+chains" 1.5461764211442295 TRUE
+treatment 04 10 LE "gamma/delta 
+chains" 0.1553236587450824 TRUE
+treatment 04 10 LE "immunoglobulin 
+(IgH, IgK)" 8.578102062512505 TRUE
+treatment 04 10 NL "alpha/beta 
+chains" 2.3501392452280268 TRUE
+treatment 04 10 NL "gamma/delta 
+chains" 0.167121012993993 TRUE
+treatment 04 10 NL "immunoglobulin 
+(IgH, IgK)" 0.908720508154837 TRUE
+control 05R 01 SK "alpha/beta 
+chains" 5.06238303051614 TRUE
+control 05R 01 SK "gamma/delta 
+chains" 0.4165251860551255 TRUE
+control 05R 01 SK "immunoglobulin 
+(IgH, IgK)" 5.500268482522811 TRUE
+flare 05 01 LE "alpha/beta 
+chains" 3.6299774642457896 TRUE
+flare 05 01 LE "gamma/delta 
+chains" 0.4151935008124269 TRUE
+flare 05 01 LE "immunoglobulin 
+(IgH, IgK)" 1.6014606459907896 TRUE
+flare 05 01 NL "alpha/beta 
+chains" 4.984080223517468 TRUE
+flare 05 01 NL "gamma/delta 
+chains" 0.3269873705289791 TRUE
+flare 05 01 NL "immunoglobulin 
+(IgH, IgK)" 1.3773104395008513 TRUE
+flare 05 03 LE "alpha/beta 
+chains" 2.813157399719847 TRUE
+flare 05 03 LE "gamma/delta 
+chains" 0.24676819295788133 TRUE
+flare 05 03 LE "immunoglobulin 
+(IgH, IgK)" 1.1153922321696235 TRUE
+flare 05 03 NL "alpha/beta 
+chains" 2.3471854758595714 TRUE
+flare 05 03 NL "gamma/delta 
+chains" 0.202746918180561 TRUE
+flare 05 03 NL "immunoglobulin 
+(IgH, IgK)" 0.9123611318125245 TRUE
+flare 05 05 LE "alpha/beta 
+chains" 1.6776283422745721 TRUE
+flare 05 05 LE "gamma/delta 
+chains" 0.1872701405329755 TRUE
+flare 05 05 LE "immunoglobulin 
+(IgH, IgK)" 1.5059640467860114 TRUE
+NA NA NA NA "alpha/beta 
+chains" 5.626026403956443 TRUE
+NA NA NA NA "gamma/delta 
+chains" 1.5448515125618103 TRUE
+NA NA NA NA "immunoglobulin 
+(IgH, IgK)" 10.675615676359971 TRUE
+treatment 05 06 LE "alpha/beta 
+chains" 1.4134486269520998 TRUE
+treatment 05 06 LE "gamma/delta 
+chains" 0.1766810783690125 TRUE
+treatment 05 06 LE "immunoglobulin 
+(IgH, IgK)" 1.3199115854626227 TRUE
+treatment 05 06 NL "alpha/beta 
+chains" 1.9543997303286975 TRUE
+treatment 05 06 NL "gamma/delta 
+chains" 0.17033759117543695 TRUE
+treatment 05 06 NL "immunoglobulin 
+(IgH, IgK)" 1.1833980018504042 TRUE
+treatment 05 08 LE "alpha/beta 
+chains" 1.797255455680152 TRUE
+treatment 05 08 LE "gamma/delta 
+chains" 0.2669191270812107 TRUE
+treatment 05 08 LE "immunoglobulin 
+(IgH, IgK)" 1.7794608472080713 TRUE
+treatment 05 10 LE "alpha/beta 
+chains" 2.2076579059244104 TRUE
+treatment 05 10 LE "gamma/delta 
+chains" 0.20789603598391307 TRUE
+treatment 05 10 LE "immunoglobulin 
+(IgH, IgK)" 1.8017656451939135 TRUE
+treatment 05 10 NL "alpha/beta 
+chains" 1.7032338235209903 TRUE
+treatment 05 10 NL "gamma/delta 
+chains" 0.18924820261344338 TRUE
+treatment 05 10 NL "immunoglobulin 
+(IgH, IgK)" 1.0583880960974057 TRUE
+control 06R 01 SK "alpha/beta 
+chains" 3.5871643791356025 TRUE
+control 06R 01 SK "gamma/delta 
+chains" 0.43924461785333907 TRUE
+control 06R 01 SK "immunoglobulin 
+(IgH, IgK)" 1.927795822800766 TRUE
+flare 06 01 LE "alpha/beta 
+chains" 3.997129655864618 TRUE
+flare 06 01 LE "gamma/delta 
+chains" 0.6501997573539778 TRUE
+flare 06 01 LE "immunoglobulin 
+(IgH, IgK)" 0.5116325959506711 TRUE
+flare 06 01 NL "alpha/beta 
+chains" 2.0653288037436397 TRUE
+flare 06 01 NL "gamma/delta 
+chains" 0.29126431847666717 TRUE
+flare 06 01 NL "immunoglobulin 
+(IgH, IgK)" 1.0679691677477796 TRUE
+flare 06 03 LE "alpha/beta 
+chains" 5.528770663833826 TRUE
+flare 06 03 LE "gamma/delta 
+chains" 0.5988610390226194 TRUE
+flare 06 03 LE "immunoglobulin 
+(IgH, IgK)" 0.524003409144792 TRUE
+flare 06 03 NL "alpha/beta 
+chains" 2.58451565586007 TRUE
+flare 06 03 NL "gamma/delta 
+chains" 0.4543093926316529 TRUE
+flare 06 03 NL "immunoglobulin 
+(IgH, IgK)" 0.8379484352983819 TRUE
+flare 06 05 LE "alpha/beta 
+chains" 2.7107123448442465 TRUE
+flare 06 05 LE "gamma/delta 
+chains" 0.2602283851050477 TRUE
+flare 06 05 LE "immunoglobulin 
+(IgH, IgK)" 0.5855138664863573 TRUE
+flare 06 05 NL "alpha/beta 
+chains" 4.462195469171611 TRUE
+flare 06 05 NL "gamma/delta 
+chains" 0.3809191254170888 TRUE
+flare 06 05 NL "immunoglobulin 
+(IgH, IgK)" 0.8815556902509769 TRUE
+treatment 06 06 LE "alpha/beta 
+chains" 7.29122646481602 TRUE
+treatment 06 06 LE "gamma/delta 
+chains" 0.5947166773911925 TRUE
+treatment 06 06 LE "immunoglobulin 
+(IgH, IgK)" 1.5462633612171006 TRUE
+treatment 06 06 NL "alpha/beta 
+chains" 4.146242749489884 TRUE
+treatment 06 06 NL "gamma/delta 
+chains" 0.34320130141191435 TRUE
+treatment 06 06 NL "immunoglobulin 
+(IgH, IgK)" 1.3357023622517747 TRUE
+treatment 06 08 LE "alpha/beta 
+chains" 2.203758148105257 TRUE
+treatment 06 08 LE "gamma/delta 
+chains" 0.28849197575196095 TRUE
+treatment 06 08 LE "immunoglobulin 
+(IgH, IgK)" 0.7612982693454524 TRUE
+treatment 06 08 NL "alpha/beta 
+chains" 3.167933558849874 TRUE
+treatment 06 08 NL "gamma/delta 
+chains" 0.2069504334927053 TRUE
+treatment 06 08 NL "immunoglobulin 
+(IgH, IgK)" 0.8118824698559979 TRUE
+treatment 06 10 LE "alpha/beta 
+chains" 2.2450580027029776 TRUE
+treatment 06 10 LE "gamma/delta 
+chains" 0.3741763337838296 TRUE
+treatment 06 10 LE "immunoglobulin 
+(IgH, IgK)" 0.7242122589364444 TRUE
+treatment 06 10 NL "alpha/beta 
+chains" 3.588722822958804 TRUE
+treatment 06 10 NL "gamma/delta 
+chains" 0.33011990359561694 TRUE
+treatment 06 10 NL "immunoglobulin 
+(IgH, IgK)" 1.0862009731210622 TRUE
+control 07R 01 SK "alpha/beta 
+chains" 3.2390780781061665 TRUE
+control 07R 01 SK "gamma/delta 
+chains" 0.1643010619329215 TRUE
+control 07R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.8684484702168707 TRUE
+flare 07 01 LE "alpha/beta 
+chains" 7.207986812307652 TRUE
+flare 07 01 LE "gamma/delta 
+chains" 0.5443794235868716 TRUE
+flare 07 01 LE "immunoglobulin 
+(IgH, IgK)" 3.104978934532527 TRUE
+flare 07 01 NL "alpha/beta 
+chains" 3.414280468473221 TRUE
+flare 07 01 NL "gamma/delta 
+chains" 0.252535537608966 TRUE
+flare 07 01 NL "immunoglobulin 
+(IgH, IgK)" 0.7980122988443328 TRUE
+flare 07 03 LE "alpha/beta 
+chains" 6.221238513272652 TRUE
+flare 07 03 LE "gamma/delta 
+chains" 0.42200961468589104 TRUE
+flare 07 03 LE "immunoglobulin 
+(IgH, IgK)" 3.7980865321730195 TRUE
+flare 07 03 NL "alpha/beta 
+chains" 2.6036852853320904 TRUE
+flare 07 03 NL "gamma/delta 
+chains" 0.35912900487339183 TRUE
+flare 07 03 NL "immunoglobulin 
+(IgH, IgK)" 4.264656932871528 TRUE
+NA NA NA NA "alpha/beta 
+chains" 2.7436188407598134 TRUE
+NA NA NA NA "gamma/delta 
+chains" 0.2310415865903001 TRUE
+NA NA NA NA "immunoglobulin 
+(IgH, IgK)" 1.6172911061321007 TRUE
+flare 07 05 NL "alpha/beta 
+chains" 1.6280007557220721 TRUE
+flare 07 05 NL "gamma/delta 
+chains" 0.22668364953092146 TRUE
+flare 07 05 NL "immunoglobulin 
+(IgH, IgK)" 1.0406840273919578 TRUE
+treatment 07 06 NL "alpha/beta 
+chains" 2.2428068402178454 TRUE
+treatment 07 06 NL "gamma/delta 
+chains" 0.3188303841486152 TRUE
+treatment 07 06 NL "immunoglobulin 
+(IgH, IgK)" 9.707835489766458 TRUE
+treatment 07 08 LE "alpha/beta 
+chains" 2.82589124179593 TRUE
+treatment 07 08 LE "gamma/delta 
+chains" 0.28847639760000116 TRUE
+treatment 07 08 LE "immunoglobulin 
+(IgH, IgK)" 3.3969567635755245 TRUE
+treatment 07 08 NL "alpha/beta 
+chains" 1.7269980156118194 TRUE
+treatment 07 08 NL "gamma/delta 
+chains" 0.22936692394844474 TRUE
+treatment 07 08 NL "immunoglobulin 
+(IgH, IgK)" 1.605568467639113 TRUE
+treatment 07 10 LE "alpha/beta 
+chains" 1.640542011644333 TRUE
+treatment 07 10 LE "gamma/delta 
+chains" 0.17577235839046423 TRUE
+treatment 07 10 LE "immunoglobulin 
+(IgH, IgK)" 1.3241517665414972 TRUE
+treatment 07 10 NL "alpha/beta 
+chains" 1.5554386393086925 TRUE
+treatment 07 10 NL "gamma/delta 
+chains" 0.2244962984569247 TRUE
+treatment 07 10 NL "immunoglobulin 
+(IgH, IgK)" 0.6574534454809937 TRUE
+control 08R 01 SK "alpha/beta 
+chains" 3.6356549531773763 TRUE
+control 08R 01 SK "gamma/delta 
+chains" 0.28749825000414175 TRUE
+control 08R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.9044215781380294 TRUE
+flare 08 01 LE "alpha/beta 
+chains" 5.166266492806354 TRUE
+flare 08 01 LE "gamma/delta 
+chains" 0.5271700502863627 TRUE
+flare 08 01 LE "immunoglobulin 
+(IgH, IgK)" 1.1209300016615291 TRUE
+flare 08 01 NL "alpha/beta 
+chains" 2.451404663951721 TRUE
+flare 08 01 NL "gamma/delta 
+chains" 0.05188158018945441 TRUE
+flare 08 01 NL "immunoglobulin 
+(IgH, IgK)" 0.7004013325576346 TRUE
+flare 08 03 LE "alpha/beta 
+chains" 3.935724382393258 TRUE
+flare 08 03 LE "gamma/delta 
+chains" 0.3136172668982368 TRUE
+flare 08 03 LE "immunoglobulin 
+(IgH, IgK)" 0.8426310083144936 TRUE
+flare 08 03 NL "alpha/beta 
+chains" 3.150886554446869 TRUE
+flare 08 03 NL "gamma/delta 
+chains" 0.13337085944748653 TRUE
+flare 08 03 NL "immunoglobulin 
+(IgH, IgK)" 0.6835256546683686 TRUE
+flare 08 05 LE "alpha/beta 
+chains" 4.937203801889542 TRUE
+flare 08 05 LE "gamma/delta 
+chains" 0.41244454364679217 TRUE
+flare 08 05 LE "immunoglobulin 
+(IgH, IgK)" 0.8855426966534068 TRUE
+flare 08 05 NL "alpha/beta 
+chains" 2.164110242397413 TRUE
+flare 08 05 NL "gamma/delta 
+chains" 0.30915860605677326 TRUE
+flare 08 05 NL "immunoglobulin 
+(IgH, IgK)" 0.890376785443507 TRUE
+treatment 08 06 LE "alpha/beta 
+chains" 4.190735738306054 TRUE
+treatment 08 06 LE "gamma/delta 
+chains" 0.6705177181289685 TRUE
+treatment 08 06 LE "immunoglobulin 
+(IgH, IgK)" 1.3745613221643858 TRUE
+treatment 08 06 NL "alpha/beta 
+chains" 3.1822879794734646 TRUE
+treatment 08 06 NL "gamma/delta 
+chains" 0.357130514730489 TRUE
+treatment 08 06 NL "immunoglobulin 
+(IgH, IgK)" 1.0012409073694066 TRUE
+treatment 08 08 LE "alpha/beta 
+chains" 2.829650688073098 TRUE
+treatment 08 08 LE "gamma/delta 
+chains" 0.3841154780189726 TRUE
+treatment 08 08 LE "immunoglobulin 
+(IgH, IgK)" 1.3700118716010021 TRUE
+treatment 08 08 NL "alpha/beta 
+chains" 2.145092423452157 TRUE
+treatment 08 08 NL "gamma/delta 
+chains" 0.1870080574291624 TRUE
+treatment 08 08 NL "immunoglobulin 
+(IgH, IgK)" 0.6050260681531725 TRUE
+treatment 08 10 LE "alpha/beta 
+chains" 3.0007956797294533 TRUE
+treatment 08 10 LE "gamma/delta 
+chains" 0.28132459497463624 TRUE
+treatment 08 10 LE "immunoglobulin 
+(IgH, IgK)" 0.677262913827828 TRUE
+treatment 08 10 NL "alpha/beta 
+chains" 1.5599582096371862 TRUE
+treatment 08 10 NL "gamma/delta 
+chains" 0.32116786669000896 TRUE
+treatment 08 10 NL "immunoglobulin 
+(IgH, IgK)" 0.7493916889433543 TRUE
+control 09R 01 SK "alpha/beta 
+chains" 3.2143083522002516 TRUE
+control 09R 01 SK "gamma/delta 
+chains" 0.4408194311588917 TRUE
+control 09R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.8540876478703527 TRUE
+flare 09 01 LE "alpha/beta 
+chains" 3.4707814546647895 TRUE
+flare 09 01 LE "gamma/delta 
+chains" 0.3881795047980357 TRUE
+flare 09 01 LE "immunoglobulin 
+(IgH, IgK)" 1.6212202847447372 TRUE
+flare 09 03 LE "alpha/beta 
+chains" 5.4271123373889765 TRUE
+flare 09 03 LE "gamma/delta 
+chains" 0.5239970532651426 TRUE
+flare 09 03 LE "immunoglobulin 
+(IgH, IgK)" 1.7591329645329787 TRUE
+flare 09 03 NL "alpha/beta 
+chains" 3.00221297508982 TRUE
+flare 09 03 NL "gamma/delta 
+chains" 0.3559936334098601 TRUE
+flare 09 03 NL "immunoglobulin 
+(IgH, IgK)" 1.9579649837542306 TRUE
+flare 09 05 LE "alpha/beta 
+chains" 4.798399498951805 TRUE
+flare 09 05 LE "gamma/delta 
+chains" 0.391358824382594 TRUE
+flare 09 05 LE "immunoglobulin 
+(IgH, IgK)" 0.6636084413443986 TRUE
+flare 09 05 NL "alpha/beta 
+chains" 2.6764432840822896 TRUE
+flare 09 05 NL "gamma/delta 
+chains" 0.2258304155323224 TRUE
+flare 09 05 NL "immunoglobulin 
+(IgH, IgK)" 1.3673325940433583 TRUE
+NA NA NA NA "alpha/beta 
+chains" 4.577566870622702 TRUE
+NA NA NA NA "gamma/delta 
+chains" 0.22439053287366184 TRUE
+NA NA NA NA "immunoglobulin 
+(IgH, IgK)" 1.1219526643683093 TRUE
+treatment 09 06 NL "alpha/beta 
+chains" 2.7023663289971 TRUE
+treatment 09 06 NL "gamma/delta 
+chains" 0.3116473017642785 TRUE
+treatment 09 06 NL "immunoglobulin 
+(IgH, IgK)" 1.5838513555417442 TRUE
+treatment 09 08 NL "alpha/beta 
+chains" 2.352108102967144 TRUE
+treatment 09 08 NL "gamma/delta 
+chains" 0.38381680341304864 TRUE
+treatment 09 08 NL "immunoglobulin 
+(IgH, IgK)" 1.8206694520875382 TRUE
+treatment 09 10 LE "alpha/beta 
+chains" 2.5118997972428225 TRUE
+treatment 09 10 LE "gamma/delta 
+chains" 0.33741937574903585 TRUE
+treatment 09 10 LE "immunoglobulin 
+(IgH, IgK)" 1.462150628245822 TRUE
+NA NA NA NA "alpha/beta 
+chains" 1.9127084852248895 TRUE
+NA NA NA NA "gamma/delta 
+chains" 0.33753679151027466 TRUE
+NA NA NA NA "immunoglobulin 
+(IgH, IgK)" 2.5502779802998523 TRUE
+control 10R 01 SK "alpha/beta 
+chains" 1.9174971841889599 TRUE
+control 10R 01 SK "gamma/delta 
+chains" 0.23875451320640748 TRUE
+control 10R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.8580240318355268 TRUE
+NA NA NA NA "alpha/beta 
+chains" 4.977658511778487 TRUE
+NA NA NA NA "gamma/delta 
+chains" 0.4684855069909164 TRUE
+NA NA NA NA "immunoglobulin 
+(IgH, IgK)" 0.4684855069909164 TRUE
+flare 10 01 NL "alpha/beta 
+chains" 3.8350304869362386 TRUE
+flare 10 01 NL "gamma/delta 
+chains" 0.33694768195080305 TRUE
+flare 10 01 NL "immunoglobulin 
+(IgH, IgK)" 0.7124771595448278 TRUE
+NA NA NA NA "alpha/beta 
+chains" 5.683867188633597 TRUE
+NA NA NA NA "gamma/delta 
+chains" 0.6931545351992191 TRUE
+NA NA NA NA "immunoglobulin 
+(IgH, IgK)" 0.6469442328526045 TRUE
+flare 10 03 NL "alpha/beta 
+chains" 3.4235586482447884 TRUE
+flare 10 03 NL "gamma/delta 
+chains" 0.1678215023649406 TRUE
+flare 10 03 NL "immunoglobulin 
+(IgH, IgK)" 0.6377217089867744 TRUE
+flare 10 05 LE "alpha/beta 
+chains" 7.016806062381262 TRUE
+flare 10 05 LE "gamma/delta 
+chains" 0.34794079648171544 TRUE
+flare 10 05 LE "immunoglobulin 
+(IgH, IgK)" 0.5509062610960495 TRUE
+flare 10 05 NL "alpha/beta 
+chains" 5.58390467472696 TRUE
+flare 10 05 NL "gamma/delta 
+chains" 0.18159039592608 TRUE
+flare 10 05 NL "immunoglobulin 
+(IgH, IgK)" 1.02901224358112 TRUE
+treatment 10 06 LE "alpha/beta 
+chains" 5.522806015653473 TRUE
+treatment 10 06 LE "gamma/delta 
+chains" 0.4870064399768298 TRUE
+treatment 10 06 LE "immunoglobulin 
+(IgH, IgK)" 0.4207123696134917 TRUE
+NA NA NA NA "alpha/beta 
+chains" 3.4474098669466944 TRUE
+NA NA NA NA "gamma/delta 
+chains" 0.7312687596553593 TRUE
+NA NA NA NA "immunoglobulin 
+(IgH, IgK)" 1.253603587980616 TRUE
+treatment 10 08 LE "alpha/beta 
+chains" 3.66381588602219 TRUE
+treatment 10 08 LE "gamma/delta 
+chains" 0.42180477402665106 TRUE
+treatment 10 08 LE "immunoglobulin 
+(IgH, IgK)" 0.58856480096742 TRUE
+treatment 10 08 NL "alpha/beta 
+chains" 2.985774113360554 TRUE
+treatment 10 08 NL "gamma/delta 
+chains" 0.36334817252535845 TRUE
+treatment 10 08 NL "immunoglobulin 
+(IgH, IgK)" 1.0426512776814634 TRUE
+treatment 10 10 LE "alpha/beta 
+chains" 6.0467964761816155 TRUE
+treatment 10 10 LE "gamma/delta 
+chains" 0.6365048922296437 TRUE
+treatment 10 10 LE "immunoglobulin 
+(IgH, IgK)" 0.5304207435247031 TRUE
+treatment 10 10 NL "alpha/beta 
+chains" 4.79462220131948 TRUE
+treatment 10 10 NL "gamma/delta 
+chains" 0.4073862001121127 TRUE
+treatment 10 10 NL "immunoglobulin 
+(IgH, IgK)" 1.175152500323402 TRUE
+control 11R 01 SK "alpha/beta 
+chains" 3.6720842595353353 TRUE
+control 11R 01 SK "gamma/delta 
+chains" 0.2830728765380558 TRUE
+control 11R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.7391347331827013 TRUE
+flare 11 01 LE "alpha/beta 
+chains" 6.229864922649549 TRUE
+flare 11 01 LE "gamma/delta 
+chains" 0.427846669729701 TRUE
+flare 11 01 LE "immunoglobulin 
+(IgH, IgK)" 0.7982992740078567 TRUE
+NA NA NA NA "alpha/beta 
+chains" 3.7777761793966445 TRUE
+NA NA NA NA "gamma/delta 
+chains" 0.5549275743746483 TRUE
+NA NA NA NA "immunoglobulin 
+(IgH, IgK)" 3.7777761793966445 TRUE
+flare 11 03 LE "alpha/beta 
+chains" 6.246477800765271 TRUE
+flare 11 03 LE "gamma/delta 
+chains" 0.6451022413888566 TRUE
+flare 11 03 LE "immunoglobulin 
+(IgH, IgK)" 1.479014894891525 TRUE
+flare 11 03 NL "alpha/beta 
+chains" 3.7160060233484833 TRUE
+flare 11 03 NL "gamma/delta 
+chains" 0.445920722801818 TRUE
+flare 11 03 NL "immunoglobulin 
+(IgH, IgK)" 4.087606625683332 TRUE
+flare 11 05 LE "alpha/beta 
+chains" 4.874734453043028 TRUE
+flare 11 05 LE "gamma/delta 
+chains" 0.28015715247373724 TRUE
+flare 11 05 LE "immunoglobulin 
+(IgH, IgK)" 0.6163457354422219 TRUE
+flare 11 05 NL "alpha/beta 
+chains" 1.2594553384632388 TRUE
+flare 11 05 NL "gamma/delta 
+chains" 0.19791441032993753 TRUE
+flare 11 05 NL "immunoglobulin 
+(IgH, IgK)" 1.3988950366502402 TRUE
+treatment 11 06 LE "alpha/beta 
+chains" 5.230089237063401 TRUE
+treatment 11 06 LE "gamma/delta 
+chains" 0.5977244842358173 TRUE
+treatment 11 06 LE "immunoglobulin 
+(IgH, IgK)" 24.31457812659271 TRUE
+treatment 11 06 NL "alpha/beta 
+chains" 2.184731153498961 TRUE
+treatment 11 06 NL "gamma/delta 
+chains" 0.39483093135523384 TRUE
+treatment 11 06 NL "immunoglobulin 
+(IgH, IgK)" 1.4082303218336674 TRUE
+treatment 11 08 LE "alpha/beta 
+chains" 5.922320349075537 TRUE
+treatment 11 08 LE "gamma/delta 
+chains" 0.6643995749446444 TRUE
+treatment 11 08 LE "immunoglobulin 
+(IgH, IgK)" 1.6380886071911058 TRUE
+treatment 11 08 NL "alpha/beta 
+chains" 3.1926615746804226 TRUE
+treatment 11 08 NL "gamma/delta 
+chains" 0.3678181537650256 TRUE
+treatment 11 08 NL "immunoglobulin 
+(IgH, IgK)" 1.1843744551233826 TRUE
+treatment 11 10 LE "alpha/beta 
+chains" 3.284899815273309 TRUE
+treatment 11 10 LE "gamma/delta 
+chains" 0.32616026534628606 TRUE
+treatment 11 10 LE "immunoglobulin 
+(IgH, IgK)" 3.075225358979268 TRUE
+treatment 11 10 NL "alpha/beta 
+chains" 2.4608783487773795 TRUE
+treatment 11 10 NL "gamma/delta 
+chains" 0.29868180486480067 TRUE
+treatment 11 10 NL "immunoglobulin 
+(IgH, IgK)" 2.5647676722086143 TRUE
+control 12R 01 SK "alpha/beta 
+chains" 5.4747998419002055 TRUE
+control 12R 01 SK "gamma/delta 
+chains" 0.3028612678497986 TRUE
+control 12R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.46594041207661324 TRUE
+flare 12 01 NL "alpha/beta 
+chains" 7.089129297939512 TRUE
+flare 12 01 NL "gamma/delta 
+chains" 0.47260861986263414 TRUE
+flare 12 01 NL "immunoglobulin 
+(IgH, IgK)" 1.5327847130680026 TRUE
+flare 12 03 LE "alpha/beta 
+chains" 14.400219769507867 TRUE
+flare 12 03 LE "gamma/delta 
+chains" 1.2595725728911966 TRUE
+flare 12 03 LE "immunoglobulin 
+(IgH, IgK)" 1.3935696551136645 TRUE
+NA NA NA NA "alpha/beta 
+chains" 4.340386981540882 TRUE
+NA NA NA NA "gamma/delta 
+chains" 0.4194851323382706 TRUE
+NA NA NA NA "immunoglobulin 
+(IgH, IgK)" 0.7790438171996454 TRUE
+flare 12 05 LE "alpha/beta 
+chains" 9.32637820335251 TRUE
+flare 12 05 LE "gamma/delta 
+chains" 0.9063999276915482 TRUE
+flare 12 05 LE "immunoglobulin 
+(IgH, IgK)" 1.6299296945330473 TRUE
+flare 12 05 NL "alpha/beta 
+chains" 3.9697469945077435 TRUE
+flare 12 05 NL "gamma/delta 
+chains" 0.2554260800755652 TRUE
+flare 12 05 NL "immunoglobulin 
+(IgH, IgK)" 0.8727057735915146 TRUE
+treatment 12 06 LE "alpha/beta 
+chains" 7.296400750315332 TRUE
+treatment 12 06 LE "gamma/delta 
+chains" 1.0415163640418397 TRUE
+treatment 12 06 LE "immunoglobulin 
+(IgH, IgK)" 4.2933619006613615 TRUE
+treatment 12 06 NL "alpha/beta 
+chains" 2.4674339189823105 TRUE
+treatment 12 06 NL "gamma/delta 
+chains" 0.3394995072801213 TRUE
+treatment 12 06 NL "immunoglobulin 
+(IgH, IgK)" 1.2367482050918706 TRUE
+treatment 12 08 LE "alpha/beta 
+chains" 3.5773594670774003 TRUE
+treatment 12 08 LE "gamma/delta 
+chains" 0.47434600668429616 TRUE
+treatment 12 08 LE "immunoglobulin 
+(IgH, IgK)" 0.9289275964234134 TRUE
+treatment 12 08 NL "alpha/beta 
+chains" 1.466314321578904 TRUE
+treatment 12 08 NL "gamma/delta 
+chains" 0.27219008364638336 TRUE
+treatment 12 08 NL "immunoglobulin 
+(IgH, IgK)" 1.0711996840277025 TRUE
+treatment 12 10 LE "alpha/beta 
+chains" 2.8114739295335394 TRUE
+treatment 12 10 LE "gamma/delta 
+chains" 0.367103283792596 TRUE
+treatment 12 10 LE "immunoglobulin 
+(IgH, IgK)" 1.1818934990395773 TRUE
+treatment 12 10 NL "alpha/beta 
+chains" 2.2130202782508452 TRUE
+treatment 12 10 NL "gamma/delta 
+chains" 0.31384651218830173 TRUE
+treatment 12 10 NL "immunoglobulin 
+(IgH, IgK)" 0.7162138355066372 TRUE
+control 13R 01 SK "alpha/beta 
+chains" 4.089756141827458 TRUE
+control 13R 01 SK "gamma/delta 
+chains" 0.356889097282113 TRUE
+control 13R 01 SK "immunoglobulin 
+(IgH, IgK)" 1.79409113768846 TRUE
+flare 13 01 LE "alpha/beta 
+chains" 6.769734414244434 TRUE
+flare 13 01 LE "gamma/delta 
+chains" 0.6022895386338464 TRUE
+flare 13 01 LE "immunoglobulin 
+(IgH, IgK)" 1.3089759306308928 TRUE
+flare 13 01 NL "alpha/beta 
+chains" 4.0208852509242075 TRUE
+flare 13 01 NL "gamma/delta 
+chains" 0.4522468073636634 TRUE
+flare 13 01 NL "immunoglobulin 
+(IgH, IgK)" 1.4060764374397534 TRUE
+flare 13 03 LE "alpha/beta 
+chains" 5.375965032124937 TRUE
+flare 13 03 LE "gamma/delta 
+chains" 0.31155407707752414 TRUE
+flare 13 03 LE "immunoglobulin 
+(IgH, IgK)" 0.4308726597880653 TRUE
+flare 13 03 NL "alpha/beta 
+chains" 4.885265061433983 TRUE
+flare 13 03 NL "gamma/delta 
+chains" 0.7307020391033735 TRUE
+flare 13 03 NL "immunoglobulin 
+(IgH, IgK)" 1.816316497199814 TRUE
+flare 13 05 LE "alpha/beta 
+chains" 3.4863186094633383 TRUE
+flare 13 05 LE "gamma/delta 
+chains" 0.3899685245484718 TRUE
+flare 13 05 LE "immunoglobulin 
+(IgH, IgK)" 0.6473477507504632 TRUE
+flare 13 05 NL "alpha/beta 
+chains" 5.41966138211103 TRUE
+flare 13 05 NL "gamma/delta 
+chains" 0.48689152328243435 TRUE
+flare 13 05 NL "immunoglobulin 
+(IgH, IgK)" 1.1174559550744392 TRUE
+treatment 13 06 LE "alpha/beta 
+chains" 3.1436250580381158 TRUE
+treatment 13 06 LE "gamma/delta 
+chains" 0.2718810861005938 TRUE
+treatment 13 06 LE "immunoglobulin 
+(IgH, IgK)" 0.9402554227645534 TRUE
+treatment 13 06 NL "alpha/beta 
+chains" 4.679400373888738 TRUE
+treatment 13 06 NL "gamma/delta 
+chains" 0.526819909643103 TRUE
+treatment 13 06 NL "immunoglobulin 
+(IgH, IgK)" 2.525636625641935 TRUE
+treatment 13 08 LE "alpha/beta 
+chains" 3.3258090427650697 TRUE
+treatment 13 08 LE "gamma/delta 
+chains" 0.3542958086794404 TRUE
+treatment 13 08 LE "immunoglobulin 
+(IgH, IgK)" 2.177204888820432 TRUE
+treatment 13 08 NL "alpha/beta 
+chains" 2.832575965664191 TRUE
+treatment 13 08 NL "gamma/delta 
+chains" 0.4928800946543561 TRUE
+treatment 13 08 NL "immunoglobulin 
+(IgH, IgK)" 2.0487184657319624 TRUE
+treatment 13 10 LE "alpha/beta 
+chains" 2.774762647195814 TRUE
+treatment 13 10 LE "gamma/delta 
+chains" 0.3315754106711979 TRUE
+treatment 13 10 LE "immunoglobulin 
+(IgH, IgK)" 0.8812925388892365 TRUE
+treatment 13 10 NL "alpha/beta 
+chains" 3.96412309343098 TRUE
+treatment 13 10 NL "gamma/delta 
+chains" 0.6318362135817938 TRUE
+treatment 13 10 NL "immunoglobulin 
+(IgH, IgK)" 1.8695427689543485 TRUE
+control 14R 01 SK "alpha/beta 
+chains" 2.342983809991097 TRUE
+control 14R 01 SK "gamma/delta 
+chains" 0.29517906267604377 TRUE
+control 14R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.5442363968089557 TRUE
+flare 14 01 LE "alpha/beta 
+chains" 4.068993490512856 TRUE
+flare 14 01 LE "gamma/delta 
+chains" 0.341752734111316 TRUE
+flare 14 01 LE "immunoglobulin 
+(IgH, IgK)" 0.3203931882293587 TRUE
+flare 14 01 NL "alpha/beta 
+chains" 2.2835553409161338 TRUE
+flare 14 01 NL "gamma/delta 
+chains" 0.23278962213222723 TRUE
+flare 14 01 NL "immunoglobulin 
+(IgH, IgK)" 1.3634820724887595 TRUE
+flare 14 03 LE "alpha/beta 
+chains" 1.2643777473083042 TRUE
+flare 14 03 LE "gamma/delta 
+chains" 0.08039396081151068 TRUE
+flare 14 03 LE "immunoglobulin 
+(IgH, IgK)" 0.1388622959471548 TRUE
+flare 14 03 NL "alpha/beta 
+chains" 3.533179715849795 TRUE
+flare 14 03 NL "gamma/delta 
+chains" 0.3447004600829069 TRUE
+flare 14 03 NL "immunoglobulin 
+(IgH, IgK)" 0.45672810960985155 TRUE
+flare 14 05 LE "alpha/beta 
+chains" 3.6805006377470497 TRUE
+flare 14 05 LE "gamma/delta 
+chains" 0.3528299483554503 TRUE
+flare 14 05 LE "immunoglobulin 
+(IgH, IgK)" 0.3528299483554503 TRUE
+flare 14 05 NL "alpha/beta 
+chains" 2.1988376196190473 TRUE
+flare 14 05 NL "gamma/delta 
+chains" 0.2372189963074491 TRUE
+flare 14 05 NL "immunoglobulin 
+(IgH, IgK)" 0.8758855248275045 TRUE
+treatment 14 06 LE "alpha/beta 
+chains" 3.190216263081413 TRUE
+treatment 14 06 LE "gamma/delta 
+chains" 0.305283852926451 TRUE
+treatment 14 06 LE "immunoglobulin 
+(IgH, IgK)" 0.610567705852902 TRUE
+treatment 14 06 NL "alpha/beta 
+chains" 1.8368780062653753 TRUE
+treatment 14 06 NL "gamma/delta 
+chains" 0.3966966586300811 TRUE
+treatment 14 06 NL "immunoglobulin 
+(IgH, IgK)" 0.7071549132101445 TRUE
+treatment 14 08 LE "alpha/beta 
+chains" 2.6139999690459477 TRUE
+treatment 14 08 LE "gamma/delta 
+chains" 0.22230498270478732 TRUE
+treatment 14 08 LE "immunoglobulin 
+(IgH, IgK)" 0.2836304951750735 TRUE
+treatment 14 08 NL "alpha/beta 
+chains" 2.3175239725332544 TRUE
+treatment 14 08 NL "gamma/delta 
+chains" 0.36558124637144296 TRUE
+treatment 14 08 NL "immunoglobulin 
+(IgH, IgK)" 0.7246342562005387 TRUE
+treatment 14 10 LE "alpha/beta 
+chains" 3.0721628477186984 TRUE
+treatment 14 10 LE "gamma/delta 
+chains" 0.3878993494594316 TRUE
+treatment 14 10 LE "immunoglobulin 
+(IgH, IgK)" 0.822346620853995 TRUE
+treatment 14 10 NL "alpha/beta 
+chains" 3.055164542988728 TRUE
+treatment 14 10 NL "gamma/delta 
+chains" 0.3332906774169522 TRUE
+treatment 14 10 NL "immunoglobulin 
+(IgH, IgK)" 0.34916166205585464 TRUE
+control 15R 01 SK "alpha/beta 
+chains" 3.5621380770794318 TRUE
+control 15R 01 SK "gamma/delta 
+chains" 0.35958491629823913 TRUE
+control 15R 01 SK "immunoglobulin 
+(IgH, IgK)" 1.0450436629917577 TRUE
+flare 15 01 LE "alpha/beta 
+chains" 4.7253498587541145 TRUE
+flare 15 01 LE "gamma/delta 
+chains" 0.3421486199097891 TRUE
+flare 15 01 LE "immunoglobulin 
+(IgH, IgK)" 0.4993520398683408 TRUE
+flare 15 01 NL "alpha/beta 
+chains" 3.5632153092377026 TRUE
+flare 15 01 NL "gamma/delta 
+chains" 0.14252861236950812 TRUE
+flare 15 01 NL "immunoglobulin 
+(IgH, IgK)" 0.32781580844986863 TRUE
+flare 15 03 LE "alpha/beta 
+chains" 7.509392878582792 TRUE
+flare 15 03 LE "gamma/delta 
+chains" 0.45545134322765457 TRUE
+flare 15 03 LE "immunoglobulin 
+(IgH, IgK)" 0.6220798834328941 TRUE
+flare 15 03 NL "alpha/beta 
+chains" 3.6536606565973324 TRUE
+flare 15 03 NL "gamma/delta 
+chains" 0.2506469052019278 TRUE
+flare 15 03 NL "immunoglobulin 
+(IgH, IgK)" 0.3663300922182021 TRUE
+flare 15 05 LE "alpha/beta 
+chains" 3.7940541728960615 TRUE
+flare 15 05 LE "gamma/delta 
+chains" 0.2231796572291801 TRUE
+flare 15 05 LE "immunoglobulin 
+(IgH, IgK)" 9.673979757587922 TRUE
+flare 15 05 NL "alpha/beta 
+chains" 4.091460425123144 TRUE
+flare 15 05 NL "gamma/delta 
+chains" 0.37564276855969325 TRUE
+flare 15 05 NL "immunoglobulin 
+(IgH, IgK)" 0.4619390802558389 TRUE
+treatment 15 06 LE "alpha/beta 
+chains" 5.133578514846718 TRUE
+treatment 15 06 LE "gamma/delta 
+chains" 0.45732004335522836 TRUE
+treatment 15 06 LE "immunoglobulin 
+(IgH, IgK)" 0.7214062655744446 TRUE
+treatment 15 06 NL "alpha/beta 
+chains" 2.8992794220432407 TRUE
+treatment 15 06 NL "gamma/delta 
+chains" 0.2789015998833543 TRUE
+treatment 15 06 NL "immunoglobulin 
+(IgH, IgK)" 0.7653578787496698 TRUE
+treatment 15 08 LE "alpha/beta 
+chains" 5.052496156854888 TRUE
+treatment 15 08 LE "gamma/delta 
+chains" 0.3775491633693762 TRUE
+treatment 15 08 LE "immunoglobulin 
+(IgH, IgK)" 0.8328290368442122 TRUE
+treatment 15 08 NL "alpha/beta 
+chains" 2.234666131699674 TRUE
+treatment 15 08 NL "gamma/delta 
+chains" 0.35029901523940843 TRUE
+treatment 15 08 NL "immunoglobulin 
+(IgH, IgK)" 0.3382197388518426 TRUE
+treatment 15 10 LE "alpha/beta 
+chains" 3.1477221036838374 TRUE
+treatment 15 10 LE "gamma/delta 
+chains" 0.254815598869644 TRUE
+treatment 15 10 LE "immunoglobulin 
+(IgH, IgK)" 0.38971797474180847 TRUE
+treatment 15 10 NL "alpha/beta 
+chains" 2.8144290190583643 TRUE
+treatment 15 10 NL "gamma/delta 
+chains" 0.2618073506100804 TRUE
+treatment 15 10 NL "immunoglobulin 
+(IgH, IgK)" 0.44725422395888736 TRUE
+control 16R 01 SK "alpha/beta 
+chains" 2.768914970928444 TRUE
+control 16R 01 SK "gamma/delta 
+chains" 0.26032533914711864 TRUE
+control 16R 01 SK "immunoglobulin 
+(IgH, IgK)" 1.0097467700251874 TRUE
+flare 16 01 LE "alpha/beta 
+chains" 6.9734067715408194 TRUE
+flare 16 01 LE "gamma/delta 
+chains" 0.4859516913965728 TRUE
+flare 16 01 LE "immunoglobulin 
+(IgH, IgK)" 2.2191793907110156 TRUE
+flare 16 01 NL "alpha/beta 
+chains" 3.9361433225249103 TRUE
+flare 16 01 NL "gamma/delta 
+chains" 0.22395298214365866 TRUE
+flare 16 01 NL "immunoglobulin 
+(IgH, IgK)" 1.017968100652994 TRUE
+flare 16 03 LE "alpha/beta 
+chains" 8.008999700250474 TRUE
+flare 16 03 LE "gamma/delta 
+chains" 0.3337083208437698 TRUE
+flare 16 03 LE "immunoglobulin 
+(IgH, IgK)" 1.80361401979847 TRUE
+flare 16 03 NL "alpha/beta 
+chains" 3.9146299337596027 TRUE
+flare 16 03 NL "gamma/delta 
+chains" 0.24294541743472942 TRUE
+flare 16 03 NL "immunoglobulin 
+(IgH, IgK)" 1.957314966879801 TRUE
+flare 16 05 LE "alpha/beta 
+chains" 4.1557115641693585 TRUE
+flare 16 05 LE "gamma/delta 
+chains" 0.4080758850587145 TRUE
+flare 16 05 LE "immunoglobulin 
+(IgH, IgK)" 1.0493379901509803 TRUE
+flare 16 05 NL "alpha/beta 
+chains" 4.221642917607737 TRUE
+flare 16 05 NL "gamma/delta 
+chains" 0.2630697367055266 TRUE
+flare 16 05 NL "immunoglobulin 
+(IgH, IgK)" 1.2902944228890112 TRUE
+treatment 16 06 LE "alpha/beta 
+chains" 10.850626124873632 TRUE
+treatment 16 06 LE "gamma/delta 
+chains" 1.0624083174822272 TRUE
+treatment 16 06 LE "immunoglobulin 
+(IgH, IgK)" 2.2888649781050927 TRUE
+treatment 16 06 NL "alpha/beta 
+chains" 2.3047398370890217 TRUE
+treatment 16 06 NL "gamma/delta 
+chains" 0.2289965863774348 TRUE
+treatment 16 06 NL "immunoglobulin 
+(IgH, IgK)" 1.447849384837975 TRUE
+treatment 16 08 LE "alpha/beta 
+chains" 3.420292649161565 TRUE
+treatment 16 08 LE "gamma/delta 
+chains" 0.19827783473400373 TRUE
+treatment 16 08 LE "immunoglobulin 
+(IgH, IgK)" 2.296718252335544 TRUE
+treatment 16 08 NL "alpha/beta 
+chains" 3.6206884280012694 TRUE
+treatment 16 08 NL "gamma/delta 
+chains" 0.20630703293454528 TRUE
+treatment 16 08 NL "immunoglobulin 
+(IgH, IgK)" 3.3318585818929063 TRUE
+treatment 16 10 LE "alpha/beta 
+chains" 3.4335107892059056 TRUE
+treatment 16 10 LE "gamma/delta 
+chains" 0.21238211067253024 TRUE
+treatment 16 10 LE "immunoglobulin 
+(IgH, IgK)" 1.2742926640351815 TRUE
+treatment 16 10 NL "alpha/beta 
+chains" 1.9512854809904772 TRUE
+treatment 16 10 NL "gamma/delta 
+chains" 0.1791996870297377 TRUE
+treatment 16 10 NL "immunoglobulin 
+(IgH, IgK)" 1.4933307252478143 TRUE
+control 17R 01 SK "alpha/beta 
+chains" 5.660688612464712 TRUE
+control 17R 01 SK "gamma/delta 
+chains" 0.4376093441057508 TRUE
+control 17R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.9034515491215501 TRUE
+flare 17 01 LE "alpha/beta 
+chains" 10.152701154051432 TRUE
+flare 17 01 LE "gamma/delta 
+chains" 1.1690350913897396 TRUE
+flare 17 01 LE "immunoglobulin 
+(IgH, IgK)" 1.0531847670177832 TRUE
+flare 17 01 NL "alpha/beta 
+chains" 6.440820666248399 TRUE
+flare 17 01 NL "gamma/delta 
+chains" 0.5046227017715982 TRUE
+flare 17 01 NL "immunoglobulin 
+(IgH, IgK)" 0.5780223674838306 TRUE
+flare 17 03 LE "alpha/beta 
+chains" 15.75782645148806 TRUE
+flare 17 03 LE "gamma/delta 
+chains" 1.230703137865071 TRUE
+flare 17 03 LE "immunoglobulin 
+(IgH, IgK)" 2.0270404623659988 TRUE
+flare 17 03 NL "alpha/beta 
+chains" 2.9773657934282785 TRUE
+flare 17 03 NL "gamma/delta 
+chains" 0.33244463564262383 TRUE
+flare 17 03 NL "immunoglobulin 
+(IgH, IgK)" 0.6962519727609668 TRUE
+flare 17 05 LE "alpha/beta 
+chains" 8.091442337502516 TRUE
+flare 17 05 LE "gamma/delta 
+chains" 0.7289587691443706 TRUE
+flare 17 05 LE "immunoglobulin 
+(IgH, IgK)" 2.1463785980362027 TRUE
+NA NA NA NA "alpha/beta 
+chains" 10.603554311405183 TRUE
+NA NA NA NA "gamma/delta 
+chains" 7.069036207603455 TRUE
+NA NA NA NA "immunoglobulin 
+(IgH, IgK)" 102.5010250102501 TRUE
+treatment 17 06 NL "alpha/beta 
+chains" 1.996828142066252 TRUE
+treatment 17 06 NL "gamma/delta 
+chains" 0.33970935196977736 TRUE
+treatment 17 06 NL "immunoglobulin 
+(IgH, IgK)" 0.8285593950482374 TRUE
+treatment 17 08 LE "alpha/beta 
+chains" 4.544349251961894 TRUE
+treatment 17 08 LE "gamma/delta 
+chains" 0.5549550929815217 TRUE
+treatment 17 08 LE "immunoglobulin 
+(IgH, IgK)" 0.8481389156887407 TRUE
+treatment 17 08 NL "alpha/beta 
+chains" 2.7133934779609334 TRUE
+treatment 17 08 NL "gamma/delta 
+chains" 0.5316784517626153 TRUE
+treatment 17 08 NL "immunoglobulin 
+(IgH, IgK)" 0.7058489790641618 TRUE
+treatment 17 10 LE "alpha/beta 
+chains" 7.378763839690361 TRUE
+treatment 17 10 LE "gamma/delta 
+chains" 1.0429692613564976 TRUE
+treatment 17 10 LE "immunoglobulin 
+(IgH, IgK)" 1.2476641631180532 TRUE
+treatment 17 10 NL "alpha/beta 
+chains" 1.9161985964484014 TRUE
+treatment 17 10 NL "gamma/delta 
+chains" 0.21774984050550017 TRUE
+treatment 17 10 NL "immunoglobulin 
+(IgH, IgK)" 0.6096995534154004 TRUE
+control 18R 01 SK "alpha/beta 
+chains" 3.5449879870447383 TRUE
+control 18R 01 SK "gamma/delta 
+chains" 0.4018248348035598 TRUE
+control 18R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.8036496696071196 TRUE
+flare 18 01 LE "alpha/beta 
+chains" 3.178507469885772 TRUE
+flare 18 01 LE "gamma/delta 
+chains" 0.3440652415855732 TRUE
+flare 18 01 LE "immunoglobulin 
+(IgH, IgK)" 0.8110109265945654 TRUE
+flare 18 01 NL "alpha/beta 
+chains" 2.908050097183566 TRUE
+flare 18 01 NL "gamma/delta 
+chains" 0.41797661947286724 TRUE
+flare 18 01 NL "immunoglobulin 
+(IgH, IgK)" 1.0138156302107846 TRUE
+flare 18 03 LE "alpha/beta 
+chains" 6.089271135425164 TRUE
+flare 18 03 LE "gamma/delta 
+chains" 0.5748877096798911 TRUE
+flare 18 03 LE "immunoglobulin 
+(IgH, IgK)" 1.0816966116345321 TRUE
+flare 18 03 NL "alpha/beta 
+chains" 1.796334190242072 TRUE
+flare 18 03 NL "gamma/delta 
+chains" 0.3630888256872273 TRUE
+flare 18 03 NL "immunoglobulin 
+(IgH, IgK)" 1.7644842932519644 TRUE
+flare 18 05 LE "alpha/beta 
+chains" 2.2253334724299214 TRUE
+flare 18 05 LE "gamma/delta 
+chains" 0.248363110762268 TRUE
+flare 18 05 LE "immunoglobulin 
+(IgH, IgK)" 1.3312262736857567 TRUE
+flare 18 05 NL "alpha/beta 
+chains" 1.0187066421238855 TRUE
+flare 18 05 NL "gamma/delta 
+chains" 0.08489222017699047 TRUE
+flare 18 05 NL "immunoglobulin 
+(IgH, IgK)" 2.6316588254867046 TRUE
+treatment 18 06 LE "alpha/beta 
+chains" 3.6926942781776164 TRUE
+treatment 18 06 LE "gamma/delta 
+chains" 0.5328136032641049 TRUE
+treatment 18 06 LE "immunoglobulin 
+(IgH, IgK)" 1.272832496686473 TRUE
+treatment 18 06 NL "alpha/beta 
+chains" 3.103325212965693 TRUE
+treatment 18 06 NL "gamma/delta 
+chains" 0.3295566597839674 TRUE
+treatment 18 06 NL "immunoglobulin 
+(IgH, IgK)" 1.5470854306525135 TRUE
+treatment 18 08 LE "alpha/beta 
+chains" 3.0959308184551597 TRUE
+treatment 18 08 LE "gamma/delta 
+chains" 0.21567158510586504 TRUE
+treatment 18 08 LE "immunoglobulin 
+(IgH, IgK)" 0.793114861357052 TRUE
+treatment 18 08 NL "alpha/beta 
+chains" 3.262031324744574 TRUE
+treatment 18 08 NL "gamma/delta 
+chains" 0.3184568839460402 TRUE
+treatment 18 08 NL "immunoglobulin 
+(IgH, IgK)" 1.514821934446029 TRUE
+treatment 18 10 LE "alpha/beta 
+chains" 6.591876475671835 TRUE
+treatment 18 10 LE "gamma/delta 
+chains" 0.6009687955028454 TRUE
+treatment 18 10 LE "immunoglobulin 
+(IgH, IgK)" 8.338442037601979 TRUE
+treatment 18 10 NL "alpha/beta 
+chains" 2.3437027743890964 TRUE
+treatment 18 10 NL "gamma/delta 
+chains" 0.37499244390225533 TRUE
+treatment 18 10 NL "immunoglobulin 
+(IgH, IgK)" 2.624947107315788 TRUE
+control 19R 01 SK "alpha/beta 
+chains" 5.176522948903949 TRUE
+control 19R 01 SK "gamma/delta 
+chains" 0.5188051953244492 TRUE
+control 19R 01 SK "immunoglobulin 
+(IgH, IgK)" 107.4503204538637 TRUE
+flare 19 01 LE "alpha/beta 
+chains" 4.948316008188021 TRUE
+flare 19 01 LE "gamma/delta 
+chains" 0.4772981976401831 TRUE
+flare 19 01 LE "immunoglobulin 
+(IgH, IgK)" 0.7013361271447589 TRUE
+flare 19 01 NL "alpha/beta 
+chains" 4.0602217408351695 TRUE
+flare 19 01 NL "gamma/delta 
+chains" 0.3755118373026747 TRUE
+flare 19 01 NL "immunoglobulin 
+(IgH, IgK)" 0.6336762254482635 TRUE
+flare 19 03 LE "alpha/beta 
+chains" 6.596571805209275 TRUE
+flare 19 03 LE "gamma/delta 
+chains" 0.6010543786067677 TRUE
+flare 19 03 LE "immunoglobulin 
+(IgH, IgK)" 0.9466606463056592 TRUE
+flare 19 03 NL "alpha/beta 
+chains" 5.279274318494 TRUE
+flare 19 03 NL "gamma/delta 
+chains" 0.6284850379159524 TRUE
+flare 19 03 NL "immunoglobulin 
+(IgH, IgK)" 1.4690837761285387 TRUE
+flare 19 05 LE "alpha/beta 
+chains" 4.283556550014329 TRUE
+flare 19 05 LE "gamma/delta 
+chains" 0.3954052200013226 TRUE
+flare 19 05 LE "immunoglobulin 
+(IgH, IgK)" 2.2735800150076053 TRUE
+flare 19 05 NL "alpha/beta 
+chains" 5.699260700713728 TRUE
+flare 19 05 NL "gamma/delta 
+chains" 0.5116543272461203 TRUE
+flare 19 05 NL "immunoglobulin 
+(IgH, IgK)" 1.5776008423422039 TRUE
+treatment 19 06 LE "alpha/beta 
+chains" 2.4531828889917886 TRUE
+treatment 19 06 LE "gamma/delta 
+chains" 0.164459188088835 TRUE
+treatment 19 06 LE "immunoglobulin 
+(IgH, IgK)" 0.6030170229923949 TRUE
+treatment 19 06 NL "alpha/beta 
+chains" 1.5170003401620429 TRUE
+treatment 19 06 NL "gamma/delta 
+chains" 0.28654450869727477 TRUE
+treatment 19 06 NL "immunoglobulin 
+(IgH, IgK)" 1.340016967143138 TRUE
+treatment 19 08 LE "alpha/beta 
+chains" 3.1520291508203746 TRUE
+treatment 19 08 LE "gamma/delta 
+chains" 0.21369689158104233 TRUE
+treatment 19 08 LE "immunoglobulin 
+(IgH, IgK)" 1.0150602350099511 TRUE
+treatment 19 08 NL "alpha/beta 
+chains" 1.8806119812284834 TRUE
+treatment 19 08 NL "gamma/delta 
+chains" 0.13816741086576612 TRUE
+treatment 19 08 NL "immunoglobulin 
+(IgH, IgK)" 0.5603456107333848 TRUE
+treatment 19 10 LE "alpha/beta 
+chains" 2.1089347510299135 TRUE
+treatment 19 10 LE "gamma/delta 
+chains" 0.349774544073254 TRUE
+treatment 19 10 LE "immunoglobulin 
+(IgH, IgK)" 1.1213360383524908 TRUE
+treatment 19 10 NL "alpha/beta 
+chains" 1.9142186684384122 TRUE
+treatment 19 10 NL "gamma/delta 
+chains" 0.18952660083548634 TRUE
+treatment 19 10 NL "immunoglobulin 
+(IgH, IgK)" 2.3217008602347073 TRUE
+control 20R 01 SK "alpha/beta 
+chains" 4.278462122636174 TRUE
+control 20R 01 SK "gamma/delta 
+chains" 0.29711542518306766 TRUE
+control 20R 01 SK "immunoglobulin 
+(IgH, IgK)" 1.4954809734214407 TRUE
+flare 20 01 LE "alpha/beta 
+chains" 3.622379551016051 TRUE
+flare 20 01 LE "gamma/delta 
+chains" 0.4783260831460365 TRUE
+flare 20 01 LE "immunoglobulin 
+(IgH, IgK)" 0.3654626253250616 TRUE
+flare 20 01 NL "alpha/beta 
+chains" 1.7393964372310864 TRUE
+flare 20 01 NL "gamma/delta 
+chains" 0.19487014027070262 TRUE
+flare 20 01 NL "immunoglobulin 
+(IgH, IgK)" 0.2742616788995074 TRUE
+flare 20 03 LE "alpha/beta 
+chains" 4.596885542965625 TRUE
+flare 20 03 LE "gamma/delta 
+chains" 0.6017382363109509 TRUE
+flare 20 03 LE "immunoglobulin 
+(IgH, IgK)" 0.355124205035971 TRUE
+flare 20 03 NL "alpha/beta 
+chains" 2.3338310172410193 TRUE
+flare 20 03 NL "gamma/delta 
+chains" 0.2857752266009411 TRUE
+flare 20 03 NL "immunoglobulin 
+(IgH, IgK)" 0.2762493857142431 TRUE
+flare 20 05 LE "alpha/beta 
+chains" 7.479601666016517 TRUE
+flare 20 05 LE "gamma/delta 
+chains" 0.7796757920405911 TRUE
+flare 20 05 LE "immunoglobulin 
+(IgH, IgK)" 0.2775117225907189 TRUE
+flare 20 05 NL "alpha/beta 
+chains" 2.373665551785282 TRUE
+flare 20 05 NL "gamma/delta 
+chains" 0.1659905980269428 TRUE
+flare 20 05 NL "immunoglobulin 
+(IgH, IgK)" 0.18258965782963707 TRUE
+treatment 20 06 LE "alpha/beta 
+chains" 7.361168223897905 TRUE
+treatment 20 06 LE "gamma/delta 
+chains" 1.1758749240771977 TRUE
+treatment 20 06 LE "immunoglobulin 
+(IgH, IgK)" 0.43975810168740725 TRUE
+treatment 20 06 NL "alpha/beta 
+chains" 2.5524739029770576 TRUE
+treatment 20 06 NL "gamma/delta 
+chains" 0.2793273327786214 TRUE
+treatment 20 06 NL "immunoglobulin 
+(IgH, IgK)" 0.2696953557862551 TRUE
+treatment 20 08 LE "alpha/beta 
+chains" 3.9866086639801868 TRUE
+treatment 20 08 LE "gamma/delta 
+chains" 0.29987764286576624 TRUE
+treatment 20 08 LE "immunoglobulin 
+(IgH, IgK)" 4.956801037957666 TRUE
+treatment 20 08 NL "alpha/beta 
+chains" 3.2422028630627002 TRUE
+treatment 20 08 NL "gamma/delta 
+chains" 0.13931340427222538 TRUE
+treatment 20 08 NL "immunoglobulin 
+(IgH, IgK)" 0.6459076016257722 TRUE
+treatment 20 10 LE "alpha/beta 
+chains" 3.7780318463306646 TRUE
+treatment 20 10 LE "gamma/delta 
+chains" 0.4845203179547443 TRUE
+treatment 20 10 LE "immunoglobulin 
+(IgH, IgK)" 0.5029198236998611 TRUE
+treatment 20 10 NL "alpha/beta 
+chains" 3.0040058701675463 TRUE
+treatment 20 10 NL "gamma/delta 
+chains" 0.3896705727811676 TRUE
+treatment 20 10 NL "immunoglobulin 
+(IgH, IgK)" 1.3177950279508577 TRUE
+control 21R 01 SK "alpha/beta 
+chains" 3.3833966438614422 TRUE
+control 21R 01 SK "gamma/delta 
+chains" 0.2969752540066469 TRUE
+control 21R 01 SK "immunoglobulin 
+(IgH, IgK)" 3.5424905299364315 TRUE
+flare 21 01 LE "alpha/beta 
+chains" 8.779946024925096 TRUE
+flare 21 01 LE "gamma/delta 
+chains" 0.9227028866931033 TRUE
+flare 21 01 LE "immunoglobulin 
+(IgH, IgK)" 1.1034385036742267 TRUE
+flare 21 01 NL "alpha/beta 
+chains" 2.4503063068665005 TRUE
+flare 21 01 NL "gamma/delta 
+chains" 0.14059134547594673 TRUE
+flare 21 01 NL "immunoglobulin 
+(IgH, IgK)" 1.1347730027701417 TRUE
+flare 21 03 LE "alpha/beta 
+chains" 14.055506980309232 TRUE
+flare 21 03 LE "gamma/delta 
+chains" 1.1519091615068244 TRUE
+flare 21 03 LE "immunoglobulin 
+(IgH, IgK)" 1.2737457074354306 TRUE
+flare 21 03 NL "alpha/beta 
+chains" 3.014899388325804 TRUE
+flare 21 03 NL "gamma/delta 
+chains" 0.2342658308496402 TRUE
+flare 21 03 NL "immunoglobulin 
+(IgH, IgK)" 0.6620556089228963 TRUE
+flare 21 05 LE "alpha/beta 
+chains" 12.283398401388089 TRUE
+flare 21 05 LE "gamma/delta 
+chains" 1.4019452042117604 TRUE
+flare 21 05 LE "immunoglobulin 
+(IgH, IgK)" 2.0701620772472724 TRUE
+flare 21 05 NL "alpha/beta 
+chains" 2.7647342564772823 TRUE
+flare 21 05 NL "gamma/delta 
+chains" 0.3563435263904053 TRUE
+flare 21 05 NL "immunoglobulin 
+(IgH, IgK)" 1.2902093196893984 TRUE
+treatment 21 06 LE "alpha/beta 
+chains" 6.869910091680719 TRUE
+treatment 21 06 LE "gamma/delta 
+chains" 0.7819409860449599 TRUE
+treatment 21 06 LE "immunoglobulin 
+(IgH, IgK)" 1.1977350024339464 TRUE
+treatment 21 06 NL "alpha/beta 
+chains" 1.611665940044093 TRUE
+treatment 21 06 NL "gamma/delta 
+chains" 0.2566727237848 TRUE
+treatment 21 06 NL "immunoglobulin 
+(IgH, IgK)" 1.6952338036019348 TRUE
+treatment 21 08 LE "alpha/beta 
+chains" 12.92647899920182 TRUE
+treatment 21 08 LE "gamma/delta 
+chains" 1.2708998805734704 TRUE
+treatment 21 08 LE "immunoglobulin 
+(IgH, IgK)" 3.0719077327230404 TRUE
+treatment 21 08 NL "alpha/beta 
+chains" 1.4803686998960583 TRUE
+treatment 21 08 NL "gamma/delta 
+chains" 0.25631825545903486 TRUE
+treatment 21 08 NL "immunoglobulin 
+(IgH, IgK)" 2.965968384597403 TRUE
+treatment 21 10 LE "alpha/beta 
+chains" 4.31546075671029 TRUE
+treatment 21 10 LE "gamma/delta 
+chains" 0.4204807916794641 TRUE
+treatment 21 10 LE "immunoglobulin 
+(IgH, IgK)" 1.2559097330426099 TRUE
+treatment 21 10 NL "alpha/beta 
+chains" 1.7399500554673715 TRUE
+treatment 21 10 NL "gamma/delta 
+chains" 0.3354120588852765 TRUE
+treatment 21 10 NL "immunoglobulin 
+(IgH, IgK)" 1.8797050800029034 TRUE
+control 22R 01 SK "alpha/beta 
+chains" 2.7860058502948926 TRUE
+control 22R 01 SK "gamma/delta 
+chains" 0.2909436489232008 TRUE
+control 22R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.9874451114969239 TRUE
+flare 22 01 LE "alpha/beta 
+chains" 3.1934678419091775 TRUE
+flare 22 01 LE "gamma/delta 
+chains" 0.15206989723377035 TRUE
+flare 22 01 LE "immunoglobulin 
+(IgH, IgK)" 0.5865553179016857 TRUE
+flare 22 01 NL "alpha/beta 
+chains" 2.9330331395904254 TRUE
+flare 22 01 NL "gamma/delta 
+chains" 0.29431820431876243 TRUE
+flare 22 01 NL "immunoglobulin 
+(IgH, IgK)" 4.110305956865475 TRUE
+flare 22 03 LE "alpha/beta 
+chains" 4.8136927019271045 TRUE
+flare 22 03 LE "gamma/delta 
+chains" 0.3338977596712443 TRUE
+flare 22 03 LE "immunoglobulin 
+(IgH, IgK)" 0.48229676396957505 TRUE
+flare 22 03 NL "alpha/beta 
+chains" 2.5013432367585295 TRUE
+flare 22 03 NL "gamma/delta 
+chains" 0.3705693684086711 TRUE
+flare 22 03 NL "immunoglobulin 
+(IgH, IgK)" 0.3808629619755786 TRUE
+flare 22 05 LE "alpha/beta 
+chains" 6.136838133734578 TRUE
+flare 22 05 LE "gamma/delta 
+chains" 0.4888412729077789 TRUE
+flare 22 05 LE "immunoglobulin 
+(IgH, IgK)" 0.6918984170387025 TRUE
+flare 22 05 NL "alpha/beta 
+chains" 3.7301298364546 TRUE
+flare 22 05 NL "gamma/delta 
+chains" 0.37301298364546 TRUE
+flare 22 05 NL "immunoglobulin 
+(IgH, IgK)" 3.111087012532347 TRUE
+treatment 22 06 LE "alpha/beta 
+chains" 7.154738831239783 TRUE
+treatment 22 06 LE "gamma/delta 
+chains" 0.6526912052825171 TRUE
+treatment 22 06 LE "immunoglobulin 
+(IgH, IgK)" 1.2805179836971288 TRUE
+treatment 22 06 NL "alpha/beta 
+chains" 3.069399122231009 TRUE
+treatment 22 06 NL "gamma/delta 
+chains" 0.2665530816674298 TRUE
+treatment 22 06 NL "immunoglobulin 
+(IgH, IgK)" 1.9870320633390217 TRUE
+treatment 22 08 LE "alpha/beta 
+chains" 1.7680132127743093 TRUE
+treatment 22 08 LE "gamma/delta 
+chains" 0.12752882190503215 TRUE
+treatment 22 08 LE "immunoglobulin 
+(IgH, IgK)" 0.9564661642877411 TRUE
+treatment 22 08 NL "alpha/beta 
+chains" 2.3021230215999053 TRUE
+treatment 22 08 NL "gamma/delta 
+chains" 0.164972985261231 TRUE
+treatment 22 08 NL "immunoglobulin 
+(IgH, IgK)" 2.024668455478744 TRUE
+treatment 22 10 LE "alpha/beta 
+chains" 2.4545207200863306 TRUE
+treatment 22 10 LE "gamma/delta 
+chains" 0.3305515009858382 TRUE
+treatment 22 10 LE "immunoglobulin 
+(IgH, IgK)" 1.104182673505885 TRUE
+treatment 22 10 NL "alpha/beta 
+chains" 2.771941856816312 TRUE
+treatment 22 10 NL "gamma/delta 
+chains" 0.2337782288881227 TRUE
+treatment 22 10 NL "immunoglobulin 
+(IgH, IgK)" 2.0539087252313637 TRUE
+control 23R 01 SK "alpha/beta 
+chains" 3.7975409835641494 TRUE
+control 23R 01 SK "gamma/delta 
+chains" 0.28973064724740105 TRUE
+control 23R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.4552910171030588 TRUE
+flare 23 01 LE "alpha/beta 
+chains" 2.7774054718980814 TRUE
+flare 23 01 LE "gamma/delta 
+chains" 0.17054244125689974 TRUE
+flare 23 01 LE "immunoglobulin 
+(IgH, IgK)" 0.49538518650813734 TRUE
+flare 23 01 NL "alpha/beta 
+chains" 2.537310120948688 TRUE
+flare 23 01 NL "gamma/delta 
+chains" 0.07091860586502544 TRUE
+flare 23 01 NL "immunoglobulin 
+(IgH, IgK)" 0.6619069880735708 TRUE
+flare 23 03 LE "alpha/beta 
+chains" 5.79405435954534 TRUE
+flare 23 03 LE "gamma/delta 
+chains" 0.5647985762245878 TRUE
+flare 23 03 LE "immunoglobulin 
+(IgH, IgK)" 0.8277220513636201 TRUE
+flare 23 03 NL "alpha/beta 
+chains" 4.109046370231857 TRUE
+flare 23 03 NL "gamma/delta 
+chains" 0.32280560682672527 TRUE
+flare 23 03 NL "immunoglobulin 
+(IgH, IgK)" 3.860217048302923 TRUE
+flare 23 05 LE "alpha/beta 
+chains" 5.1116889300115504 TRUE
+flare 23 05 LE "gamma/delta 
+chains" 0.3167184783724736 TRUE
+flare 23 05 LE "immunoglobulin 
+(IgH, IgK)" 0.3977394844677576 TRUE
+flare 23 05 NL "alpha/beta 
+chains" 4.468583819799352 TRUE
+flare 23 05 NL "gamma/delta 
+chains" 0.40252256340229153 TRUE
+flare 23 05 NL "immunoglobulin 
+(IgH, IgK)" 0.9217183335878558 TRUE
+treatment 23 06 LE "alpha/beta 
+chains" 4.459607477437217 TRUE
+treatment 23 06 LE "gamma/delta 
+chains" 0.4135156719449631 TRUE
+treatment 23 06 LE "immunoglobulin 
+(IgH, IgK)" 0.6679868546803249 TRUE
+treatment 23 06 NL "alpha/beta 
+chains" 3.681967910288555 TRUE
+treatment 23 06 NL "gamma/delta 
+chains" 0.34900169765768296 TRUE
+treatment 23 06 NL "immunoglobulin 
+(IgH, IgK)" 1.2825812388919848 TRUE
+treatment 23 08 LE "alpha/beta 
+chains" 4.1227869346002635 TRUE
+treatment 23 08 LE "gamma/delta 
+chains" 0.368105976303595 TRUE
+treatment 23 08 LE "immunoglobulin 
+(IgH, IgK)" 1.3088212490794486 TRUE
+treatment 23 08 NL "alpha/beta 
+chains" 8.403499160714214 TRUE
+treatment 23 08 NL "gamma/delta 
+chains" 1.2597424253957061 TRUE
+treatment 23 08 NL "immunoglobulin 
+(IgH, IgK)" 3.262811126646022 TRUE
+treatment 23 10 LE "alpha/beta 
+chains" 3.0573081250440786 TRUE
+treatment 23 10 LE "gamma/delta 
+chains" 0.25845285180785 TRUE
+treatment 23 10 LE "immunoglobulin 
+(IgH, IgK)" 0.8573070206309169 TRUE
+treatment 23 10 NL "alpha/beta 
+chains" 2.2459081907345984 TRUE
+treatment 23 10 NL "gamma/delta 
+chains" 0.24149550438006434 TRUE
+treatment 23 10 NL "immunoglobulin 
+(IgH, IgK)" 2.310306991902616 TRUE
+control 24R 01 SK "alpha/beta 
+chains" 2.408116887572153 TRUE
+control 24R 01 SK "gamma/delta 
+chains" 0.14798483666644516 TRUE
+control 24R 01 SK "immunoglobulin 
+(IgH, IgK)" 1.0628001906044697 TRUE
+flare 24 01 LE "alpha/beta 
+chains" 3.9512108203772067 TRUE
+flare 24 01 LE "gamma/delta 
+chains" 0.37778034489499934 TRUE
+flare 24 01 LE "immunoglobulin 
+(IgH, IgK)" 1.3439071285608994 TRUE
+flare 24 01 NL "alpha/beta 
+chains" 3.4992690218122284 TRUE
+flare 24 01 NL "gamma/delta 
+chains" 0.3294980246527523 TRUE
+flare 24 01 NL "immunoglobulin 
+(IgH, IgK)" 1.634310202277651 TRUE
+flare 24 03 LE "alpha/beta 
+chains" 4.258629056277063 TRUE
+flare 24 03 LE "gamma/delta 
+chains" 0.4514878942184852 TRUE
+flare 24 03 LE "immunoglobulin 
+(IgH, IgK)" 0.5857140249320889 TRUE
+flare 24 03 NL "alpha/beta 
+chains" 4.172894902142042 TRUE
+flare 24 03 NL "gamma/delta 
+chains" 0.2485098701027519 TRUE
+flare 24 03 NL "immunoglobulin 
+(IgH, IgK)" 0.9008482791224757 TRUE
+flare 24 05 LE "alpha/beta 
+chains" 9.001059374257967 TRUE
+flare 24 05 LE "gamma/delta 
+chains" 0.7106099505993131 TRUE
+flare 24 05 LE "immunoglobulin 
+(IgH, IgK)" 2.972336244979923 TRUE
+flare 24 05 NL "alpha/beta 
+chains" 2.8723376707203356 TRUE
+flare 24 05 NL "gamma/delta 
+chains" 0.16202930450217276 TRUE
+flare 24 05 NL "immunoglobulin 
+(IgH, IgK)" 1.0752853844235102 TRUE
+treatment 24 06 LE "alpha/beta 
+chains" 3.187389954365766 TRUE
+treatment 24 06 LE "gamma/delta 
+chains" 0.3399882617990151 TRUE
+treatment 24 06 LE "immunoglobulin 
+(IgH, IgK)" 0.7330996895041262 TRUE
+treatment 24 06 NL "alpha/beta 
+chains" 5.262489591419952 TRUE
+treatment 24 06 NL "gamma/delta 
+chains" 0.29136948020291253 TRUE
+treatment 24 06 NL "immunoglobulin 
+(IgH, IgK)" 0.28542316428040415 TRUE
+treatment 24 08 LE "alpha/beta 
+chains" 3.8835857283543818 TRUE
+treatment 24 08 LE "gamma/delta 
+chains" 0.4236638976386598 TRUE
+treatment 24 08 LE "immunoglobulin 
+(IgH, IgK)" 0.8708646784794674 TRUE
+treatment 24 08 NL "alpha/beta 
+chains" 2.160245072894234 TRUE
+treatment 24 08 NL "gamma/delta 
+chains" 0.31485353289146734 TRUE
+treatment 24 08 NL "immunoglobulin 
+(IgH, IgK)" 1.1457170224661728 TRUE
+treatment 24 10 LE "alpha/beta 
+chains" 2.780341112034101 TRUE
+treatment 24 10 LE "gamma/delta 
+chains" 0.4434899933305928 TRUE
+treatment 24 10 LE "immunoglobulin 
+(IgH, IgK)" 0.8869799866611856 TRUE
+treatment 24 10 NL "alpha/beta 
+chains" 2.4237993139792486 TRUE
+treatment 24 10 NL "gamma/delta 
+chains" 0.37588331607164815 TRUE
+treatment 24 10 NL "immunoglobulin 
+(IgH, IgK)" 0.6091902019092228 TRUE
+control 25R 01 SK "alpha/beta 
+chains" 2.0213364606897115 TRUE
+control 25R 01 SK "gamma/delta 
+chains" 0.2876209983590104 TRUE
+control 25R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.33555783141884543 TRUE
+flare 25 01 NL "alpha/beta 
+chains" 5.012610987944042 TRUE
+flare 25 01 NL "gamma/delta 
+chains" 0.44478097498658403 TRUE
+flare 25 01 NL "immunoglobulin 
+(IgH, IgK)" 1.0872423833005387 TRUE
+flare 25 03 LE "alpha/beta 
+chains" 8.368515441340787 TRUE
+flare 25 03 LE "gamma/delta 
+chains" 0.616775007402001 TRUE
+flare 25 03 LE "immunoglobulin 
+(IgH, IgK)" 0.9952505801259561 TRUE
+flare 25 03 NL "alpha/beta 
+chains" 4.412753887660392 TRUE
+flare 25 03 NL "gamma/delta 
+chains" 0.4950894605667756 TRUE
+flare 25 03 NL "immunoglobulin 
+(IgH, IgK)" 0.9901789211335512 TRUE
+flare 25 05 LE "alpha/beta 
+chains" 8.50090397925672 TRUE
+flare 25 05 LE "gamma/delta 
+chains" 0.6200132076259295 TRUE
+flare 25 05 LE "immunoglobulin 
+(IgH, IgK)" 1.0980956809760438 TRUE
+flare 25 05 NL "alpha/beta 
+chains" 5.000869243130258 TRUE
+flare 25 05 NL "gamma/delta 
+chains" 0.3731991972485267 TRUE
+flare 25 05 NL "immunoglobulin 
+(IgH, IgK)" 1.9281958524507212 TRUE
+treatment 25 06 LE "alpha/beta 
+chains" 7.974050390396135 TRUE
+treatment 25 06 LE "gamma/delta 
+chains" 0.5660892566009497 TRUE
+treatment 25 06 LE "immunoglobulin 
+(IgH, IgK)" 0.995536278849946 TRUE
+treatment 25 06 NL "alpha/beta 
+chains" 3.912817490534578 TRUE
+treatment 25 06 NL "gamma/delta 
+chains" 0.3900030505271393 TRUE
+treatment 25 06 NL "immunoglobulin 
+(IgH, IgK)" 1.3746009157923762 TRUE
+treatment 25 08 LE "alpha/beta 
+chains" 4.987038346892849 TRUE
+treatment 25 08 LE "gamma/delta 
+chains" 0.3772482882335918 TRUE
+treatment 25 08 LE "immunoglobulin 
+(IgH, IgK)" 1.7574249525028303 TRUE
+NA NA NA NA "alpha/beta 
+chains" 0.9854157227110834 TRUE
+NA NA NA NA "gamma/delta 
+chains" 0.011326617502426247 TRUE
+NA NA NA NA "immunoglobulin 
+(IgH, IgK)" 1.2572545427693131 TRUE
+treatment 25 10 NL "alpha/beta 
+chains" 3.3296682608421895 TRUE
+treatment 25 10 NL "gamma/delta 
+chains" 0.19586283887307002 TRUE
+treatment 25 10 NL "immunoglobulin 
+(IgH, IgK)" 0.411311961633447 TRUE
+control 26R 01 SK "alpha/beta 
+chains" 3.504321661837702 TRUE
+control 26R 01 SK "gamma/delta 
+chains" 0.3142462359800113 TRUE
+control 26R 01 SK "immunoglobulin 
+(IgH, IgK)" 1.0570100664782198 TRUE
+flare 26 01 LE "alpha/beta 
+chains" 4.012464973218363 TRUE
+flare 26 01 LE "gamma/delta 
+chains" 0.3313866160916952 TRUE
+flare 26 01 LE "immunoglobulin 
+(IgH, IgK)" 3.3317789509759628 TRUE
+flare 26 01 NL "alpha/beta 
+chains" 3.438162734631257 TRUE
+flare 26 01 NL "gamma/delta 
+chains" 0.2526733768232945 TRUE
+flare 26 01 NL "immunoglobulin 
+(IgH, IgK)" 1.290439031633254 TRUE
+flare 26 03 LE "alpha/beta 
+chains" 5.164961102036381 TRUE
+flare 26 03 LE "gamma/delta 
+chains" 0.45477644923590776 TRUE
+flare 26 03 LE "immunoglobulin 
+(IgH, IgK)" 1.0313680188028622 TRUE
+flare 26 03 NL "alpha/beta 
+chains" 2.7704279002997776 TRUE
+flare 26 03 NL "gamma/delta 
+chains" 0.277939368638489 TRUE
+flare 26 03 NL "immunoglobulin 
+(IgH, IgK)" 0.9234759667665924 TRUE
+flare 26 05 LE "alpha/beta 
+chains" 5.097339999748664 TRUE
+flare 26 05 LE "gamma/delta 
+chains" 0.5160717228875202 TRUE
+flare 26 05 LE "immunoglobulin 
+(IgH, IgK)" 3.4133164829578084 TRUE
+flare 26 05 NL "alpha/beta 
+chains" 4.941077709466564 TRUE
+flare 26 05 NL "gamma/delta 
+chains" 0.5503675666485033 TRUE
+flare 26 05 NL "immunoglobulin 
+(IgH, IgK)" 7.998675301958248 TRUE
+treatment 26 06 LE "alpha/beta 
+chains" 4.84199340103888 TRUE
+treatment 26 06 LE "gamma/delta 
+chains" 0.3213222165449141 TRUE
+treatment 26 06 LE "immunoglobulin 
+(IgH, IgK)" 1.0969275668257414 TRUE
+treatment 26 06 NL "alpha/beta 
+chains" 4.218078957003461 TRUE
+treatment 26 06 NL "gamma/delta 
+chains" 0.38656249201648973 TRUE
+treatment 26 06 NL "immunoglobulin 
+(IgH, IgK)" 2.9503813728905612 TRUE
+treatment 26 08 LE "alpha/beta 
+chains" 3.4959810657665473 TRUE
+treatment 26 08 LE "gamma/delta 
+chains" 0.2735985181904255 TRUE
+treatment 26 08 LE "immunoglobulin 
+(IgH, IgK)" 5.279438073230063 TRUE
+treatment 26 08 NL "alpha/beta 
+chains" 2.9935048545352503 TRUE
+treatment 26 08 NL "gamma/delta 
+chains" 0.40926824183099125 TRUE
+treatment 26 08 NL "immunoglobulin 
+(IgH, IgK)" 3.9172817432394877 TRUE
+treatment 26 10 LE "alpha/beta 
+chains" 2.835397485875766 TRUE
+treatment 26 10 LE "gamma/delta 
+chains" 0.2524092717396824 TRUE
+treatment 26 10 LE "immunoglobulin 
+(IgH, IgK)" 0.9843961597847615 TRUE
+treatment 26 10 NL "alpha/beta 
+chains" 3.327031863864257 TRUE
+treatment 26 10 NL "gamma/delta 
+chains" 0.5467266790318017 TRUE
+treatment 26 10 NL "immunoglobulin 
+(IgH, IgK)" 1.0934533580636034 TRUE
+control 27R 01 SK "alpha/beta 
+chains" 3.77826328460985 TRUE
+control 27R 01 SK "gamma/delta 
+chains" 0.2278070509838292 TRUE
+control 27R 01 SK "immunoglobulin 
+(IgH, IgK)" 1.005684786050563 TRUE
+flare 27 01 LE "alpha/beta 
+chains" 8.32986185120615 TRUE
+flare 27 01 LE "gamma/delta 
+chains" 1.2252063222403127 TRUE
+flare 27 01 LE "immunoglobulin 
+(IgH, IgK)" 0.7628643138477419 TRUE
+flare 27 01 NL "alpha/beta 
+chains" 2.237653507026392 TRUE
+flare 27 01 NL "gamma/delta 
+chains" 0.27265525925951833 TRUE
+flare 27 01 NL "immunoglobulin 
+(IgH, IgK)" 0.6205257624526969 TRUE
+flare 27 03 LE "alpha/beta 
+chains" 9.463036261497715 TRUE
+flare 27 03 LE "gamma/delta 
+chains" 1.2914261250985115 TRUE
+flare 27 03 LE "immunoglobulin 
+(IgH, IgK)" 0.7681758847568732 TRUE
+flare 27 03 NL "alpha/beta 
+chains" 2.8441017974810205 TRUE
+flare 27 03 NL "gamma/delta 
+chains" 0.36908191265020873 TRUE
+flare 27 03 NL "immunoglobulin 
+(IgH, IgK)" 0.6947424238121577 TRUE
+flare 27 05 LE "alpha/beta 
+chains" 4.600833267272528 TRUE
+flare 27 05 LE "gamma/delta 
+chains" 0.49512278538528864 TRUE
+flare 27 05 LE "immunoglobulin 
+(IgH, IgK)" 0.3732464074442945 TRUE
+flare 27 05 NL "alpha/beta 
+chains" 3.2578918744095713 TRUE
+flare 27 05 NL "gamma/delta 
+chains" 0.5486975788479278 TRUE
+flare 27 05 NL "immunoglobulin 
+(IgH, IgK)" 0.6858719735599097 TRUE
+treatment 27 06 LE "alpha/beta 
+chains" 8.59435295024123 TRUE
+treatment 27 06 LE "gamma/delta 
+chains" 1.1351032198431814 TRUE
+treatment 27 06 LE "immunoglobulin 
+(IgH, IgK)" 1.007084059710492 TRUE
+treatment 27 06 NL "alpha/beta 
+chains" 3.691015068046852 TRUE
+treatment 27 06 NL "gamma/delta 
+chains" 0.5261490161794649 TRUE
+treatment 27 06 NL "immunoglobulin 
+(IgH, IgK)" 1.3153725404486623 TRUE
+treatment 27 08 LE "alpha/beta 
+chains" 4.066390250126 TRUE
+treatment 27 08 LE "gamma/delta 
+chains" 0.41213414697222966 TRUE
+treatment 27 08 LE "immunoglobulin 
+(IgH, IgK)" 5.577548789024175 TRUE
+treatment 27 08 NL "alpha/beta 
+chains" 5.413013792062008 TRUE
+treatment 27 08 NL "gamma/delta 
+chains" 0.5684310426031702 TRUE
+treatment 27 08 NL "immunoglobulin 
+(IgH, IgK)" 1.09810542321067 TRUE
+treatment 27 10 LE "alpha/beta 
+chains" 3.6207365290642497 TRUE
+treatment 27 10 LE "gamma/delta 
+chains" 0.4874068404509567 TRUE
+treatment 27 10 LE "immunoglobulin 
+(IgH, IgK)" 5.4427097183690165 TRUE
+treatment 27 10 NL "alpha/beta 
+chains" 2.6544879472262144 TRUE
+treatment 27 10 NL "gamma/delta 
+chains" 0.39193781771125313 TRUE
+treatment 27 10 NL "immunoglobulin 
+(IgH, IgK)" 0.5950328687070843 TRUE
+control 28R 01 SK "alpha/beta 
+chains" 4.8846932950442055 TRUE
+control 28R 01 SK "gamma/delta 
+chains" 0.515081894029266 TRUE
+control 28R 01 SK "immunoglobulin 
+(IgH, IgK)" 1.0559178827599953 TRUE
+flare 28 01 LE "alpha/beta 
+chains" 5.0985074801829144 TRUE
+flare 28 01 LE "gamma/delta 
+chains" 0.48174873828499976 TRUE
+flare 28 01 LE "immunoglobulin 
+(IgH, IgK)" 3.7134798576135397 TRUE
+flare 28 01 NL "alpha/beta 
+chains" 5.480907765566671 TRUE
+flare 28 01 NL "gamma/delta 
+chains" 0.34349013244695753 TRUE
+flare 28 01 NL "immunoglobulin 
+(IgH, IgK)" 1.6651804246885114 TRUE
+flare 28 03 LE "alpha/beta 
+chains" 7.627150039116383 TRUE
+flare 28 03 LE "gamma/delta 
+chains" 0.7424659330113293 TRUE
+flare 28 03 LE "immunoglobulin 
+(IgH, IgK)" 8.504609778129774 TRUE
+flare 28 03 NL "alpha/beta 
+chains" 6.5550393491653445 TRUE
+flare 28 03 NL "gamma/delta 
+chains" 0.4453941064425493 TRUE
+flare 28 03 NL "immunoglobulin 
+(IgH, IgK)" 0.7358685236876901 TRUE
+flare 28 05 LE "alpha/beta 
+chains" 7.600882466920263 TRUE
+flare 28 05 LE "gamma/delta 
+chains" 0.6430828879180481 TRUE
+flare 28 05 LE "immunoglobulin 
+(IgH, IgK)" 0.8038536098975602 TRUE
+flare 28 05 NL "alpha/beta 
+chains" 3.0917270930761265 TRUE
+flare 28 05 NL "gamma/delta 
+chains" 0.2600518115671508 TRUE
+flare 28 05 NL "immunoglobulin 
+(IgH, IgK)" 0.6934714975124022 TRUE
+treatment 28 06 LE "alpha/beta 
+chains" 6.030396426104103 TRUE
+treatment 28 06 LE "gamma/delta 
+chains" 0.5632033108662146 TRUE
+treatment 28 06 LE "immunoglobulin 
+(IgH, IgK)" 0.7829899687652252 TRUE
+treatment 28 06 NL "alpha/beta 
+chains" 5.193267122486445 TRUE
+treatment 28 06 NL "gamma/delta 
+chains" 0.438867644153784 TRUE
+treatment 28 06 NL "immunoglobulin 
+(IgH, IgK)" 5.987408573812339 TRUE
+treatment 28 08 LE "alpha/beta 
+chains" 5.213686644786685 TRUE
+treatment 28 08 LE "gamma/delta 
+chains" 0.34757910965244565 TRUE
+treatment 28 08 LE "immunoglobulin 
+(IgH, IgK)" 0.7321347203317472 TRUE
+treatment 28 08 NL "alpha/beta 
+chains" 3.015541721775102 TRUE
+treatment 28 08 NL "gamma/delta 
+chains" 0.35372923422581837 TRUE
+treatment 28 08 NL "immunoglobulin 
+(IgH, IgK)" 0.9196960089871278 TRUE
+treatment 28 10 LE "alpha/beta 
+chains" 4.5526919702545765 TRUE
+treatment 28 10 LE "gamma/delta 
+chains" 0.3558708009093873 TRUE
+treatment 28 10 LE "immunoglobulin 
+(IgH, IgK)" 0.8405913745618288 TRUE
+treatment 28 10 NL "alpha/beta 
+chains" 2.221671050954704 TRUE
+treatment 28 10 NL "gamma/delta 
+chains" 0.27860183597181176 TRUE
+treatment 28 10 NL "immunoglobulin 
+(IgH, IgK)" 0.8786673288341755 TRUE
+control 29R 01 SK "alpha/beta 
+chains" 4.781537743572178 TRUE
+control 29R 01 SK "gamma/delta 
+chains" 0.3618460995135703 TRUE
+control 29R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.43076916608758364 TRUE
+flare 29 01 LE "alpha/beta 
+chains" 4.817507700903391 TRUE
+flare 29 01 LE "gamma/delta 
+chains" 0.6763836027056338 TRUE
+flare 29 01 LE "immunoglobulin 
+(IgH, IgK)" 1.3320615849202788 TRUE
+flare 29 01 NL "alpha/beta 
+chains" 2.1442142346778814 TRUE
+flare 29 01 NL "gamma/delta 
+chains" 0.4273691601763475 TRUE
+flare 29 01 NL "immunoglobulin 
+(IgH, IgK)" 0.47894819674935496 TRUE
+flare 29 03 LE "alpha/beta 
+chains" 4.889958236785544 TRUE
+flare 29 03 LE "gamma/delta 
+chains" 0.5199449264430198 TRUE
+flare 29 03 LE "immunoglobulin 
+(IgH, IgK)" 0.48280600312566124 TRUE
+flare 29 03 NL "alpha/beta 
+chains" 2.975417702349575 TRUE
+flare 29 03 NL "gamma/delta 
+chains" 0.6034063871897739 TRUE
+flare 29 03 NL "immunoglobulin 
+(IgH, IgK)" 0.7802668799867767 TRUE
+flare 29 05 LE "alpha/beta 
+chains" 6.2106416832098414 TRUE
+flare 29 05 LE "gamma/delta 
+chains" 0.8088277540924445 TRUE
+flare 29 05 LE "immunoglobulin 
+(IgH, IgK)" 0.707724284830889 TRUE
+flare 29 05 NL "alpha/beta 
+chains" 1.555910499300506 TRUE
+flare 29 05 NL "gamma/delta 
+chains" 0.47874169209246337 TRUE
+flare 29 05 NL "immunoglobulin 
+(IgH, IgK)" 0.5834664372376898 TRUE
+treatment 29 06 LE "alpha/beta 
+chains" 2.3056653367614066 TRUE
+treatment 29 06 LE "gamma/delta 
+chains" 0.2506157974740659 TRUE
+treatment 29 06 LE "immunoglobulin 
+(IgH, IgK)" 1.0275247696436705 TRUE
+treatment 29 06 NL "alpha/beta 
+chains" 3.473678886656359 TRUE
+treatment 29 06 NL "gamma/delta 
+chains" 0.6315779793920653 TRUE
+treatment 29 06 NL "immunoglobulin 
+(IgH, IgK)" 1.8821023785883546 TRUE
+treatment 29 08 LE "alpha/beta 
+chains" 3.2812619901532494 TRUE
+treatment 29 08 LE "gamma/delta 
+chains" 0.33412328359262855 TRUE
+treatment 29 08 LE "immunoglobulin 
+(IgH, IgK)" 1.0280716418234725 TRUE
+treatment 29 08 NL "alpha/beta 
+chains" 8.410133838674737 TRUE
+treatment 29 08 NL "gamma/delta 
+chains" 0.9758594116605708 TRUE
+treatment 29 08 NL "immunoglobulin 
+(IgH, IgK)" 0.541158401011771 TRUE
+treatment 29 10 LE "alpha/beta 
+chains" 3.6465283936422175 TRUE
+treatment 29 10 LE "gamma/delta 
+chains" 0.2953574399834818 TRUE
+treatment 29 10 LE "immunoglobulin 
+(IgH, IgK)" 6.088907224274855 TRUE
+treatment 29 10 NL "alpha/beta 
+chains" 1.3501105228067467 TRUE
+treatment 29 10 NL "gamma/delta 
+chains" 0.325209104033742 TRUE
+treatment 29 10 NL "immunoglobulin 
+(IgH, IgK)" 1.1924333814570538 TRUE
+control 30R 01 SK "alpha/beta 
+chains" 2.2272250686089583 TRUE
+control 30R 01 SK "gamma/delta 
+chains" 0.24845538613964477 TRUE
+control 30R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.43479692574437834 TRUE
+flare 30 01 LE "alpha/beta 
+chains" 1.3706218884564412 TRUE
+flare 30 01 LE "gamma/delta 
+chains" 0.08244342186204157 TRUE
+flare 30 01 LE "immunoglobulin 
+(IgH, IgK)" 0.3194682597154111 TRUE
+flare 30 01 NL "alpha/beta 
+chains" 1.8180511539824287 TRUE
+flare 30 01 NL "gamma/delta 
+chains" 0.2252452757146372 TRUE
+flare 30 01 NL "immunoglobulin 
+(IgH, IgK)" 1.1704709863028468 TRUE
+flare 30 03 LE "alpha/beta 
+chains" 4.7880873398806 TRUE
+flare 30 03 LE "gamma/delta 
+chains" 0.41556984459341056 TRUE
+flare 30 03 LE "immunoglobulin 
+(IgH, IgK)" 1.1834706443855822 TRUE
+flare 30 03 NL "alpha/beta 
+chains" 3.9594694205129315 TRUE
+flare 30 03 NL "gamma/delta 
+chains" 0.509634677887803 TRUE
+flare 30 03 NL "immunoglobulin 
+(IgH, IgK)" 1.6563127031353597 TRUE
+flare 30 05 LE "alpha/beta 
+chains" 3.9188825935128553 TRUE
+flare 30 05 LE "gamma/delta 
+chains" 0.34176301687612104 TRUE
+flare 30 05 LE "immunoglobulin 
+(IgH, IgK)" 1.048073251753438 TRUE
+flare 30 05 NL "alpha/beta 
+chains" 4.30626057331388 TRUE
+flare 30 05 NL "gamma/delta 
+chains" 0.3878058302421506 TRUE
+flare 30 05 NL "immunoglobulin 
+(IgH, IgK)" 1.6966505073094087 TRUE
+treatment 30 06 LE "alpha/beta 
+chains" 1.0647926800872711 TRUE
+treatment 30 06 LE "gamma/delta 
+chains" 0.17291505061246285 TRUE
+treatment 30 06 LE "immunoglobulin 
+(IgH, IgK)" 0.5096443596998904 TRUE
+treatment 30 06 NL "alpha/beta 
+chains" 2.9109393623714213 TRUE
+treatment 30 06 NL "gamma/delta 
+chains" 0.18245203980675576 TRUE
+treatment 30 06 NL "immunoglobulin 
+(IgH, IgK)" 0.555649393956938 TRUE
+treatment 30 08 LE "alpha/beta 
+chains" 1.4299765145119596 TRUE
+treatment 30 08 LE "gamma/delta 
+chains" 0.16226683852617982 TRUE
+treatment 30 08 LE "immunoglobulin 
+(IgH, IgK)" 0.598358967065288 TRUE
+treatment 30 08 NL "alpha/beta 
+chains" 2.4801064844524543 TRUE
+treatment 30 08 NL "gamma/delta 
+chains" 0.3395996430992987 TRUE
+treatment 30 08 NL "immunoglobulin 
+(IgH, IgK)" 0.9055990482647965 TRUE
+treatment 30 10 LE "alpha/beta 
+chains" 1.1449209866541552 TRUE
+treatment 30 10 LE "gamma/delta 
+chains" 0.07339237093936891 TRUE
+treatment 30 10 LE "immunoglobulin 
+(IgH, IgK)" 0.4256757514483397 TRUE
+treatment 30 10 NL "alpha/beta 
+chains" 3.292395820879675 TRUE
+treatment 30 10 NL "gamma/delta 
+chains" 0.23149658115560212 TRUE
+treatment 30 10 NL "immunoglobulin 
+(IgH, IgK)" 1.980581860997929 TRUE
+control 31R 01 SK "alpha/beta 
+chains" 4.021292017737869 TRUE
+control 31R 01 SK "gamma/delta 
+chains" 0.42904998515613246 TRUE
+control 31R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.6982578189795879 TRUE
+flare 31 01 LE "alpha/beta 
+chains" 3.1867709280763186 TRUE
+flare 31 01 LE "gamma/delta 
+chains" 0.5405408915977553 TRUE
+flare 31 01 LE "immunoglobulin 
+(IgH, IgK)" 2.690602796236588 TRUE
+flare 31 01 NL "alpha/beta 
+chains" 2.7100625159474347 TRUE
+flare 31 01 NL "gamma/delta 
+chains" 0.6133628788980338 TRUE
+flare 31 01 NL "immunoglobulin 
+(IgH, IgK)" 1.3456430506436456 TRUE
+flare 31 03 LE "alpha/beta 
+chains" 3.1867405177359727 TRUE
+flare 31 03 LE "gamma/delta 
+chains" 0.3461918668292561 TRUE
+flare 31 03 LE "immunoglobulin 
+(IgH, IgK)" 4.899946422814086 TRUE
+flare 31 03 NL "alpha/beta 
+chains" 2.198273428943049 TRUE
+flare 31 03 NL "gamma/delta 
+chains" 0.2616992177313153 TRUE
+flare 31 03 NL "immunoglobulin 
+(IgH, IgK)" 1.2299863233371822 TRUE
+flare 31 05 LE "alpha/beta 
+chains" 3.3358169043749095 TRUE
+flare 31 05 LE "gamma/delta 
+chains" 0.519867569512973 TRUE
+flare 31 05 LE "immunoglobulin 
+(IgH, IgK)" 6.426140789813138 TRUE
+flare 31 05 NL "alpha/beta 
+chains" 3.050153779937525 TRUE
+flare 31 05 NL "gamma/delta 
+chains" 0.5269368656370476 TRUE
+flare 31 05 NL "immunoglobulin 
+(IgH, IgK)" 1.8341456284674154 TRUE
+treatment 31 06 LE "alpha/beta 
+chains" 10.525472745906443 TRUE
+treatment 31 06 LE "gamma/delta 
+chains" 1.4794222307569818 TRUE
+treatment 31 06 LE "immunoglobulin 
+(IgH, IgK)" 12.96035516736064 TRUE
+treatment 31 06 NL "alpha/beta 
+chains" 1.6415489456009948 TRUE
+treatment 31 06 NL "gamma/delta 
+chains" 0.2712124344905992 TRUE
+treatment 31 06 NL "immunoglobulin 
+(IgH, IgK)" 1.8342525174758944 TRUE
+treatment 31 08 LE "alpha/beta 
+chains" 2.533789317457279 TRUE
+treatment 31 08 LE "gamma/delta 
+chains" 0.38981374114727374 TRUE
+treatment 31 08 LE "immunoglobulin 
+(IgH, IgK)" 1.5292692921931508 TRUE
+treatment 31 08 NL "alpha/beta 
+chains" 2.1991681974441297 TRUE
+treatment 31 08 NL "gamma/delta 
+chains" 0.3742040126541059 TRUE
+treatment 31 08 NL "immunoglobulin 
+(IgH, IgK)" 0.6217543594868221 TRUE
+treatment 31 10 LE "alpha/beta 
+chains" 1.679311685509683 TRUE
+treatment 31 10 LE "gamma/delta 
+chains" 0.32694563788684095 TRUE
+treatment 31 10 LE "immunoglobulin 
+(IgH, IgK)" 2.3034806305663795 TRUE
+treatment 31 10 NL "alpha/beta 
+chains" 1.7827865490174797 TRUE
+treatment 31 10 NL "gamma/delta 
+chains" 0.3470911865343766 TRUE
+treatment 31 10 NL "immunoglobulin 
+(IgH, IgK)" 0.946612326911936 TRUE
+control 32R 01 SK "alpha/beta 
+chains" 4.355664154117783 TRUE
+control 32R 01 SK "gamma/delta 
+chains" 0.41958232677281404 TRUE
+control 32R 01 SK "immunoglobulin 
+(IgH, IgK)" 1.218786758721031 TRUE
+flare 32 01 LE "alpha/beta 
+chains" 4.583155502563515 TRUE
+flare 32 01 LE "gamma/delta 
+chains" 0.5403720461537769 TRUE
+flare 32 01 LE "immunoglobulin 
+(IgH, IgK)" 8.931149096152701 TRUE
+flare 32 01 NL "alpha/beta 
+chains" 2.6731293507889435 TRUE
+flare 32 01 NL "gamma/delta 
+chains" 0.2580240686089714 TRUE
+flare 32 01 NL "immunoglobulin 
+(IgH, IgK)" 1.0630591626689623 TRUE
+flare 32 03 LE "alpha/beta 
+chains" 3.428786815299646 TRUE
+flare 32 03 LE "gamma/delta 
+chains" 0.3356854224768885 TRUE
+flare 32 03 LE "immunoglobulin 
+(IgH, IgK)" 12.452330671880766 TRUE
+flare 32 03 NL "alpha/beta 
+chains" 2.1498164538217743 TRUE
+flare 32 03 NL "gamma/delta 
+chains" 0.2575300960307334 TRUE
+flare 32 03 NL "immunoglobulin 
+(IgH, IgK)" 0.9293477378500379 TRUE
+flare 32 05 LE "alpha/beta 
+chains" 2.1696402991264123 TRUE
+flare 32 05 LE "gamma/delta 
+chains" 0.210644689235574 TRUE
+flare 32 05 LE "immunoglobulin 
+(IgH, IgK)" 0.5898051298596072 TRUE
+flare 32 05 NL "alpha/beta 
+chains" 1.6959939208389558 TRUE
+flare 32 05 NL "gamma/delta 
+chains" 0.2470984520427618 TRUE
+flare 32 05 NL "immunoglobulin 
+(IgH, IgK)" 0.39311117370439375 TRUE
+treatment 32 06 LE "alpha/beta 
+chains" 3.5086642410101216 TRUE
+treatment 32 06 LE "gamma/delta 
+chains" 0.34199976356416345 TRUE
+treatment 32 06 LE "immunoglobulin 
+(IgH, IgK)" 1.9759986339262778 TRUE
+treatment 32 06 NL "alpha/beta 
+chains" 2.425693644365256 TRUE
+treatment 32 06 NL "gamma/delta 
+chains" 0.2631260902362311 TRUE
+treatment 32 06 NL "immunoglobulin 
+(IgH, IgK)" 0.8633824835876335 TRUE
+treatment 32 08 LE "alpha/beta 
+chains" 3.5350366679341034 TRUE
+treatment 32 08 LE "gamma/delta 
+chains" 0.43932536624614577 TRUE
+treatment 32 08 LE "immunoglobulin 
+(IgH, IgK)" 1.0114700292643821 TRUE
+treatment 32 08 NL "alpha/beta 
+chains" 2.1782597595486166 TRUE
+treatment 32 08 NL "gamma/delta 
+chains" 0.1883900332582587 TRUE
+treatment 32 08 NL "immunoglobulin 
+(IgH, IgK)" 0.6711394934825468 TRUE
+treatment 32 10 LE "alpha/beta 
+chains" 5.127807084350903 TRUE
+treatment 32 10 LE "gamma/delta 
+chains" 0.35072265435418903 TRUE
+treatment 32 10 LE "immunoglobulin 
+(IgH, IgK)" 0.4716615006832198 TRUE
+treatment 32 10 NL "alpha/beta 
+chains" 1.534054048264245 TRUE
+treatment 32 10 NL "gamma/delta 
+chains" 0.20877658645016353 TRUE
+treatment 32 10 NL "immunoglobulin 
+(IgH, IgK)" 0.7443339169092786 TRUE
+control 33R 01 SK "alpha/beta 
+chains" 2.8348351999047496 TRUE
+control 33R 01 SK "gamma/delta 
+chains" 0.2637055999911395 TRUE
+control 33R 01 SK "immunoglobulin 
+(IgH, IgK)" 1.5327887999484984 TRUE
+flare 33 01 LE "alpha/beta 
+chains" 4.902580919235318 TRUE
+flare 33 01 LE "gamma/delta 
+chains" 0.6804293802497416 TRUE
+flare 33 01 LE "immunoglobulin 
+(IgH, IgK)" 0.7065997410285778 TRUE
+flare 33 01 NL "alpha/beta 
+chains" 3.993891819608277 TRUE
+flare 33 01 NL "gamma/delta 
+chains" 0.4241301047371622 TRUE
+flare 33 01 NL "immunoglobulin 
+(IgH, IgK)" 1.6346681120078126 TRUE
+flare 33 03 LE "alpha/beta 
+chains" 7.843966059490295 TRUE
+flare 33 03 LE "gamma/delta 
+chains" 0.7623009269082119 TRUE
+flare 33 03 LE "immunoglobulin 
+(IgH, IgK)" 0.828587964030665 TRUE
+flare 33 03 NL "alpha/beta 
+chains" 3.7998067022275053 TRUE
+flare 33 03 NL "gamma/delta 
+chains" 0.41030776596822827 TRUE
+flare 33 03 NL "immunoglobulin 
+(IgH, IgK)" 1.3825587766320737 TRUE
+flare 33 05 LE "alpha/beta 
+chains" 3.2332220905688 TRUE
+flare 33 05 LE "gamma/delta 
+chains" 0.2535860463191215 TRUE
+flare 33 05 LE "immunoglobulin 
+(IgH, IgK)" 1.1139672749018554 TRUE
+flare 33 05 NL "alpha/beta 
+chains" 3.2147965654162727 TRUE
+flare 33 05 NL "gamma/delta 
+chains" 0.23180696297119235 TRUE
+flare 33 05 NL "immunoglobulin 
+(IgH, IgK)" 0.8906267524682653 TRUE
+treatment 33 06 LE "alpha/beta 
+chains" 5.8165021834695345 TRUE
+treatment 33 06 LE "gamma/delta 
+chains" 0.8957652233269303 TRUE
+treatment 33 06 LE "immunoglobulin 
+(IgH, IgK)" 2.5200861616264305 TRUE
+treatment 33 06 NL "alpha/beta 
+chains" 5.224783631290462 TRUE
+treatment 33 06 NL "gamma/delta 
+chains" 0.2899301899444418 TRUE
+treatment 33 06 NL "immunoglobulin 
+(IgH, IgK)" 1.2744847932974424 TRUE
+treatment 33 08 LE "alpha/beta 
+chains" 3.2881606750407744 TRUE
+treatment 33 08 LE "gamma/delta 
+chains" 0.32571402913139746 TRUE
+treatment 33 08 LE "immunoglobulin 
+(IgH, IgK)" 0.7134688257163944 TRUE
+treatment 33 08 NL "alpha/beta 
+chains" 3.370930693413602 TRUE
+treatment 33 08 NL "gamma/delta 
+chains" 0.2956956748608423 TRUE
+treatment 33 08 NL "immunoglobulin 
+(IgH, IgK)" 0.8575174570964427 TRUE
+treatment 33 10 LE "alpha/beta 
+chains" 5.001832859128316 TRUE
+treatment 33 10 LE "gamma/delta 
+chains" 0.3840693088259243 TRUE
+treatment 33 10 LE "immunoglobulin 
+(IgH, IgK)" 0.9021162835213572 TRUE
+treatment 33 10 NL "alpha/beta 
+chains" 5.858215731518197 TRUE
+treatment 33 10 NL "gamma/delta 
+chains" 0.3358212839723807 TRUE
+treatment 33 10 NL "immunoglobulin 
+(IgH, IgK)" 1.3153000288918244 TRUE
+flare 34 01 LE "alpha/beta 
+chains" 7.156734654793896 TRUE
+flare 34 01 LE "gamma/delta 
+chains" 0.8744130687248179 TRUE
+flare 34 01 LE "immunoglobulin 
+(IgH, IgK)" 13.398698714614135 TRUE
+flare 34 01 NL "alpha/beta 
+chains" 3.8198882168181023 TRUE
+flare 34 01 NL "gamma/delta 
+chains" 0.5586911337523075 TRUE
+flare 34 01 NL "immunoglobulin 
+(IgH, IgK)" 4.372082942038406 TRUE
+flare 34 03 LE "alpha/beta 
+chains" 4.63455626554286 TRUE
+flare 34 03 LE "gamma/delta 
+chains" 0.6446563226506985 TRUE
+flare 34 03 LE "immunoglobulin 
+(IgH, IgK)" 13.224166186267034 TRUE
+flare 34 03 NL "alpha/beta 
+chains" 3.7084048850252187 TRUE
+flare 34 03 NL "gamma/delta 
+chains" 0.22039615595757114 TRUE
+flare 34 03 NL "immunoglobulin 
+(IgH, IgK)" 9.457869823048814 TRUE
+flare 34 05 LE "alpha/beta 
+chains" 4.497359549496425 TRUE
+flare 34 05 LE "gamma/delta 
+chains" 0.40035841686911794 TRUE
+flare 34 05 LE "immunoglobulin 
+(IgH, IgK)" 4.8043010024294155 TRUE
+flare 34 05 NL "alpha/beta 
+chains" 3.6902666816589633 TRUE
+flare 34 05 NL "gamma/delta 
+chains" 0.2319020045851261 TRUE
+flare 34 05 NL "immunoglobulin 
+(IgH, IgK)" 295.35240957878693 TRUE
+treatment 34 06 LE "alpha/beta 
+chains" 5.526874535352732 TRUE
+treatment 34 06 LE "gamma/delta 
+chains" 0.5623438633092708 TRUE
+treatment 34 06 LE "immunoglobulin 
+(IgH, IgK)" 58.08614491111721 TRUE
+treatment 34 06 NL "alpha/beta 
+chains" 2.5338626358834038 TRUE
+treatment 34 06 NL "gamma/delta 
+chains" 0.2964141196693793 TRUE
+treatment 34 06 NL "immunoglobulin 
+(IgH, IgK)" 11.13943385209119 TRUE
+treatment 34 08 LE "alpha/beta 
+chains" 4.646924764017175 TRUE
+treatment 34 08 LE "gamma/delta 
+chains" 0.693884693269533 TRUE
+treatment 34 08 LE "immunoglobulin 
+(IgH, IgK)" 38.25827876981561 TRUE
+treatment 34 08 NL "alpha/beta 
+chains" 3.0981170677168106 TRUE
+treatment 34 08 NL "gamma/delta 
+chains" 0.37477222593348514 TRUE
+treatment 34 08 NL "immunoglobulin 
+(IgH, IgK)" 64.74398409793142 TRUE
+treatment 34 10 LE "alpha/beta 
+chains" 2.855799148011267 TRUE
+treatment 34 10 LE "gamma/delta 
+chains" 0.5084187877141271 TRUE
+treatment 34 10 LE "immunoglobulin 
+(IgH, IgK)" 14.084282161782838 TRUE
+treatment 34 10 NL "alpha/beta 
+chains" 3.6311989440160626 TRUE
+treatment 34 10 NL "gamma/delta 
+chains" 0.45808971293741096 TRUE
+treatment 34 10 NL "immunoglobulin 
+(IgH, IgK)" 9.55284645271918 TRUE
+control 35R 01 SK "alpha/beta 
+chains" 3.835677461321161 TRUE
+control 35R 01 SK "gamma/delta 
+chains" 0.6329812559323098 TRUE
+control 35R 01 SK "immunoglobulin 
+(IgH, IgK)" 2.27684302506995 TRUE
+flare 35 01 LE "alpha/beta 
+chains" 9.046516799108504 TRUE
+flare 35 01 LE "gamma/delta 
+chains" 0.6244360171947199 TRUE
+flare 35 01 LE "immunoglobulin 
+(IgH, IgK)" 1.71719904728548 TRUE
+flare 35 01 NL "alpha/beta 
+chains" 7.125671075734373 TRUE
+flare 35 01 NL "gamma/delta 
+chains" 0.2958154048534416 TRUE
+flare 35 01 NL "immunoglobulin 
+(IgH, IgK)" 4.289323370374904 TRUE
+flare 35 03 LE "alpha/beta 
+chains" 8.888496439534904 TRUE
+flare 35 03 LE "gamma/delta 
+chains" 0.4993537325581407 TRUE
+flare 35 03 LE "immunoglobulin 
+(IgH, IgK)" 2.1971564232558194 TRUE
+flare 35 03 NL "alpha/beta 
+chains" 5.505859529579673 TRUE
+flare 35 03 NL "gamma/delta 
+chains" 0.29467980580848946 TRUE
+flare 35 03 NL "immunoglobulin 
+(IgH, IgK)" 5.412802748798044 TRUE
+flare 35 05 LE "alpha/beta 
+chains" 9.060130100646237 TRUE
+flare 35 05 LE "gamma/delta 
+chains" 0.475285513476524 TRUE
+flare 35 05 LE "immunoglobulin 
+(IgH, IgK)" 1.2699034813200873 TRUE
+flare 35 05 NL "alpha/beta 
+chains" 5.809243159578412 TRUE
+flare 35 05 NL "gamma/delta 
+chains" 0.45320336705930875 TRUE
+flare 35 05 NL "immunoglobulin 
+(IgH, IgK)" 3.2136238755114626 TRUE
+NA NA NA NA "alpha/beta 
+chains" 1.7793391676678416 TRUE
+NA NA NA NA "gamma/delta 
+chains" 0.06470324246064878 TRUE
+NA NA NA NA "immunoglobulin 
+(IgH, IgK)" 0.6308566139913256 TRUE
+treatment 35 06 NL "alpha/beta 
+chains" 6.422535111691174 TRUE
+treatment 35 06 NL "gamma/delta 
+chains" 0.42131830332694103 TRUE
+treatment 35 06 NL "immunoglobulin 
+(IgH, IgK)" 7.820078751995172 TRUE
+treatment 35 08 LE "alpha/beta 
+chains" 5.648950280592274 TRUE
+treatment 35 08 LE "gamma/delta 
+chains" 0.59066970614558 TRUE
+treatment 35 08 LE "immunoglobulin 
+(IgH, IgK)" 2.7385595466749617 TRUE
+treatment 35 08 NL "alpha/beta 
+chains" 5.323271420495501 TRUE
+treatment 35 08 NL "gamma/delta 
+chains" 0.5364537090421823 TRUE
+treatment 35 08 NL "immunoglobulin 
+(IgH, IgK)" 1.683639332993926 TRUE
+treatment 35 10 LE "alpha/beta 
+chains" 7.969131770965302 TRUE
+treatment 35 10 LE "gamma/delta 
+chains" 0.559949177389619 TRUE
+treatment 35 10 LE "immunoglobulin 
+(IgH, IgK)" 1.192935204003971 TRUE
+treatment 35 10 NL "alpha/beta 
+chains" 6.262807656136514 TRUE
+treatment 35 10 NL "gamma/delta 
+chains" 0.3002715999517506 TRUE
+treatment 35 10 NL "immunoglobulin 
+(IgH, IgK)" 12.619986386543577 TRUE
+control 36R 01 SK "alpha/beta 
+chains" 2.394766032390862 TRUE
+control 36R 01 SK "gamma/delta 
+chains" 0.10735158076234899 TRUE
+control 36R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.5285000899069489 TRUE
+flare 36 01 LE "alpha/beta 
+chains" 7.540640736106957 TRUE
+flare 36 01 LE "gamma/delta 
+chains" 0.6670026721882318 TRUE
+flare 36 01 LE "immunoglobulin 
+(IgH, IgK)" 0.5897707838295945 TRUE
+flare 36 01 NL "alpha/beta 
+chains" 5.727157374861905 TRUE
+flare 36 01 NL "gamma/delta 
+chains" 0.1894020549166929 TRUE
+flare 36 01 NL "immunoglobulin 
+(IgH, IgK)" 0.6583976194723135 TRUE
+flare 36 03 LE "alpha/beta 
+chains" 2.4230323765586155 TRUE
+flare 36 03 LE "gamma/delta 
+chains" 0.23587040833756434 TRUE
+flare 36 03 LE "immunoglobulin 
+(IgH, IgK)" 0.23587040833756434 TRUE
+flare 36 03 NL "alpha/beta 
+chains" 4.14372468131464 TRUE
+flare 36 03 NL "gamma/delta 
+chains" 0.43483530606388193 TRUE
+flare 36 03 NL "immunoglobulin 
+(IgH, IgK)" 0.8313027910044801 TRUE
+flare 36 05 LE "alpha/beta 
+chains" 3.48955996463656 TRUE
+flare 36 05 LE "gamma/delta 
+chains" 0.26507583498279796 TRUE
+flare 36 05 LE "immunoglobulin 
+(IgH, IgK)" 0.4466346260669062 TRUE
+flare 36 05 NL "alpha/beta 
+chains" 3.39469324543266 TRUE
+flare 36 05 NL "gamma/delta 
+chains" 0.3795309218496141 TRUE
+flare 36 05 NL "immunoglobulin 
+(IgH, IgK)" 0.5622680323697987 TRUE
+treatment 36 06 LE "alpha/beta 
+chains" 4.513265563732058 TRUE
+treatment 36 06 LE "gamma/delta 
+chains" 0.44746906443839213 TRUE
+treatment 36 06 LE "immunoglobulin 
+(IgH, IgK)" 0.5246189031346666 TRUE
+treatment 36 06 NL "alpha/beta 
+chains" 5.5390016638074915 TRUE
+treatment 36 06 NL "gamma/delta 
+chains" 0.36926677758716614 TRUE
+treatment 36 06 NL "immunoglobulin 
+(IgH, IgK)" 0.8362806433591704 TRUE
+treatment 36 08 LE "alpha/beta 
+chains" 5.2210769554035314 TRUE
+treatment 36 08 LE "gamma/delta 
+chains" 0.5891487615046787 TRUE
+treatment 36 08 LE "immunoglobulin 
+(IgH, IgK)" 3.7482050516418344 TRUE
+treatment 36 08 NL "alpha/beta 
+chains" 4.646027570328641 TRUE
+treatment 36 08 NL "gamma/delta 
+chains" 0.3337663484431495 TRUE
+treatment 36 08 NL "immunoglobulin 
+(IgH, IgK)" 0.6341560620419842 TRUE
+treatment 36 10 LE "alpha/beta 
+chains" 8.046401381088998 TRUE
+treatment 36 10 LE "gamma/delta 
+chains" 1.0389292955819787 TRUE
+treatment 36 10 LE "immunoglobulin 
+(IgH, IgK)" 9.689605879203352 TRUE
+treatment 36 10 NL "alpha/beta 
+chains" 7.647728591710644 TRUE
+treatment 36 10 NL "gamma/delta 
+chains" 0.9907988458896381 TRUE
+treatment 36 10 NL "immunoglobulin 
+(IgH, IgK)" 9.366145340050483 TRUE
+control 37R 01 SK "alpha/beta 
+chains" 8.4273800252357 TRUE
+control 37R 01 SK "gamma/delta 
+chains" 1.2811219040738357 TRUE
+control 37R 01 SK "immunoglobulin 
+(IgH, IgK)" 11.88040390730971 TRUE
+flare 37 01 LE "alpha/beta 
+chains" 3.782782488971596 TRUE
+flare 37 01 LE "gamma/delta 
+chains" 0.3450959463623211 TRUE
+flare 37 01 LE "immunoglobulin 
+(IgH, IgK)" 0.33182302534838565 TRUE
+flare 37 01 NL "alpha/beta 
+chains" 2.7793081556236117 TRUE
+flare 37 01 NL "gamma/delta 
+chains" 0.1879247507361161 TRUE
+flare 37 01 NL "immunoglobulin 
+(IgH, IgK)" 0.6132281339810104 TRUE
+flare 37 03 LE "alpha/beta 
+chains" 2.07485821228678 TRUE
+flare 37 03 LE "gamma/delta 
+chains" 0.24291022973113524 TRUE
+flare 37 03 LE "immunoglobulin 
+(IgH, IgK)" 0.39472912331309473 TRUE
+flare 37 03 NL "alpha/beta 
+chains" 1.9072462837711452 TRUE
+flare 37 03 NL "gamma/delta 
+chains" 0.1907246283771145 TRUE
+flare 37 03 NL "immunoglobulin 
+(IgH, IgK)" 0.5435651908747763 TRUE
+flare 37 05 LE "alpha/beta 
+chains" 1.356405315190616 TRUE
+flare 37 05 LE "gamma/delta 
+chains" 0.1575180366027812 TRUE
+flare 37 05 LE "immunoglobulin 
+(IgH, IgK)" 0.36754208540648947 TRUE
+flare 37 05 NL "alpha/beta 
+chains" 2.136200879345436 TRUE
+flare 37 05 NL "gamma/delta 
+chains" 0.2862949632112441 TRUE
+flare 37 05 NL "immunoglobulin 
+(IgH, IgK)" 0.30831765268903205 TRUE
+treatment 37 06 LE "alpha/beta 
+chains" 2.505712496178411 TRUE
+treatment 37 06 LE "gamma/delta 
+chains" 0.19623049668867076 TRUE
+treatment 37 06 LE "immunoglobulin 
+(IgH, IgK)" 0.6541016556289025 TRUE
+treatment 37 06 NL "alpha/beta 
+chains" 1.823472864705268 TRUE
+treatment 37 06 NL "gamma/delta 
+chains" 0.2568718296367421 TRUE
+treatment 37 06 NL "immunoglobulin 
+(IgH, IgK)" 0.7864717746902722 TRUE
+treatment 37 08 LE "alpha/beta 
+chains" 1.4851562645296115 TRUE
+treatment 37 08 LE "gamma/delta 
+chains" 0.1471776478362678 TRUE
+treatment 37 08 LE "immunoglobulin 
+(IgH, IgK)" 0.28097550950560213 TRUE
+treatment 37 08 NL "alpha/beta 
+chains" 1.6738605151253787 TRUE
+treatment 37 08 NL "gamma/delta 
+chains" 0.15872815229637213 TRUE
+treatment 37 08 NL "immunoglobulin 
+(IgH, IgK)" 0.36074580067357304 TRUE
+treatment 37 10 LE "alpha/beta 
+chains" 2.098940908214221 TRUE
+treatment 37 10 LE "gamma/delta 
+chains" 0.32017742667674565 TRUE
+treatment 37 10 LE "immunoglobulin 
+(IgH, IgK)" 1.4407984200453554 TRUE
+treatment 37 10 NL "alpha/beta 
+chains" 3.016885553811383 TRUE
+treatment 37 10 NL "gamma/delta 
+chains" 0.2835418753582126 TRUE
+treatment 37 10 NL "immunoglobulin 
+(IgH, IgK)" 2.291018352894358 TRUE
+control 38R 01 SK "alpha/beta 
+chains" 4.213772106563161 TRUE
+control 38R 01 SK "gamma/delta 
+chains" 0.3184827754960528 TRUE
+control 38R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.645131776004825 TRUE
+flare 38 01 LE "alpha/beta 
+chains" 10.361530264967644 TRUE
+flare 38 01 LE "gamma/delta 
+chains" 0.9002198318825061 TRUE
+flare 38 01 LE "immunoglobulin 
+(IgH, IgK)" 5.320299206425611 TRUE
+flare 38 01 NL "alpha/beta 
+chains" 1.9908675213331817 TRUE
+flare 38 01 NL "gamma/delta 
+chains" 0.17116055613271697 TRUE
+flare 38 01 NL "immunoglobulin 
+(IgH, IgK)" 0.08107605290497119 TRUE
+flare 38 03 LE "alpha/beta 
+chains" 9.941151943630604 TRUE
+flare 38 03 LE "gamma/delta 
+chains" 0.7482587484453144 TRUE
+flare 38 03 LE "immunoglobulin 
+(IgH, IgK)" 4.3232727687951495 TRUE
+flare 38 03 NL "alpha/beta 
+chains" 5.2695042492491 TRUE
+flare 38 03 NL "gamma/delta 
+chains" 0.4040514440318798 TRUE
+flare 38 03 NL "immunoglobulin 
+(IgH, IgK)" 1.0185463484970303 TRUE
+flare 38 05 LE "alpha/beta 
+chains" 11.324076122706298 TRUE
+flare 38 05 LE "gamma/delta 
+chains" 0.6603480166117147 TRUE
+flare 38 05 LE "immunoglobulin 
+(IgH, IgK)" 2.1505928649111246 TRUE
+flare 38 05 NL "alpha/beta 
+chains" 4.528849450325994 TRUE
+flare 38 05 NL "gamma/delta 
+chains" 0.5189306661831868 TRUE
+flare 38 05 NL "immunoglobulin 
+(IgH, IgK)" 1.5567919985495604 TRUE
+treatment 38 06 LE "alpha/beta 
+chains" 7.303962249278108 TRUE
+treatment 38 06 LE "gamma/delta 
+chains" 0.666060806151786 TRUE
+treatment 38 06 LE "immunoglobulin 
+(IgH, IgK)" 1.3623971034922895 TRUE
+treatment 38 06 NL "alpha/beta 
+chains" 4.253975767524818 TRUE
+treatment 38 06 NL "gamma/delta 
+chains" 0.48920721326535416 TRUE
+treatment 38 06 NL "immunoglobulin 
+(IgH, IgK)" 1.2336529725821974 TRUE
+treatment 38 08 LE "alpha/beta 
+chains" 6.570821595300591 TRUE
+treatment 38 08 LE "gamma/delta 
+chains" 0.5639806001416039 TRUE
+treatment 38 08 LE "immunoglobulin 
+(IgH, IgK)" 0.8235907176671041 TRUE
+treatment 38 08 NL "alpha/beta 
+chains" 5.98153116149788 TRUE
+treatment 38 08 NL "gamma/delta 
+chains" 1.0648622930065768 TRUE
+treatment 38 08 NL "immunoglobulin 
+(IgH, IgK)" 6.846731774565724 TRUE
+treatment 38 10 LE "alpha/beta 
+chains" 4.787437068777046 TRUE
+treatment 38 10 LE "gamma/delta 
+chains" 0.5440269396337553 TRUE
+treatment 38 10 LE "immunoglobulin 
+(IgH, IgK)" 1.4434848131615639 TRUE
+treatment 38 10 NL "alpha/beta 
+chains" 4.129739007407951 TRUE
+treatment 38 10 NL "gamma/delta 
+chains" 0.4366243884484177 TRUE
+treatment 38 10 NL "immunoglobulin 
+(IgH, IgK)" 0.9642121911569226 TRUE
+control 39R 01 SK "alpha/beta 
+chains" 1.9028862140345828 TRUE
+control 39R 01 SK "gamma/delta 
+chains" 0.2991959456029218 TRUE
+control 39R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.3231316212511556 TRUE
+flare 39 01 LE "alpha/beta 
+chains" 3.5060205972540697 TRUE
+flare 39 01 LE "gamma/delta 
+chains" 0.1354256883059512 TRUE
+flare 39 01 LE "immunoglobulin 
+(IgH, IgK)" 1.2790203895562056 TRUE
+flare 39 01 NL "alpha/beta 
+chains" 3.265089670216077 TRUE
+flare 39 01 NL "gamma/delta 
+chains" 0.35880106266110723 TRUE
+flare 39 01 NL "immunoglobulin 
+(IgH, IgK)" 2.4757273323616404 TRUE
+flare 39 03 LE "alpha/beta 
+chains" 3.1542642367595377 TRUE
+flare 39 03 LE "gamma/delta 
+chains" 0.33864800087909147 TRUE
+flare 39 03 LE "immunoglobulin 
+(IgH, IgK)" 1.2191328031647295 TRUE
+flare 39 03 NL "alpha/beta 
+chains" 2.526390440617651 TRUE
+flare 39 03 NL "gamma/delta 
+chains" 0.27135304732559956 TRUE
+flare 39 03 NL "immunoglobulin 
+(IgH, IgK)" 2.479605432458065 TRUE
+flare 39 05 LE "alpha/beta 
+chains" 4.312518917513203 TRUE
+flare 39 05 LE "gamma/delta 
+chains" 0.26796234050567475 TRUE
+flare 39 05 LE "immunoglobulin 
+(IgH, IgK)" 1.524035811626025 TRUE
+flare 39 05 NL "alpha/beta 
+chains" 3.7002581413933533 TRUE
+flare 39 05 NL "gamma/delta 
+chains" 0.3090325480724119 TRUE
+flare 39 05 NL "immunoglobulin 
+(IgH, IgK)" 1.878592594861241 TRUE
+treatment 39 06 LE "alpha/beta 
+chains" 5.263132426330461 TRUE
+treatment 39 06 LE "gamma/delta 
+chains" 0.462692960556524 TRUE
+treatment 39 06 LE "immunoglobulin 
+(IgH, IgK)" 0.6458422574434814 TRUE
+treatment 39 06 NL "alpha/beta 
+chains" 2.525678846314909 TRUE
+treatment 39 06 NL "gamma/delta 
+chains" 0.24784698959164994 TRUE
+treatment 39 06 NL "immunoglobulin 
+(IgH, IgK)" 1.3651254823540084 TRUE
+treatment 39 08 LE "alpha/beta 
+chains" 4.610285867824018 TRUE
+treatment 39 08 LE "gamma/delta 
+chains" 0.4000661290260512 TRUE
+treatment 39 08 LE "immunoglobulin 
+(IgH, IgK)" 0.4476930491482002 TRUE
+treatment 39 08 NL "alpha/beta 
+chains" 2.2985261287098466 TRUE
+treatment 39 08 NL "gamma/delta 
+chains" 0.18778808241093517 TRUE
+treatment 39 08 NL "immunoglobulin 
+(IgH, IgK)" 2.125761092891786 TRUE
+treatment 39 10 LE "alpha/beta 
+chains" 5.669926001252065 TRUE
+treatment 39 10 LE "gamma/delta 
+chains" 0.43273407837344535 TRUE
+treatment 39 10 LE "immunoglobulin 
+(IgH, IgK)" 1.686553331096505 TRUE
+treatment 39 10 NL "alpha/beta 
+chains" 3.417515172037852 TRUE
+treatment 39 10 NL "gamma/delta 
+chains" 0.20754140720877645 TRUE
+treatment 39 10 NL "immunoglobulin 
+(IgH, IgK)" 1.3836093813918429 TRUE
+control 40R 01 SK "alpha/beta 
+chains" 2.68861943301226 TRUE
+control 40R 01 SK "gamma/delta 
+chains" 0.2476360004090239 TRUE
+control 40R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.7959728584575769 TRUE
+flare 40 01 LE "alpha/beta 
+chains" 7.362590054877947 TRUE
+flare 40 01 LE "gamma/delta 
+chains" 0.7094162292460521 TRUE
+flare 40 01 LE "immunoglobulin 
+(IgH, IgK)" 0.8723902278566318 TRUE
+flare 40 01 NL "alpha/beta 
+chains" 5.997779497937874 TRUE
+flare 40 01 NL "gamma/delta 
+chains" 0.4687919607583625 TRUE
+flare 40 01 NL "immunoglobulin 
+(IgH, IgK)" 2.013047831491792 TRUE
+flare 40 03 LE "alpha/beta 
+chains" 3.4884129554225543 TRUE
+flare 40 03 LE "gamma/delta 
+chains" 0.36288859603388984 TRUE
+flare 40 03 LE "immunoglobulin 
+(IgH, IgK)" 1.3813178816773872 TRUE
+flare 40 03 NL "alpha/beta 
+chains" 2.645437347173623 TRUE
+flare 40 03 NL "gamma/delta 
+chains" 0.2513763995051859 TRUE
+flare 40 03 NL "immunoglobulin 
+(IgH, IgK)" 0.8977728553756639 TRUE
+flare 40 05 LE "alpha/beta 
+chains" 4.322469167287121 TRUE
+flare 40 05 LE "gamma/delta 
+chains" 0.5642161081193366 TRUE
+flare 40 05 LE "immunoglobulin 
+(IgH, IgK)" 2.4385611452615397 TRUE
+treatment 40 06 LE "alpha/beta 
+chains" 2.7170092416727107 TRUE
+treatment 40 06 LE "gamma/delta 
+chains" 0.2662767677864362 TRUE
+treatment 40 06 LE "immunoglobulin 
+(IgH, IgK)" 1.459591171570095 TRUE
+treatment 40 06 NL "alpha/beta 
+chains" 1.9015631332589944 TRUE
+treatment 40 06 NL "gamma/delta 
+chains" 0.32975083235705105 TRUE
+treatment 40 06 NL "immunoglobulin 
+(IgH, IgK)" 1.143136218837777 TRUE
+treatment 40 08 LE "alpha/beta 
+chains" 5.912540479187025 TRUE
+treatment 40 08 LE "gamma/delta 
+chains" 0.6230032521129185 TRUE
+treatment 40 08 LE "immunoglobulin 
+(IgH, IgK)" 0.3953674484562752 TRUE
+treatment 40 08 NL "alpha/beta 
+chains" 1.8612548654753227 TRUE
+treatment 40 08 NL "gamma/delta 
+chains" 0.1902616084708108 TRUE
+treatment 40 08 NL "immunoglobulin 
+(IgH, IgK)" 0.6204182884917743 TRUE
+treatment 40 10 LE "alpha/beta 
+chains" 8.509768115623219 TRUE
+treatment 40 10 LE "gamma/delta 
+chains" 0.7062763010942348 TRUE
+treatment 40 10 LE "immunoglobulin 
+(IgH, IgK)" 2.265252038875411 TRUE
+treatment 40 10 NL "alpha/beta 
+chains" 3.7414962957010913 TRUE
+treatment 40 10 NL "gamma/delta 
+chains" 0.35381541057173366 TRUE
+treatment 40 10 NL "immunoglobulin 
+(IgH, IgK)" 3.497485667720585 TRUE
+control 41R 01 SK "alpha/beta 
+chains" 2.2205033804736907 TRUE
+control 41R 01 SK "gamma/delta 
+chains" 0.18590260859779736 TRUE
+control 41R 01 SK "immunoglobulin 
+(IgH, IgK)" 0.9088571975892316 TRUE
+flare 41 01 LE "alpha/beta 
+chains" 8.047590506012126 TRUE
+flare 41 01 LE "gamma/delta 
+chains" 0.9078074656172216 TRUE
+flare 41 01 LE "immunoglobulin 
+(IgH, IgK)" 1.0672871555229497 TRUE
+flare 41 01 NL "alpha/beta 
+chains" 1.6660921971277567 TRUE
+flare 41 01 NL "gamma/delta 
+chains" 0.0996807297426863 TRUE
+flare 41 01 NL "immunoglobulin 
+(IgH, IgK)" 0.840166150688356 TRUE
+flare 41 03 LE "alpha/beta 
+chains" 12.291935764837708 TRUE
+flare 41 03 LE "gamma/delta 
+chains" 1.4124274015496747 TRUE
+flare 41 03 LE "immunoglobulin 
+(IgH, IgK)" 1.0052411236254442 TRUE
+flare 41 03 NL "alpha/beta 
+chains" 3.9112421397623494 TRUE
+flare 41 03 NL "gamma/delta 
+chains" 0.4094802240184409 TRUE
+flare 41 03 NL "immunoglobulin 
+(IgH, IgK)" 0.5506803012661792 TRUE
+flare 41 05 LE "alpha/beta 
+chains" 8.982132112211207 TRUE
+flare 41 05 LE "gamma/delta 
+chains" 0.6934336009427231 TRUE
+flare 41 05 LE "immunoglobulin 
+(IgH, IgK)" 1.1159947015171947 TRUE
+flare 41 05 NL "alpha/beta 
+chains" 3.3799306614672107 TRUE
+flare 41 05 NL "gamma/delta 
+chains" 0.446838290838038 TRUE
+flare 41 05 NL "immunoglobulin 
+(IgH, IgK)" 1.1801113834953312 TRUE
+treatment 41 06 LE "alpha/beta 
+chains" 4.69686989271722 TRUE
+treatment 41 06 LE "gamma/delta 
+chains" 0.5839546604913197 TRUE
+treatment 41 06 LE "immunoglobulin 
+(IgH, IgK)" 1.8708177086110798 TRUE
+treatment 41 06 NL "alpha/beta 
+chains" 2.6594586874323243 TRUE
+treatment 41 06 NL "gamma/delta 
+chains" 0.40042985918725343 TRUE
+treatment 41 06 NL "immunoglobulin 
+(IgH, IgK)" 0.8537466809086725 TRUE
+treatment 41 08 LE "alpha/beta 
+chains" 2.3465126941008663 TRUE
+treatment 41 08 LE "gamma/delta 
+chains" 0.1829849348610767 TRUE
+treatment 41 08 LE "immunoglobulin 
+(IgH, IgK)" 0.6027739030717821 TRUE
+treatment 41 08 NL "alpha/beta 
+chains" 2.013801265471302 TRUE
+treatment 41 08 NL "gamma/delta 
+chains" 0.29677071280629713 TRUE
+treatment 41 08 NL "immunoglobulin 
+(IgH, IgK)" 0.6359372417277795 TRUE
+treatment 41 10 LE "alpha/beta 
+chains" 8.502149944172018 TRUE
+treatment 41 10 LE "gamma/delta 
+chains" 1.4058143499461644 TRUE
+treatment 41 10 LE "immunoglobulin 
+(IgH, IgK)" 11.374316104109875 TRUE
+treatment 41 10 NL "alpha/beta 
+chains" 2.080413438081323 TRUE
+treatment 41 10 NL "gamma/delta 
+chains" 0.3244681508934173 TRUE
+treatment 41 10 NL "immunoglobulin 
+(IgH, IgK)" 1.2787862417564093 TRUE
