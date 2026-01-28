@@ -5,39 +5,39 @@ source(paste0(here::here(), "/scripts/00_config.R"))
 
 
 # Import GDPR Sensitive data -------------------------------------------------------------
-staph_abund <- read_delim(file.path(tab_dir, "micro", "micro_relabund.csv")) %>%
-  select(sample, ASV2, ASV3, ASV12, ASV8)
+# staph_abund <- read_delim(file.path(tab_dir, "micro", "micro_relabund.csv")) %>%
+#   select(sample, ASV2, ASV3, ASV12, ASV8)
 
-meta <- read_delim(file.path(tab_dir, "01_metadata_samples.csv")) %>% 
-  select(sample, visit,visit_rel,skin_type, total_tlss, study_period)
+# meta <- read_delim(file.path(tab_dir, "01_metadata_samples.csv")) %>% 
+#   select(sample, visit,visit_rel,skin_type, total_tlss, study_period)
 
-df_clust <- read_delim(file.path(tab_dir, "micro", "beta_kmeans.csv"))
+# df_clust <- read_delim(file.path(tab_dir, "micro", "beta_kmeans.csv"))
 
-df_staph_abund <- staph_abund %>% 
-  left_join(df_clust, by = "sample") %>%
-  left_join(meta, by = "sample") %>% 
-  pivot_longer(c(starts_with("ASV")), names_to = "tax", values_to = "rel_abund")
+# df_staph_abund <- staph_abund %>% 
+#   left_join(df_clust, by = "sample") %>%
+#   left_join(meta, by = "sample") %>% 
+#   pivot_longer(c(starts_with("ASV")), names_to = "tax", values_to = "rel_abund")
 
-df_staph_abund_noIDS <- df_staph_abund %>% select(!sample)
+# df_staph_abund_noIDS <- df_staph_abund %>% select(!sample)
 
-#ASV12 abundance info 
-asv12_abund <- read_delim(file.path(tab_dir, "micro", "micro_relabund.csv")) %>%
-select(sample, ASV12)
+# #ASV12 abundance info 
+# asv12_abund <- read_delim(file.path(tab_dir, "micro", "micro_relabund.csv")) %>%
+# select(sample, ASV12)
 
-tlss_meta <- meta %>% select(sample, total_tlss, skin_type, study_period) %>% 
-  mutate(tlss_group = case_when(
-    total_tlss > 5 ~ "high_tlss", 
-    total_tlss <=5 ~ "low_tlss", 
-    TRUE ~ NA
-  ))
+# tlss_meta <- meta %>% select(sample, total_tlss, skin_type, study_period) %>% 
+#   mutate(tlss_group = case_when(
+#     total_tlss > 5 ~ "high_tlss", 
+#     total_tlss <=5 ~ "low_tlss", 
+#     TRUE ~ NA
+#   ))
 
-# Merge and filter for LE skin and flare period
-asv12_tlss <- left_join(tlss_meta, asv12_abund, by = "sample") %>%
-  filter(skin_type == "LE" & study_period == "flare" & !is.na(ASV12) & !is.na(total_tlss)) %>%
-  mutate(asv_group = ifelse(ASV12 > 0.3, "high", "low"))
+# # Merge and filter for LE skin and flare period
+# asv12_tlss <- left_join(tlss_meta, asv12_abund, by = "sample") %>%
+#   filter(skin_type == "LE" & study_period == "flare" & !is.na(ASV12) & !is.na(total_tlss)) %>%
+#   mutate(asv_group = ifelse(ASV12 > 0.3, "high", "low"))
 
-write_csv(df_staph_abund_noIDS, file.path(tab_dir, "micro", "df_staph_abund_noIDs.csv"))
-write_csv(asv12_tlss %>% select(!sample), file.path(tab_dir, "micro", "asv12abundance_noIDs.csv"))
+# write_csv(df_staph_abund_noIDS, file.path(tab_dir, "micro", "df_staph_abund_noIDs.csv"))
+# write_csv(asv12_tlss %>% select(!sample), file.path(tab_dir, "micro", "asv12abundance_noIDs.csv"))
 
 #--------------------------------------------------------------------------------------------
 # Import the data 

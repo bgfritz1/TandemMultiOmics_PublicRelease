@@ -4,113 +4,113 @@
 source(paste0(here::here(), "/scripts/00_config.R"))
 
 # GDPR Sensitive -------------------------------------------
-mixcr_qc <- read_delim(file_paths[["mixcr_qc"]])
-mixcr_clone <- read_delim(file_paths[["mixcr_data"]]) 
-meta <- read_delim(file.path(tab_dir, "01_metadata_samples.csv"))
-rna_key <- read_delim(file_paths[["rna_key"]])
+# mixcr_qc <- read_delim(file_paths[["mixcr_qc"]])
+# mixcr_clone <- read_delim(file_paths[["mixcr_data"]]) 
+# meta <- read_delim(file.path(tab_dir, "01_metadata_samples.csv"))
+# rna_key <- read_delim(file_paths[["rna_key"]])
 
-# Add patient metadata
-mixcr_qc <- mixcr_qc %>% 
-  mutate(sample = standardizeNames(.$sample, type = "rna", rna_key = rna_key)) %>% 
-  left_join(meta, by = "sample") 
+# # Add patient metadata
+# mixcr_qc <- mixcr_qc %>% 
+#   mutate(sample = standardizeNames(.$sample, type = "rna", rna_key = rna_key)) %>% 
+#   left_join(meta, by = "sample") 
 
-# Standardize sample names and add metadata
-mixcr_clone <- mixcr_clone %>% 
-  mutate(sample = standardizeNames(.$sample, type = "rna", rna_key = rna_key)) %>% 
-  left_join(meta, by = "sample")
+# # Standardize sample names and add metadata
+# mixcr_clone <- mixcr_clone %>% 
+#   mutate(sample = standardizeNames(.$sample, type = "rna", rna_key = rna_key)) %>% 
+#   left_join(meta, by = "sample")
 
-# Preprocess QC data with calculated metrics
-df_qc <- mixcr_qc %>%
-  # Calculate overall metrics
-  mutate(
-    visit_num = as.numeric(visit),
-    visit_rel = as.numeric(visit_rel),
+# # Preprocess QC data with calculated metrics
+# df_qc <- mixcr_qc %>%
+#   # Calculate overall metrics
+#   mutate(
+#     visit_num = as.numeric(visit),
+#     visit_rel = as.numeric(visit_rel),
     
-    #Calculate CPM for the different TCR types
-    cpm_TRA = (n_TRA / n_processed) * 1e6,
-    cpm_TRAD = ifelse(is.na(n_TRAD), 0, (n_TRAD / n_processed) * 1e6),
-    cpm_TRB = (n_TRB / n_processed) * 1e6,
-    cpm_TRG = (n_TRG / n_processed) * 1e6,
-    cpm_TRD = ifelse(is.na(n_TRD), 0, (n_TRD / n_processed) * 1e6),
-    cpm_IGH = (n_IGH / n_processed) * 1e6,
-    cpm_IGK = (n_IGK / n_processed) * 1e6,
+#     #Calculate CPM for the different TCR types
+#     cpm_TRA = (n_TRA / n_processed) * 1e6,
+#     cpm_TRAD = ifelse(is.na(n_TRAD), 0, (n_TRAD / n_processed) * 1e6),
+#     cpm_TRB = (n_TRB / n_processed) * 1e6,
+#     cpm_TRG = (n_TRG / n_processed) * 1e6,
+#     cpm_TRD = ifelse(is.na(n_TRD), 0, (n_TRD / n_processed) * 1e6),
+#     cpm_IGH = (n_IGH / n_processed) * 1e6,
+#     cpm_IGK = (n_IGK / n_processed) * 1e6,
     
-    # Calculate TCR proportions
-    tcr_cpm =  (n_aligned / n_processed) * 1e6,
+#     # Calculate TCR proportions
+#     tcr_cpm =  (n_aligned / n_processed) * 1e6,
 
-    # Calculate alpha-beta vs gamma-delta ratio
-    alphabeta_cpm = (cpm_TRA + ifelse(is.na(cpm_TRAD), 0, cpm_TRAD) + cpm_TRB),
-    gammadelta_cpm = (cpm_TRG + ifelse(is.na(cpm_TRD), 0, cpm_TRD)),
-    ab_gd_ratio = alphabeta_cpm / gammadelta_cpm  
-    # Add small value to avoid division by zero
-  )
+#     # Calculate alpha-beta vs gamma-delta ratio
+#     alphabeta_cpm = (cpm_TRA + ifelse(is.na(cpm_TRAD), 0, cpm_TRAD) + cpm_TRB),
+#     gammadelta_cpm = (cpm_TRG + ifelse(is.na(cpm_TRD), 0, cpm_TRD)),
+#     ab_gd_ratio = alphabeta_cpm / gammadelta_cpm  
+#     # Add small value to avoid division by zero
+#   )
 
-# Create long-format dataset for chain proportions
-df_chains <- df_qc %>%
-  select(sample, study_id, visit, visit_rel, study_period, skin_type, 
-         starts_with("cpm_"), tcr_cpm) %>%
-  pivot_longer(
-    cols = starts_with("cpm_"),
-    names_to = "chain_type",
-    values_to = "cpm"
-  ) %>%
-  mutate(
-    chain_type = str_replace(chain_type, "cpm_", ""),
-    chain_group = case_when(
-      chain_type %in% c("TRA", "TRB") ~ "alpha/beta \nchains",
-      chain_type %in% c("TRG", "TRD") ~ "gamma/delta \nchains",
-      chain_type %in% c("IGH", "IGK") ~ "immunoglobulin \n(IgH, IgK)",
-      chain_type %in% c("TRAD") ~ "alpha/delta",
-      TRUE ~ "Other"
-    )
-  )
+# # Create long-format dataset for chain proportions
+# df_chains <- df_qc %>%
+#   select(sample, study_id, visit, visit_rel, study_period, skin_type, 
+#          starts_with("cpm_"), tcr_cpm) %>%
+#   pivot_longer(
+#     cols = starts_with("cpm_"),
+#     names_to = "chain_type",
+#     values_to = "cpm"
+#   ) %>%
+#   mutate(
+#     chain_type = str_replace(chain_type, "cpm_", ""),
+#     chain_group = case_when(
+#       chain_type %in% c("TRA", "TRB") ~ "alpha/beta \nchains",
+#       chain_type %in% c("TRG", "TRD") ~ "gamma/delta \nchains",
+#       chain_type %in% c("IGH", "IGK") ~ "immunoglobulin \n(IgH, IgK)",
+#       chain_type %in% c("TRAD") ~ "alpha/delta",
+#       TRUE ~ "Other"
+#     )
+#   )
 
-# TCR proportions 
+# # TCR proportions 
 
-df_tcr_prop <-
-df_chains %>%
-  filter(!chain_group == "alpha/delta") %>% 
-  group_by(sample, study_period, study_id, visit, skin_type, chain_group) %>%
-  # Summarize proportions into alpha/beta, gamma/delta groups
-  summarize(sum_group = sum(cpm), .drop = TRUE) %>% 
-  ungroup()
-
-
-# Shannon Diversity 
-
-diversity_by_patient <- mixcr_clone %>%
-  filter(!is.na(CloneType)) %>%
-  group_by(sample, study_id, visit_rel, skin_type, study_period, CloneType) %>%
-  summarize(
-    # Count number of unique clones
-    n_unique_clones = n_distinct(cloneId),
-    # Shannon diversity (accounts for abundance)
-    shannon_diversity = -sum((readCount/sum(readCount)) * log(readCount/sum(readCount))),
-    # Simpson diversity (probability that two randomly selected sequences are different)
-    simpson_diversity = 1 - sum((readCount/sum(readCount))^2),
-    # Richness (total number of clones)
-    richness = n(),
-    # Evenness (how evenly distributed the clones are)
-    evenness = shannon_diversity / log(richness),
-    # Total reads for this clone type
-    total_reads = sum(readCount),
-    .groups = "drop"
-  ) %>%
-  # Filter out samples with very low counts which might bias diversity metrics
-  filter(total_reads >= 10, richness >= 3)
+# df_tcr_prop <-
+# df_chains %>%
+#   filter(!chain_group == "alpha/delta") %>% 
+#   group_by(sample, study_period, study_id, visit, skin_type, chain_group) %>%
+#   # Summarize proportions into alpha/beta, gamma/delta groups
+#   summarize(sum_group = sum(cpm), .drop = TRUE) %>% 
+#   ungroup()
 
 
-# Remove Identifiers 
-df_tcr_prop_noIDs <- df_tcr_prop %>% select(!sample)
+# # Shannon Diversity 
 
-df_qc_noIDs <- df_qc %>% 
-  select(starts_with("cpm_"),tcr_cpm, visit, visit_rel, skin_type, study_period)
+# diversity_by_patient <- mixcr_clone %>%
+#   filter(!is.na(CloneType)) %>%
+#   group_by(sample, study_id, visit_rel, skin_type, study_period, CloneType) %>%
+#   summarize(
+#     # Count number of unique clones
+#     n_unique_clones = n_distinct(cloneId),
+#     # Shannon diversity (accounts for abundance)
+#     shannon_diversity = -sum((readCount/sum(readCount)) * log(readCount/sum(readCount))),
+#     # Simpson diversity (probability that two randomly selected sequences are different)
+#     simpson_diversity = 1 - sum((readCount/sum(readCount))^2),
+#     # Richness (total number of clones)
+#     richness = n(),
+#     # Evenness (how evenly distributed the clones are)
+#     evenness = shannon_diversity / log(richness),
+#     # Total reads for this clone type
+#     total_reads = sum(readCount),
+#     .groups = "drop"
+#   ) %>%
+#   # Filter out samples with very low counts which might bias diversity metrics
+#   filter(total_reads >= 10, richness >= 3)
 
-df_diversity_noIDs <- diversity_by_patient %>% select(!sample, !study_id)
 
-write_delim(df_tcr_prop_noIDs,  file.path(tab_dir, "mixcr", "df_tcr_prop_noIDs.csv"))
-write_delim(df_qc_noIDs, file.path(tab_dir, "mixcr", "df_qc_noIDs.csv"))
-write_delim(df_diversity_noIDs, file.path(tab_dir, "mixcr", "df_diversity_noIDs.csv"))
+# # Remove Identifiers 
+# df_tcr_prop_noIDs <- df_tcr_prop %>% select(!sample)
+
+# df_qc_noIDs <- df_qc %>% 
+#   select(starts_with("cpm_"),tcr_cpm, visit, visit_rel, skin_type, study_period)
+
+# df_diversity_noIDs <- diversity_by_patient %>% select(!sample, !study_id)
+
+# write_delim(df_tcr_prop_noIDs,  file.path(tab_dir, "mixcr", "df_tcr_prop_noIDs.csv"))
+# write_delim(df_qc_noIDs, file.path(tab_dir, "mixcr", "df_qc_noIDs.csv"))
+# write_delim(df_diversity_noIDs, file.path(tab_dir, "mixcr", "df_diversity_noIDs.csv"))
 #-----------------------------------------------------------------
 
 #Import non-GDPR data 

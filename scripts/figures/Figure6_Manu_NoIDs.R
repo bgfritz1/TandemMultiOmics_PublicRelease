@@ -3,76 +3,76 @@
 #======================================================================
 source(paste0(here::here(), "/scripts/00_config.R"))
 
-#Import the necessary data - GDPR Sensitive ---------------------------
-df_alpha <- read_delim(file.path(tab_dir, "micro", "df_alpha_diversity_inclmeta.csv"))
-beta_kmeans <- read_delim(file.path(tab_dir, "micro", "beta_kmeans.csv"))
-df_relabund <- read_delim(file.path(tab_dir, "micro", "micro_relabund.csv"))
-df_beta <- read_delim(file.path(tab_dir, "micro", "df_beta_diversity.csv"))
-asv_taxa <- read_delim(file.path(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
+# #Import the necessary data - GDPR Sensitive ---------------------------
+# df_alpha <- read_delim(file.path(tab_dir, "micro", "df_alpha_diversity_inclmeta.csv"))
+# beta_kmeans <- read_delim(file.path(tab_dir, "micro", "beta_kmeans.csv"))
+# df_relabund <- read_delim(file.path(tab_dir, "micro", "micro_relabund.csv"))
+# df_beta <- read_delim(file.path(tab_dir, "micro", "df_beta_diversity.csv"))
+# asv_taxa <- read_delim(file.path(tab_dir, "01_microbiome_preprocessed_taxa.csv"))
 
-#Get dominant genera and relative abundance
-top_genus_sample <- df_relabund %>% 
-  pivot_longer(
-    starts_with("ASV"), names_to = "ASV", values_to = "rel_abund") %>% 
-  group_by(sample) %>% 
-  slice_max(rel_abund, n = 1) %>%
-  ungroup() %>% 
-  left_join(
-    asv_taxa,
-    by = "ASV"
-  ) %>%
-  select(sample, ASV, Genus, rel_abund)
+# #Get dominant genera and relative abundance
+# top_genus_sample <- df_relabund %>% 
+#   pivot_longer(
+#     starts_with("ASV"), names_to = "ASV", values_to = "rel_abund") %>% 
+#   group_by(sample) %>% 
+#   slice_max(rel_abund, n = 1) %>%
+#   ungroup() %>% 
+#   left_join(
+#     asv_taxa,
+#     by = "ASV"
+#   ) %>%
+#   select(sample, ASV, Genus, rel_abund)
 
-#Get the genera present as the top ASV at least 20 samples
-top_genera <- 
-  top_genus_sample %>% 
-    group_by(Genus) %>% 
-    tally() %>% 
-    arrange(desc(n)) %>% 
-    filter(n>20)
+# #Get the genera present as the top ASV at least 20 samples
+# top_genera <- 
+#   top_genus_sample %>% 
+#     group_by(Genus) %>% 
+#     tally() %>% 
+#     arrange(desc(n)) %>% 
+#     filter(n>20)
 
-top_genus_sample <- top_genus_sample %>% 
-  mutate(
-    top_genus = ifelse(Genus %in% top_genera$Genus, Genus, "Other")
-  )
+# top_genus_sample <- top_genus_sample %>% 
+#   mutate(
+#     top_genus = ifelse(Genus %in% top_genera$Genus, Genus, "Other")
+#   )
 
-# Add beta diversity kmeans clusters, top genera and relabund
-df_alpha <- df_alpha %>% 
-  left_join(beta_kmeans, by = "sample") %>%
-  left_join(top_genus_sample, by = "sample")
+# # Add beta diversity kmeans clusters, top genera and relabund
+# df_alpha <- df_alpha %>% 
+#   left_join(beta_kmeans, by = "sample") %>%
+#   left_join(top_genus_sample, by = "sample")
 
-# Remove IDs from df_alpha 
-df_alpha_noIDs <- df_alpha %>% 
-  select(visit, visit_rel, study_period, skin_type, 
-  cluster, Observed, Shannon, Simpson, top_genus, rel_abund)
+# # Remove IDs from df_alpha 
+# df_alpha_noIDs <- df_alpha %>% 
+#   select(visit, visit_rel, study_period, skin_type, 
+#   cluster, Observed, Shannon, Simpson, top_genus, rel_abund)
 
-# Ensure that the colnames of df_beta and df_alpha$sample are the sample
-if (!all(df_alpha$sample == df_beta$sample)) {
-  stop("ERROR: samples names from df_alpha$sample don't match df_beta$sample")
-}
+# # Ensure that the colnames of df_beta and df_alpha$sample are the sample
+# if (!all(df_alpha$sample == df_beta$sample)) {
+#   stop("ERROR: samples names from df_alpha$sample don't match df_beta$sample")
+# }
 
-if (!all(df_beta$sample == colnames(df_beta)[-1])) {
-  stop("ERROR: samples names from df_alpha$sample don't match df_beta$sample")
-}
+# if (!all(df_beta$sample == colnames(df_beta)[-1])) {
+#   stop("ERROR: samples names from df_alpha$sample don't match df_beta$sample")
+# }
 
-#Remove IDs from beta div data
-df_beta_noIDs <- df_beta[,-1]
-colnames(df_beta_noIDs) <- NULL
+# #Remove IDs from beta div data
+# df_beta_noIDs <- df_beta[,-1]
+# colnames(df_beta_noIDs) <- NULL
 
-# Format the data for the alluvial plot
-df_alluvial_LE <- df_alpha %>% 
-  select(sample, study_id, skin_type, visit, cluster) %>%
-  filter(skin_type == "LE") %>% 
-  mutate(
-    visit = factor(visit, levels = sort(unique(visit))),
-    kmeans_clust = factor(cluster), 
-    anon_study = substr(vapply(study_id, digest::digest, FUN.VALUE = character(1), algo = "sha1"), 1, 12) # vectorized hash per study_id for anonymity
-  ) %>% 
-  select(!study_id)
+# # Format the data for the alluvial plot
+# df_alluvial_LE <- df_alpha %>% 
+#   select(sample, study_id, skin_type, visit, cluster) %>%
+#   filter(skin_type == "LE") %>% 
+#   mutate(
+#     visit = factor(visit, levels = sort(unique(visit))),
+#     kmeans_clust = factor(cluster), 
+#     anon_study = substr(vapply(study_id, digest::digest, FUN.VALUE = character(1), algo = "sha1"), 1, 12) # vectorized hash per study_id for anonymity
+#   ) %>% 
+#   select(!study_id)
 
-write_csv(df_alpha_noIDs, file.path(tab_dir, "micro", "df_alpha_noIDs.csv"))
-write_csv(df_beta_noIDs, file.path(tab_dir, "micro", "df_beta_noIDs.csv"))
-write_csv(df_alluvial_LE, file.path(tab_dir, "micro", "df_alluvial_LE.csv"))
+# write_csv(df_alpha_noIDs, file.path(tab_dir, "micro", "df_alpha_noIDs.csv"))
+# write_csv(df_beta_noIDs, file.path(tab_dir, "micro", "df_beta_noIDs.csv"))
+# write_csv(df_alluvial_LE, file.path(tab_dir, "micro", "df_alluvial_LE.csv"))
 
 #---------------------------------------------------------------------------------
 
