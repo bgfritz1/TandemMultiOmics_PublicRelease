@@ -1,0 +1,41 @@
+Gene,Type,Ensembl_Gene_ID,Function_in_AD
+IL4,Cytokine,ENSG00000113520,Th2 cytokine; promotes IgE class switching and drives allergic inflammation in AD
+IL22,Cytokine,ENSG00000127318, 
+IL13,Cytokine,ENSG00000169194,Th2 cytokine; induces barrier dysfunction and allergic inflammation in AD
+IL5,Cytokine,ENSG00000113525,Th2 cytokine; promotes eosinophil activation and survival in AD
+IL31,Cytokine,ENSG00000156508,Pruritogenic cytokine; mediates itch and inflammation in AD
+IL33,Cytokine,ENSG00000137077,Alarmin; activates Th2 responses and mast cells in AD
+IL10,Cytokine,ENSG00000136634,Anti-inflammatory cytokine; modulates immune response in AD
+IL18,Cytokine,ENSG00000150782,Pro-inflammatory cytokine; elevated in AD skin
+IL1B,Cytokine,ENSG00000125538,Pro-inflammatory cytokine; upregulated in AD lesions
+IL6,Cytokine,ENSG00000136244,Pro-inflammatory cytokine; elevated in AD
+IL12B,Cytokine,ENSG00000113302,Promotes Th1 responses; involved in AD pathogenesis
+IL23A,Cytokine,ENSG00000162594,Promotes Th17 responses; involved in AD inflammation
+IFNG,Cytokine,ENSG00000111537,Th1 cytokine; counter-regulates Th2 inflammation in AD
+TNF,Cytokine,ENSG00000232810,Pro-inflammatory cytokine; involved in skin inflammation in AD
+TSLP,Cytokine,ENSG00000163599,Promotes Th2 responses and dendritic cell activation in AD
+CCL17,Chemokine,ENSG00000102970,Recruits Th2 cells to skin; elevated in AD lesions
+CCL22,Chemokine,ENSG00000108688,Recruits Th2 cells; elevated in AD
+CCL11,Chemokine,ENSG00000172156,Recruits eosinophils; elevated in AD lesions
+CXCL10,Chemokine,ENSG00000169245,Recruits T cells; upregulated in AD inflammation
+CXCL9,Chemokine,ENSG00000138755,Recruits T cells; upregulated in AD
+IL4R,Receptor,ENSG00000077238,Receptor for IL-4/IL-13; mediates Th2 signaling in AD
+IL1RL1,Receptor,ENSG00000115602,Receptor for IL-33; promotes Th2 inflammation in AD
+STAT6,Transcription factor,ENSG00000166888,Transduces IL-4/IL-13 signals; drives Th2 differentiation in AD
+SOCS3,Signaling inhibitor,ENSG00000184557,Negative regulator of cytokine signaling; modulates inflammation in AD
+CARD11,Signaling protein,ENSG00000167286,Regulates NF-κB activation in T cells; associated with AD susceptibility
+MIR155,MicroRNA,ENSG00000234883,Regulates immune cell differentiation and inflammation in AD
+IGHE,Immunoglobulin,ENSG00000211896,Encodes IgE heavy chain; elevated in allergic AD
+FCER1B,Receptor,ENSG00000179639,High-affinity IgE receptor beta chain; involved in allergic inflammation in AD
+DEFB4A,Antimicrobial peptide,ENSG00000164816,Encodes beta-defensin 2; antimicrobial peptide upregulated in AD and response to S. aureus
+DEFB4B,Antimicrobial peptide,ENSG00000239697,Encodes beta-defensin 2 isoform; upregulated in AD and bacterial response
+CAMP,Antimicrobial peptide,ENSG00000164047,Encodes cathelicidin LL-37; antimicrobial peptide induced by bacteria in AD
+S100A8,Antimicrobial protein,ENSG00000143546,Calprotectin subunit; upregulated in AD and response to bacteria
+S100A9,Antimicrobial protein,ENSG00000163220,Calprotectin subunit; upregulated in AD and response to bacteria
+S100A12,Antimicrobial protein,ENSG00000163221,Pro-inflammatory S100 protein; upregulated in AD and bacterial inflammation
+LCN2,Antimicrobial protein,ENSG00000148339,Lipocalin-2; sequesters bacterial siderophores, upregulated in AD
+LTF,Antimicrobial protein,ENSG00000148347,Lactotransferrin; antimicrobial, upregulated in inflamed AD skin
+SLPI,Protease inhibitor,ENSG00000124107,Secretory leukocyte protease inhibitor; antimicrobial and anti-inflammatory in AD
+PI3,Protease inhibitor,ENSG00000124102,Elafin; antimicrobial and anti-inflammatory, upregulated in AD
+REG3A,Antimicrobial protein,ENSG00000169442,Regenerating islet-derived protein 3 alpha; antimicrobial, upregulated in AD
+CXCL8,Chemokine,ENSG00000169429,IL-8; neutrophil chemoattractant, upregulated in AD and bacterial response
