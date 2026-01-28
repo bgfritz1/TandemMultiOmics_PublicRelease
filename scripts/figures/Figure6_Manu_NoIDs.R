@@ -433,6 +433,6 @@ main_figure <- as_ggplot(p.final) +
     y = c(1, 1, 0.75, 0.75, 0.5, 0.5, 0.26)
   )
 
-ggsave(filename = file.path(fig_dir, "Figure6_Manu_NoIDs.png"),
+ggsave(filename = file.path(fig_dir, "Fig6_Manu_NoIDs.png"),
        main_figure, width = 15, height = 20, bg = "white")
   

@@ -600,12 +600,6 @@ lipid_paired <- read_delim(file.path(tab_dir, "lipid", "df_paired_visit_ttest.cs
 lipid_comp_summarized <- read_delim(file.path(tab_dir, "lipid", "df_lipid_comp_summarized.csv"))
 
 #NMF
-nmf_means <- read_delim(file.path(tab_dir, "nmf", "nmf_longitudinal_trends.csv"))
-nmf_relabund_means <- read_delim(file.path(tab_dir, "nmf", "nmf_rel_abund.csv")) %>% 
-  left_join(meta) %>% 
-  group_by(feature, study_period, skin_type) %>% 
-  summarize(mean_relabund = mean(rel_abund), sd_relabund = sd(rel_abund), prcnt_relabund = mean_relabund*100)
-
 nmf_models <- read_delim(file.path(tab_dir, "nmf", "nmf_mixed_effects_results.csv"))
 
 
@@ -770,7 +764,7 @@ summary_go_treat <- df_enrichment %>%
 ```
 
 To capture the temporal gene-expression changes, we performed differential gene-expression 
-analysis on a total of `r nrow(meta %>% filter(analysis == "RNA") %>% distinct(sample))` RNA-sequencing samples 
+analysis on a total of 511 RNA-sequencing samples 
 from lesional, non-lesional, and non-AD skin. Using a DESeq2 model fitted to the full data set, we 
 contrasted lesional and non-lesional skin on each study day to identify significantly differentially-expressed genes (DEGs)
 (Figure `r FormatXrefs("fig:fig-rna")`A). This analysis identified a total of 
@@ -813,15 +807,12 @@ of important immune processes during flare progression.
 cyto_data_noIDs <- read_delim(file.path(tab_dir, "cyto", "cyto_data_noIDs.csv"))
 model_results <- read_delim(file.path(tab_dir, "cyto", "model_results.csv"))
 
-n_cytotapes_ad <- length(grep("TM_[0-9]+_[0-9]+_CYTO_(LE)|(NL)", unique(df_cyto$sample)))
-n_cytotapes_control <- length(grep("TM_[0-9]+R_[0-9]+_CYTO_SK", unique(df_cyto$sample)))
-
 ```
 
 We further examined the concentrations of `r length(unique(cyto_data_noIDs %>% pull(feature)))` cytokines 
-(`r paste0(unique(df_cyto$feature), collapse = ", ")`) 
-in `r n_cytotapes_ad` skin tape-strips collected daily from the lesional and non-lesional skin 
-of AD participants during the flare and treatment periods as well as `r n_cytotapes_control` 
+(`r paste0(unique(cyto_data_noIDs$feature), collapse = ", ")`) 
+in 816 skin tape-strips collected daily from the lesional and non-lesional skin 
+of AD participants during the flare and treatment periods as well as 40 
 tape-strips from matched, healthy-skin controls. The majority of cytokines were detectable in all 
 samples - especially in lesional skin. However, cytokines 
 such as Il-31, MIP-3$\alpha$, IP-10, and MDC often fell below the limit of detection in 
@@ -1529,43 +1520,7 @@ Table 2: Summary statistics of study cohort
 
 library(gtsummary)
 
-#Code to Generate the cohort stats
-cohort_table <- meta_general %>% 
-  mutate(
-    Gender = factor(gender, levels = c(1,2), labels = c("Female", "Male")),
-    'Diagnosed Allergy' = factor(diag.allergy, levels = c(0,1), labels = c("No", "Yes")), 
-    'Diagnosed Asthma' = factor(diag.astma, levels = c(0,1), labels = c("No", "Yes")),
-    'Diagnosed Hay Fever' = factor(diag.hayfever, levels = c(0,1), labels = c("No", "Yes")), 
-    'Filaggrin Mutation' = factor(diag.flg, levels = c(0,1,2,3), 
-    labels = c(NA, "Homozygote", "Heterozygote", "No Mutation")),
-    "Use of Skin Cream" = factor(moist, levels = c(0,1), labels = c("No", "Yes")), 
-    "How Often (Skin Cream)" = factor(moist_time, levels = c(1:7), labels = c(
-      "Every day", 
-      "Every 2nd day", 
-      "2x per wk", 
-      "1x per wk", 
-      "A few times per month", 
-      "Rarely", 
-      "Never"
-    )), 
-    ) %>% 
-  rename("Body Mass Index (BMI)" = BMI) %>% 
-  droplevels()
-
-tbl_summary<-
-  tbl_summary(
-    cohort_table, 
-    include = c(
-      "Gender", "Body Mass Index (BMI)", "Diagnosed Allergy", "Diagnosed Asthma", "Diagnosed Hay Fever", "Use of Skin Cream"), 
-    type = list(c("Diagnosed Allergy", "Diagnosed Asthma", "Diagnosed Hay Fever", "Use of Skin Cream") ~ "categorical"),
-    by = participant_type) %>%
-    modify_header(
-        stat_1 = "**AD** (N = {n})",
-        stat_2 = "**Control** (N = {n})"
-    ) %>% 
-    modify_spanning_header(all_stat_cols() ~ "**Study Group**") %>% 
-    as_tibble() %>% 
-    mutate(across(everything(), ~replace_na(.x, "")))
+tbl_summary <- read_delim(file.path(tab_dir, "01_metadata_cohortTable.csv"))
 
 kable(tbl_summary, format = "markdown")
 ```
