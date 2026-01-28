@@ -196,12 +196,52 @@ meta_inclusion %>%
 
 write_csv(tbl_general, file.path(tab_dir, "01_metadata_general.csv"))
 
+# Make cohort information table 
+
+#Code to Generate the cohort stats
+cohort_table <- tbl_general %>% 
+  mutate(
+    Gender = factor(gender, levels = c(1,2), labels = c("Female", "Male")),
+    'Diagnosed Allergy' = factor(diag.allergy, levels = c(0,1), labels = c("No", "Yes")), 
+    'Diagnosed Asthma' = factor(diag.astma, levels = c(0,1), labels = c("No", "Yes")),
+    'Diagnosed Hay Fever' = factor(diag.hayfever, levels = c(0,1), labels = c("No", "Yes")), 
+    'Filaggrin Mutation' = factor(diag.flg, levels = c(0,1,2,3), 
+    labels = c(NA, "Homozygote", "Heterozygote", "No Mutation")),
+    "Use of Skin Cream" = factor(moist, levels = c(0,1), labels = c("No", "Yes")), 
+    "How Often (Skin Cream)" = factor(moist_time, levels = c(1:7), labels = c(
+      "Every day", 
+      "Every 2nd day", 
+      "2x per wk", 
+      "1x per wk", 
+      "A few times per month", 
+      "Rarely", 
+      "Never"
+    )), 
+    ) %>% 
+  rename("Body Mass Index (BMI)" = BMI) %>% 
+  droplevels()
+
+tbl_summary<-
+  tbl_summary(
+    cohort_table, 
+    include = c(
+      "Gender", "Body Mass Index (BMI)", "Diagnosed Allergy", "Diagnosed Asthma", "Diagnosed Hay Fever", "Use of Skin Cream"), 
+    type = list(c("Diagnosed Allergy", "Diagnosed Asthma", "Diagnosed Hay Fever", "Use of Skin Cream") ~ "categorical"),
+    by = participant_type) %>%
+    modify_header(
+        stat_1 = "**AD** (N = {n})",
+        stat_2 = "**Control** (N = {n})"
+    ) %>% 
+    modify_spanning_header(all_stat_cols() ~ "**Study Group**") %>% 
+    as_tibble() %>% 
+    mutate(across(everything(), ~replace_na(.x, "")))
 
 ## Export Cleaned Data ---------------------------------------------------------
 
 # Metadata
 write_csv(meta_inclusion, file.path(tab_dir, "01_meta_inclusion.csv"))
 write_csv(meta_sample, file.path(tab_dir, "01_metadata_samples.csv"))
+write_csv(tbl_summary, file.path(tab_dir, "01_metadata_cohortTable.csv"))
 
 #TLSS, EASI, POEM, ITCH
 write_csv(tlss_all, file.path(tab_dir, "01_df_tlss_region.csv"))
