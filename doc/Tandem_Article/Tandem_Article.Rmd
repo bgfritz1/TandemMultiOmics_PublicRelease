@@ -601,7 +601,7 @@ lipid_comp_summarized <- read_delim(file.path(tab_dir, "lipid", "df_lipid_comp_s
 
 #NMF
 nmf_means <- read_delim(file.path(tab_dir, "nmf", "nmf_longitudinal_trends.csv"))
-nmf_relabund_means <- read_delim(file.path(tab_dir, "nmf", "nmf/nmf_rel_abund.csv")) %>% 
+nmf_relabund_means <- read_delim(file.path(tab_dir, "nmf", "nmf_rel_abund.csv")) %>% 
   left_join(meta) %>% 
   group_by(feature, study_period, skin_type) %>% 
   summarize(mean_relabund = mean(rel_abund), sd_relabund = sd(rel_abund), prcnt_relabund = mean_relabund*100)
@@ -1341,7 +1341,12 @@ fig.severity.cap <- LatexToWordCaption(fig.severity.cap)
 
 ```
 ```{r fig-severity, message=F, echo=F, fig.cap=fig.severity.cap, out.width="1\\linewidth"}
-knitr::include_graphics(file.path(here::here(), "/results/generated_figures/tlss/Fig1_Final.png"))
+
+knitr::include_graphics(file.path(fig_dir, "Fig1_Manu_NoIDs.png")) #no GDPR 
+
+#knitr::include_graphics(file.path(fig_dir, "tlss", "Fig1_Final.png")) #GDPR
+
+
 ```
 
 \newpage 
@@ -1366,7 +1371,11 @@ fig_barrier_cap <- LatexToWordCaption(fig_barrier_cap)
 ```
 
 ```{r fig-barrier, message=F, echo=F, fig.cap=fig_barrier_cap, out.width="1\\linewidth"}
-knitr::include_graphics(file.path(here::here(), "/results/generated_figures/skin_barrier_figure.png"))
+
+knitr::include_graphics(file.path(fig_dir, "Fig2_Manu_NoIDs.png")) #no GDPR 
+
+#knitr::include_graphics(file.path(here::here(), "/results/generated_figures/skin_barrier_figure.png")) #GDPR
+
 ```
 
 \newpage
@@ -1391,7 +1400,9 @@ cap_rna_figure <- LatexToWordCaption(cap_rna_figure)
 
 ```{r fig-rna, message=F, echo=F,fig.cap=cap_rna_figure, out.width="1\\linewidth" }
 
-knitr::include_graphics(file.path(here::here(),"/results/generated_figures/Fig3_final.png"))
+knitr::include_graphics(file.path(fig_dir, "Fig3_Manu_NoIDs.png")) #no GDPR 
+
+#knitr::include_graphics(file.path(here::here(),"/results/generated_figures/Fig3_final.png")) #GDPR
 
 ```
 
@@ -1417,7 +1428,11 @@ cap_plt_unresponsive <- LatexToWordCaption(cap_plt_unresponsive)
 ```{r plt-unresponsive, message=F, echo=F,fig.cap=cap_plt_unresponsive, out.width="1\\linewidth" }
 
 # Plot of Unresponsive RNA features ------------------------------------
-knitr::include_graphics(file.path(here::here(), "scratch/rna_fig_treat.png"))
+
+knitr::include_graphics(file.path(fig_dir, "Fig4_Manu_NoIDs.png")) #no GDPR 
+
+
+#knitr::include_graphics(file.path(here::here(), "scratch/rna_fig_treat.png")) #GDPR
 
 ```
 
@@ -1447,7 +1462,10 @@ cap_plt_immune <- LatexToWordCaption(cap_plt_immune)
 
 ```{r plt-immune, message=F, echo=F,fig.cap=cap_plt_immune, out.width="1\\linewidth" }
 
-knitr::include_graphics(file.path(fig_dir, "mixcr", "Main_TCR_Analysis_Figure.png"), auto_pdf = FALSE)
+
+knitr::include_graphics(file.path(fig_dir, "Fig5_Manu_NoIDs.png")) #no GDPR 
+
+#knitr::include_graphics(file.path(fig_dir, "mixcr", "Main_TCR_Analysis_Figure.png"), auto_pdf = FALSE) #GDPR
 
 ```
 
@@ -1470,7 +1488,11 @@ fig_microbiome_cap <- LatexToWordCaption(fig_microbiome_cap)
 ```
 
 ```{r fig-microbiome, message = F, echo = F, fig.cap = fig_microbiome_cap, out.width="1\\linewidth"}
-knitr::include_graphics(file.path(fig_dir, "microbiome", "Figure2ALTERNATIVE_Microbiome_Clustering.png"))
+
+knitr::include_graphics(file.path(fig_dir, "Fig6_Manu_NoIDs.png")) #no GDPR 
+
+#knitr::include_graphics(file.path(fig_dir, "microbiome", "Figure2ALTERNATIVE_Microbiome_Clustering.png")) #GDPR
+
 ```
 
 \newpage
@@ -1490,7 +1512,10 @@ cap_plt_staph_tlss <- LatexToWordCaption(cap_plt_staph_tlss)
 ```
 
 ```{r plt-staph-tlss, message=F, echo=F, fig.cap=cap_plt_staph_tlss, out.width="1\\linewidth"}
-knitr::include_graphics(file.path(fig_dir, "Fig6_Final.png"))
+
+knitr::include_graphics(file.path(fig_dir, "Fig7_Manu_NoIDs.png")) #no GDPR 
+
+#knitr::include_graphics(file.path(fig_dir, "Fig6_Final.png")) #GDPR
 ```
 
 \newpage
