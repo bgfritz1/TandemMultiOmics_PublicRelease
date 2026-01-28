@@ -1,0 +1,19 @@
+**Characteristic**,**AD** (N = 41),**Control** (N = 41)
+Gender,,
+Female,26 (63%),26 (63%)
+Male,15 (37%),15 (37%)
+Body Mass Index (BMI),"22.77 (21.19, 24.57)","22.84 (21.24, 24.44)"
+Unknown,3,1
+Diagnosed Allergy,,
+No,17 (41%),39 (95%)
+Yes,24 (59%),2 (4.9%)
+Diagnosed Asthma,,
+No,27 (66%),37 (93%)
+Yes,14 (34%),3 (7.5%)
+Unknown,0,1
+Diagnosed Hay Fever,,
+No,26 (63%),38 (93%)
+Yes,15 (37%),3 (7.3%)
+Use of Skin Cream,,
+No,1 (2.4%),23 (56%)
+Yes,40 (98%),18 (44%)
