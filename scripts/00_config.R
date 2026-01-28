@@ -1946,4 +1946,35 @@ generateVenndiagram <- function(de_res, visits, out_dir, out_name, label_size=8,
   return(final_plot)
 }
 
+generate_heatmap <- function(data, column_title, name, cluster_cols = FALSE, 
+                             cluster_rows = FALSE, row_clust_method = "ward.D2", 
+                             fontsize = 8, color_scheme = c("#56B1F7", "#FEE08B", "#D73027"), 
+                             column_title_rot = 35,
+                             split_rows = NULL, num_breaks = 10, show_heatmap_legend = TRUE, cor_mat = FALSE) {
+  max_value <- max(data, na.rm = TRUE)
+  min_value <- min(data, na.rm = TRUE)
+  
+  # Create evenly spaced breakpoints for better color resolution
+  break_points <- seq(min_value, max_value, length.out = num_breaks)
+  
+  if(isTRUE(cor_mat)) {break_points <- seq(-1, 1, length.out = num_breaks)}
+  
+  # Adjust the color scheme to match the number of breakpoints
+  # Interpolate the color palette to match the number of breaks
+  color_function <- circlize::colorRamp2(break_points, grDevices::colorRampPalette(color_scheme)(num_breaks))
+  
+  ComplexHeatmap::Heatmap(as.matrix(data), 
+                          column_title = column_title, 
+                          column_title_rot = column_title_rot,
+                          name = name,
+                          cluster_columns = cluster_cols, 
+                          cluster_rows = cluster_rows, 
+                          clustering_method_rows = row_clust_method, 
+                          row_names_gp = gpar(fontsize = fontsize), 
+                          column_names_rot = 75,
+                          column_names_gp = gpar(fontsize = fontsize), 
+                          col = color_function,
+                          show_heatmap_legend = show_heatmap_legend,
+                          split = split_rows)
+}
 
