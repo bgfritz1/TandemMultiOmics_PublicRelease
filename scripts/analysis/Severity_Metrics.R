@@ -73,6 +73,8 @@ analyze_TLSS <- function(meta, n_clust_tlss = 3, imputeID9and23=FALSE, out_dir =
       total_change = visit_10 - visit_1,
       total_pct_change = (visit_10 - visit_1) / visit_1 * 100
     )
+
+    results$df_tlss_change_noID <- results$df_tlss_change %>% select(!study_id)
   
   # Identify Longitudinal Clusters - Total TLSS ---------------------
 
@@ -199,5 +201,45 @@ analyze_EASI <- function(meta){
 }
 
 #Main -------------------------------------------------------------
+
 tlss_results <- analyze_TLSS(meta, imputeID9and23 = TRUE, out_dir = file.path(tab_dir, "tlss"))
 
+
+# Also add POEM and Itch analysis 
+
+itch <- read_delim(file.path(tab_dir, "01_df_itch.csv"))
+poem <- read_delim(file.path(tab_dir, "01_df_poem.csv"))
+
+# poem
+poem_ttest <- t.test(poem$`01`, poem$`10`, paired = T)
+
+# itch - quick lmer models 
+
+itch <- read_delim(file.path(tab_dir, "01_df_itch.csv")) %>% 
+  pivot_longer(!study_id, names_sep = "_", names_to = c(NA, "visit"), values_to = "itch_score") %>% 
+  mutate(
+    visit = as.numeric(visit),
+    study_period = case_when(
+      visit <= 5 ~ "flare", 
+      visit > 5 ~ "treatment"
+    ), 
+    visit_rel = case_when(
+      study_period == "flare" ~ visit - 1, 
+      study_period == "treatment" ~ visit - 6, 
+    )
+  )
+
+#Models
+lm1 <- lmerTest::lmer(itch_score ~ visit_rel + (1|study_id), itch %>% filter(study_period == "flare"))
+lm2 <- lmerTest::lmer(itch_score ~ visit_rel + (1|study_id), itch %>% filter(study_period == "treatment"))
+
+# POEM: paired t-test summary
+poem_res <- broom::tidy(poem_ttest)
+readr::write_csv(poem_res, file.path(tab_dir, "tlss", "poem_ttest.csv"))
+
+# ITCH: model fixed-effect summaries and full models as RDS
+lm1_fixed <- broom.mixed::tidy(lm1, effects = "fixed", conf.int = TRUE)
+lm2_fixed <- broom.mixed::tidy(lm2, effects = "fixed", conf.int = TRUE)
+
+readr::write_csv(lm1_fixed, file.path(tab_dir, "tlss", "itch_flare_lmer_fixed.csv"))
+readr::write_csv(lm2_fixed, file.path(tab_dir, "tlss", "itch_treat_lmer_fixed.csv"))

@@ -215,6 +215,19 @@ lipid_ra <- df_lipid_classes %>%
 
 write_csv(lipid_ra, file.path(tab_dir, "lipid", "df_lipid_relabund.csv"))
 
+
+#Lipid summary 
+
+lipid_comp_summarized <-  lipid_ra %>% 
+    left_join(meta) %>% 
+  group_by(skin_type, visit, class) %>% 
+  summarize(
+    mean_relabund = mean(rel_abund), 
+    sd_relabund = sd(rel_abund)
+  )
+
+write_csv(lipid_comp_summarized, file.path(tab_dir, "lipid", "df_lipid_comp_summarized.csv"))
+
 # Run ADONIS analysis twice: once with visit 01 as reference, once with visit 05
 run_adonis_by_ref <- function(ref_visit) {
   lipid_ra_wide <- lipid_ra %>%

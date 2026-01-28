@@ -556,48 +556,18 @@ included in this article is accessible at https://github.com/bgfritz1/Tandem_Mul
 
 ## Study group displays optimal flare progression and resolves with TCS treatment
 
-```{r cohort-info, include=F}
-meta_general <- read_delim(file.path(tab_dir, "01_metadata_general.csv"))
-meta <- read_delim(file.path(tab_dir, "01_metadata_samples.csv"))
-
-```
-
 ```{r tlss-models, include=F}
 
 df_tlss_stats <- read_delim(file.path(tab_dir, "tlss", "df_tlss_stats.csv"))
-df_tlss_responses <- read_delim(file.path(tab_dir, "tlss", "df_tlss_response.csv"))
+df_tlss_responses <- read_delim(file.path(tab_dir, "tlss", "df_tlss_response_noID.csv"))
 df_tlss_change <- read_delim(file.path(tab_dir, "tlss", "df_tlss_change.csv"))
 ```
 ```{r dlqi-poem-itch}
-itch <- read_delim(file.path(tab_dir, "01_df_itch.csv"))
-poem <- read_delim(file.path(tab_dir, "01_df_poem.csv"))
-
-# poem
-poem_ttest <- t.test(poem$`01`, poem$`10`, paired = T)
-
-# itch - quick lmer models 
-
-itch <- read_delim(file.path(tab_dir, "01_df_itch.csv")) %>% 
-  pivot_longer(!study_id, names_sep = "_", names_to = c(NA, "visit"), values_to = "itch_score") %>% 
-  mutate(
-    visit = as.numeric(visit),
-    study_period = case_when(
-      visit <= 5 ~ "flare", 
-      visit > 5 ~ "treatment"
-    ), 
-    visit_rel = case_when(
-      study_period == "flare" ~ visit - 1, 
-      study_period == "treatment" ~ visit - 6, 
-    )
-  )
-
-#Models
-lm1 <- lmerTest::lmer(itch_score ~ visit_rel + (1|study_id), itch %>% filter(study_period == "flare"))
-lm2 <- lmerTest::lmer(itch_score ~ visit_rel + (1|study_id), itch %>% filter(study_period == "treatment"))
+poem_paired <- read_delim(file.path(tab_dir, "tlss", "poem_ttest.csv"))
+itch_treat <- read_delim(file.path(tab_dir, "tlss", "itch_treat_lmer_fixed.csv"))
 
 ```
-This study included `r nrow(meta_general %>% filter(participant_type == "ad"))` adults with AD and 
-`r nrow(meta_general %>% filter(participant_type == "control"))` matched controls. A summary of 
+This study included 41 adults with AD and 41 matched controls. A summary of 
 the study design is presented in Figure `r FormatXrefs("fig:fig-severity")`A. The median age of participants in both the AD and 
 control study groups 24 years, respectively, with each group containing 26 females and 15 males. 
 Further summary statistics are presented in Table 2.     
@@ -619,40 +589,25 @@ Throughout the treatment period, all but one participant responded to treatment 
 ended the study with a TLSS ≤ 3. The mean reduction in TLSS severity after treatment 
 was `r abs(round(mean(df_tlss_change$treat_pct_change, na.rm = T),2))` ± `r round(sd(df_tlss_change$treat_pct_change, na.rm = T),1)` %.
 Participants also demonstrated a significant reduction in POEM index and Itch during treatment, 
-with a mean reduction of ~ 7 (P < 0.005) in POEM and 
-and ~3 in Itch index by the end of Phase II.  
+with a mean reduction of ~`r abs(round(poem_paired$estimate, 2))` (`r format_pval(poem_paired$p.value)`) in POEM 
+and `r abs(round(itch_treat %>% filter(term == "visit_rel") %>% pull(estimate) * 5 , 0))` 
+(`r format_pval(itch_treat %>% filter(term == "visit_rel") %>% pull(p.value))`) in Itch index by the end of Phase II.  
 
 ## RNA-seq, lipid, and NMF characterization of the skin barrier during AD flare and treatment
 ```{r barrier}
 
-lipid_paired <- read_delim(file.path(here::here(), "results/generated_data/lipid", "df_paired_visit_ttest.csv"))
-lipid_composition <- read_delim(file.path(here::here(), "results/generated_data/lipid/", "df_lipid_relabund.csv")) %>% 
-  left_join(meta)
-
-lipid_comp_summarized <- lipid_composition %>% 
-  group_by(skin_type, visit, class) %>% 
-  summarize(
-    mean_relabund = mean(rel_abund), 
-    sd_relabund = sd(rel_abund)
-  )
+lipid_paired <- read_delim(file.path(tab_dir, "lipid", "df_paired_visit_ttest.csv"))
+lipid_comp_summarized <- read_delim(file.path(tab_dir, "lipid", "df_lipid_comp_summarized.csv"))
 
 #NMF
-nmf_means <- read_delim(file.path(here::here(), "results/generated_data/nmf/nmf_longitudinal_trends.csv"))
-nmf_relabund_means <- read_delim(file.path(here::here(), "results/generated_data/nmf/nmf_rel_abund.csv")) %>% 
+nmf_means <- read_delim(file.path(tab_dir, "nmf", "nmf_longitudinal_trends.csv"))
+nmf_relabund_means <- read_delim(file.path(tab_dir, "nmf", "nmf/nmf_rel_abund.csv")) %>% 
   left_join(meta) %>% 
   group_by(feature, study_period, skin_type) %>% 
   summarize(mean_relabund = mean(rel_abund), sd_relabund = sd(rel_abund), prcnt_relabund = mean_relabund*100)
+
 nmf_models <- read_delim(file.path(tab_dir, "nmf", "nmf_mixed_effects_results.csv"))
 
-#Quick comparison nmf vs healthy controls 
-nmf <- read_delim(file.path(tab_dir, "01_nmf_preprocessed.csv")) %>% 
-  select(Study_ID, totalNMF_corrected)  %>% 
-  left_join(meta, by = c("Study_ID" = "sample")) %>% 
-  filter(skin_type == "SK") %>% 
-  summarize(
-    mean = mean(totalNMF_corrected), 
-    sd = sd(totalNMF_corrected)
-  )
 nmf_vs_nonAD <- 
 nmf_means %>%
   filter(feature == "totalNMF") %>%
@@ -667,7 +622,7 @@ nmf_means %>%
 
 
 #RNA - Note only 82 of the 90 genes were analyzed because some were removed because of extremely low counts during preprocessing
-rna_barrier <- read_delim(file.path(here::here(), "results/generated_data/rna_seq/df_barrier_genes.csv"))
+rna_barrier <- read_delim(file.path(tab_dir, "rna_seq", "df_barrier_genes.csv"))
 n_sig_flare <- sum(!is.na(rna_barrier$flare_group))
 
 ```
@@ -878,9 +833,7 @@ of important immune processes during flare progression.
 ```{r cytokine, echo=FALSE, message=FALSE, include=FALSE, results='hide'}
 
 # Import Cytokine Data 
-
-df_cyto <- read_delim(file.path(tab_dir, "cyto", "cyto_preprocessed_long.csv"))
-df_cyto_qual <- read_delim(file.path(tab_dir, "cyto", "cytokine_quality.csv"))
+cyto_data_noIDs <- read_delim(file.path(tab_dir, "cyto", "cyto_data_noIDs.csv"))
 model_results <- read_delim(file.path(tab_dir, "cyto", "model_results.csv"))
 
 n_cytotapes_ad <- length(grep("TM_[0-9]+_[0-9]+_CYTO_(LE)|(NL)", unique(df_cyto$sample)))
@@ -888,7 +841,7 @@ n_cytotapes_control <- length(grep("TM_[0-9]+R_[0-9]+_CYTO_SK", unique(df_cyto$s
 
 ```
 
-We further examined the concentrations of `r length(unique(df_cyto %>% pull(feature)))` cytokines 
+We further examined the concentrations of `r length(unique(cyto_data_noIDs %>% pull(feature)))` cytokines 
 (`r paste0(unique(df_cyto$feature), collapse = ", ")`) 
 in `r n_cytotapes_ad` skin tape-strips collected daily from the lesional and non-lesional skin 
 of AD participants during the flare and treatment periods as well as `r n_cytotapes_control` 
@@ -1005,47 +958,18 @@ enriched again in lesional skin, despite steroid treatment.
 # Longitudinal Changes in T-Cell Repertoires
 
 ```{r tcr-stats, echo = F, message = F}
-tcr_stats <- read_delim(file.path(base_dir, "data", "mixcr", "df_mixcr_qc.csv")) %>% 
-  mutate(tcr_cpm =  (n_aligned / n_processed) * 1e6)
+
+#Import TCR res data
 
 tcr_models <- read_delim(file.path(tab_dir, "mixcr", "tcr_abundance_model_results.csv"))
-tcr_chains <- read_delim(file.path(tab_dir, "mixcr", "tcr_chain_counts_df.csv"))
-
 tcr_diversity <- read_delim(file.path(tab_dir, "mixcr", "tcr_diversity_model_results.csv"))
+t_test_results <- read_delim(file.path(tab_dir, "mixcr", "ttest_results.csv"))
 
-# Quick paired t-test 
-
-rna_key <- read_delim(file.path(here::here(), "data/rna_sample_key.tsv"))
-
-dat1 <- tcr_stats %>% 
-  select(sample, tcr_cpm) %>% 
-  left_join(rna_key, by = c("sample" = "rna_seq_id")) %>% 
-  separate_wider_delim(sample_id, delim = "-", names = c(NA, "study_id", "visit", NA, "skin_type")) %>% 
-  filter(skin_type %in% c("LE", "NL"))
-
-df_diff <- dat1 %>%
-  select(study_id, visit, skin_type, tcr_cpm) %>%
-  pivot_wider(names_from = skin_type, values_from = tcr_cpm) %>%
-  mutate(diff_LE_NL = LE - NL)
-
-# Assuming df_diff is as previously created
-t_test_results <- df_diff %>%
-  group_by(visit) %>%
-  filter(!is.na(LE) & !is.na(NL)) %>%
-  summarise(
-    t_test = list(t.test(LE, NL, paired = TRUE)),
-    .groups = "drop"
-  ) %>%
-  mutate(
-    p.value = map_dbl(t_test, "p.value"),
-    statistic = map_dbl(t_test, "statistic"), 
-    padj = p.adjust(p.value)
-  )
 ```
 
 Given that AD is often driven by dysregulation of T-cell responses, we investigated longitudinal and 
 skin-type specific effects on the T-cell receptor (TCR) repertoire. Across all samples, the median number 
-of reads aligning to TCR regions was `r median(tcr_stats$n_aligned)` reads. Lesional skin demonstrated 
+of reads aligning to TCR regions was 756 reads. Lesional skin demonstrated 
 a small, but significantly significant increase in the number of reads aligning to 
 TCR regions per million reads sequenced (CPM) 
 (`r format_pval(tcr_models %>% filter(period == "flare", term == "skin_typeNL") %>% pull(p.value))`) 
@@ -1075,9 +999,6 @@ decreased during the treatment period (Figure `r FormatXrefs("fig:plt-immune")`D
 # AD patients stratify by distinct microbial profiles, which correlate to flare progression
 
 ```{r microbiome-results, echo = F, message = F, results='hide'}
-micro_raw <- read_rds(file.path(tab_dir, "01_microbiome_raw.rds"))
-micro <- read_rds(file.path(tab_dir, "01_microbiome_preprocessed.rds"))
-
 # Import microbiome analysis results
 alpha_models <- read_delim(file.path(tab_dir, "micro", "alpha_model_summary.csv"))
 cluster_associations <- read_delim(file.path(tab_dir, "micro", "cluster_associations.csv"))
@@ -1086,6 +1007,7 @@ top_taxa_cluster <- read_delim(file.path(tab_dir, "micro", "top_taxa_cluster.csv
 tlss_model_summary <- read_delim(file.path(tab_dir, "micro", "tlss_model_summary.csv"))
 alpha_models_cluster <- read_delim(file.path(tab_dir, "micro", "alpha_model_summary_byCluster.csv"))
 alpha_model_stats <- read_delim(file.path(tab_dir, "micro", "alpha_model_combined_stats.csv"))
+
 # Calculate top taxa percentages for each cluster
 cluster_1_staph <- top_taxa_cluster %>% 
   filter(cluster == 1, grepl("Staphylococcus", bac_name)) %>% 
@@ -1126,25 +1048,11 @@ tlss_flare_slopes <- tlss_model_summary %>%
 ```
 
 To examine longitudinal microbiome changes associated with AD flare and treatment, we 
-analyzed data from `r meta %>% 
-    filter(analysis=="16S" & !study_period == "control" & skin_type %in% c("LE", "NL")) %>% 
-    pull(sample) %>% unique() %>% length()` 
-  samples of lesional and non-lesional skin from 
-  `r meta %>% 
-    filter(analysis=="16S" & !study_period == "control" & skin_type %in% c("LE", "NL")) %>% 
-    pull(study_id) %>% unique() %>% length()`
-   adults with AD. We also sequenced
-  `r meta %>% 
-    filter(skin_type %in% c("NS")) %>% 
-    pull(sample) %>% unique() %>% length()`
-  nasal swabs (NS) from the same AD patients as well as single samples of non-lesional skin from 
-  `r meta %>% 
-    filter(skin_type %in% c("SK")) %>% 
-    pull(study_id) %>% unique() %>% length()` 
-mathed skin healthy controls (age- and gender-matched to AD patients). The samples had a median of `r comma(median(rowSums(otu_table(micro_raw))))` 
-reads from `r comma(length(taxa_names(micro_raw)))` taxa prior 
-to filtering, which was reduced to `r comma(median(rowSums(otu_table(micro))))` reads per sample from `r comma(length(taxa_names(micro)))` 
-taxa after filtering low-abundance taxa.
+analyzed data from 775 samples of lesional and non-lesional skin from 
+41 adults with AD. We also sequenced 76 nasal swabs (NS) from the same AD patients as well as single samples of non-lesional skin from 
+41 mathed skin healthy controls (age- and gender-matched to AD patients). The samples had a median of 85,283 
+reads from 93,101 taxa prior to filtering, which was reduced to 82,725 reads per sample 
+from 3,597 taxa after filtering low-abundance taxa.
 
 We first hypothesized that alpha diversity would decrease during flare and increase during 
 treatment in lesional skin, while non-lesional skin would remain constant. To test 

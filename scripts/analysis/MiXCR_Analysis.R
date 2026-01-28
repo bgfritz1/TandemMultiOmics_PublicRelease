@@ -306,8 +306,40 @@ diversity_model_results <- lapply(names(diversity_models), function(clone_type) 
   return(results)
 }) %>% bind_rows()
 
+# Paired T-test for manuscript 
+
+rna_key <- read_delim(file.path(here::here(), "data/rna_sample_key.tsv"))
+
+dat1 <- read_delim(file.path(base_dir, "data", "mixcr", "df_mixcr_qc.csv")) %>% 
+  mutate(tcr_cpm =  (n_aligned / n_processed) * 1e6) %>%
+  select(sample, tcr_cpm) %>% 
+  left_join(rna_key, by = c("sample" = "rna_seq_id")) %>% 
+  separate_wider_delim(sample_id, delim = "-", names = c(NA, "study_id", "visit", NA, "skin_type")) %>% 
+  filter(skin_type %in% c("LE", "NL"))
+
+df_diff <- dat1 %>%
+  select(study_id, visit, skin_type, tcr_cpm) %>%
+  pivot_wider(names_from = skin_type, values_from = tcr_cpm) %>%
+  mutate(diff_LE_NL = LE - NL)
+
+# Assuming df_diff is as previously created
+t_test_results <- df_diff %>%
+  group_by(visit) %>%
+  filter(!is.na(LE) & !is.na(NL)) %>%
+  summarise(
+    t_test = list(t.test(LE, NL, paired = TRUE)),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    p.value = map_dbl(t_test, "p.value"),
+    statistic = map_dbl(t_test, "statistic"), 
+    padj = p.adjust(p.value)
+  )
+
+
 # Save model results
 write_csv(diversity_model_results, file.path(tab_dir, "mixcr", "tcr_diversity_model_results.csv"))
+write_csv(t_test_results,  file.path(tab_dir, "mixcr", "ttest_results.csv"))
 
 # IMPROVED VISUALIZATIONS -----------------------------------------------------
 
