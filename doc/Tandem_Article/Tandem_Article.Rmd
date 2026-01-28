@@ -599,27 +599,6 @@ and `r abs(round(itch_treat %>% filter(term == "visit_rel") %>% pull(estimate) *
 lipid_paired <- read_delim(file.path(tab_dir, "lipid", "df_paired_visit_ttest.csv"))
 lipid_comp_summarized <- read_delim(file.path(tab_dir, "lipid", "df_lipid_comp_summarized.csv"))
 
-#NMF
-nmf_means <- read_delim(file.path(tab_dir, "nmf", "nmf_longitudinal_trends.csv"))
-nmf_relabund_means <- read_delim(file.path(tab_dir, "nmf", "nmf_rel_abund.csv")) %>% 
-  left_join(meta) %>% 
-  group_by(feature, study_period, skin_type) %>% 
-  summarize(mean_relabund = mean(rel_abund), sd_relabund = sd(rel_abund), prcnt_relabund = mean_relabund*100)
-
-nmf_models <- read_delim(file.path(tab_dir, "nmf", "nmf_mixed_effects_results.csv"))
-
-nmf_vs_nonAD <- 
-nmf_means %>%
-  filter(feature == "totalNMF") %>%
-  mutate(
-    t_stat = (mean_conc - nmf$mean) / (sd_conc / sqrt(41)),
-    p_value = 2 * pt(-abs(t_stat), df = n_samples)
-  ) %>% 
-  mutate(
-    padj = p.adjust(p_value)
-  ) %>% 
-  filter(padj<0.05)
-
 
 #RNA - Note only 82 of the 90 genes were analyzed because some were removed because of extremely low counts during preprocessing
 rna_barrier <- read_delim(file.path(tab_dir, "rna_seq", "df_barrier_genes.csv"))
