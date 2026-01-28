@@ -4,6 +4,30 @@
 source(paste0(here::here(), "/scripts/00_config.R"))
 
 
+#Import GDPR sensitive data --------------------------------------------------------
+# cyto_data <- read_delim(file.path(tab_dir, "cyto", "cyto_preprocessed_long.csv"))
+# meta <- read_delim(file.path(tab_dir, "01_metadata_samples.csv"))
+
+# cyto_data_noIDs <- cyto_data %>% 
+#   left_join(meta, by = "sample") %>% 
+#   select(feature, skin_type, visit, conc)
+
+# cyto_wide_noIDs <- cyto_data %>%
+#   left_join(meta, by = "sample") %>%
+#   filter(skin_type %in% c("LE", "NL")) %>%
+#   select(sample, feature, conc, skin_type, study_period) %>%
+#   pivot_wider(names_from = feature, values_from = conc, values_fill = 0) %>%
+#   select(!sample)
+
+# write_csv(cyto_data_noIDs, file.path(tab_dir, "cyto", "cyto_data_noIDs.csv"))
+# write_csv(cyto_wide_noIDs, file.path(tab_dir, "cyto", "cyto_wide_noIDs.csv"))
+
+#-----------------------------------------------------------------------------
+
+# Import de-identified data - GDPR safe
+cyto_data <- read_delim(file.path(tab_dir, "cyto", "cyto_data_noIDs.csv"))
+cyto_wide <- read_delim(file.path(tab_dir, "cyto", "cyto_wide_noIDs.csv"))
+
 # Figure 3A - DE genes by direction --------------------------------------
 
 deseq_summary <- read_delim(file.path(tab_dir, "rna_seq", "DESeq_summary.csv")) #output by analyzeRNAseq function in RNAseq_Analysis.R
@@ -209,6 +233,91 @@ ht <- Heatmap(
   column_title = "Visit"
 )
 
+# Figure 3C - RNA Venndiagram 
+deseq_res_sig <- read_delim(file.path(tab_dir, "rna_seq", "DESeq_LEvsNL_sig.csv"))
+
+fig_rna_venn <- 
+  generateVenndiagram(
+    deseq_res_sig, 
+    label_size = 4, 
+    set_size = 4,
+    visits = c("Visit_01", "Visit_03", "Visit_05"), 
+    name = "DE genes: Flare", 
+    out_dir = file.path(fig_dir, "rna/venn"),
+    out_name = "rna_Venn_Flare.png")
+
+
+# Figure 3D - Longituindal Cytokine Profiles
+
+cyto_long <- cyto_data %>%
+  filter(skin_type %in% c("LE", "NL")) %>%
+  mutate(
+    visit = factor(visit, levels = c("01", "02", "03", "04", "05", 
+                                     "06", "07", "08", "09", "10")),
+    skin_type = factor(skin_type, levels = c("LE", "NL")),
+    log_conc = log10(conc + 0.001)  # Add small pseudocount
+  )
+
+top_cytos <- c("IL-18", "IL-1alpha", "IL-1RA" , "IL-8", "MDC", "VEGF-A") 
+
+# Longitudinal profiles - combined 
+fig_cyto_profiles <- ggplot(cyto_long %>% filter(feature %in% top_cytos), aes(x = visit, y = log_conc, color = skin_type)) +
+  geom_point(alpha = 0.3, size = 0.8, position = position_jitter(width = 0.2)) +
+  geom_smooth(aes(group = skin_type), method = "loess", se = TRUE, alpha = 0.3) +
+  facet_wrap(~ feature, scales = "free_y", nrow = 2) +
+  geom_vline(xintercept = 5.5, linetype = "dashed", color = "gray60", alpha = 0.7) +
+  scale_color_manual(values = SkinTypeCols, labels = SkinTypeLabels) +
+  labs(
+    title = "Longitudinal Cytokine Profiles",
+    subtitle = "Top 6 significantly affected cytokines over time",
+    x = "Visit",
+    y = expression(log[10] ~ "(pg Cytokine / " * mu * "g total protein + 0.001)"),
+    color = "Skin Type",
+    caption = "Dashed line separates flare (visits 1-5) and treatment (visits 6-10) periods"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
+    plot.subtitle = element_text(size = 10, hjust = 0.5),
+    legend.position = "bottom",
+    strip.text = element_text(size = 9, face = "bold"),
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+  
+# Figure 3E - Cytokine Corr plot 
+
+# Calculate correlations for each skin type and period
+correlation_results <- list()
+
+
+for (st in c("LE", "NL")) {
+  for (period in c("flare", "treatment")) {
+    data_subset <- cyto_wide %>%
+      filter(skin_type == st, study_period == period) %>%
+      select(-skin_type, -study_period)
+    
+    if (nrow(data_subset) > 5) {  # Need minimum samples for correlation
+      cor_matrix <- cor(log10(data_subset + 0.001), use = "complete.obs")
+      #Run hclust for ordering the matrix so more correlated samples are closer
+      hc <- hclust(as.dist(1 - cor_matrix))
+      # Create correlation heatmap
+      fig_cor <- generate_heatmap(
+        cor_matrix[hc$order, hc$order],
+        cor_mat = TRUE,
+        column_title = paste("Cytokine Correlations:", st, "-", period),
+        name = "Correlation",
+        column_title_rot = 0,
+        cluster_rows = FALSE,
+        cluster_cols = FALSE,
+        color_scheme = c("blue", "white", "red"),
+        num_breaks = 11
+      )
+  correlation_results[[paste(st, period, sep = "_")]] <- fig_cor
+    }
+  }
+}
+
+
 # Make the rest of the plot --------------------------------------------------------- 
 
 #Cyto 
@@ -228,7 +337,7 @@ lay <- rbind(
 margin <- theme(plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm"))
 
 g <- list(
-  rna_figs$rna_seq_figs$de_updown,
+  fig_de_updown,
   #Heatmap with annotations
   grid.grabExpr({
     draw(ht, heatmap_legend_side = "bottom", annotation_legend_side = "bottom")
@@ -238,9 +347,9 @@ g <- list(
       })
     }
   }),
-  rna_figs[["rna_venn_flare"]], 
-  cyto_figs[["longitudinal_profiles"]], 
-  grid.grabExpr(draw(cyto_corr_figs[["LE_flare"]]))
+  fig_rna_venn, 
+  fig_cyto_profiles, 
+  grid.grabExpr(draw(correlation_results[["LE_flare"]]))
 )
 
 p.final <- arrangeGrob(grobs = g, layout_matrix = lay)
