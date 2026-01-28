@@ -599,6 +599,15 @@ and `r abs(round(itch_treat %>% filter(term == "visit_rel") %>% pull(estimate) *
 lipid_paired <- read_delim(file.path(tab_dir, "lipid", "df_paired_visit_ttest.csv"))
 lipid_comp_summarized <- read_delim(file.path(tab_dir, "lipid", "df_lipid_comp_summarized.csv"))
 
+#NMF
+nmf_means <- read_delim(file.path(tab_dir, "nmf", "nmf_longitudinal_trends.csv"))
+nmf_relabund_means <- read_delim(file.path(tab_dir, "nmf", "nmf_rel_abund.csv")) %>% 
+  left_join(meta) %>% 
+  group_by(feature, study_period, skin_type) %>% 
+  summarize(mean_relabund = mean(rel_abund), sd_relabund = sd(rel_abund), prcnt_relabund = mean_relabund*100)
+
+nmf_models <- read_delim(file.path(tab_dir, "nmf", "nmf_mixed_effects_results.csv"))
+
 
 #RNA - Note only 82 of the 90 genes were analyzed because some were removed because of extremely low counts during preprocessing
 rna_barrier <- read_delim(file.path(tab_dir, "rna_seq", "df_barrier_genes.csv"))
@@ -671,27 +680,16 @@ on treatment day 2. In lesional skin, levels of cholesterol and cholesterol este
 
 ### Filaggrin and natural moisturizing factor 
 ```{r flg-data }
-
-#Extract filaggrin mutation status 
-flg_status <- read_delim(file.path(tab_dir, "01_meta_inclusion.csv")) %>% 
-  select(study_id, participant_type, diag.flg) %>% 
-  mutate(
-    study_id = case_when(
-      participant_type == "ad" ~ study_id, 
-      participant_type == "control" ~ paste0(study_id, "R")
-    )
-  )
-
 flg_mut_vs_flg_expr <- read_delim(file.path(tab_dir, "nmf", "lm_mutFLG_vs_FLGexpr.csv"))
 flg_mut_vs_nmf_prot <- read_delim(file.path(tab_dir, "nmf", "lm_mutFLG_vs_NMFprotein.csv"))
 ```
 
 We examined the levels of epidermal filaggrin mRNA expression and SC levels of filaggrin-derived NMF 
 (Figure `r FormatXrefs("fig:fig-barrier")`D,E). Of the 41 AD patients, 
-`r nrow(flg_status %>% filter(participant_type == "ad" & diag.flg == "2"))` were heterozygous for *FLG* loss-of-function (LOF) variants and 
-`r nrow(flg_status %>% filter(participant_type == "ad" & diag.flg == "3"))` had no variants detected. All control participants 
+9 were heterozygous for *FLG* loss-of-function (LOF) variants and 
+32 had no variants detected. All control participants 
 were negative for *FLG* LOF variations (for 
-`r nrow(flg_status %>% filter(participant_type == "control" & is.na(diag.flg)))` control subjects, no data was available).
+5 control subjects, no data was available).
 All AD patients with heterozygous *FLG* mutations were in the 'optimal' or low-responder' flare groups. 
 Expression of the *FLG* gene in both lesional and non-lesional skin was significantly 
 lower for participants compared with healthy skin, independent of FLG variant status 
