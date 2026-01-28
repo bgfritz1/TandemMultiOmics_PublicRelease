@@ -179,7 +179,7 @@ lipid <- read_delim(file.path(tab_dir, "lipid", "Fig2B_data_noIDs.csv"))
 lipid_stats <- read_delim(file.path(tab_dir, "lipid", "df_paired_visit_ttest.csv"))
 
 # Make annotations for plot 
-annotation_df <- df_total_lipid %>%
+annotation_df <- lipid %>%
   group_by(visit) %>%
   summarize(y_pos = max(log2(total_lipid_conc/1000), na.rm = TRUE) + 0.4) %>%
   left_join(lipid_stats, by = "visit") %>% 
