@@ -172,6 +172,8 @@ analyze_TLSS <- function(meta, n_clust_tlss = 3, imputeID9and23=FALSE, out_dir =
         `10` > 3 ~ "poor_response",
       )
     )
+  
+  results$df_tlss_response_noID <- results$df_tlss_response %>% select(!study_id)
 
   if (!is.null(out_dir)) {
     if (!dir.exists(out_dir)) dir.create(out_dir, recursive = TRUE)

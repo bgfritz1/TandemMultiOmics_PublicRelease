@@ -1,0 +1,7 @@
+Period,Model_Type,Metric,Value
+flare,base,Marginal R²,0.0342
+flare,base,Conditional R²,0.5657
+flare,base,Intra-class Correlation Coefficient (ICC),0.5504
+treatment,base,Marginal R²,0.0411
+treatment,base,Conditional R²,0.5022
+treatment,base,Intra-class Correlation Coefficient (ICC),0.4809

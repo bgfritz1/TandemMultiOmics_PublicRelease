@@ -1,0 +1,2 @@
+estimate,statistic,p.value,parameter,conf.low,conf.high,method,alternative
+7.025,9.625308294498026,7.461617358039035e-12,39,5.548745600815659,8.501254399184342,Paired t-test,two.sided
