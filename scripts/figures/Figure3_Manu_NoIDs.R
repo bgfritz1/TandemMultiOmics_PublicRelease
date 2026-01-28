@@ -321,9 +321,6 @@ for (st in c("LE", "NL")) {
 
 # Make the rest of the plot --------------------------------------------------------- 
 
-#Cyto 
-cyto_figs <- read_rds(file.path(fig_dir, "cytokines", "cyto_figs.rds"))
-cyto_corr_figs <- read_rds(file.path(fig_dir, "cytokines", "cyto_corr_figs.rds"))
 
 lay <- rbind(
   c(1,1,2,2,2,2),
