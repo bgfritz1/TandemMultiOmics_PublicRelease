@@ -56,7 +56,7 @@ row_hclust <- hclust(row_clusters, method = "ward.D2")
 colnames(df_tlss_total) <- gsub("tlss_total","Visit",colnames(df_tlss_total))
 
 # Make Heatmap
-hm_total <- generate_heatmap(df_tlss_total, 
+total_hmap <- generate_heatmap(df_tlss_total, 
   "Total", 
   "TLSS Total", 
   cluster_rows = as.dendrogram(row_hclust))

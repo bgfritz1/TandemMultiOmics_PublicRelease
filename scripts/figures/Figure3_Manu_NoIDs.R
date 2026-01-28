@@ -27,6 +27,7 @@ source(paste0(here::here(), "/scripts/00_config.R"))
 # Import de-identified data - GDPR safe
 cyto_data <- read_delim(file.path(tab_dir, "cyto", "cyto_data_noIDs.csv"))
 cyto_wide <- read_delim(file.path(tab_dir, "cyto", "cyto_wide_noIDs.csv"))
+deseq_res_sig <- read_delim(file.path(tab_dir, "rna_seq", "DESeq_LEvsNL_sig.csv"))
 
 # Figure 3A - DE genes by direction --------------------------------------
 
