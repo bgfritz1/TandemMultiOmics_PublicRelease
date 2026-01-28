@@ -621,5 +621,5 @@ p <- as_ggplot(p.final) +
     y = c(1, 1, 0.67, 0.32)
   )
 
-ggsave(filename = file.path(fig_dir, "Figure2_Manu_NoIDs.png"),
+ggsave(filename = file.path(fig_dir, "Fig2_Manu_NoIDs.png"),
        p, width = 13, height = 12, bg = "white")
