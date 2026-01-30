@@ -428,6 +428,37 @@ plt_total_lipid <- plt_total_lipid_data %>%
 )
 
 
+# Stacked Bar Plot - Mean composition 
+plt_lipid_composition <- 
+  df_lipidclass_relabund %>% 
+    #filter(!skin_type == "SK") %>% 
+    group_by(visit, skin_type, class) %>% 
+    summarize(
+      mean_ra = mean(rel_abund)
+    ) %>% 
+    ggplot(aes(x=visit, y = mean_ra, fill = class)) + 
+    geom_bar(stat= "identity") +
+    scale_fill_brewer(palette = "Set2") +
+    facet_wrap(~ skin_type)+
+    theme_classic(base_size = 9) +
+    labs(
+      x = "Visit",
+      y = "Mean Compositional Abundance (%)",
+      color = "Lipid Class",
+      title = "Mean Composition of Lipid Species"
+      )+
+    theme(
+      legend.position = "bottom",
+      legend.text = element_text(size = 7),
+      axis.text.x = element_text(angle = 0, hjust = 0.5),
+      plot.title = element_text(face = "bold"),
+      plot.caption = element_markdown()
+    ) +
+    guides(
+      fill = guide_legend(nrow = 2)
+    )
+
+
 #-------------------------------------------------
 # NMF 
 #-------------------------------------------------
@@ -555,11 +586,11 @@ plt_nmf_flg <- df_flg_nmf %>%
 # Final Figure -------
 
 # Plot Layout
+# Plot Layout
 lay <- rbind(
   c(1,1,2,2),
-  c(1,1,2,2),
-  c(1,1,3,3), 
-  c(1,1,3,3)
+  c(1,1,3,3),
+  c(1,1,4,4) 
 )
 
 #Default margins
@@ -569,6 +600,7 @@ margin <- theme(plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm"))
 g <- list(
   grid.grabExpr(draw(ht, heatmap_legend_side = "bottom")),
   plt_lipid_class_relabund,
+  plt_lipid_composition,
   nmf_figures$fig_total_nmf
 )
 
@@ -576,9 +608,9 @@ p.final <- arrangeGrob(grobs = g, layout_matrix = lay)
 
 p <- as_ggplot(p.final) +
   cowplot::draw_plot_label(
-    label = c("A", "B", "C"),
-    x = c(0, 0.5, 0.5), 
-    y = c(1, 1, 0.5)
+    label = c("A", "B", "C", "D"), 
+    x = c(0, 0.5, 0.5, 0.5), 
+    y = c(1, 1, 0.67, 0.32)
   )
 
 ggsave(filename = file.path(fig_dir, "skin_barrier_figure.png"),
