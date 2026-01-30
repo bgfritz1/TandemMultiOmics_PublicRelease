@@ -382,13 +382,13 @@ plt_lipid_class_relabund <-
       ) +
       theme_classic(base_size = 9) +
       theme(
-        legend.position = "right",
+        legend.position = "bottom",
         legend.text = element_text(size = 7),
         axis.text.x = element_text(angle = 0, hjust = 0.5),
         plot.title = element_text(face = "bold"),
         plot.caption = element_markdown()
       ) +
-      guides(color = guide_legend(ncol = 1)) + 
+      guides(color = guide_legend(nrow = 2)) + 
       facet_wrap(~skin_type)
 
 
@@ -597,8 +597,9 @@ fig_total_nmf <- nmf_plot_data %>%
 # Plot Layout
 lay <- rbind(
   c(1,1,2,2),
-  c(1,1,3,3),
-  c(1,1,4,4) 
+  c(1,1,2,2),
+  c(1,1,3,3), 
+  c(1,1,3,3)
 )
 
 #Default margins
@@ -607,7 +608,6 @@ margin <- theme(plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm"))
 #Convert heatmaps to grobs 
 g <- list(
   grid.grabExpr(draw(ht, heatmap_legend_side = "bottom")),
-  plt_total_lipid,
   plt_lipid_class_relabund,
   fig_total_nmf
 )
@@ -616,9 +616,9 @@ p.final <- arrangeGrob(grobs = g, layout_matrix = lay)
 
 p <- as_ggplot(p.final) +
   cowplot::draw_plot_label(
-    label = c("A", "B", "C", "D"), 
-    x = c(0, 0.5, 0.5, 0.5), 
-    y = c(1, 1, 0.67, 0.32)
+    label = c("A", "B", "C"),
+    x = c(0, 0.5, 0.5), 
+    y = c(1, 1, 0.5)
   )
 
 ggsave(filename = file.path(fig_dir, "Fig2_Manu_NoIDs.png"),
