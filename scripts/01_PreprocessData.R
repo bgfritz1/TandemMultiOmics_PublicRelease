@@ -207,7 +207,7 @@ cohort_table <- tbl_general %>%
     'Diagnosed Hay Fever' = factor(diag.hayfever, levels = c(0,1), labels = c("No", "Yes")), 
     'Filaggrin Mutation' = factor(diag.flg, levels = c(0,1,2,3), 
     labels = c(NA, "Homozygote", "Heterozygote", "No Mutation")),
-    "Use of Skin Cream" = factor(moist, levels = c(0,1), labels = c("No", "Yes")), 
+    "Daily use of emollients" = factor(moist, levels = c(0,1), labels = c("No", "Yes")), 
     "How Often (Skin Cream)" = factor(moist_time, levels = c(1:7), labels = c(
       "Every day", 
       "Every 2nd day", 
@@ -225,8 +225,8 @@ tbl_summary<-
   tbl_summary(
     cohort_table, 
     include = c(
-      "Gender", "Body Mass Index (BMI)", "Diagnosed Allergy", "Diagnosed Asthma", "Diagnosed Hay Fever", "Use of Skin Cream"), 
-    type = list(c("Diagnosed Allergy", "Diagnosed Asthma", "Diagnosed Hay Fever", "Use of Skin Cream") ~ "categorical"),
+      "Gender", "Body Mass Index (BMI)", "Diagnosed Allergy", "Diagnosed Asthma", "Diagnosed Hay Fever", "Daily use of emollients"), 
+    type = list(c("Diagnosed Allergy", "Diagnosed Asthma", "Diagnosed Hay Fever", "Daily use of emollients") ~ "categorical"),
     by = participant_type) %>%
     modify_header(
         stat_1 = "**AD** (N = {n})",

@@ -370,7 +370,7 @@ plt_lipid_class_relabund <-
       ) +
       labs(
         x = "Visit",
-        y = "Compositional Abundance (%)",
+        y = "Relative Lipid Abundance\n(% of total measured lipids) (%)",
         color = "Lipid Class",
         title = "Lipid Class Abundance", 
         caption = 
@@ -408,7 +408,7 @@ plt_lipid_class_relabund <-
       theme_classic(base_size = 9) +
       labs(
         x = "Visit",
-        y = "Mean Compositional Abundance (%)",
+        y = "Mean Relative Lipid Abundance\n(% of total measured lipids)",
         color = "Lipid Class",
         title = "Mean Composition of Lipid Species"
         )+

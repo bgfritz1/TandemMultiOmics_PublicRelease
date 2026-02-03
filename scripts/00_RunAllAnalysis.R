@@ -1,5 +1,10 @@
 #!/usr/bin/env Rscript
 
+############################################################################################
+# Rendering all data and figures from GDPR Sensitive  data ---------------------------------
+#
+# If just reproducing the figures with non-gdpr data, do not run the below commands
+############################################################################################
 # Master script to run the full analysis pipeline and render the manuscript
 
 cat('---\nStarting full analysis pipeline for Tandem_Article\n---\n')
@@ -41,17 +46,31 @@ source('scripts/analysis/MiXCR_Analysis.R')
 cat(sprintf('[%s] Running analysis/Lipid_Analysis.R...\n', Sys.time()))
 source('scripts/analysis/Lipid_Analysis.R')
 
+cat(sprintf('[%s] Running analysis/SkinBarrierFocusedv2.R...\n', Sys.time()))
+source("scripts/analysis/SkinBarrierFocusedv2.R")
+
+cat(sprintf('[%s] Running analysis/InflammationAnalysis.R...\n', Sys.time()))
+source("scripts/analysis/InflammationAnalysis.R")
+
 # Make Figures 
 for (i in 1:8){
   cat(sprintf('[%s] Generating Figure %d...\n', Sys.time(), i))
    source(paste0('scripts/figures/Figure', i, '.R'))
 }
 
-cat(sprintf('[%s] Running analysis/SkinBarrierFocusedv2.R...\n', Sys.time()))
-source("scripts/analysis/SkinBarrierFocusedv2.R")
+###############################################################################################
 
-cat(sprintf('[%s] Running analysis/InflammationAnalysis.R...\n', Sys.time()))
-source("scripts/analysis/InflammationAnalysis.R")
+# To render figures from non-GDPR sensitiive data,
+# Make Figures 
+
+# for (i in 1:8){
+#   cat(sprintf('[%s] Generating Figure %d...\n', Sys.time(), i))
+#    source(paste0('scripts/figures/Figure', i, '_Manu_NoIDs.R'))
+#}
+
+
+# Knit the manuscript ----------------------------------------------------------------------------------------------
+# Note that the figure section of the .Rmd file needs to be change depending on whether you're using the GDPR or non-gdpr figures
 
 # 6. Render the final R Markdown article
 cat(sprintf('[%s] Rendering Tandem_Article.Rmd...\n', Sys.time()))
