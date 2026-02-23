@@ -69,7 +69,7 @@ source('scripts/00_config.R')
 # source("scripts/analysis/InflammationAnalysis.R")
 
 # # Make Figures 
-# for (i in 1:8){
+# for (i in 1:7){
 #   cat(sprintf('[%s] Generating Figure %d...\n', Sys.time(), i))
 #    source(paste0('scripts/figures/Figure', i, '.R'))
 # }
@@ -79,11 +79,12 @@ source('scripts/00_config.R')
 # To render figures from non-GDPR sensitiive data,
 # Make Figures 
 
-for (i in 1:8){
+for (i in 1:7){
   cat(sprintf('[%s] Generating Figure %d...\n', Sys.time(), i))
    source(paste0('scripts/figures/Figure', i, '_Manu_NoIDs.R'))
 }
 
+source(paste0('scripts/figures/Figure8.R')) #doesn't require gdpr
 
 # Knit the manuscript ----------------------------------------------------------------------------------------------
 # Note that the figure section of the .Rmd file needs to be change depending on whether you're using the GDPR or non-gdpr figures
