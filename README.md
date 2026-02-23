@@ -1,7 +1,7 @@
 # Tandem Multi-Omics Analysis
 
-This repository contains the code and documentation for the study **"Daily-resolution multi-omics reveals 
-transient, persistent, and steroid-tolerant patterns in atopic dermatitis"**, submitted for consideration 
+This repository contains the code and documentation for the study 
+**"Atopic dermatitis flare and resolution examined through daily multi-omics"**, submitted for consideration 
 by Nature Communications in January 2025. The study integrates multi-omics data to explore 
 the molecular mechanisms underlying atopic dermatitis (AD) flares and treatment responses.
 
@@ -25,7 +25,7 @@ Thomas Bjarnsholt¹,⁹*
 ¹⁰ Department of Health Technology, Technical University of Denmark, Kongens Lyngby, Denmark, 2800.  
 ¹¹ Department of Biomedical Sciences, University of Copenhagen, Copenhagen, Denmark, 2200.  
 
-*Corresponding author(s). E-mail(s): jacob.pontoppidan.thyssen@regionh.dk; tbjarnsholt@sund.ku.dk  
+*Shared Corresponding and last author(s). E-mail(s): jacob.pontoppidan.thyssen@regionh.dk; tbjarnsholt@sund.ku.dk  
 †Shared first-author position.
 
 ## Repository Structure
@@ -51,9 +51,19 @@ The repository is organized as follows:
   - `00_RunAllAnalysis.R`: Master script to run all analyses.
   - `analysis/`: Scripts for specific analyses (e.g., `Cytokine_Analysis.R`, `Microbiome_Analysis.R`).
 
+## Note on GDPR sensitive data 
+
+The data used to generate the data for the manuscript is GDPR-sensitive and this cannot 
+be made publically available. To allow for the reproduction of this analysis and associated figures, 
+the scripts in this repository use de-identified data (when possible) and summarized results 
+(for example, means across participants per day) not relating to specific patients are used. 
+The code for generating the full analysis is also included. The data required to generate this analysis 
+is available after request and only with the appropriate legal and ethical permissions for 
+data sharing. Please contact the corresponding authors for further information. 
+
 ## Requirements
 
-To reproduce the analysis, you need the following:
+To reproduce the figures in the manuscript (and also the main manuscript itself), you need the following:
 
 - **R version**: 4.x or higher
 - **R packages**:
@@ -72,27 +82,14 @@ To reproduce the analysis, you need the following:
    cd Tandem_MultiOmics
    ```
 
-2. Open the R project in RStudio.
-
-3. Run the master script to preprocess data and generate results:
+2. In R, run the master script to preprocess data and generate results:
    ```r
    source("scripts/00_RunAllAnalysis.R")
    ```
-
-4. To render the manuscript:
-   - For PDF: Knit `Tandem_Article.Rmd` with LaTeX installed.
-   - For Word: Use `bookdown` or `officedown` as specified in the YAML metadata.
-
-## Citation
-
-If you use this repository, please cite the manuscript:
-
-> Your Name et al. (2026). Daily-resolution multi-omics reveals transient, persistent, and steroid-tolerant patterns in atopic dermatitis. *Journal Name*. DOI: [link]
-
 ## License
 
-This project is licensed under the MIT License. See the `LICENSE` file for details.
+This analysis is licensed under the MIT License. See the `LICENSE` file for details.
 
 ## Contact
 
-For questions or issues, please contact [your-email@example.com](mailto:your-email@example.com).
+For questions or issues regarding the scripts and data analysis, please contact [Blaine Fritz](mailto:bgfritz@sund.ku.dk) or open an issue.

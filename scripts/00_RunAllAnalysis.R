@@ -1,11 +1,14 @@
 #!/usr/bin/env Rscript
 
-############################################################################################
-# Rendering all data and figures from GDPR Sensitive  data ---------------------------------
+
+##########################################################################################
+# This is the main script for reproducing the analysis, figures, and manuscript
+# associated with the article. 
 #
-# If just reproducing the figures with non-gdpr data, do not run the below commands
-############################################################################################
-# Master script to run the full analysis pipeline and render the manuscript
+# To run only the non-GDPR sensitive analysis - uncomment the code in section A, below
+#########################################################################################
+
+# Initialize the config directory - this should always be run 
 
 cat('---\nStarting full analysis pipeline for Tandem_Article\n---\n')
 
@@ -14,59 +17,72 @@ cat('---\nStarting full analysis pipeline for Tandem_Article\n---\n')
 cat(sprintf('[%s] Sourcing 00_config.R...\n', Sys.time()))
 source('scripts/00_config.R')
 
-# 2. Preprocess data
-cat(sprintf('[%s] Running 01_PreprocessData.R...\n', Sys.time()))
-source('scripts/01_PreprocessData.R')
 
-# 3. Analyze Severity Metrics
-cat(sprintf('[%s] Running analysis/Severity_Metrics.R...\n', Sys.time()))
-source('scripts/analysis/Severity_Metrics.R')
+# ###############################################################################################
+# # A. GDPR Sensitive Data - Uncomment the below code if running using the full, gdpr-sensitive
+# #    dataset
+# ###############################################################################################
 
-# 4. Analyze Microbiome
-cat(sprintf('[%s] Running analysis/Microbiome_Analysis.R...\n', Sys.time()))
-source('scripts/analysis/Microbiome_Analysis.R')
+# cat('---\nStarting full analysis pipeline for Tandem_Article\n---\n')
 
-# 5. Analyze Cytokine
-cat(sprintf('[%s] Running analysis/Cytokine_Analysis.R...\n', Sys.time()))
-source('scripts/analysis/Cytokine_Analysis.R')
+# # 1. Load configuration
 
-# 6. Analyze NMF
-cat(sprintf('[%s] Running analysis/NMF_Analysis.R...\n', Sys.time()))
-source('scripts/analysis/NMF_Analysis.R')
+# cat(sprintf('[%s] Sourcing 00_config.R...\n', Sys.time()))
+# source('scripts/00_config.R')
 
-# 8. Analyze RNA 
-cat(sprintf('[%s] Running analysis/RNAseq_Analysis.R...\n', Sys.time()))
-source('scripts/analysis/RNAseq_Analysis.R')
+# # 2. Preprocess data
+# cat(sprintf('[%s] Running 01_PreprocessData.R...\n', Sys.time()))
+# source('scripts/01_PreprocessData.R')
 
-# 9. Analyze TCRs
-cat(sprintf('[%s] Running analysis/MiXCR_Analysis.R...\n', Sys.time()))
-source('scripts/analysis/MiXCR_Analysis.R')
+# # 3. Analyze Severity Metrics
+# cat(sprintf('[%s] Running analysis/Severity_Metrics.R...\n', Sys.time()))
+# source('scripts/analysis/Severity_Metrics.R')
 
-# 10. Analyze Lipid
-cat(sprintf('[%s] Running analysis/Lipid_Analysis.R...\n', Sys.time()))
-source('scripts/analysis/Lipid_Analysis.R')
+# # 4. Analyze Microbiome
+# cat(sprintf('[%s] Running analysis/Microbiome_Analysis.R...\n', Sys.time()))
+# source('scripts/analysis/Microbiome_Analysis.R')
 
-cat(sprintf('[%s] Running analysis/SkinBarrierFocusedv2.R...\n', Sys.time()))
-source("scripts/analysis/SkinBarrierFocusedv2.R")
+# # 5. Analyze Cytokine
+# cat(sprintf('[%s] Running analysis/Cytokine_Analysis.R...\n', Sys.time()))
+# source('scripts/analysis/Cytokine_Analysis.R')
 
-cat(sprintf('[%s] Running analysis/InflammationAnalysis.R...\n', Sys.time()))
-source("scripts/analysis/InflammationAnalysis.R")
+# # 6. Analyze NMF
+# cat(sprintf('[%s] Running analysis/NMF_Analysis.R...\n', Sys.time()))
+# source('scripts/analysis/NMF_Analysis.R')
 
-# Make Figures 
-for (i in 1:8){
-  cat(sprintf('[%s] Generating Figure %d...\n', Sys.time(), i))
-   source(paste0('scripts/figures/Figure', i, '.R'))
-}
+# # 8. Analyze RNA 
+# cat(sprintf('[%s] Running analysis/RNAseq_Analysis.R...\n', Sys.time()))
+# source('scripts/analysis/RNAseq_Analysis.R')
+
+# # 9. Analyze TCRs
+# cat(sprintf('[%s] Running analysis/MiXCR_Analysis.R...\n', Sys.time()))
+# source('scripts/analysis/MiXCR_Analysis.R')
+
+# # 10. Analyze Lipid
+# cat(sprintf('[%s] Running analysis/Lipid_Analysis.R...\n', Sys.time()))
+# source('scripts/analysis/Lipid_Analysis.R')
+
+# cat(sprintf('[%s] Running analysis/SkinBarrierFocusedv2.R...\n', Sys.time()))
+# source("scripts/analysis/SkinBarrierFocusedv2.R")
+
+# cat(sprintf('[%s] Running analysis/InflammationAnalysis.R...\n', Sys.time()))
+# source("scripts/analysis/InflammationAnalysis.R")
+
+# # Make Figures 
+# for (i in 1:8){
+#   cat(sprintf('[%s] Generating Figure %d...\n', Sys.time(), i))
+#    source(paste0('scripts/figures/Figure', i, '.R'))
+# }
 
 ###############################################################################################
 
 # To render figures from non-GDPR sensitiive data,
 # Make Figures 
 
-# for (i in 1:8){
-#   cat(sprintf('[%s] Generating Figure %d...\n', Sys.time(), i))
-#    source(paste0('scripts/figures/Figure', i, '_Manu_NoIDs.R'))
-#}
+for (i in 1:8){
+  cat(sprintf('[%s] Generating Figure %d...\n', Sys.time(), i))
+   source(paste0('scripts/figures/Figure', i, '_Manu_NoIDs.R'))
+}
 
 
 # Knit the manuscript ----------------------------------------------------------------------------------------------
