@@ -682,7 +682,7 @@ lower for participants compared with healthy skin, independent of FLG variant st
 Presence of an FLG LOS variant further reduced *FLG* expression levels in both lesional and non-lesional skin. 
 There was no significant difference in measured *FLG* protein levels between AD participants with no *FLG* mutation and 
 healthy skin controls (`r format_pval(flg_mut_vs_nmf_prot %>% filter(term == "skin_typeSK") %>% pull(p.value))`). 
-Further, levels of NMF in both lesional and non-lesional skin were slightly lower in the presence of FLG LOF variants, but not significantly.  
+Further, levels of NMF in both lesional and non-lesional skin were slightly lower in the presence of FLG LOF variants, but not significantly. 
 (`r format_pval(flg_mut_vs_nmf_prot %>% filter(term == "diag.flg") %>% pull(p.value))`).
 
 Levels of NMF were significantly lower in lesional than in non-lesional skin 

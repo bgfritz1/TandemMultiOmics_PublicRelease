@@ -689,31 +689,52 @@ INTEGERS { nameptr namesleft numnames }
 FUNCTION {format.names}
 { 'bibinfo :=
   duplicate$ empty$ 'skip$ {
-    's :=
-    "" 't :=
-    #1 'nameptr :=
-    s num.names$ 'numnames :=
-    numnames #6 >
-      { #3 'names_to_print := #1 'etal := }
-      { numnames 'names_to_print := #0 'etal := }
-    if$
-    names_to_print 'namesleft :=
+  's :=
+  "" 't :=
+  #1 'nameptr :=
+  s num.names$ 'numnames :=
+  numnames 'namesleft :=
     { namesleft #0 > }
-    { s nameptr "{ll} {ff}{, jj}" format.name$
+    { s nameptr
+      "{vv~}{ll}{, f.}{, jj}"
+      format.name$
       bibinfo bibinfo.check
       't :=
-      namesleft #1 >
-        { t * ", " * }
-        { t }
+      nameptr #1 >
+        {
+          nameptr #1
+          #1 + =
+          numnames #5
+          > and
+            { "others" 't :=
+              #1 'namesleft := }
+            'skip$
+          if$
+          namesleft #1 >
+            { ", " * t * }
+            {
+              s nameptr "{ll}" format.name$ duplicate$ "others" =
+                { 't := }
+                { pop$ }
+              if$
+              t "others" =
+                {
+                  " " * bbl.etal emphasize *
+                }
+                {
+                  "\&"
+                  space.word * t *
+                }
+              if$
+            }
+          if$
+        }
+        't
       if$
       nameptr #1 + 'nameptr :=
       namesleft #1 - 'namesleft :=
     }
-    while$
-    etal
-      { " et al" * }
-      { "" }
-    if$
+  while$
   } if$
 }
 FUNCTION {format.names.ed}
@@ -1269,17 +1290,13 @@ FUNCTION {article}
   new.block
   crossref missing$
     {
-      journal "journal" bibinfo.check emphasize "journal" output.check
-      "; " write$
+      journal
+      "journal" bibinfo.check
+      emphasize
+      "journal" output.check
+      add.blank
+      format.vol.num.pages output
       format.date "year" output.check
-      ";" write$
-      volume field.or.null duplicate$ empty$ 'skip$ { bolden } if$
-      output
-      number empty$ 'skip$ { "(" number * ")" * output } if$
-      ":" write$
-      pages duplicate$ empty$ 'skip$ { n.dashify output } if$
-      "." write$
-      doi empty$ 'skip$ { " doi:" doi * "." * output } if$
     }
     { format.article.crossref output.nonnull
       format.pages output
@@ -1288,23 +1305,45 @@ FUNCTION {article}
   new.block
   format.url output
   new.block
+  %%  format.doi output
   format.note output
+  %%format.eprint output
+  %%  format.soft.eprint output
+  %%  add.blank
+  %%  format.primaryClass output
   fin.entry
 }
 
 FUNCTION {book}
 { output.bibitem
-  format.authors output.nonnull
+  author empty$
+    { format.editors "author and editor" output.check
+      add.blank
+    }
+    { format.authors output.nonnull
+      crossref missing$
+        { "author and editor" editor either.or.check }
+        'skip$
+      if$
+    }
+  if$
   new.block
   format.btitle "title" output.check
-  format.edition output
-  new.block
-  format.editors output
-  new.block
-  format.publisher.address output
-  "; " write$
-  format.date "year" output.check
-  "." write$
+      add.blank
+	  format.edition output
+  crossref missing$
+    { format.bvolume output
+      new.block
+      format.number.series output
+      new.sentence
+      format.publisher.address output
+    }
+    {
+      new.block
+      format.book.crossref output.nonnull
+      format.date "year" output.check
+    }
+  if$
   new.block
   format.url output
   new.block
@@ -1373,18 +1412,22 @@ FUNCTION {incollection}
   format.authors "author" output.check
   new.block
   format.in.title "title" output.check
-  new.block
-  format.editors output
-  new.block
-  format.in.ed.booktitle "booktitle" output.check
+      add.blank
   format.edition output
-  new.block
-  format.publisher.address output
-  "; " write$
-  format.date "year" output.check
-  ":" write$
-  format.chapter.pages output
-  "." write$
+%  new.block
+  crossref missing$
+    { format.in.ed.booktitle "booktitle" output.check
+      format.bvolume output
+      add.blank
+      format.number.series output
+      format.chapter.pages output
+      new.sentence
+      format.publisher.address output
+    }
+    { format.incoll.inproc.crossref output.nonnull
+      format.chapter.pages output
+    }
+  if$
   new.block
   format.url output
   new.block
